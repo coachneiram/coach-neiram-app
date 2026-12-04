@@ -969,6 +969,7 @@ export default function App() {
         onToast={afficherToast}
         sansMotivation={declic}
         debutDeclic={debutCarte(etatDeclic)}
+        seancesServeurDeclic={(etatDeclic && etatDeclic.seancesServeur) || 0}
       />
     ),
     repas: <Repas api={dishesApi} profile={profil} targets={targets} logEntries={logEntries} />,

@@ -484,8 +484,8 @@ export function rappelDuJour({ etat, seances = [], maintenant = new Date() }) {
  * Carte « Aujourd'hui » du Journal pour un client DÉCLIC : la ligne
  * entraînement parle de SON programme, la ligne du bilan du dimanche sort.
  */
-export function lignesAujourdhuiDeclic(lignes, { seances = [], date, depuis = null }) {
-  const faites = compteurDeclic(seances, 0, depuis);
+export function lignesAujourdhuiDeclic(lignes, { seances = [], date, depuis = null, seancesServeur = 0 }) {
+  const faites = compteurDeclic(seances, seancesServeur, depuis);
   const ligne = pointeeLe(seances, date, depuis)
     ? { id: "entrainement", libelle: TEXTES_DECLIC.ligneEntrainement, etat: "fait", texte: TEXTES_DECLIC.ligneFaite, detail: TEXTES_DECLIC.compteur(faites), action: null }
     : faites >= SEANCES_DECLIC

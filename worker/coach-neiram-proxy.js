@@ -834,6 +834,14 @@ async function activerCode(request, env, cors, ip) {
     .bind(empreinte)
     .first();
   if (!client) return refus(route, 400, "code-invalide", cors);
+  // Fiche encore sous carte DÉCLIC : un code de suivi n'y donnerait qu'un
+  // jeton refusé partout (fin d'accès, routes réservées). Marien convertit
+  // d'abord la carte ; l'invitation reste utilisable après.
+  const carteDeclic = await db.prepare("SELECT 1 AS x FROM declic WHERE client_id = ?1 AND type = 'declic'").bind(client.id).first();
+  if (carteDeclic) {
+    await db.prepare("UPDATE invitations SET utilise_le = NULL WHERE empreinte = ?1").bind(empreinte).run();
+    return refus(route, 409, "carte-non-convertie", cors, client);
+  }
 
   const jeton = aleatoireB64url(32);
   await db
@@ -3525,6 +3533,13 @@ async function activerDeclic(request, env, cors, ip) {
   // DECLIC_ACTIVATIONS_MAX activations (changement de téléphone, données
   // effacées), il faut écrire à Marien (qui peut prolonger ou recréer).
   if (Number(carte.activations) >= DECLIC_ACTIVATIONS_MAX) return refus(route, 429, "activations-epuisees", cors);
+  // Réservation atomique de l'activation (deux requêtes simultanées ne
+  // dépassent pas le plafond).
+  const place = await db
+    .prepare("UPDATE declic SET activations = activations + 1 WHERE client_id = ?1 AND activations < ?2")
+    .bind(carte.client_id, DECLIC_ACTIVATIONS_MAX)
+    .run();
+  if (!place || !place.meta || place.meta.changes !== 1) return refus(route, 429, "activations-epuisees", cors);
 
   // 1re activation : les dates se fixent une seule fois (course impossible :
   // la mise a jour ne touche la ligne que si active_le est encore vide).
@@ -3544,7 +3559,7 @@ async function activerDeclic(request, env, cors, ip) {
   await db.batch([
     db.prepare("UPDATE jetons SET revoque_le = ?1 WHERE client_id = ?2 AND revoque_le IS NULL").bind(maintenant, carte.client_id),
     db.prepare("INSERT INTO jetons (empreinte, client_id, cree_le, revoque_le) VALUES (?1, ?2, ?3, NULL)").bind(await hachage(jeton), carte.client_id, maintenant),
-    db.prepare("UPDATE declic SET appareil = ?1, activations = activations + 1 WHERE client_id = ?2").bind(appareil, carte.client_id)
+    db.prepare("UPDATE declic SET appareil = ?1 WHERE client_id = ?2").bind(appareil, carte.client_id)
   ]);
   journal(route, 200, null, { id: carte.client_id });
   return reponseJson({ ok: true, jeton, libelle: carte.libelle, ...etatDeclic(ligne, maintenant) }, 200, cors);

@@ -283,7 +283,8 @@ export function Journal({
   // Carte DÉCLIC : ni carte de motivation du coaching, ni défis entre amis
   // (réservés au suivi, refusés par le serveur).
   sansMotivation = false,
-  debutDeclic = null
+  debutDeclic = null,
+  seancesServeurDeclic = 0
 }) {
   const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
@@ -596,7 +597,7 @@ export function Journal({
             sansMotivation
               ? lignesAujourdhuiDeclic(
                   lignesAujourdhui({ routines, seances: sessionsApi.items, plan: planSemaine, profil: profile, totaux, objectifs: targets, bilanEnvoye: null, date }),
-                  { seances: sessionsApi.items, date, depuis: debutDeclic }
+                  { seances: sessionsApi.items, date, depuis: debutDeclic, seancesServeur: seancesServeurDeclic }
                 )
               : lignesAujourdhui({
                   routines,

@@ -231,6 +231,7 @@ describe("revue de code du 4 décembre 2026", () => {
 
   test("Journal : la ligne entraînement parle du programme, la ligne bilan sort", () => {
     const lignes = [{ id: "entrainement", texte: "Aucune séance prévue" }, { id: "nutrition" }, { id: "bilan" }];
+    assert.equal(D.lignesAujourdhuiDeclic(lignes, { seances: [], date: "2026-12-04", seancesServeur: 4 })[0].texte, "Séance 5/8 · Séance A", "compteur du serveur pris en compte");
     const r = D.lignesAujourdhuiDeclic(lignes, { seances: [], date: "2026-12-04" });
     assert.deepEqual(r.map((l) => l.id), ["entrainement", "nutrition"]);
     assert.equal(r[0].texte, "Séance 1/8 · Séance A");
@@ -404,6 +405,20 @@ describe("checklist a–h, application ↔ Worker", () => {
     assert.equal(D.lireEtatDeclic(tel), null, "plus d'écran de fin");
     const sync = await syncCoach(tel, { type: "pointage", date: new Date(serveur).toISOString().slice(0, 10), creneau: "hors créneau", dureeMin: 40, rpe: 6 });
     assert.equal(sync.status, 200);
+  });
+
+  test("code de suivi sur une fiche encore DÉCLIC : refusé (409), réutilisable après conversion", async () => {
+    const c = await nouvelleCarte();
+    const tel = telephone();
+    await D.activerCodeDeclic(c.code, tel, serveur);
+    serveur += 31 * JOUR;
+    assert.equal((await D.verifierCarteDeclic(tel, serveur)).resultat, "expire");
+    const inv = await (await worker.fetch(new Request("https://proxy.test/admin/invitations", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer " + ADMIN }, body: JSON.stringify({ client: c.client }) }), env)).json();
+    const refuse = await D.activerCodeSuivi(inv.code, tel);
+    assert.deepEqual(refuse, { ok: false, erreur: "carte-non-convertie" });
+    assert.equal(D.lireEtatDeclic(tel).statut, "expire", "toujours l'écran de fin, avec le message");
+    await admin("convertir", { client: c.client, type: "en_ligne" });
+    assert.equal((await D.activerCodeSuivi(inv.code, tel)).ok, true, "même code, après conversion");
   });
 
   test("h) clients existants : onglets, rappels, synchro, accès inchangés", async () => {

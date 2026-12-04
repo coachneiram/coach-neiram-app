@@ -53,7 +53,9 @@ export const MSG_ACTIVATION = {
   "code-invalide": "Code invalide, expiré ou déjà utilisé. Demande un nouveau code à ton coach.",
   "trop-de-tentatives": "Trop d'essais. Réessaie dans une heure.",
   reseau: "Pas de connexion. Réessaie une fois le réseau revenu.",
-  indisponible: "Activation momentanément impossible. Réessaie plus tard ou préviens ton coach."
+  indisponible: "Activation momentanément impossible. Réessaie plus tard ou préviens ton coach.",
+  // Carte DÉCLIC pas encore convertie en suivi (4/12/2026).
+  "carte-non-convertie": "Ta carte DÉCLIC doit d'abord être convertie en suivi par Marien. Préviens-le, puis réessaie avec ce même code."
 };
 
 /**
