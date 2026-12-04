@@ -17,6 +17,7 @@ import { CarteHabitudes } from "../ui/CarteHabitudes.jsx";
 import { CarteLecon } from "../ui/CarteLecon.jsx";
 import { CarteAujourdhui } from "../ui/CarteAujourdhui.jsx";
 import { lignesAujourdhui } from "../lib/aujourdhui.js";
+import { lignesAujourdhuiDeclic } from "../lib/carte-declic.js";
 import { CLE_BILAN_ENVOYE } from "../lib/rappel-dimanche.js";
 import { charger } from "../lib/stockage.js";
 import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
@@ -281,7 +282,8 @@ export function Journal({
   onToast,
   // Carte DÉCLIC : ni carte de motivation du coaching, ni défis entre amis
   // (réservés au suivi, refusés par le serveur).
-  sansMotivation = false
+  sansMotivation = false,
+  debutDeclic = null
 }) {
   const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
@@ -590,16 +592,23 @@ export function Journal({
           séance, nutrition et bilan du jour, d'un coup d'œil. */}
       {date === todayISO() && (
         <CarteAujourdhui
-          lignes={lignesAujourdhui({
-            routines,
-            seances: sessionsApi.items,
-            plan: planSemaine,
-            profil: profile,
-            totaux,
-            objectifs: targets,
-            bilanEnvoye: charger(CLE_BILAN_ENVOYE, null),
-            date
-          })}
+          lignes={
+            sansMotivation
+              ? lignesAujourdhuiDeclic(
+                  lignesAujourdhui({ routines, seances: sessionsApi.items, plan: planSemaine, profil: profile, totaux, objectifs: targets, bilanEnvoye: null, date }),
+                  { seances: sessionsApi.items, date, depuis: debutDeclic }
+                )
+              : lignesAujourdhui({
+                  routines,
+                  seances: sessionsApi.items,
+                  plan: planSemaine,
+                  profil: profile,
+                  totaux,
+                  objectifs: targets,
+                  bilanEnvoye: charger(CLE_BILAN_ENVOYE, null),
+                  date
+                })
+          }
           onAction={(a) => (a.onglet ? onAller(a.onglet, a.intention) : a.intention && poserIntention(a.intention))}
         />
       )}

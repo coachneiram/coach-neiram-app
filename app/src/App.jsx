@@ -63,7 +63,7 @@ import { feuVertActif, feuVertAJour, inscriptionDejaVerifiee, profilFeuVert, ver
 import { accesActuel } from "./lib/acces.js";
 import { ReglagesFeuVert } from "./ecrans/ReglagesFeuVert.jsx";
 import { BandeauDeclic, EcranAccesDeclic, EcranFinDeclic, ProgrammeDeclic, ReglagesDeclic } from "./ecrans/Declic.jsx";
-import { declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
+import { debutCarte, declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
 import { ChoixPhoto } from "./ui/ChoixPhoto.jsx";
 import { Modal } from "./ui/primitives.jsx";
 import { Droplet, Loader2 } from "./ui/icones.jsx";
@@ -787,6 +787,12 @@ export default function App() {
     if (!pret || !profile) return;
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: charger(CLE_BILAN_ENVOYE, null) });
   }, [pret, profile, sessions]);
+  // Carte DÉCLIC : une prolongation ou la vérification de l'ouverture
+  // changent la date de fin ; J-7 et J-2 sont recalés.
+  useEffect(() => {
+    if (!pret || !declicActif(profile)) return;
+    synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: null });
+  }, [etatDeclic]);
 
   const weekStats = useMemo(
     () => (profile && targets ? bilanHebdomadaire(getWeekKey(todayISO()), donneesCompletes, profile, targets) : null),
@@ -897,7 +903,7 @@ export default function App() {
     if (r && r.ok && r.type !== "declic" && profile && declicActif(profile)) enregistrerProfil(profilConverti(profile, r.type));
   };
   if (etatDeclic && etatDeclic.statut === "expire") {
-    return <EcranFinDeclic seances={sessions} seancesServeur={etatDeclic.seancesServeur} onResultat={resultatCodeDeclic} />;
+    return <EcranFinDeclic seances={sessions} etat={etatDeclic} onResultat={resultatCodeDeclic} />;
   }
   if (!profile) return <Bienvenue onSave={enregistrerProfil} declicEnAttente={!!(etatDeclic && etatDeclic.statut === "actif")} onEtatDeclic={rafraichirDeclic} />;
   if (declicActif(profile)) {
@@ -962,6 +968,7 @@ export default function App() {
         }}
         onToast={afficherToast}
         sansMotivation={declic}
+        debutDeclic={debutCarte(etatDeclic)}
       />
     ),
     repas: <Repas api={dishesApi} profile={profil} targets={targets} logEntries={logEntries} />,
@@ -1040,6 +1047,8 @@ export default function App() {
         enGenerationMensuelle={enGenerationMensuelle}
         erreurGeneration={erreurGeneration}
         erreurGenerationMensuelle={erreurGenerationMensuelle}
+        iaDisponible={!declic}
+        avecPlateforme={!declic}
       />
     ) : null
   };

@@ -3467,6 +3467,7 @@ function etatDeclic(ligne, maintenant) {
     valide,
     type: "declic",
     expires_at: ligne.expire_le ? new Date(Number(ligne.expire_le)).toISOString() : null,
+    active_le: ligne.active_le ? new Date(Number(ligne.active_le)).toISOString() : null,
     jours_restants: valide ? joursRestantsDeclic(ligne.expire_le, maintenant) : 0,
     seances: Number(ligne.seances) || 0
   };
@@ -3610,7 +3611,7 @@ async function signalerFinDeclic(env, db, clientId, colonne, raison, maintenant)
 
 /** Une seance pointee : au plus une par date ; a la 8e, l'alerte part. */
 async function compterSeanceDeclic(env, db, client, date, maintenant) {
-  const carte = await db.prepare("SELECT active_le, type FROM declic WHERE client_id = ?1").bind(client.id).first();
+  const carte = await db.prepare("SELECT active_le, expire_le, type FROM declic WHERE client_id = ?1").bind(client.id).first();
   if (!carte || carte.type !== "declic" || !carte.active_le) return;
   // Date bornée à la période de la carte (veille de l'activation → demain) :
   // une date inventée ne compte pas.
@@ -3618,7 +3619,7 @@ async function compterSeanceDeclic(env, db, client, date, maintenant) {
   const debut = dateParis(Number(carte.active_le) - MS_JOUR_DECLIC);
   const demain = dateParis(maintenant + MS_JOUR_DECLIC);
   const jour = DATE_ISO.test(String(date || "")) ? String(date) : aujourdhui;
-  if (jour < debut || jour > demain) return;
+  if (jour < debut || jour > demain || jour > dateParis(Number(carte.expire_le))) return;
   const deja = await db.prepare("SELECT COUNT(*) AS n FROM declic_seances WHERE client_id = ?1").bind(client.id).first();
   if (Number(deja && deja.n) < DECLIC_SEANCES) {
     await db.prepare("INSERT OR IGNORE INTO declic_seances (client_id, date) VALUES (?1, ?2)").bind(client.id, jour).run();

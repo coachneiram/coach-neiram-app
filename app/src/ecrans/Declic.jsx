@@ -12,7 +12,7 @@
  * Tous les textes viennent de lib/carte-declic.js (TEXTES_DECLIC).
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { CHAMP_RPE } from "../lib/force.js";
 import { MSG_ACTIVATION } from "../lib/acces.js";
@@ -27,7 +27,8 @@ import {
   activerCodeDeclic,
   activerCodeSuivi,
   compteurDeclic,
-  ressembleCodeDeclic,
+  normaliserCodeDeclic,
+  debutCarte,
   pointageDeclic,
   pointeeLe,
   resumeDeclic,
@@ -81,7 +82,7 @@ export function FormulaireCodeDeclic({ onResultat, avecPrenom = false, onPrenom,
     setErreur(null);
     // Écran de fin : Marien peut aussi donner un code de suivi classique
     // (8 caractères) ; il remplace alors la carte sur ce téléphone.
-    const r = accepteCodeClassique && !ressembleCodeDeclic(code) ? await activerCodeSuivi(code) : await activerCodeDeclic(code);
+    const r = accepteCodeClassique && !normaliserCodeDeclic(code) ? await activerCodeSuivi(code) : await activerCodeDeclic(code);
     setEnCours(false);
     if (!r.ok && r.erreur !== "acces_expire") {
       setErreur(r.erreur);
@@ -155,7 +156,7 @@ export function EcranAccesDeclic({ motif, remplace, onResultat, onReessayer }) {
                 {T.remplace}
               </p>
             )}
-            <FormulaireCodeDeclic onResultat={onResultat} />
+            <FormulaireCodeDeclic onResultat={onResultat} accepteCodeClassique />
           </>
         )}
       </div>
@@ -164,8 +165,8 @@ export function EcranAccesDeclic({ motif, remplace, onResultat, onReessayer }) {
 }
 
 /** Après la date de fin : résumé en lecture seule et contact de Marien. */
-export function EcranFinDeclic({ seances, seancesServeur, onResultat }) {
-  const r = resumeDeclic(seances, seancesServeur);
+export function EcranFinDeclic({ seances, etat, onResultat }) {
+  const r = resumeDeclic(seances, etat && etat.seancesServeur, debutCarte(etat));
   const [codeOuvert, setCodeOuvert] = useState(false);
   return (
     <PageCentree>
@@ -248,12 +249,13 @@ export function BandeauDeclic({ jours }) {
 /** Onglet Séances d'un client DÉCLIC. */
 export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
   const seances = sessionsApi.items;
-  const faites = compteurDeclic(seances, etat && etat.seancesServeur);
+  const depuis = debutCarte(etat);
+  const faites = compteurDeclic(seances, etat && etat.seancesServeur, depuis);
   const termine = faites >= SEANCES_DECLIC;
   const numero = Math.min(SEANCES_DECLIC, faites + 1);
   const s = seanceDeclic(numero);
   const aujourdhui = todayISO();
-  const dejaPointee = pointeeLe(seances, aujourdhui);
+  const dejaPointee = pointeeLe(seances, aujourdhui, depuis);
   const [charges, setCharges] = useState({});
   const [duree, setDuree] = useState("");
   const [rpe, setRpe] = useState("");
@@ -277,7 +279,7 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
     onToast && onToast(T.pointageOk(Math.min(SEANCES_DECLIC, faites + 1)));
   };
 
-  const historique = seancesDeclic(seances).slice().reverse();
+  const historique = seancesDeclic(seances, depuis).slice().reverse();
 
   return (
     <div data-programme-declic>
@@ -379,6 +381,8 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
 /** Réglages réduits d'un client DÉCLIC. */
 export function ReglagesDeclic({ open, onClose, profile, onSave, etat, seances, onOuvrirAide }) {
   const [prenom, setPrenom] = useState(profile?.name || "");
+  // Réouverture : le prénom enregistré, pas une saisie abandonnée.
+  useEffect(() => setPrenom(profile?.name || ""), [profile, open]);
   if (!profile) return null;
   const fin = etat && etat.expiresAt ? new Date(etat.expiresAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—";
   return (
@@ -400,7 +404,7 @@ export function ReglagesDeclic({ open, onClose, profile, onSave, etat, seances, 
           </div>
           <div style={styleLigne}>
             <span style={{ color: COLORS.textMuted }}>{T.seancesFaites}</span>
-            <span style={{ color: COLORS.text, fontWeight: 600 }}>{compteurDeclic(seances, etat && etat.seancesServeur) + "/" + SEANCES_DECLIC}</span>
+            <span style={{ color: COLORS.text, fontWeight: 600 }}>{compteurDeclic(seances, etat && etat.seancesServeur, debutCarte(etat)) + "/" + SEANCES_DECLIC}</span>
           </div>
           <p style={{ ...styleAide, marginTop: 8 }}>{T.aideReglages}</p>
           <RappelsAppFermee profil={profile} seances={seances} enLigne={false} declic />

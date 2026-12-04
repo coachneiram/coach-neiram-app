@@ -109,20 +109,35 @@ export function seanceDeclic(n) {
 // Séances pointées (stockées avec les autres séances, source « declic »)
 // ─────────────────────────────────────────────────────────────────────
 
-export const seancesDeclic = (seances) =>
-  (Array.isArray(seances) ? seances : []).filter((s) => s && s.source === "declic" && typeof s.date === "string").sort((a, b) => a.date.localeCompare(b.date));
+/**
+ * Séances DÉCLIC de la carte en cours : à partir de `depuis` (AAAA-MM-JJ,
+ * veille de l'activation, voir debutCarte). Une 2e carte sur le même
+ * téléphone n'hérite donc pas des séances de la 1re.
+ */
+export const seancesDeclic = (seances, depuis = null) =>
+  (Array.isArray(seances) ? seances : [])
+    .filter((s) => s && s.source === "declic" && typeof s.date === "string" && (!depuis || s.date >= depuis))
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+/** Veille (date locale) de l'activation de la carte, ou null. */
+export function debutCarte(etat) {
+  const t = etat && Date.parse(etat.activeLe || "");
+  if (!t) return null;
+  const d = new Date(t - MS_JOUR);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 
 /**
  * Séances faites : une par jour au plus (le serveur compte de même), 8 au
  * plus. Le plus grand du téléphone et du serveur : un téléphone effacé
  * retrouve le compte du serveur, un pointage pas encore parti compte déjà.
  */
-export function compteurDeclic(seances, seancesServeur = 0) {
-  const jours = new Set(seancesDeclic(seances).map((s) => s.date));
+export function compteurDeclic(seances, seancesServeur = 0, depuis = null) {
+  const jours = new Set(seancesDeclic(seances, depuis).map((s) => s.date));
   return Math.min(SEANCES_DECLIC, Math.max(jours.size, Number(seancesServeur) || 0));
 }
 
-export const pointeeLe = (seances, date) => seancesDeclic(seances).some((s) => s.date === date);
+export const pointeeLe = (seances, date, depuis = null) => seancesDeclic(seances, depuis).some((s) => s.date === date);
 
 const nombre = (v) => {
   const n = Number(String(v ?? "").replace(",", "."));
@@ -169,8 +184,8 @@ export function pointageDeclic({ numero, date, heure = "", dureeMin, rpe, note =
 }
 
 /** Résumé de fin : X/8 et, par exercice chargé, charge de départ et de fin. */
-export function resumeDeclic(seances, seancesServeur = 0) {
-  const faites = seancesDeclic(seances);
+export function resumeDeclic(seances, seancesServeur = 0, depuis = null) {
+  const faites = seancesDeclic(seances, depuis);
   const tous = [...PROGRAMME_DECLIC.A, ...PROGRAMME_DECLIC.B].filter((e) => e.type === "force");
   const charges = tous
     .map((e) => {
@@ -178,7 +193,7 @@ export function resumeDeclic(seances, seancesServeur = 0) {
       return valeurs.length ? { id: e.id, nom: e.nom, depart: valeurs[0], fin: valeurs[valeurs.length - 1] } : null;
     })
     .filter(Boolean);
-  return { faites: compteurDeclic(seances, seancesServeur), total: SEANCES_DECLIC, charges };
+  return { faites: compteurDeclic(seances, seancesServeur, depuis), total: SEANCES_DECLIC, charges };
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -229,7 +244,9 @@ export const ressembleCodeDeclic = (brut) => /^\s*declic/i.test(String(brut || "
 /** État retenu à partir d'une réponse valide du serveur. */
 function etatValide(d, maintenant, avant = null) {
   return {
-    activeLe: (avant && avant.activeLe) || new Date(maintenant).toISOString(),
+    // Date d'activation du SERVEUR ; à défaut, celle connue pour CETTE carte
+    // (jamais celle d'une carte précédente expirée).
+    activeLe: (typeof d.active_le === "string" && d.active_le) || (avant && avant.statut === "actif" && avant.activeLe) || new Date(maintenant).toISOString(),
     statut: "actif",
     expiresAt: typeof d.expires_at === "string" ? d.expires_at : null,
     joursRestants: Number.isFinite(Number(d.jours_restants)) ? Number(d.jours_restants) : null,
@@ -351,6 +368,14 @@ export async function verifierCarteDeclic(env = globalThis, maintenant = Date.no
     return { resultat: "hors-ligne" };
   }
   const d = await r.json().catch(() => ({}));
+  // Un code activé PENDANT la vérification a changé le jeton : cette
+  // réponse concerne l'ancien, elle n'écrase rien.
+  try {
+    const apres = JSON.parse(env.localStorage.getItem(CLE_ACCES) || "null");
+    if (!apres || apres.jeton !== jeton) return { resultat: "hors-ligne" };
+  } catch (e) {
+    return { resultat: "hors-ligne" };
+  }
   if (r.status === 403 && (d.error === "acces_expire" || d.erreur === "acces_expire")) {
     ecrireEtatDeclic({ ...(avant || {}), statut: "expire", verifieLe: maintenant }, env);
     return { resultat: "expire" };
@@ -380,7 +405,9 @@ export function profilDeclic(profil) {
 
 /** Profil après conversion par Marien : application complète, historique gardé. */
 export function profilConverti(profil, type) {
-  return { ...(profil || {}), formule: "", coachingMode: type === "en_ligne" ? "enligne" : "presentiel" };
+  // « suivi » : code classique saisi sur l'écran de fin, le mode du profil reste.
+  const coachingMode = type === "en_ligne" ? "enligne" : type === "presentiel" ? "presentiel" : (profil && profil.coachingMode) || "presentiel";
+  return { ...(profil || {}), formule: "", coachingMode };
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -423,8 +450,9 @@ export function rappelsDeclic({ etat, seances = [], maintenant = new Date(), hor
     const quand = instantLocal(fin - jours * MS_JOUR, RAPPELS_DECLIC.heure);
     if (quand > t && quand <= limite && quand < fin) rappels.push({ quand, titre: RAPPELS_DECLIC.titre, texte, tag: RAPPELS_DECLIC.tagFin });
   }
-  const faites = seancesDeclic(seances);
-  if (compteurDeclic(seances, etat.seancesServeur) < SEANCES_DECLIC) {
+  const depuis = debutCarte(etat);
+  const faites = seancesDeclic(seances, depuis);
+  if (compteurDeclic(seances, etat.seancesServeur, depuis) < SEANCES_DECLIC) {
     const derniere = faites.length ? Date.parse(faites[faites.length - 1].date + "T12:00:00") : Date.parse(etat.activeLe || "") || null;
     if (derniere) {
       const quand = instantLocal(derniere + 7 * MS_JOUR, RAPPELS_DECLIC.heureRelance);
@@ -443,11 +471,34 @@ export function rappelDuJour({ etat, seances = [], maintenant = new Date() }) {
   const jours = Number(etat.joursRestants);
   if (jours === 2) return RAPPELS_DECLIC.j2;
   if (jours === 7) return RAPPELS_DECLIC.j7;
-  if (compteurDeclic(seances, etat.seancesServeur) >= SEANCES_DECLIC) return null;
-  const faites = seancesDeclic(seances);
-  if (!faites.length) return null;
-  const derniere = Date.parse(faites[faites.length - 1].date + "T12:00:00");
+  const depuis = debutCarte(etat);
+  if (compteurDeclic(seances, etat.seancesServeur, depuis) >= SEANCES_DECLIC) return null;
+  const faites = seancesDeclic(seances, depuis);
+  // Sans séance : 7 jours après l'activation (comme le push).
+  const derniere = faites.length ? Date.parse(faites[faites.length - 1].date + "T12:00:00") : Date.parse(etat.activeLe || "");
+  if (!derniere) return null;
   return maintenant.getTime() - derniere >= 7 * MS_JOUR ? RAPPELS_DECLIC.relance : null;
+}
+
+/**
+ * Carte « Aujourd'hui » du Journal pour un client DÉCLIC : la ligne
+ * entraînement parle de SON programme, la ligne du bilan du dimanche sort.
+ */
+export function lignesAujourdhuiDeclic(lignes, { seances = [], date, depuis = null }) {
+  const faites = compteurDeclic(seances, 0, depuis);
+  const ligne = pointeeLe(seances, date, depuis)
+    ? { id: "entrainement", libelle: TEXTES_DECLIC.ligneEntrainement, etat: "fait", texte: TEXTES_DECLIC.ligneFaite, detail: TEXTES_DECLIC.compteur(faites), action: null }
+    : faites >= SEANCES_DECLIC
+    ? { id: "entrainement", libelle: TEXTES_DECLIC.ligneEntrainement, etat: "fait", texte: TEXTES_DECLIC.compteur(SEANCES_DECLIC), detail: null, action: null }
+    : {
+        id: "entrainement",
+        libelle: TEXTES_DECLIC.ligneEntrainement,
+        etat: "a-faire",
+        texte: TEXTES_DECLIC.prochaine(faites + 1, lettreSeance(faites + 1)),
+        detail: null,
+        action: { libelle: TEXTES_DECLIC.voirSeance, onglet: "entrainements" }
+      };
+  return [ligne, ...(lignes || []).filter((l) => l && l.id !== "entrainement" && l.id !== "bilan")];
 }
 
 // ─────────────────────────────────────────────────────────────────────
@@ -505,5 +556,8 @@ export const TEXTES_DECLIC = {
   profilAide: "Âge, taille et poids servent à ton journal. Tu pourras les corriger plus tard.",
   commencer: "Commencer mon programme DÉCLIC",
   rappelsPush: "Tes rappels DÉCLIC (7 jours et 2 jours avant la fin, séance qui t'attend) arrivent même si l'appli est fermée.",
+  ligneEntrainement: "Entraînement",
+  ligneFaite: "Séance DÉCLIC pointée",
+  voirSeance: "Voir ma séance",
   carteActivee: (j) => "Carte activée : " + j + " jours d'accès."
 };

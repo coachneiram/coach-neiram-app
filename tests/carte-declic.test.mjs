@@ -212,6 +212,39 @@ describe("rappels DÉCLIC", () => {
   });
 });
 
+describe("revue de code du 4 décembre 2026", () => {
+  test("une 2e carte sur le même téléphone n'hérite pas des séances de la 1re", () => {
+    const anciennes = [1, 2, 3].map((n) => D.pointageDeclic({ numero: n, date: "2026-11-0" + n, charges: { presse: 50 } }).seance);
+    const etat = { statut: "actif", activeLe: "2026-12-04T09:00:00Z", seancesServeur: 0 };
+    const depuis = D.debutCarte(etat);
+    assert.equal(depuis, "2026-12-03");
+    assert.equal(D.compteurDeclic(anciennes, 0, depuis), 0);
+    assert.equal(D.resumeDeclic(anciennes, 0, depuis).charges.length, 0);
+    assert.equal(D.rappelDuJour({ etat, seances: anciennes, maintenant: new Date("2026-12-05T12:00:00Z") }), null);
+  });
+
+  test("relance dans l'appli ouverte : 7 jours après l'activation sans aucune séance", () => {
+    const etat = { statut: "actif", activeLe: "2026-12-01T09:00:00Z", joursRestants: 20 };
+    assert.equal(D.rappelDuJour({ etat, seances: [], maintenant: new Date("2026-12-06T12:00:00Z") }), null);
+    assert.equal(D.rappelDuJour({ etat, seances: [], maintenant: new Date("2026-12-08T12:00:00Z") }), "Ta prochaine séance t'attend");
+  });
+
+  test("Journal : la ligne entraînement parle du programme, la ligne bilan sort", () => {
+    const lignes = [{ id: "entrainement", texte: "Aucune séance prévue" }, { id: "nutrition" }, { id: "bilan" }];
+    const r = D.lignesAujourdhuiDeclic(lignes, { seances: [], date: "2026-12-04" });
+    assert.deepEqual(r.map((l) => l.id), ["entrainement", "nutrition"]);
+    assert.equal(r[0].texte, "Séance 1/8 · Séance A");
+    assert.equal(r[0].action.onglet, "entrainements");
+    const fait = D.lignesAujourdhuiDeclic(lignes, { seances: [D.pointageDeclic({ numero: 1, date: "2026-12-04" }).seance], date: "2026-12-04" });
+    assert.equal(fait[0].etat, "fait");
+  });
+
+  test("code de suivi sur l'écran de fin : le mode de coaching du profil est gardé", () => {
+    assert.equal(D.profilConverti({ formule: "declic", coachingMode: "enligne" }, "suivi").coachingMode, "enligne");
+    assert.equal(D.profilConverti({ formule: "declic", coachingMode: "enligne" }, "presentiel").coachingMode, "presentiel");
+  });
+});
+
 describe("checklist a–h, application ↔ Worker", () => {
   async function nouvelleCarte(libelle = "Julie D.") {
     const c = await admin("creer", { libelle });
@@ -335,6 +368,24 @@ describe("checklist a–h, application ↔ Worker", () => {
     // Le jeton reste valide : synchro du coaching en ligne ouverte.
     const r = await syncCoach(tel, { type: "pointage", date: "2027-01-14", creneau: "hors créneau", dureeMin: 40, rpe: 6 });
     assert.equal(r.status, 200);
+  });
+
+  test("vérification et activation simultanées : la réponse de l'ancien jeton n'écrase rien", async () => {
+    const { code } = await nouvelleCarte();
+    const un = telephone();
+    await D.activerCodeDeclic(code, un, serveur);
+    const autre = telephone();
+    await D.activerCodeDeclic(code, autre, serveur); // l'ancien jeton de « un » est révoqué
+    const fetchUn = un.fetch;
+    un.fetch = async (url, init) => {
+      const r = await fetchUn(url, init);
+      // Pendant la vérification, le client réactive son code sur ce téléphone.
+      if (String(url).includes("/acces/verifier")) await D.activerCodeDeclic(code, { ...un, fetch: fetchUn }, serveur);
+      return r;
+    };
+    const v = await D.verifierCarteDeclic(un, serveur);
+    assert.equal(v.resultat, "hors-ligne");
+    assert.equal(D.lireEtatDeclic(un).statut, "actif");
   });
 
   test("g bis) carte expirée, données effacées, puis convertie : le code de suivi de Marien rouvre l'application", async () => {

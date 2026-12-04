@@ -198,6 +198,9 @@ async function remettre(evenement) {
       // reserve-declic : pointage DÉCLIC resté en file après conversion par
       // Marien (le client n'est plus DÉCLIC) — retiré aussi.
       if (refus && refus.error === "reserve-declic") return true;
+      // Carte DÉCLIC terminée : l'accès est fermé (403 partout), une séance
+      // restée en file ne partira plus jamais — retirée plutôt que renvoyée.
+      if (refus && refus.error === "acces_expire" && evenement && evenement.type === "declic") return true;
     }
     if (!reponse.ok) return false;
     // Le proxy repond { ok: false } quand le script coach refuse l'envoi :

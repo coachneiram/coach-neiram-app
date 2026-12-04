@@ -196,7 +196,9 @@ export function Tendances({
   enGenerationMensuelle,
   erreurGeneration,
   erreurGenerationMensuelle,
-  iaDisponible = true
+  iaDisponible = true,
+  // Carte DÉCLIC : ni IA ni envoi à la plateforme (réservés au suivi).
+  avecPlateforme = true
 }) {
   // Photos du mois (26 octobre 2026) : relues quand une photo change.
   const photosMois = useMemo(
@@ -358,6 +360,7 @@ export function Tendances({
                 )}
               </div>
 
+              {avecPlateforme && (
               <div style={{ marginTop: 14 }}>
                 <BilanPlateforme
                   cleSemaine={weekStats.weekKey}
@@ -366,6 +369,7 @@ export function Tendances({
                   onReglages={onOuvrirReglages}
                 />
               </div>
+              )}
 
               <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
                 <Btn variant="ghost" icon={Share} onClick={onPartager}>
