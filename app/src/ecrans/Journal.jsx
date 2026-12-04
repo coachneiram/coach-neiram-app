@@ -278,7 +278,9 @@ export function Journal({
   routines = [],
   planSemaine = {},
   onAller = () => {},
-  onToast
+  onToast,
+  // Carte DÉCLIC : pas de carte de motivation du coaching.
+  sansMotivation = false
 }) {
   const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
@@ -603,7 +605,7 @@ export function Journal({
 
       <MotDuCoach mot={mot} contexte={contexteMot} />
 
-      <MotivationCard text={motivation} icone={Flame} />
+      {!sansMotivation && <MotivationCard text={motivation} icone={Flame} />}
 
       <BandeauSerie serie={serie} />
 

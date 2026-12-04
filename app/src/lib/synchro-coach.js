@@ -76,7 +76,8 @@ export function synchroActive(profil) {
   if (enTestLocal() && !synchroLocaleAutorisee()) return false;
   // Feu Vert (coaching collectif en ligne, 14 novembre 2026) : pointages et
   // check-ins partent au coach comme en coaching en ligne individuel.
-  return !!profil && (enLigne(profil) || profil.formule === "feuvert" || !!profil.coachSyncUrl);
+  // Carte DÉCLIC (4/12/2026) : ses pointages « declic » partent au coach.
+  return !!profil && (enLigne(profil) || profil.formule === "feuvert" || profil.formule === "declic" || !!profil.coachSyncUrl);
 }
 
 /**
@@ -194,6 +195,9 @@ async function remettre(evenement) {
     if (reponse.status === 403) {
       const refus = await reponse.json().catch(() => ({}));
       if (refus && refus.error === "reserve-coaching-individuel") return true;
+      // reserve-declic : pointage DÉCLIC resté en file après conversion par
+      // Marien (le client n'est plus DÉCLIC) — retiré aussi.
+      if (refus && refus.error === "reserve-declic") return true;
     }
     if (!reponse.ok) return false;
     // Le proxy repond { ok: false } quand le script coach refuse l'envoi :

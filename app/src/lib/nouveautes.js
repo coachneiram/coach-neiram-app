@@ -271,6 +271,8 @@ export const NOUVEAUTES = [
  */
 export function nouveautesPour(profil, liste = NOUVEAUTES) {
   if (profil && profil.formule === "feuvert") return [];
+  // Carte DÉCLIC : les annonces parlent de fonctions qu'elle n'a pas.
+  if (profil && profil.formule === "declic") return [];
   return liste.filter((n) => n.pour !== "enligne" || enLigne(profil));
 }
 

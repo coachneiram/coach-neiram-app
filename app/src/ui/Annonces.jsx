@@ -13,6 +13,7 @@ import { aidePersonnalisee } from "../lib/aide.js";
 import { activerPush, desactiverPush, pushActif, serveurPushPret } from "../lib/push.js";
 import { charger } from "../lib/stockage.js";
 import { CLE_BILAN_ENVOYE } from "../lib/rappel-dimanche.js";
+import { TEXTES_DECLIC } from "../lib/carte-declic.js";
 import { Btn, Modal } from "./primitives.jsx";
 
 /* TEXTE-NOUVEAU
@@ -123,7 +124,7 @@ const MESSAGES_PUSH = {
  * rappels est en place : avant son installation par le coach, rien a
  * proposer.
  */
-export function RappelsAppFermee({ profil, seances, enLigne }) {
+export function RappelsAppFermee({ profil, seances, enLigne, declic = false }) {
   const [pret, setPret] = useState(false);
   const [actif, setActif] = useState(pushActif);
   const [etat, setEtat] = useState(null);
@@ -165,7 +166,9 @@ export function RappelsAppFermee({ profil, seances, enLigne }) {
         <span style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>Recevoir mes rappels même appli fermée</span>
       </label>
       <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.5 }}>
-        {enLigne
+        {declic
+          ? TEXTES_DECLIC.rappelsPush
+          : enLigne
           ? "Ton rappel 1 h avant chaque créneau et celui du bilan du dimanche arrivent même si l'appli est fermée."
           : "Le rappel du bilan du dimanche arrive même si l'appli est fermée."}{" "}
         Seuls l'heure et le texte des rappels partent au serveur de ton coach, sans ton nom.

@@ -52,9 +52,27 @@ import { Btn, Card, Field, TextInput } from "../ui/primitives.jsx";
 import { Dumbbell, Upload } from "../ui/icones.jsx";
 import { FeuTricolore } from "../ui/icones-feu-vert.jsx";
 import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
+import { TEXTES_DECLIC as TD, profilConverti, profilDeclic } from "../lib/carte-declic.js";
+import { FormulaireCodeDeclic } from "./Declic.jsx";
+import { NumberInput, SelectInput } from "../ui/primitives.jsx";
 
-export function Bienvenue({ onSave }) {
+export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   const [valeur, setValeur] = useState(PROFIL_PAR_DEFAUT);
+  // Carte DÉCLIC (4/12/2026) : code d'abord, puis âge, taille, poids.
+  // Carte déjà activée sur ce téléphone sans profil : directement l'étape profil.
+  const [etapeDeclic, setEtapeDeclic] = useState(declicEnAttente ? "profil" : null);
+  const [profilD, setProfilD] = useState({ ...PROFIL_PAR_DEFAUT });
+  const declicPret = profilD.age && profilD.heightCm && profilD.startWeightKg;
+  const resultatDeclic = (r) => {
+    if (onEtatDeclic) onEtatDeclic();
+    if (!r.ok) return; // carte terminée : l'application affiche l'écran de fin
+    if (r.type === "declic") setEtapeDeclic("profil");
+    else {
+      // Carte déjà convertie par Marien : profil complet, coaching choisi par lui.
+      setEtapeDeclic(null);
+      setValeur(profilConverti(valeur, r.type));
+    }
+  };
   const [erreur, setErreur] = useState(null);
   const champFichier = useRef(null);
 
@@ -140,6 +158,31 @@ export function Bienvenue({ onSave }) {
           </div>
         </div>
 
+        <div data-accueil-declic style={{ marginBottom: 14 }}>
+          {etapeDeclic === null && (
+            <Btn variant="ghost" onClick={() => setEtapeDeclic("code")} style={{ width: "100%" }}>
+              {TD.boutonAccueil}
+            </Btn>
+          )}
+          {etapeDeclic === "code" && <FormulaireCodeDeclic avecPrenom onPrenom={(n) => setProfilD((p) => ({ ...p, name: n }))} onResultat={resultatDeclic} />}
+          {etapeDeclic === "profil" && (
+            <div data-profil-declic>
+              <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{TD.profilTitre}</div>
+              <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "0 0 10px", lineHeight: 1.5 }}>{TD.profilAide}</p>
+              <Field label={TD.prenom}>
+                <TextInput data-prenom-profil-declic value={profilD.name || ""} maxLength={40} onChange={(e) => setProfilD({ ...profilD, name: e.target.value })} />
+              </Field>
+              <ChampsCorps valeur={profilD} onChange={setProfilD} />
+              <div data-commencer-declic>
+                <Btn onClick={() => onSave(profilDeclic(profilD))} disabled={!declicPret} style={{ width: "100%" }}>
+                  {TD.commencer}
+                </Btn>
+              </div>
+            </div>
+          )}
+        </div>
+        {etapeDeclic === "profil" ? null : (
+        <>
         <div data-accueil-feu-vert style={{ marginBottom: 18 }}>
           {!codeOuvert ? (
             <Btn icon={FeuTricolore} onClick={() => setCodeOuvert(true)} style={{ width: "100%" }}>
@@ -232,7 +275,46 @@ export function Bienvenue({ onSave }) {
           <p style={{ fontSize: 12, color: COLORS.bad, textAlign: "center", margin: "8px 0 0" }}>{erreur}</p>
         ) : null}
         {/* FIN-TEXTE-NOUVEAU */}
+        </>
+        )}
       </Card>
+    </div>
+  );
+}
+
+const entier = (e) => {
+  const n = parseInt(e.target.value, 10);
+  return Number.isFinite(n) && n > 0 ? n : "";
+};
+const decimal = (e) => {
+  const n = parseFloat(String(e.target.value).replace(",", "."));
+  return Number.isFinite(n) && n > 0 ? n : "";
+};
+
+/** Sexe, âge, taille, poids : le strict nécessaire au Journal (carte DÉCLIC). */
+function ChampsCorps({ valeur, onChange }) {
+  const set = (m) => onChange({ ...valeur, ...m });
+  return (
+    <div data-champs-corps-declic style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+      <Field label="Sexe">
+        <SelectInput
+          options={[
+            { id: "homme", label: "Homme" },
+            { id: "femme", label: "Femme" }
+          ]}
+          value={valeur.sex || "homme"}
+          onChange={(e) => set({ sex: e.target.value })}
+        />
+      </Field>
+      <Field label="Âge">
+        <NumberInput data-age-declic value={valeur.age || ""} onChange={(e) => set({ age: entier(e) })} />
+      </Field>
+      <Field label="Taille (cm)">
+        <NumberInput data-taille-declic value={valeur.heightCm || ""} onChange={(e) => set({ heightCm: entier(e) })} />
+      </Field>
+      <Field label="Poids de départ (kg)">
+        <NumberInput data-poids-declic step="0.1" value={valeur.startWeightKg || ""} onChange={(e) => set({ startWeightKg: decimal(e) })} />
+      </Field>
     </div>
   );
 }
