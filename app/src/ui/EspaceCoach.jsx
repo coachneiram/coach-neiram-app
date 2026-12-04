@@ -27,6 +27,7 @@ import {
 } from "../lib/espace-coach.js";
 import { Btn, Card, SectionTitle, TextInput } from "./primitives.jsx";
 import { CarteFeuVertCoach } from "./FeuVertCoach.jsx";
+import { CarteDeclicCoach } from "./DeclicCoach.jsx";
 
 const STYLE_PAGE = {
   maxWidth: 560,
@@ -355,6 +356,7 @@ export function EspaceCoach() {
       </Card>
 
       {/* Feu Vert (14 novembre 2026) : Passeport et missions des participantes. */}
+      <CarteDeclicCoach secret={secret} agir={agir} onErreur={setErreur} />
       <CarteFeuVertCoach secret={secret} clients={clients} agir={agir} />
 
       <Card>

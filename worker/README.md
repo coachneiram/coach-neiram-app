@@ -554,12 +554,49 @@ Repris de l'app Neiram (PR #76). Deux nouveautés côté Worker, sans nouvelle l
 - **`GET /photo?q=…` et `GET /photo/img/<id>.<jpeg|png>`** : photos des plats, tirées de la banque d'images libre Pexels. Le téléphone ne contacte jamais Pexels ; seuls quelques mots décrivant le plat y partent. Sans jeton (une balise `<img>` n'en envoie pas), donc des plafonds : 60 recherches par adresse IP (IPv6 regroupée par /64) et 800 au total par jour, 400 images relayées par adresse IP et par jour. Recherches gardées 30 jours dans D1 (table `photos_recherches`, sans donnée personnelle, vidée par la tâche planifiée). Seules des images JPEG, PNG ou WebP sont relayées, avec `X-Content-Type-Options: nosniff`.
 - **Secret** : `PEXELS_API_KEY` (Settings → Variables and Secrets → Secret). Sans lui, ou sans base D1, `/photo` répond 503 et l'application affiche le menu sans photo : jamais d'erreur 500.
 
-### Mise en service (déploiement manuel)
+### Mise en service
+
+> Depuis le 25 novembre 2026, le Worker se déploie seul à la fusion dans `main` : l'étape 2 ci-dessous ne s'applique plus (ne recolle jamais le code à la main).
 
 1. Cloudflare → Workers & Pages → `coach-neiram-proxy` → **Deployments** : note la version active (retour arrière).
-2. **Edit code** : remplace tout par `worker/coach-neiram-proxy.js` de `main` → **Deploy**.
+2. ~~**Edit code** : remplace tout par `worker/coach-neiram-proxy.js` de `main` → **Deploy**.~~ (obsolète : déploiement automatique)
 3. Vérifie dans le navigateur : `https://coach-neiram-proxy.pelissier-marien.workers.dev/photo?q=chicken%20curry` doit répondre `"ok":true` avec une `photo`.
 4. Dans l'application : Repas → Menu → « ✨ Menu sur mesure » → « Créer mes 14 repas ».
 5. **Retour arrière** : Deployments → version notée à l'étape 1 → **Rollback**.
 
 Tant que le Worker n'est pas déployé, le menu sur mesure affiche « pas encore ouvert sur le serveur de ton coach » et les menus s'affichent sans photo ; tout le reste fonctionne.
+
+## Carte cadeau DÉCLIC — ajout du 4 décembre 2026
+
+Carte à 99 € : 30 jours d'accès à un programme de 8 séances en salle (A/B), à partir de la **1re activation** du code `DECLIC-XXXXXX`. Aucun nouveau secret, aucune nouvelle liaison : table `declic` dans la base D1 existante (créée seule au premier appel), tâche planifiée existante (toutes les 15 min).
+
+- **Le code n'est jamais gardé en clair** : seule son empreinte est en base. Perdu = on en crée un autre.
+- **Heure du serveur** : `active_le` et `expire_le` sont fixés à la 1re activation et ne bougent plus (réactivation, autre téléphone, données effacées). Changer la date du téléphone ne change rien.
+- **Après la date de fin** : toutes les routes du client répondent `403 acces_expire`. L'application n'affiche plus que l'écran de fin (résumé, texte des 99 €, bouton WhatsApp).
+- **Un seul téléphone** : activer le code ailleurs révoque le jeton précédent ; l'ancien téléphone retombe sur l'écran de code à sa prochaine ouverture.
+- **Ce que le client DÉCLIC peut envoyer au coach** : seulement ses séances (`type: "declic"`, Journal, Type `declic`, Statut `tenu`). Le compteur de séances est tenu par le Worker (1 par jour, 8 au plus).
+- **Alerte `alerte_declic_fin`** (niveau attention → mail « [Coach] … : fin de carte DÉCLIC ») à la 8e séance et à J+21. Anti-doublon du script : 12 h par client et par type ; si les deux tombent le même jour, une seule ligne de mail, deux lignes dans Alertes.
+- **Routes** : `POST /acces/declic { code, appareil }`, `GET /acces/verifier?device=…` (jeton en en-tête), et pour le coach `POST /admin/declic/creer | liste | fin | convertir` (pas de prolongation : 30 jours stricts, décision de Marien du 4/12/2026) (secret `ADMIN_SECRET` en en-tête).
+- `/admin/revoquer` efface aussi la carte.
+- **Un code n'est pas partageable** : 5 activations au plus (1re + changements de téléphone), puis `429 activations-epuisees` (« écris à Marien »). À la **conversion**, le code est invalidé : le client garde son jeton, personne d'autre ne peut reprendre la fiche. Pour qu'un client passe en suivi après sa carte : **convertis d'abord** la carte (Espace coach), puis, s'il n'a plus son téléphone, crée un nouveau code de suivi pour sa fiche ; l'écran de fin l'accepte. Un code de suivi sur une fiche encore DÉCLIC est refusé (`409 carte-non-convertie`) et reste utilisable après la conversion.
+- **Ce que voit le client** : deux onglets seulement. Séances (son programme en autonomie, pointage, « Séance X/8 ») et Nutrition (les repères de base et les portions du jour, sans calories ni repas à noter). Ni Journal, ni Repas, ni Sommeil, ni Mesures, ni Tendances.
+- **Hors application complète, côté serveur aussi** : un client DÉCLIC est refusé (403) sur `/ai`, `/defis`, `/communaute` et `/presence`.
+- **Compteur** : table `declic_seances` (une ligne par jour pointé, dates bornées à la période de la carte) : alterner deux dates ne le gonfle pas.
+
+### Mise en service (Marien, 10 minutes)
+
+1. **Worker** : rien à faire, il se déploie seul à la fusion dans `main`.
+2. **Script Google v2.8** : ouvre le projet Apps Script du classeur → remplace tout le code par `worker/coach-sync.gs` → **Déployer → Gérer les déploiements → crayon → Nouvelle version → Déployer** (même URL). Vérifie : l'URL du script dans un navigateur affiche `v2.8`.
+3. **Créer une carte** : ouvre l'Espace coach (`espace-coach.html`) → carte « Cartes DÉCLIC » → prénom et initiale → « Créer une carte » → note le code affiché (il n'est montré qu'une fois).
+4. **Tester** : sur ton téléphone (navigation privée), accueil → « J'ai une carte DÉCLIC » → code → âge, taille, poids → pointe une séance → elle apparaît dans le Journal du classeur (Type `declic`).
+5. **Conversion** : le client démarre un suivi → Espace coach → « Convertir : en ligne » ou « présentiel ». À sa prochaine ouverture, l'application redevient complète, historique gardé.
+
+Créer un code sans l'Espace coach :
+
+```
+curl -s -X POST https://coach-neiram-proxy.pelissier-marien.workers.dev/admin/declic/creer \
+  -H "Authorization: Bearer $ADMIN_SECRET" -H "Content-Type: application/json" \
+  -d '{"libelle":"Julie D."}'
+```
+
+Limite assumée : masquer des onglets est un confort d'affichage côté téléphone. La barrière réelle est le serveur (403 après la date de fin, types d'événements filtrés).

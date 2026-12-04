@@ -39,7 +39,11 @@ export const TYPES_EVENEMENTS = [
   "alerte_poids",
   "alerte_nutrition",
   // Feu Vert (14 novembre 2026) : check-in du lundi (lib/feu-vert.js).
-  "checkin_feu_vert"
+  "checkin_feu_vert",
+  // Carte DÉCLIC (4 décembre 2026) : séance pointée (lib/declic.js). La fin
+  // de carte (8e séance, J+21) est produite par le Worker, jamais ici.
+  "declic",
+  "alerte_declic_fin"
 ];
 
 /**
@@ -72,7 +76,8 @@ export function synchroActive(profil) {
   if (enTestLocal() && !synchroLocaleAutorisee()) return false;
   // Feu Vert (coaching collectif en ligne, 14 novembre 2026) : pointages et
   // check-ins partent au coach comme en coaching en ligne individuel.
-  return !!profil && (enLigne(profil) || profil.formule === "feuvert" || !!profil.coachSyncUrl);
+  // Carte DÉCLIC (4/12/2026) : ses pointages « declic » partent au coach.
+  return !!profil && (enLigne(profil) || profil.formule === "feuvert" || profil.formule === "declic" || !!profil.coachSyncUrl);
 }
 
 /**
@@ -190,6 +195,12 @@ async function remettre(evenement) {
     if (reponse.status === 403) {
       const refus = await reponse.json().catch(() => ({}));
       if (refus && refus.error === "reserve-coaching-individuel") return true;
+      // reserve-declic : pointage DÉCLIC resté en file après conversion par
+      // Marien (le client n'est plus DÉCLIC) — retiré aussi.
+      if (refus && refus.error === "reserve-declic") return true;
+      // Carte DÉCLIC terminée : l'accès est fermé (403 partout), une séance
+      // restée en file ne partira plus jamais — retirée plutôt que renvoyée.
+      if (refus && refus.error === "acces_expire" && evenement && evenement.type === "declic") return true;
     }
     if (!reponse.ok) return false;
     // Le proxy repond { ok: false } quand le script coach refuse l'envoi :

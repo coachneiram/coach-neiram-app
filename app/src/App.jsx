@@ -62,6 +62,8 @@ import { FeuVert } from "./ecrans/FeuVert.jsx";
 import { feuVertActif, feuVertAJour, inscriptionDejaVerifiee, profilFeuVert, verifierInscriptionAuLancement } from "./lib/feu-vert.js";
 import { accesActuel } from "./lib/acces.js";
 import { ReglagesFeuVert } from "./ecrans/ReglagesFeuVert.jsx";
+import { BandeauDeclic, EcranAccesDeclic, EcranFinDeclic, ProgrammeDeclic, ReglagesDeclic, ReperesDeclic } from "./ecrans/Declic.jsx";
+import { declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
 import { ChoixPhoto } from "./ui/ChoixPhoto.jsx";
 import { Modal } from "./ui/primitives.jsx";
 import { Droplet, Loader2 } from "./ui/icones.jsx";
@@ -104,6 +106,8 @@ function listeStockee(cle) {
   return reparerCollection(nom, charger(cle, []));
 }
 
+const CLE_RAPPEL_DECLIC_VU = "cn_declic_rappel_vu";
+
 export default function App() {
   const [pret, setPret] = useState(false);
   const [profile, setProfile] = useState(null);
@@ -119,6 +123,11 @@ export default function App() {
   useEffect(() => {
     if (ongletChoisi !== ongletActif) setOngletActif(ongletActif);
   }, [ongletChoisi, ongletActif]);
+  // Carte DÉCLIC : état connu sur ce téléphone (lib/carte-declic.js),
+  // revérifié auprès du serveur à l'ouverture et à chaque retour au premier plan.
+  const [etatDeclic, setEtatDeclic] = useState(() => lireEtatDeclic());
+  const [verificationDeclic, setVerificationDeclic] = useState(false);
+  const [, setHorlogeDeclic] = useState(0);
   const [toast, setToast] = useState(null);
   // « Quoi de neuf » (7 octobre 2026) : annonces non vues, montrees a l'ouverture.
   const [nouveautes, setNouveautes] = useState([]);
@@ -454,6 +463,7 @@ export default function App() {
   // les chiffres permis par les accords partent au plus toutes les 30 min.
   useEffect(() => {
     // Feu Vert : pas de communaute Team Neiram (hors de son application).
+    if (declicActif(profile)) return undefined; // carte DÉCLIC : hors application complète
     if (!pret || !profile || feuVertActif(profile)) return undefined;
     const minuteur = setTimeout(() => {
       publierSiBesoin({
@@ -494,6 +504,7 @@ export default function App() {
   useEffect(() => {
     // Feu Vert : ces rappels (bilan du dimanche, eau, nutrition, creneau)
     // renvoient vers des ecrans qu'il n'a pas.
+    if (declicActif(profile)) return; // carte DÉCLIC : hors application complète
     if (!pret || !profile || feuVertActif(profile)) return;
     let arrete = false;
     const verifier = () => {
@@ -530,6 +541,7 @@ export default function App() {
   useEffect(() => {
     // Feu Vert : creneaux et semaines difficiles vivent dans Séances, hors de
     // son application ; son suivi passe par le pointage et le check-in.
+    if (declicActif(profile)) return; // carte DÉCLIC : hors application complète
     if (!pret || !profile || feuVertActif(profile)) return;
     let arrete = false;
     verifierAlertesCoach({
@@ -571,6 +583,7 @@ export default function App() {
   }, [pret, profile, dateDerniereSaisie]);
 
   useEffect(() => {
+    if (declicActif(profile)) return; // carte DÉCLIC : hors application complète
     if (!pret || !profile || !targets || feuVertActif(profile)) return;
     verifierAlerteNutrition({ profile, repas: logEntries, cibles: targets });
   }, [pret, profile, targets]);
@@ -593,6 +606,7 @@ export default function App() {
   );
   const peseesVues = useRef(null);
   useEffect(() => {
+    if (declicActif(profile)) return undefined; // carte DÉCLIC : hors application complète
     if (!pret || !profile || feuVertActif(profile)) return undefined;
     if (peseesVues.current === null) {
       peseesVues.current = signaturePesees;
@@ -700,6 +714,7 @@ export default function App() {
   const autreFenetre =
     nouveautes.length > 0 || reglagesOuverts || aideOuverte || !!invitationInstall || !!poseAPhotographier || !!vueTutos;
   useEffect(() => {
+    if (declicActif(profile)) return undefined; // carte DÉCLIC : pas de tuto de fonctions masquées
     if (!pret || !profile || autreFenetre) return undefined;
     const id = tutoAProposer({ onglet: ongletActif, stockage: localStorage });
     if (!id) return undefined;
@@ -718,6 +733,53 @@ export default function App() {
   };
 
 
+  /**
+   * Carte DÉCLIC : vérification à l'ouverture, au retour au premier plan
+   * et toutes les 30 min appli ouverte. Le serveur décide (heure serveur) ;
+   * hors ligne, l'état connu vaut encore 24 h (decisionAcces).
+   */
+  const verifierDeclic = useRef(null);
+  verifierDeclic.current = async () => {
+    if (!lireEtatDeclic() && !declicActif(profilCourant.current)) return;
+    setVerificationDeclic(true);
+    const r = await verifierCarteDeclic();
+    setVerificationDeclic(false);
+    setEtatDeclic(lireEtatDeclic());
+    setHorlogeDeclic((n) => n + 1);
+    const p = profilCourant.current;
+    if (r.resultat === "converti" && p && declicActif(p)) enregistrerProfil(profilConverti(p, r.type));
+  };
+  useEffect(() => {
+    if (!pret) return undefined;
+    verifierDeclic.current();
+    const surVisibilite = () => {
+      if (document.visibilityState === "visible") verifierDeclic.current();
+    };
+    document.addEventListener("visibilitychange", surVisibilite);
+    window.addEventListener("online", surVisibilite);
+    const minuteur = window.setInterval(() => verifierDeclic.current(), 30 * 60 * 1000);
+    return () => {
+      document.removeEventListener("visibilitychange", surVisibilite);
+      window.removeEventListener("online", surVisibilite);
+      window.clearInterval(minuteur);
+    };
+  }, [pret]);
+
+  // Carte DÉCLIC : rappel du jour dans l'appli ouverte (J-7, J-2, 7 jours
+  // sans séance), au plus une fois par jour, même sans notifications.
+  useEffect(() => {
+    if (!pret || !declicActif(profile) || decisionAcces(etatDeclic) !== "ok") return;
+    const message = rappelDuJour({ etat: etatDeclic, seances: sessions });
+    if (!message) return;
+    try {
+      if (localStorage.getItem(CLE_RAPPEL_DECLIC_VU) === todayISO()) return;
+      localStorage.setItem(CLE_RAPPEL_DECLIC_VU, todayISO());
+    } catch (e) {
+      return;
+    }
+    afficherToast(message);
+  }, [pret, profile, etatDeclic, sessions]);
+
   // Rappels push (7 octobre 2026) : a chaque ouverture et a chaque seance
   // notee, le planning des 7 prochains jours repart au serveur s'il a change
   // (un creneau pointe n'a plus a etre rappele).
@@ -725,6 +787,12 @@ export default function App() {
     if (!pret || !profile) return;
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: charger(CLE_BILAN_ENVOYE, null) });
   }, [pret, profile, sessions]);
+  // Carte DÉCLIC : la vérification de l'ouverture donne la date de fin du serveur ;
+  // J-7 et J-2 sont recalés dessus.
+  useEffect(() => {
+    if (!pret || !declicActif(profile)) return;
+    synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: null });
+  }, [etatDeclic]);
 
   const weekStats = useMemo(
     () => (profile && targets ? bilanHebdomadaire(getWeekKey(todayISO()), donneesCompletes, profile, targets) : null),
@@ -787,6 +855,7 @@ export default function App() {
   const profilCourant = useRef(profile);
   profilCourant.current = profile;
   useEffect(() => {
+    if (declicActif(profile)) return; // carte DÉCLIC : hors application complète
     if (!pret || !profile || feuVertActif(profile) || inscriptionVerifiee.current || !accesActuel() || inscriptionDejaVerifiee()) return;
     inscriptionVerifiee.current = true;
     verifierInscriptionAuLancement().then((reglages) => {
@@ -823,7 +892,35 @@ export default function App() {
    * caloriques, ni bilan, ni score du jour. Un nouveau client passe donc
    * par l'accueil avant de voir l'application.
    */
-  if (!profile) return <Bienvenue onSave={enregistrerProfil} />;
+  // Carte DÉCLIC terminée : l'écran de fin est le SEUL écran, profil ou non.
+  const rafraichirDeclic = () => {
+    setEtatDeclic(lireEtatDeclic());
+    setHorlogeDeclic((n) => n + 1);
+  };
+  const resultatCodeDeclic = (r) => {
+    rafraichirDeclic();
+    // Carte convertie (code de suivi saisi sur l'écran de fin) : application complète.
+    if (r && r.ok && r.type !== "declic" && profile && declicActif(profile)) enregistrerProfil(profilConverti(profile, r.type));
+  };
+  if (etatDeclic && etatDeclic.statut === "expire") {
+    return <EcranFinDeclic seances={sessions} etat={etatDeclic} onResultat={resultatCodeDeclic} />;
+  }
+  if (!profile) return <Bienvenue onSave={enregistrerProfil} declicEnAttente={!!(etatDeclic && etatDeclic.statut === "actif")} onEtatDeclic={rafraichirDeclic} />;
+  if (declicActif(profile)) {
+    const decision = decisionAcces(etatDeclic);
+    if (decision !== "ok") {
+      const motif = verificationDeclic && decision === "connexion" ? "verification" : decision;
+      return (
+        <EcranAccesDeclic
+          motif={motif}
+          remplace={!!(etatDeclic && etatDeclic.statut === "remplace")}
+          onResultat={resultatCodeDeclic}
+          onReessayer={() => verifierDeclic.current()}
+        />
+      );
+    }
+  }
+  const declic = declicActif(profile);
 
   const profil = profile;
 
@@ -873,7 +970,9 @@ export default function App() {
       />
     ),
     repas: <Repas api={dishesApi} profile={profil} targets={targets} logEntries={logEntries} />,
-    nutrition: (
+    nutrition: declic ? (
+      <ReperesDeclic form={dailyForm.find((f) => f.date === todayISO())} onChanger={(cle, valeur) => formApi.upsert(todayISO(), { [cle]: valeur })} />
+    ) : (
       <Nutrition
         profile={profil}
         targets={targets}
@@ -897,7 +996,9 @@ export default function App() {
     ),
     sommeil: <Sommeil formApi={formApi} profile={profil} />,
     mensurations: <Mensurations api={measurementsApi} bodyApi={bodyApi} objectif={profil?.goal} profil={profil} />,
-    entrainements: (
+    entrainements: declic ? (
+      <ProgrammeDeclic profile={profil} sessionsApi={sessionsApi} etat={etatDeclic} onToast={afficherToast} />
+    ) : (
       <Entrainements
         routinesApi={routinesApi}
         sessionsApi={sessionsApi}
@@ -988,7 +1089,7 @@ export default function App() {
         ongletActif={ongletActif}
         onChangerOnglet={setOngletActif}
         onOuvrirReglages={() => setReglagesOuverts(true)}
-        onOuvrirTuto={ouvrirTutoOnglet}
+        onOuvrirTuto={declic ? undefined : ouvrirTutoOnglet}
         toast={toast}
         onFermerToast={() => setToast(null)}
         iconeToast={Droplet}
@@ -1001,6 +1102,7 @@ export default function App() {
             onMasquer={masquerInstallation}
           />
         )}
+        {declic && <BandeauDeclic jours={etatDeclic && etatDeclic.joursRestants} />}
         {/* Un ecran qui plante n'emporte pas l'app (ui/FiletErreur.jsx). */}
         <FiletEcran key={ongletActif} ecran={ongletActif} onRetourJournal={feuVert ? undefined : () => setOngletActif("journal")}>
           {ecrans[ongletActif]}
@@ -1037,6 +1139,20 @@ export default function App() {
         )}
       </Modal>
 
+      {declic && (
+        <ReglagesDeclic
+          open={reglagesOuverts}
+          onClose={() => setReglagesOuverts(false)}
+          profile={profil}
+          onSave={enregistrerProfil}
+          etat={etatDeclic}
+          seances={sessions}
+          onOuvrirAide={() => {
+            setReglagesOuverts(false);
+            setAideOuverte(true);
+          }}
+        />
+      )}
       {feuVert ? (
         // Feu Vert : réglages réduits, pré-réglés et en lecture seule
         // (prénom et code d'accès seuls modifiables), aide et guide Feu Vert.
@@ -1056,7 +1172,7 @@ export default function App() {
         />
       ) : (
         <Reglages
-          open={reglagesOuverts}
+          open={reglagesOuverts && !declic}
           onClose={() => setReglagesOuverts(false)}
           profile={profil}
           onSave={enregistrerProfil}

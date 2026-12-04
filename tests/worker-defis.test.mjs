@@ -247,7 +247,7 @@ describe("tâche planifiée et schéma", () => {
     // cache des photos de recettes (20 novembre 2026,
     // tests/photos-recettes.test.mjs).
     const tables = env.DB.sqlite
-      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'communaute_%' AND name <> 'presence' AND name NOT LIKE 'feuvert%' AND name <> 'photos_recherches' ORDER BY name")
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'communaute_%' AND name <> 'presence' AND name NOT LIKE 'feuvert%' AND name <> 'photos_recherches' AND name NOT LIKE 'declic%' ORDER BY name")
       .all()
       .map((r) => r.name);
     assert.deepEqual(tables, ["clients", "compteurs", "defis", "defis_participants", "invitations", "jetons", "sqlite_sequence"]);

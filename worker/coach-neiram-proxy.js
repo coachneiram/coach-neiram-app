@@ -27,6 +27,13 @@
  *                            la cohorte (jeton client obligatoire)
  *   POST /admin/feuvert   -> le coach inscrit une membre et met a jour son Passeport
  *                            (et son parcours, 25/11/2026)
+ *   POST /acces/declic    -> carte cadeau DÉCLIC : code DECLIC-XXXXXX + appareil
+ *                            → jeton client ; 30 jours a partir de la 1re
+ *                            activation, fixes par le serveur
+ *   GET  /acces/verifier  -> DÉCLIC : { valide, type, expires_at, jours_restants }
+ *                            (jeton en en-tete, heure du serveur)
+ *   POST /admin/declic/... -> creer, liste, fin, convertir (secret du coach ;
+ *                      pas de prolongation : 30 jours stricts, décision de Marien du 4/12/2026)
  *   GET  /photo?q=…       -> photo d'une recette du Menu de la semaine (banque
  *                            d'images libre Pexels), sans jeton : plafonds par
  *                            adresse IP et par jour, recherches gardees 30 jours
@@ -241,6 +248,8 @@ function refus(route, statut, erreur, cors, client) {
  */
 const ERREUR_RESERVE_INDIVIDUEL = "reserve-coaching-individuel";
 const TYPES_FEU_VERT = ["pointage", "checkin_feu_vert"];
+/** Carte DÉCLIC (4 decembre 2026) : seulement le pointage de son programme. */
+const TYPES_DECLIC = ["declic"];
 const refusFeuVert = (route, cors, client) => refus(route, 403, ERREUR_RESERVE_INDIVIDUEL, cors, client);
 
 export default {
@@ -276,6 +285,13 @@ export default {
         return refus(url.pathname, 503, "photos-indisponibles", cors);
       }
     }
+    if (url.pathname === "/acces/verifier" && (request.method === "GET" || request.method === "POST")) {
+      try {
+        return await verifierDeclic(request, url, env, cors);
+      } catch (e) {
+        return refus(url.pathname, 500, "erreur-interne", cors);
+      }
+    }
     if (request.method !== "POST") {
       return reponseJson({ ok: false, error: "method-not-allowed" }, 405, cors);
     }
@@ -288,6 +304,7 @@ export default {
       if (url.pathname === "/coach-sync") return await relaiCoachSync(request, env, cors, ip);
       if (url.pathname === "/presence") return await routePresence(request, env, cors);
       if (url.pathname === "/auth/activer") return await activerCode(request, env, cors, ip);
+      if (url.pathname === "/acces/declic") return await activerDeclic(request, env, cors, ip);
       if (url.pathname.startsWith("/admin/")) return await routeAdmin(url.pathname, request, env, cors, ip);
       if (url.pathname.startsWith("/push/")) return await routePush(url.pathname, request, env, cors, ip);
       if (url.pathname.startsWith("/defis/")) return await routeDefis(url.pathname, request, env, cors);
@@ -311,6 +328,7 @@ export default {
     if (env.DB) taches.push(nettoyerCommunaute(env, Date.now()).catch(() => null));
     // Tache separee : une panne ici n'empeche ni les rappels ni le menage.
     if (env.DB) taches.push(alerterInactivite(env, Date.now()).catch(() => null));
+    if (env.DB) taches.push(tacheDeclic(env, Date.now()).catch(() => null));
     const tout = Promise.all(taches);
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(tout);
     await tout;
@@ -346,6 +364,10 @@ const SCHEMA = [
   "CREATE TABLE IF NOT EXISTS feuvert (client_id TEXT PRIMARY KEY, cohorte TEXT NOT NULL, passeport TEXT NOT NULL DEFAULT '{}', missions TEXT NOT NULL DEFAULT '{}', maj_le INTEGER NOT NULL)",
   "CREATE TABLE IF NOT EXISTS feuvert_videos (cohorte TEXT NOT NULL, semaine INTEGER NOT NULL, url TEXT NOT NULL, maj_le INTEGER NOT NULL, PRIMARY KEY (cohorte, semaine))",
   "CREATE TABLE IF NOT EXISTS feuvert_tableau (client_id TEXT PRIMARY KEY, cohorte TEXT NOT NULL, pseudo TEXT NOT NULL, pseudo_norme TEXT NOT NULL, semaines TEXT NOT NULL DEFAULT '{}', maj_le INTEGER NOT NULL, UNIQUE (cohorte, pseudo_norme))",
+  // Carte DÉCLIC (4 decembre 2026) : voir la section dediee plus bas.
+  "CREATE TABLE IF NOT EXISTS declic (client_id TEXT PRIMARY KEY, code_empreinte TEXT NOT NULL UNIQUE, type TEXT NOT NULL DEFAULT 'declic', statut TEXT NOT NULL DEFAULT 'actif', cree_le INTEGER NOT NULL, active_le INTEGER, expire_le INTEGER, appareil TEXT, seances INTEGER NOT NULL DEFAULT 0, derniere_seance TEXT, fin_8_le INTEGER, fin_j21_le INTEGER, activations INTEGER NOT NULL DEFAULT 0)",
+  // Une ligne par jour pointe : le compteur DÉCLIC ne se gonfle pas en alternant deux dates.
+  "CREATE TABLE IF NOT EXISTS declic_seances (client_id TEXT NOT NULL, date TEXT NOT NULL, PRIMARY KEY (client_id, date))",
   // Photos des recettes (20 novembre 2026) : voir la section dediee plus bas.
   "CREATE TABLE IF NOT EXISTS photos_recherches (cle TEXT PRIMARY KEY, photo TEXT, expire_le INTEGER NOT NULL)"
 ];
@@ -548,13 +570,18 @@ async function identifier(route, request, env, cors) {
   if (!m) return { reponse: refus(route, 401, "jeton-invalide", cors) };
   const ligne = await db
     .prepare(
-      "SELECT c.id AS id, c.libelle AS libelle, f.client_id AS feuvert FROM jetons j JOIN clients c ON c.id = j.client_id LEFT JOIN feuvert f ON f.client_id = c.id WHERE j.empreinte = ?1 AND j.revoque_le IS NULL AND c.revoque_le IS NULL"
+      "SELECT c.id AS id, c.libelle AS libelle, f.client_id AS feuvert, d.type AS declic_type, d.expire_le AS declic_expire FROM jetons j JOIN clients c ON c.id = j.client_id LEFT JOIN feuvert f ON f.client_id = c.id LEFT JOIN declic d ON d.client_id = c.id WHERE j.empreinte = ?1 AND j.revoque_le IS NULL AND c.revoque_le IS NULL"
     )
     .bind(await hachage(m[1]))
     .first();
   if (!ligne) return { reponse: refus(route, 401, "jeton-invalide", cors) };
+  // Carte DÉCLIC : passe sa date de fin (heure du serveur), plus aucune
+  // route ne repond. Un client converti (type presentiel / en_ligne) ou
+  // sans carte n'est pas concerne.
+  const declic = ligne.declic_type === "declic";
+  if (declic && !(Number(ligne.declic_expire) > Date.now())) return { reponse: refusExpire(route, cors, ligne) };
   // feuVert : client inscrit dans Feu Vert (table feuvert), lu a chaque appel.
-  return { client: { id: ligne.id, libelle: ligne.libelle, feuVert: Boolean(ligne.feuvert) }, db };
+  return { client: { id: ligne.id, libelle: ligne.libelle, feuVert: Boolean(ligne.feuvert), declic }, db };
 }
 
 /** Lit un corps JSON plafonne ; rend { corps } ou { reponse }. */
@@ -680,6 +707,8 @@ async function relaiIa(request, env, cors, ip) {
   if (id.reponse) return id.reponse;
   const { client, db } = id;
   if (client && client.feuVert) return refusFeuVert(route, cors, client);
+  // Carte DÉCLIC : pas d'IA (réservée au suivi).
+  if (client && client.declic) return refus(route, 403, "reserve-coaching-individuel", cors, client);
   const maintenant = Date.now();
 
   if (db) {
@@ -806,6 +835,14 @@ async function activerCode(request, env, cors, ip) {
     .bind(empreinte)
     .first();
   if (!client) return refus(route, 400, "code-invalide", cors);
+  // Fiche encore sous carte DÉCLIC : un code de suivi n'y donnerait qu'un
+  // jeton refusé partout (fin d'accès, routes réservées). Marien convertit
+  // d'abord la carte ; l'invitation reste utilisable après.
+  const carteDeclic = await db.prepare("SELECT 1 AS x FROM declic WHERE client_id = ?1 AND type = 'declic'").bind(client.id).first();
+  if (carteDeclic) {
+    await db.prepare("UPDATE invitations SET utilise_le = NULL WHERE empreinte = ?1").bind(empreinte).run();
+    return refus(route, 409, "carte-non-convertie", cors, client);
+  }
 
   const jeton = aleatoireB64url(32);
   await db
@@ -914,7 +951,10 @@ async function routeAdmin(chemin, request, env, cors, ip) {
       ...requetesEffacementCommunaute(db, clientId),
       // ... et de Feu Vert : Passeport et ligne du tableau de regularite.
       db.prepare("DELETE FROM feuvert WHERE client_id = ?1").bind(clientId),
-      db.prepare("DELETE FROM feuvert_tableau WHERE client_id = ?1").bind(clientId)
+      db.prepare("DELETE FROM feuvert_tableau WHERE client_id = ?1").bind(clientId),
+      // ... et de sa carte DÉCLIC.
+      db.prepare("DELETE FROM declic WHERE client_id = ?1").bind(clientId),
+      db.prepare("DELETE FROM declic_seances WHERE client_id = ?1").bind(clientId)
     ]);
     return reponseJson({ ok: true }, 200, cors);
   }
@@ -922,6 +962,12 @@ async function routeAdmin(chemin, request, env, cors, ip) {
   if (chemin === "/admin/communaute") return reponseJson(await adminCommunaute(db, corps), 200, cors);
 
   if (chemin === "/admin/presence") return reponseJson({ ok: true, clients: await adminPresence(db, maintenant) }, 200, cors);
+
+  if (chemin.startsWith("/admin/declic/")) {
+    const r = await adminDeclic(chemin, db, corps, maintenant);
+    if (r.erreur) return refus(route, r.statut || 400, r.erreur, cors);
+    return reponseJson({ ok: true, ...r }, 200, cors);
+  }
 
   if (chemin === "/admin/feuvert") {
     const r = await adminFeuVert(db, corps, maintenant);
@@ -961,11 +1007,16 @@ const TYPES_AUTORISES = [
   "alerte_nutrition",
   // Feu Vert (14 novembre 2026) : check-in du lundi. Semaine dans weekKey,
   // resume dans message, victoire dans note, blocage dans motif.
-  "checkin_feu_vert"
+  "checkin_feu_vert",
+  // Carte DÉCLIC (4 decembre 2026) : pointage d'une seance du programme
+  // (date, dureeMin, rpe, note ; numero de seance dans message) et alerte
+  // de fin (8e seance ou J+21), produite ICI seulement (TYPES_SERVEUR).
+  "declic",
+  "alerte_declic_fin"
 ];
 
 /** Types que seul le Worker emet : refuses sur /coach-sync. */
-const TYPES_SERVEUR = ["alerte_inactivite"];
+const TYPES_SERVEUR = ["alerte_inactivite", "alerte_declic_fin"];
 
 /** Gravite d'une alerte (app/src/lib/gravite-alertes.js). */
 const NIVEAUX_ALERTE = ["info", "attention", "critique"];
@@ -1107,6 +1158,14 @@ async function relaiCoachSync(request, env, cors, ip) {
   if (client && client.feuVert && !TYPES_FEU_VERT.includes(String(evenement.type))) {
     return refusFeuVert(route, cors, client);
   }
+  // Carte DÉCLIC : seulement le pointage de son programme ; et ce type-la
+  // n'est accepte que d'un client DÉCLIC identifie (jamais anonyme).
+  if (client && client.declic && !TYPES_DECLIC.includes(String(evenement.type))) {
+    return refus(route, 403, "reserve-coaching-individuel", cors, client);
+  }
+  if (String(evenement.type) === "declic" && !(client && client.declic)) {
+    return refus(route, 403, "reserve-declic", cors, client);
+  }
 
   // On reconstruit l'evenement champ par champ : rien d'inattendu ne passe,
   // et chaque texte est plafonne avant d'atteindre le Google Sheets / les mails.
@@ -1138,6 +1197,10 @@ async function relaiCoachSync(request, env, cors, ip) {
   // reellement arrive — c'est ce qui evite de perdre un pointage en silence.
   const ok = await reponseScriptOk(amont);
   journal(route, ok ? 200 : 502, ok ? null : "destination-refus", client);
+  // Carte DÉCLIC : le compteur de seances est tenu ICI, pas sur le telephone.
+  if (ok && client && client.declic && String(evenement.type) === "declic" && db) {
+    await compterSeanceDeclic(env, db, client, propre.date, maintenant).catch(() => null);
+  }
   return reponseJson({ ok, verifie: Boolean(client) }, ok ? 200 : 502, cors);
 }
 
@@ -1223,6 +1286,8 @@ async function routePresence(request, env, cors) {
   // Mode transition : identifier accepte une requete sans jeton. Pas ici.
   if (!client) return refus(route, 401, "acces-requis", cors);
   if (!db) return refus(route, 503, "acces-non-configure", cors);
+  // Carte DÉCLIC : pas de suivi d'inactivité (il a ses propres rappels).
+  if (client.declic) return refus(route, 403, "reserve-coaching-individuel", cors, client);
 
   const maintenant = Date.now();
   const raison = await depasse(
@@ -1870,6 +1935,7 @@ async function routeDefis(chemin, request, env, cors) {
   if (!client) return refus(route, 401, "acces-requis", cors);
   if (!db) return refus(route, 503, "acces-non-configure", cors);
   if (client.feuVert) return refusFeuVert(route, cors, client);
+  if (client.declic) return refus(route, 403, "reserve-coaching-individuel", cors, client);
 
   const maintenant = Date.now();
   const lent = await depasse(
@@ -2307,6 +2373,7 @@ async function routeCommunaute(chemin, request, env, cors) {
   if (!client) return refus(route, 401, "acces-requis", cors);
   if (!db) return refus(route, 503, "acces-non-configure", cors);
   if (client.feuVert) return refusFeuVert(route, cors, client);
+  if (client.declic) return refus(route, 403, "reserve-coaching-individuel", cors, client);
 
   const maintenant = Date.now();
   const lent = await depasse(
@@ -3340,10 +3407,334 @@ async function routePhotos(request, url, env, cors, maintenant) {
   return resultat;
 }
 
+/* ------------------------------------------------------------------ */
+/* Carte cadeau DÉCLIC (4 decembre 2026)                                */
+/* ------------------------------------------------------------------ */
+
+/*
+ * La carte DÉCLIC (99 €) donne 30 jours d'application, programme en
+ * autonomie compris, a partir de la PREMIERE activation de son code
+ * (DECLIC-XXXXXX), puis plus jamais. Tout se decide ici, a l'heure du
+ * serveur : changer la date du telephone, effacer ses donnees ou
+ * reinstaller l'application ne rallonge rien.
+ *
+ * Table declic, une ligne par carte (client_id = fiche de la table
+ * clients, celle des jetons) :
+ *   code_empreinte  SHA-256 de « declic:<code> » (le code n'est jamais garde) ;
+ *   type            « declic », ou « presentiel » / « en_ligne » une fois
+ *                   la carte convertie par le coach (acces normal, meme
+ *                   fiche donc meme historique) ;
+ *   statut          actif | expire | converti (pour la liste du coach) ;
+ *   active_le       1re activation (ms) ; expire_le = active_le + 30 jours,
+ *                   fixe une fois pour toutes (aucune prolongation : 30 jours stricts) ;
+ *   appareil        identifiant du dernier telephone active : activer le
+ *                   code sur un autre telephone revoque les jetons des
+ *                   precedents (un seul appareil a la fois) ;
+ *   seances         seances pointees (une par date au plus), compteur du
+ *                   serveur ; derniere_seance = date de la derniere ;
+ *   fin_8_le, fin_j21_le  alertes « alerte_declic_fin » envoyees au coach.
+ *
+ * Seuls les clients qui ont une ligne de type « declic » sont concernes :
+ * aucune autre route ni aucun autre client ne change de comportement.
+ */
+const DECLIC_DUREE_MS = 30 * 86400000;
+const DECLIC_J21_MS = 21 * 86400000;
+const DECLIC_SEANCES = 8;
+const DECLIC_LONGUEUR = 6;
+const DECLIC_TYPES_CONVERSION = ["presentiel", "en_ligne"];
+const DECLIC_APPAREIL = /^[A-Za-z0-9_-]{8,64}$/;
+const MS_JOUR_DECLIC = 86400000;
+// Colonnes que signalerFinDeclic peut ecrire : jamais une valeur venue d'ailleurs.
+const DECLIC_COLONNES_FIN = ["fin_8_le", "fin_j21_le"];
+/** Activations d'un même code (1re + changements de téléphone). */
+const DECLIC_ACTIVATIONS_MAX = 5;
+
+function nouveauCodeDeclic() {
+  return "DECLIC-" + Array.from(crypto.getRandomValues(new Uint8Array(DECLIC_LONGUEUR)), (o) => ALPHABET_CODE[o % ALPHABET_CODE.length]).join("");
+}
+
+/** « declic-k7pm q4 » → « K7PMQ4 » ; null si ce n'est pas un code DÉCLIC bien forme. */
+function normaliserCodeDeclic(brut) {
+  const c = String(brut || "").toUpperCase().replace(/[\s-]/g, "").replace(/^DECLIC/, "");
+  return c.length === DECLIC_LONGUEUR && [...c].every((x) => ALPHABET_CODE.includes(x)) ? c : null;
+}
+
+const empreinteDeclic = (code) => hachage("declic:" + code);
+const joursRestantsDeclic = (expire, maintenant) => Math.max(0, Math.ceil((Number(expire) - maintenant) / MS_JOUR_DECLIC));
+
+function refusExpire(route, cors, ligne) {
+  journal(route, 403, "acces_expire", ligne);
+  return reponseJson({ ok: false, error: "acces_expire", erreur: "acces_expire", valide: false }, 403, cors);
+}
+
+/** Etat d'une carte pour l'application (heure du serveur). */
+function etatDeclic(ligne, maintenant) {
+  if (ligne.type !== "declic") return { valide: true, type: ligne.type, expires_at: null, jours_restants: null, seances: Number(ligne.seances) || 0 };
+  const valide = Number(ligne.expire_le) > maintenant;
+  return {
+    valide,
+    type: "declic",
+    expires_at: ligne.expire_le ? new Date(Number(ligne.expire_le)).toISOString() : null,
+    active_le: ligne.active_le ? new Date(Number(ligne.active_le)).toISOString() : null,
+    jours_restants: valide ? joursRestantsDeclic(ligne.expire_le, maintenant) : 0,
+    // Heure du serveur : l'application en déduit l'écart avec son horloge et
+    // ne garde pas le programme ouvert, hors ligne, au-delà de la date de fin.
+    maintenant: new Date(maintenant).toISOString(),
+    seances: Number(ligne.seances) || 0
+  };
+}
+
+/**
+ * POST /acces/declic { code, appareil } → { ok, jeton, libelle, ...etat }.
+ * Memes plafonds que /auth/activer (par adresse, puis global pour les
+ * codes bien formes). La 1re activation fixe active_le et expire_le de
+ * facon atomique ; les suivantes (autre telephone, donnees effacees) ne
+ * les touchent jamais. Apres la date de fin : 403 acces_expire. Une carte
+ * convertie par le coach s'active encore (acces normal, sans date de fin).
+ */
+async function activerDeclic(request, env, cors, ip) {
+  const route = "/acces/declic";
+  let db;
+  try {
+    db = await base(env);
+  } catch (e) {
+    db = null;
+  }
+  if (!db) return refus(route, 503, "acces-non-configure", cors);
+  const maintenant = Date.now();
+  const heure = heureUtc(maintenant);
+  const raisonIp = await depasse(
+    db,
+    [{ cle: `act:ip:declic:${(await hachage(ip)).slice(0, 16)}:${heure}`, limite: PLAFONDS.activationParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
+    maintenant
+  );
+  if (raisonIp) return refus(route, 429, raisonIp, cors);
+
+  const lu = await lireJson(route, request, cors, TAILLE_MAX_AUTH);
+  if (lu.reponse) return lu.reponse;
+  const code = normaliserCodeDeclic(lu.corps.code);
+  const appareil = String(lu.corps.appareil || "");
+  if (!code) return refus(route, 400, "code-invalide", cors);
+  if (!DECLIC_APPAREIL.test(appareil)) return refus(route, 400, "appareil-invalide", cors);
+
+  const raisonGlobale = await depasse(
+    db,
+    // Plafond global PROPRE aux cartes : un balayage des codes DÉCLIC ne
+    // bloque pas les invitations des clients (et inversement).
+    [{ cle: `act:global:declic:${heure}`, limite: PLAFONDS.activationGlobaleParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
+    maintenant
+  );
+  if (raisonGlobale) return refus(route, 429, raisonGlobale, cors);
+
+  const empreinte = await empreinteDeclic(code);
+  const carte = await db
+    .prepare("SELECT d.client_id AS client_id, d.activations AS activations, c.libelle AS libelle FROM declic d JOIN clients c ON c.id = d.client_id WHERE d.code_empreinte = ?1 AND d.type = 'declic' AND c.revoque_le IS NULL")
+    .bind(empreinte)
+    .first();
+  if (!carte) return refus(route, 400, "code-invalide", cors);
+  // Le code est une carte, pas un abonnement partageable : au-delà de
+  // DECLIC_ACTIVATIONS_MAX activations (changement de téléphone, données
+  // effacées), il faut écrire à Marien (qui peut recréer une carte).
+  if (Number(carte.activations) >= DECLIC_ACTIVATIONS_MAX) return refus(route, 429, "activations-epuisees", cors);
+  // Réservation atomique de l'activation (deux requêtes simultanées ne
+  // dépassent pas le plafond).
+  const place = await db
+    .prepare("UPDATE declic SET activations = activations + 1 WHERE client_id = ?1 AND activations < ?2")
+    .bind(carte.client_id, DECLIC_ACTIVATIONS_MAX)
+    .run();
+  if (!place || !place.meta || place.meta.changes !== 1) return refus(route, 429, "activations-epuisees", cors);
+
+  // 1re activation : les dates se fixent une seule fois (course impossible :
+  // la mise a jour ne touche la ligne que si active_le est encore vide).
+  await db
+    .prepare("UPDATE declic SET active_le = ?1, expire_le = ?2 WHERE client_id = ?3 AND active_le IS NULL AND type = 'declic'")
+    .bind(maintenant, maintenant + DECLIC_DUREE_MS, carte.client_id)
+    .run();
+  const ligne = await db.prepare("SELECT * FROM declic WHERE client_id = ?1").bind(carte.client_id).first();
+  if (ligne.type === "declic" && !(Number(ligne.expire_le) > maintenant)) {
+    await db.prepare("UPDATE declic SET statut = 'expire' WHERE client_id = ?1 AND type = 'declic'").bind(carte.client_id).run();
+    return refusExpire(route, cors, { id: carte.client_id });
+  }
+
+  // Un seul appareil a la fois : les jetons precedents sont revoques, le
+  // telephone d'avant est deconnecte a sa prochaine verification.
+  const jeton = aleatoireB64url(32);
+  await db.batch([
+    db.prepare("UPDATE jetons SET revoque_le = ?1 WHERE client_id = ?2 AND revoque_le IS NULL").bind(maintenant, carte.client_id),
+    db.prepare("INSERT INTO jetons (empreinte, client_id, cree_le, revoque_le) VALUES (?1, ?2, ?3, NULL)").bind(await hachage(jeton), carte.client_id, maintenant),
+    db.prepare("UPDATE declic SET appareil = ?1 WHERE client_id = ?2").bind(appareil, carte.client_id)
+  ]);
+  journal(route, 200, null, { id: carte.client_id });
+  return reponseJson({ ok: true, jeton, libelle: carte.libelle, ...etatDeclic(ligne, maintenant) }, 200, cors);
+}
+
+/**
+ * GET /acces/verifier?device=… (jeton en en-tete Authorization) →
+ * { ok, valide, type, expires_at, jours_restants, seances }. Le code
+ * n'est jamais mis dans l'adresse (elle finit dans les journaux).
+ *   401 jeton-invalide : jeton revoque (autre telephone active) ou inconnu ;
+ *   403 acces_expire   : date de fin passee ;
+ *   409 appareil_remplace : ce telephone n'est plus le dernier active ;
+ *   404 pas-declic     : client sans carte (l'application ne demande pas).
+ */
+async function verifierDeclic(request, url, env, cors) {
+  const route = "/acces/verifier";
+  const id = await identifier(route, request, env, cors);
+  if (id.reponse) return id.reponse;
+  const { client, db } = id;
+  if (!client || !db) return refus(route, 401, "acces-requis", cors);
+  const maintenant = Date.now();
+  const ligne = await db.prepare("SELECT * FROM declic WHERE client_id = ?1").bind(client.id).first();
+  if (!ligne) return refus(route, 404, "pas-declic", cors, client);
+  const appareil = url.searchParams.get("device") || "";
+  if (ligne.type === "declic" && ligne.appareil && appareil !== ligne.appareil) {
+    return reponseJson({ ok: false, error: "appareil_remplace", valide: false }, 409, cors);
+  }
+  return reponseJson({ ok: true, ...etatDeclic(ligne, maintenant) }, 200, cors);
+}
+
+/** Evenement « alerte_declic_fin » pour le classeur du coach (et son mail). */
+function alerteFinDeclic(libelle, ligne, raison, maintenant) {
+  const seances = Number(ligne.seances) || 0;
+  return evenementPropre(
+    {
+      type: "alerte_declic_fin",
+      niveau: "attention",
+      nbJours: Math.floor((maintenant - Number(ligne.active_le)) / MS_JOUR_DECLIC),
+      message:
+        raison === "8"
+          ? `DÉCLIC : programme terminé (${seances}/${DECLIC_SEANCES} séances). Propose-lui un suivi.`
+          : `DÉCLIC : J+21 (${seances}/${DECLIC_SEANCES} séances). Fin d'accès dans ${joursRestantsDeclic(ligne.expire_le, maintenant)} jours : propose-lui un suivi.`,
+      envoyeLe: new Date(maintenant).toISOString()
+    },
+    texteCourt(libelle)
+  );
+}
+
+/**
+ * Envoie une alerte de fin une seule fois : la colonne est reservee avant
+ * l'envoi, et liberee si le script ne repond pas (la tache planifiee
+ * retentera). Rend true si l'alerte est partie maintenant.
+ */
+async function signalerFinDeclic(env, db, clientId, colonne, raison, maintenant) {
+  if (!DECLIC_COLONNES_FIN.includes(colonne)) return false;
+  if (!env.COACH_SYNC_URL || !env.COACH_SYNC_SECRET) return false;
+  const reserve = await db.prepare(`UPDATE declic SET ${colonne} = ?1 WHERE client_id = ?2 AND ${colonne} IS NULL`).bind(maintenant, clientId).run();
+  if (!reserve || !reserve.meta || reserve.meta.changes !== 1) return false;
+  const ligne = await db.prepare("SELECT d.*, c.libelle AS libelle FROM declic d JOIN clients c ON c.id = d.client_id WHERE d.client_id = ?1").bind(clientId).first();
+  const ok = ligne ? await remettreAuScript(env, alerteFinDeclic(ligne.libelle, ligne, raison, maintenant), maintenant) : false;
+  if (!ok) await db.prepare(`UPDATE declic SET ${colonne} = NULL WHERE client_id = ?1`).bind(clientId).run();
+  return ok;
+}
+
+/** Une seance pointee : au plus une par date ; a la 8e, l'alerte part. */
+async function compterSeanceDeclic(env, db, client, date, maintenant) {
+  const carte = await db.prepare("SELECT active_le, expire_le, type FROM declic WHERE client_id = ?1").bind(client.id).first();
+  if (!carte || carte.type !== "declic" || !carte.active_le) return;
+  // Date bornée à la période de la carte (veille de l'activation → demain) :
+  // une date inventée ne compte pas.
+  const aujourdhui = dateParis(maintenant);
+  const debut = dateParis(Number(carte.active_le) - MS_JOUR_DECLIC);
+  const demain = dateParis(maintenant + MS_JOUR_DECLIC);
+  const jour = DATE_ISO.test(String(date || "")) ? String(date) : aujourdhui;
+  if (jour < debut || jour > demain || jour > dateParis(Number(carte.expire_le))) return;
+  const deja = await db.prepare("SELECT COUNT(*) AS n FROM declic_seances WHERE client_id = ?1").bind(client.id).first();
+  if (Number(deja && deja.n) < DECLIC_SEANCES) {
+    await db.prepare("INSERT OR IGNORE INTO declic_seances (client_id, date) VALUES (?1, ?2)").bind(client.id, jour).run();
+  }
+  const n = await db.prepare("SELECT COUNT(*) AS n FROM declic_seances WHERE client_id = ?1").bind(client.id).first();
+  await db.prepare("UPDATE declic SET seances = ?1, derniere_seance = ?2 WHERE client_id = ?3").bind(Math.min(DECLIC_SEANCES, Number(n.n) || 0), jour, client.id).run();
+  const ligne = await db.prepare("SELECT seances FROM declic WHERE client_id = ?1").bind(client.id).first();
+  if (ligne && Number(ligne.seances) >= DECLIC_SEANCES) await signalerFinDeclic(env, db, client.id, "fin_8_le", "8", maintenant);
+}
+
+/**
+ * Tache planifiee (toutes les 15 min) : statut « expire » des cartes
+ * passees, alerte de fin a J+21, et rattrapage d'une alerte de 8e seance
+ * que le script n'aurait pas recue.
+ */
+async function tacheDeclic(env, maintenant) {
+  const db = await base(env);
+  if (!db) return { raison: "sans-base" };
+  await db.prepare("UPDATE declic SET statut = 'expire' WHERE type = 'declic' AND statut = 'actif' AND expire_le IS NOT NULL AND expire_le <= ?1").bind(maintenant).run();
+  const r = await db
+    .prepare(
+      "SELECT d.client_id AS client_id, d.active_le AS active_le, d.expire_le AS expire_le, d.seances AS seances, d.fin_8_le AS fin_8_le, d.fin_j21_le AS fin_j21_le FROM declic d JOIN clients c ON c.id = d.client_id WHERE d.type = 'declic' AND d.active_le IS NOT NULL AND c.revoque_le IS NULL AND ((d.fin_j21_le IS NULL AND d.active_le <= ?1 AND d.expire_le > ?3) OR (d.fin_8_le IS NULL AND d.seances >= ?2)) LIMIT 50"
+    )
+    .bind(maintenant - DECLIC_J21_MS, DECLIC_SEANCES, maintenant)
+    .all();
+  const bilan = { j21: 0, huit: 0 };
+  for (const l of r.results || []) {
+    // J+21 : seulement si la carte court encore (pas terminée par le coach).
+    if (l.fin_j21_le == null && !(Number(l.expire_le) > maintenant)) l.fin_j21_le = -1;
+    if (l.fin_8_le == null && Number(l.seances) >= DECLIC_SEANCES && (await signalerFinDeclic(env, db, l.client_id, "fin_8_le", "8", maintenant))) bilan.huit++;
+    if (l.fin_j21_le == null && Number(l.active_le) <= maintenant - DECLIC_J21_MS && (await signalerFinDeclic(env, db, l.client_id, "fin_j21_le", "21", maintenant))) bilan.j21++;
+  }
+  return bilan;
+}
+
+/** Routes /admin/declic/* (secret du coach deja verifie). */
+async function adminDeclic(chemin, db, corps, maintenant) {
+  if (chemin === "/admin/declic/creer") {
+    const libelle = String(corps.libelle || "").trim();
+    if (!LIBELLE_VALIDE.test(libelle)) return { erreur: "libelle-invalide" };
+    const clientId = aleatoireHex(12);
+    // Collision d'empreinte improbable (32^6) : on retente quelques fois.
+    for (let essai = 0; essai < 5; essai++) {
+      const code = nouveauCodeDeclic();
+      const empreinte = await empreinteDeclic(normaliserCodeDeclic(code));
+      const deja = await db.prepare("SELECT 1 AS x FROM declic WHERE code_empreinte = ?1").bind(empreinte).first();
+      if (deja) continue;
+      await db.batch([
+        db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le) VALUES (?1, ?2, ?3, NULL)").bind(clientId, libelle, maintenant),
+        db.prepare("INSERT INTO declic (client_id, code_empreinte, type, statut, cree_le) VALUES (?1, ?2, 'declic', 'actif', ?3)").bind(clientId, empreinte, maintenant)
+      ]);
+      return { client: clientId, libelle, code };
+    }
+    return { erreur: "code-indisponible", statut: 503 };
+  }
+
+  if (chemin === "/admin/declic/liste") {
+    const r = await db
+      .prepare(
+        "SELECT d.client_id AS client, c.libelle AS libelle, d.type AS type, d.cree_le AS cree_le, d.active_le AS active_le, d.expire_le AS expire_le, d.seances AS seances, d.fin_8_le AS fin_8_le, d.fin_j21_le AS fin_j21_le FROM declic d JOIN clients c ON c.id = d.client_id WHERE c.revoque_le IS NULL ORDER BY d.cree_le DESC"
+      )
+      .all();
+    const cartes = (r.results || []).map((l) => ({
+      ...l,
+      statut: l.type !== "declic" ? "converti" : !l.active_le ? "non-active" : Number(l.expire_le) > maintenant ? "actif" : "expire",
+      jours_restants: l.type === "declic" && l.active_le ? joursRestantsDeclic(l.expire_le, maintenant) : null
+    }));
+    return { cartes };
+  }
+
+  const clientId = String(corps.client || "");
+  const ligne = await db.prepare("SELECT d.* FROM declic d JOIN clients c ON c.id = d.client_id WHERE d.client_id = ?1 AND c.revoque_le IS NULL").bind(clientId).first();
+  if (!ligne) return { erreur: "carte-inconnue", statut: 404 };
+
+  if (chemin === "/admin/declic/fin") {
+    if (ligne.type !== "declic") return { erreur: "deja-convertie" };
+    await db.prepare("UPDATE declic SET expire_le = ?1, active_le = COALESCE(active_le, ?1), statut = 'expire' WHERE client_id = ?2").bind(maintenant, clientId).run();
+    return { client: clientId, expires_at: new Date(maintenant).toISOString() };
+  }
+
+  if (chemin === "/admin/declic/convertir") {
+    const type = String(corps.type || "");
+    if (!DECLIC_TYPES_CONVERSION.includes(type)) return { erreur: "type-invalide" };
+    // Le code de la carte ne sert plus : le client garde son jeton, et
+    // personne d'autre (l'acheteur de la carte…) ne peut reprendre la fiche.
+    await db.prepare("UPDATE declic SET type = ?1, statut = 'converti', code_empreinte = 'converti:' || client_id WHERE client_id = ?2").bind(type, clientId).run();
+    return { client: clientId, type };
+  }
+
+  return { erreur: "not-found", statut: 404 };
+}
+
 // Acces des tests aux fonctions internes (sans effet en production).
 if (typeof globalThis.__COACH_TEST__ === "object" && globalThis.__COACH_TEST__) {
   Object.assign(globalThis.__COACH_TEST__, { validerReservation, parcoursIndicatif, chargeCrm, ipPourCompteur, reponseScriptOk, DELAI_SCRIPT_MS, PLAFONDS, RESERVATION_FV: { ROUTE_RESERVATION_FV, RESA_CHOIX, RESA_PAR_IP_PAR_HEURE, RESA_PAR_JOUR, RESA_ALERTE_JOUR, RESA_DUREE_MIN_MS } });
   Object.assign(globalThis.__COACH_TEST__, { chiffrerWebPush, enTeteVapid, envoyerRappelsDus, envoyerAnnonces, heureParis, abonnementPropre, deB64url, b64url, validerRequeteIa, signerEvenement, validerPseudo, prenomDuLibelle, genererCodeDefi, valeurDefiBornee, nettoyerDefis, DEFIS_LIMITES: { DEFIS_PAR_JOUR, DEFIS_PARTICIPANTS_MAX, DEFIS_ACTIFS_MAX, DEFIS_CONSERVATION_JOURS } });
+  Object.assign(globalThis.__COACH_TEST__, { tacheDeclic, normaliserCodeDeclic, DECLIC: { DECLIC_DUREE_MS, DECLIC_J21_MS, DECLIC_SEANCES } });
   Object.assign(globalThis.__COACH_TEST__, { normaliserRequetePhoto, adresseImagePexels, PHOTOS: { PHOTOS_PAR_JOUR, PHOTOS_PAR_IP_JOUR, IMAGES_PAR_IP_JOUR }, PLAN_REPAS_PAR_JOUR: PLAFONDS.planRepasParJour, IA_FONCTIONS, IA_JETONS_SORTIE_PAR_FONCTION });
   Object.assign(globalThis.__COACH_TEST__, { alerterInactivite, joursInactivite, niveauInactivite, dateParis, INACTIVITE: { INACTIVITE_ATTENTION_JOURS, INACTIVITE_CRITIQUE_JOURS, PRESENCE_PAR_JOUR: PLAFONDS.presenceParJour } });
   Object.assign(globalThis.__COACH_TEST__, { MIGRATIONS, migrer, reglagesFeuVertServeur, FV_DEBUT_COHORTES });

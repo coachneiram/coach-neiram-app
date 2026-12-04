@@ -35,6 +35,11 @@ export const ERREURS_ESPACE_COACH = {
     "Cohorte refusée : elle n'a pas encore de date de début dans le proxy. Ajoute-la dans FV_DEBUT_COHORTES (worker/coach-neiram-proxy.js), redéploie le Worker, puis réessaie. Cohorte datée aujourd'hui : « 1 » (lundi 18 janvier 2027).",
   "parcours-invalide": "Parcours refusé : Reprise, Bases+ ou non fixé.",
   introuvable: "Pseudo ou publication introuvable.",
+  // Carte DÉCLIC (4/12/2026).
+  "deja-convertie": "Cette carte DÉCLIC est déjà convertie en suivi.",
+  "pas-encore-activee": "Carte pas encore activée : ses 30 jours partiront à la 1re activation.",
+  "type-invalide": "Conversion : présentiel ou en ligne.",
+  "code-indisponible": "Code DÉCLIC impossible à générer : réessaie.",
   reseau: "Pas de connexion au serveur : réessaie.",
   indisponible: "Le serveur ne répond pas comme prévu : réessaie plus tard."
 };
@@ -85,6 +90,30 @@ export const feuVertVideo = ({ cohorte, semaine, url }, secret, env) => appelerA
 export const moderation = (action, cible, secret, env) => appelerAdmin("/admin/communaute", { action, ...(cible != null ? { cible: String(cible) } : {}) }, secret, env);
 
 /** Libellé attendu par le Worker (LIBELLE_VALIDE) : on prévient avant l'envoi. */
+/** Carte DÉCLIC (4/12/2026) : routes /admin/declic/*. */
+export const declicCreer = (libelle, secret, env) => appelerAdmin("/admin/declic/creer", { libelle }, secret, env);
+export const declicListe = (secret, env) => appelerAdmin("/admin/declic/liste", {}, secret, env);
+export const declicFin = (client, secret, env) => appelerAdmin("/admin/declic/fin", { client }, secret, env);
+export const declicConvertir = (client, type, secret, env) => appelerAdmin("/admin/declic/convertir", { client, type }, secret, env);
+
+export const TEXTES_DECLIC_COACH = {
+  titre: "Cartes DÉCLIC",
+  aide: "Une carte = un code DECLIC-XXXXXX. 30 jours stricts à partir de la 1re activation par le client (heure du serveur), sans prolongation.",
+  libelle: "Prénom et initiale (ex. Julie M.)",
+  creer: "Créer une carte",
+  nouveau: (c) => "Code à donner au client : " + c,
+  copier: "Copier le code",
+  aucune: "Aucune carte DÉCLIC.",
+  statut: { "non-active": "pas encore activée", actif: "active", expire: "terminée", converti: "convertie" },
+  ligne: (c) => c.libelle + " · " + (TEXTES_DECLIC_COACH.statut[c.statut] || c.statut) + (c.statut === "actif" ? " · " + c.jours_restants + " j" : "") + " · " + (Number(c.seances) || 0) + "/8",
+  terminer: "Terminer",
+  enLigne: "Convertir : en ligne",
+  presentiel: "Convertir : présentiel",
+  confirmerFin: (l) => "Terminer maintenant la carte DÉCLIC de " + l + " ? Son application passera à l'écran de fin.",
+  confirmerConversion: (l, t) => "Convertir la carte de " + l + " en suivi " + t + " ? Son application redevient complète, historique gardé.",
+  ok: "C'est fait."
+};
+
 export const libelleValide = (l) => /^[\p{L}\p{N} .'-]{1,40}$/u.test(String(l || "").trim());
 
 const dateCourte = (ms) => (ms ? new Date(Number(ms)).toLocaleDateString("fr-FR") : "");

@@ -1,6 +1,18 @@
 /** @OnlyCurrentDoc */
 /**
  * Coach Neiram — synchro et alertes du coaching en ligne
+ * Version 2.8 (4 décembre 2026) — carte cadeau DÉCLIC.
+ *
+ * La v2.8 :
+ *  - « declic » : une séance du programme DÉCLIC pointée par le client
+ *    (ligne dans Journal, colonne Type = declic, Statut « tenu ») ;
+ *  - « alerte_declic_fin » : envoyée par le Worker (jamais par un
+ *    téléphone) à la 8e séance et à J+21 ; onglet Alertes et mail (niveau
+ *    attention), anti-doublon de 12 h inchangé.
+ * Mise en place : coller ce fichier dans Code.gs, ENREGISTRER, puis
+ *   Gérer les déploiements > crayon du déploiement ACTIF > Version :
+ *   Nouvelle version > Déployer (même adresse /exec). Rien d'autre.
+ *
  * Version 2.7 (17 novembre 2026) — réservations Feu Vert : robustesse.
  *
  * La v2.7 :
@@ -217,7 +229,9 @@ var TYPES_AUTORISES = [
   'alerte_inactivite',
   'alerte_poids',
   'alerte_nutrition',
-  'checkin_feu_vert'
+  'checkin_feu_vert',
+  'declic',
+  'alerte_declic_fin'
 ];
 
 /** Gravité des alertes (v2.5). Mail seulement pour attention et critique. */
@@ -247,7 +261,8 @@ var TABLE_NIVEAUX = [
   { type: 'justification', niveau: 'attention' },
   { type: 'resume_hebdo', niveau: 'attention' },
   { type: 'semaine_difficile', niveau: 'info' },
-  { type: 'checkin_feu_vert', niveau: 'info' }
+  { type: 'checkin_feu_vert', niveau: 'info' },
+  { type: 'alerte_declic_fin', niveau: 'attention' }
 ];
 
 function niveauParDefaut(d) {
@@ -374,7 +389,7 @@ function doPost(e) {
 
 function doGet() {
   return ContentService.createTextOutput(
-    'Synchro Coach Neiram active (v2.7). Utiliser POST.');
+    'Synchro Coach Neiram active (v2.8). Utiliser POST.');
 }
 
 /* ------------------------------------------------------------------ LECTURE */
@@ -635,6 +650,8 @@ function journaliser(d) {
   }
   // Un pointage est une séance tenue ; une séance maintien le dit.
   if (d.type === 'pointage') v['Statut'] = d.maintien ? 'tenu (maintien)' : 'tenu';
+  // v2.8 : séance du programme DÉCLIC.
+  if (d.type === 'declic') v['Statut'] = 'tenu';
   // Colonne Détail lisible d'un coup d'œil.
   var detail = d.message || d.note || d.motif || (d.maintien ? 'séance maintien' : '');
   if (detail) v['Détail'] = detail;
@@ -811,6 +828,12 @@ function composerMail(d) {
       (detail ? detail + '\n\n' : '') +
       'L\'appli lui a conseillé d\'en parler à son médecin si ça continue. ' +
       'De ton côté : un message bienveillant, et une charge allégée cette semaine si besoin.';
+
+  } else if (t === 'alerte_declic_fin') {
+    sujet = '[Coach] ' + client + ' : fin de carte DÉCLIC';
+    corps = client + ' : ' + (detail || 'carte DÉCLIC bientôt terminée') + '\n\n' +
+      'C\'est le moment de lui proposer un suivi : les 99 € de sa carte sont déduits de son 1er mois ' +
+      's\'il démarre dans les 15 jours suivant son bilan.';
 
   } else if (t === 'alerte_inactivite') {
     var nj = d.nbJours || '';

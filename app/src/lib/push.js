@@ -16,6 +16,7 @@ import { PROXY_BASE_URL } from "./config.js";
 import { RAPPEL_CRENEAU, RAPPEL_DIMANCHE, messageCreneau } from "./rappels.js";
 import { addDays, toLocalISODate } from "./dates.js";
 import { dayIdOf, getWeekKey, minutesOf, normaliserCreneaux, slotDayLabel } from "./semaine.js";
+import { lireEtatDeclic, rappelsDeclic } from "./carte-declic.js";
 
 export const CLE_PUSH_ACTIF = "cn_push_actif";
 export const CLE_PUSH_PLANNING = "cn_push_planning";
@@ -38,10 +39,13 @@ function instantLocal(dateISO, minutes) {
  *     deja notee (meme regle que le rappel de l'application ouverte) ;
  *   - dimanche : a 17 h, sauf si le bilan de cette semaine est deja parti.
  */
-export function planningRappels({ profil, seances = [], bilanEnvoye = null, maintenant = new Date() }) {
+export function planningRappels({ profil, seances = [], bilanEnvoye = null, maintenant = new Date(), declic = null }) {
   // Feu Vert (25/11/2026) : ni creneau ni bilan du dimanche dans son
   // application. Planning vide : le serveur efface ceux d'avant.
   if (!profil || profil.formule === "feuvert") return [];
+  // Carte DÉCLIC (4/12/2026) : J-7, J-2 et la relance après 7 jours sans
+  // séance, rien d'autre (ni créneau, ni bilan du dimanche).
+  if (profil.formule === "declic") return rappelsDeclic({ etat: declic, seances, maintenant });
   const rappels = [];
   const t = maintenant.getTime();
   const aujourdhui = toLocalISODate(maintenant);
@@ -148,7 +152,7 @@ export async function synchroniserPush({ profil, seances, bilanEnvoye, maintenan
     const reg = await env.navigator.serviceWorker.getRegistration();
     const abonnement = reg && (await reg.pushManager.getSubscription());
     if (!abonnement) return false;
-    const rappels = planningRappels({ profil, seances, bilanEnvoye, maintenant });
+    const rappels = planningRappels({ profil, seances, bilanEnvoye, maintenant, declic: lireEtatDeclic(env) });
     const empreinte = JSON.stringify({ e: abonnement.endpoint, r: rappels.map((r) => [r.quand, r.tag]) });
     let precedent = null;
     try {
