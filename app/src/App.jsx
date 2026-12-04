@@ -787,8 +787,8 @@ export default function App() {
     if (!pret || !profile) return;
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: charger(CLE_BILAN_ENVOYE, null) });
   }, [pret, profile, sessions]);
-  // Carte DÉCLIC : une prolongation ou la vérification de l'ouverture
-  // changent la date de fin ; J-7 et J-2 sont recalés.
+  // Carte DÉCLIC : la vérification de l'ouverture donne la date de fin du serveur ;
+  // J-7 et J-2 sont recalés dessus.
   useEffect(() => {
     if (!pret || !declicActif(profile)) return;
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: null });

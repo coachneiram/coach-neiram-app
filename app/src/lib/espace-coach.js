@@ -36,8 +36,6 @@ export const ERREURS_ESPACE_COACH = {
   "parcours-invalide": "Parcours refusé : Reprise, Bases+ ou non fixé.",
   introuvable: "Pseudo ou publication introuvable.",
   // Carte DÉCLIC (4/12/2026).
-  "jours-invalides": "Prolongation : 1 à 60 jours.",
-  "prolongation-max": "Cette carte a déjà atteint son terme maximal (60 jours après l'activation).",
   "deja-convertie": "Cette carte DÉCLIC est déjà convertie en suivi.",
   "pas-encore-activee": "Carte pas encore activée : ses 30 jours partiront à la 1re activation.",
   "type-invalide": "Conversion : présentiel ou en ligne.",
@@ -95,13 +93,12 @@ export const moderation = (action, cible, secret, env) => appelerAdmin("/admin/c
 /** Carte DÉCLIC (4/12/2026) : routes /admin/declic/*. */
 export const declicCreer = (libelle, secret, env) => appelerAdmin("/admin/declic/creer", { libelle }, secret, env);
 export const declicListe = (secret, env) => appelerAdmin("/admin/declic/liste", {}, secret, env);
-export const declicProlonger = (client, jours, secret, env) => appelerAdmin("/admin/declic/prolonger", { client, jours }, secret, env);
 export const declicFin = (client, secret, env) => appelerAdmin("/admin/declic/fin", { client }, secret, env);
 export const declicConvertir = (client, type, secret, env) => appelerAdmin("/admin/declic/convertir", { client, type }, secret, env);
 
 export const TEXTES_DECLIC_COACH = {
   titre: "Cartes DÉCLIC",
-  aide: "Une carte = un code DECLIC-XXXXXX. Les 30 jours démarrent à la 1re activation par le client (heure du serveur).",
+  aide: "Une carte = un code DECLIC-XXXXXX. 30 jours stricts à partir de la 1re activation par le client (heure du serveur), sans prolongation.",
   libelle: "Prénom et initiale (ex. Julie M.)",
   creer: "Créer une carte",
   nouveau: (c) => "Code à donner au client : " + c,
@@ -109,7 +106,6 @@ export const TEXTES_DECLIC_COACH = {
   aucune: "Aucune carte DÉCLIC.",
   statut: { "non-active": "pas encore activée", actif: "active", expire: "terminée", converti: "convertie" },
   ligne: (c) => c.libelle + " · " + (TEXTES_DECLIC_COACH.statut[c.statut] || c.statut) + (c.statut === "actif" ? " · " + c.jours_restants + " j" : "") + " · " + (Number(c.seances) || 0) + "/8",
-  prolonger7: "+7 jours",
   terminer: "Terminer",
   enLigne: "Convertir : en ligne",
   presentiel: "Convertir : présentiel",

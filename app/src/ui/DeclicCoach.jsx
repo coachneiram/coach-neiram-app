@@ -2,7 +2,7 @@
  * Espace coach — cartes cadeau DÉCLIC (4 décembre 2026).
  *
  * Créer un code, voir où en est chaque carte (activée, jours restants,
- * séances), prolonger, terminer, convertir en suivi (présentiel ou en
+ * séances), terminer, convertir en suivi (présentiel ou en
  * ligne : l'application du client redevient complète, historique gardé).
  * Routes : POST /admin/declic/* (secret du coach en en-tête).
  */
@@ -16,7 +16,6 @@ import {
   declicCreer,
   declicFin,
   declicListe,
-  declicProlonger,
   libelleValide
 } from "../lib/espace-coach.js";
 import { Btn, Card, SectionTitle, TextInput } from "./primitives.jsx";
@@ -78,11 +77,6 @@ export function CarteDeclicCoach({ secret, agir, onErreur }) {
               <div style={{ fontSize: 13, color: COLORS.text }}>{T.ligne(c)}</div>
               {c.statut !== "converti" && (
                 <div style={sActions}>
-                  {c.statut !== "non-active" && (
-                    <Btn variant="ghost" onClick={() => action(() => declicProlonger(c.client, 7, secret))}>
-                      {T.prolonger7}
-                    </Btn>
-                  )}
                   {c.statut === "actif" && (
                     <Btn variant="ghost" onClick={() => action(() => declicFin(c.client, secret), T.confirmerFin(c.libelle))}>
                       {T.terminer}

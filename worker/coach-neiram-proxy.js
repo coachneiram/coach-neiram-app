@@ -32,7 +32,8 @@
  *                            activation, fixes par le serveur
  *   GET  /acces/verifier  -> DÉCLIC : { valide, type, expires_at, jours_restants }
  *                            (jeton en en-tete, heure du serveur)
- *   POST /admin/declic/... -> creer, liste, prolonger, fin, convertir (secret du coach)
+ *   POST /admin/declic/... -> creer, liste, fin, convertir (secret du coach ;
+ *                      pas de prolongation : 30 jours stricts, décision de Marien du 4/12/2026)
  *   GET  /photo?q=…       -> photo d'une recette du Menu de la semaine (banque
  *                            d'images libre Pexels), sans jeton : plafonds par
  *                            adresse IP et par jour, recherches gardees 30 jours
@@ -3425,7 +3426,7 @@ async function routePhotos(request, url, env, cors, maintenant) {
  *                   fiche donc meme historique) ;
  *   statut          actif | expire | converti (pour la liste du coach) ;
  *   active_le       1re activation (ms) ; expire_le = active_le + 30 jours,
- *                   fixe une fois pour toutes (seul le coach prolonge) ;
+ *                   fixe une fois pour toutes (aucune prolongation : 30 jours stricts) ;
  *   appareil        identifiant du dernier telephone active : activer le
  *                   code sur un autre telephone revoque les jetons des
  *                   precedents (un seul appareil a la fois) ;
@@ -3440,7 +3441,6 @@ const DECLIC_DUREE_MS = 30 * 86400000;
 const DECLIC_J21_MS = 21 * 86400000;
 const DECLIC_SEANCES = 8;
 const DECLIC_LONGUEUR = 6;
-const DECLIC_PROLONGATION_MAX_JOURS = 60;
 const DECLIC_TYPES_CONVERSION = ["presentiel", "en_ligne"];
 const DECLIC_APPAREIL = /^[A-Za-z0-9_-]{8,64}$/;
 const MS_JOUR_DECLIC = 86400000;
@@ -3448,8 +3448,6 @@ const MS_JOUR_DECLIC = 86400000;
 const DECLIC_COLONNES_FIN = ["fin_8_le", "fin_j21_le"];
 /** Activations d'un même code (1re + changements de téléphone). */
 const DECLIC_ACTIVATIONS_MAX = 5;
-/** Terme absolu d'une carte, prolongations comprises (60 jours après la 1re activation). */
-const DECLIC_TERME_MAX_MS = 60 * 24 * 3600 * 1000;
 
 function nouveauCodeDeclic() {
   return "DECLIC-" + Array.from(crypto.getRandomValues(new Uint8Array(DECLIC_LONGUEUR)), (o) => ALPHABET_CODE[o % ALPHABET_CODE.length]).join("");
@@ -3536,7 +3534,7 @@ async function activerDeclic(request, env, cors, ip) {
   if (!carte) return refus(route, 400, "code-invalide", cors);
   // Le code est une carte, pas un abonnement partageable : au-delà de
   // DECLIC_ACTIVATIONS_MAX activations (changement de téléphone, données
-  // effacées), il faut écrire à Marien (qui peut prolonger ou recréer).
+  // effacées), il faut écrire à Marien (qui peut recréer une carte).
   if (Number(carte.activations) >= DECLIC_ACTIVATIONS_MAX) return refus(route, 429, "activations-epuisees", cors);
   // Réservation atomique de l'activation (deux requêtes simultanées ne
   // dépassent pas le plafond).
@@ -3713,22 +3711,6 @@ async function adminDeclic(chemin, db, corps, maintenant) {
   const clientId = String(corps.client || "");
   const ligne = await db.prepare("SELECT d.* FROM declic d JOIN clients c ON c.id = d.client_id WHERE d.client_id = ?1 AND c.revoque_le IS NULL").bind(clientId).first();
   if (!ligne) return { erreur: "carte-inconnue", statut: 404 };
-
-  if (chemin === "/admin/declic/prolonger") {
-    const jours = Number(corps.jours);
-    if (!Number.isInteger(jours) || jours < 1 || jours > DECLIC_PROLONGATION_MAX_JOURS) return { erreur: "jours-invalides" };
-    if (ligne.type !== "declic") return { erreur: "deja-convertie" };
-    if (!ligne.active_le) return { erreur: "pas-encore-activee" };
-    // Une carte deja expiree repart d'aujourd'hui, pas de sa date de fin passee.
-    const depart = Math.max(Number(ligne.expire_le) || 0, maintenant);
-    // Plafond absolu : jamais au-delà de 60 jours après la 1re activation
-    // (revue croisée du 4/12/2026) — une carte reste une carte d'essai.
-    const plafond = Number(ligne.active_le) + DECLIC_TERME_MAX_MS;
-    if (depart >= plafond) return { erreur: "prolongation-max" };
-    const expire = Math.min(depart + jours * MS_JOUR_DECLIC, plafond);
-    await db.prepare("UPDATE declic SET expire_le = ?1, statut = 'actif' WHERE client_id = ?2").bind(expire, clientId).run();
-    return { client: clientId, expires_at: new Date(expire).toISOString(), jours_restants: joursRestantsDeclic(expire, maintenant) };
-  }
 
   if (chemin === "/admin/declic/fin") {
     if (ligne.type !== "declic") return { erreur: "deja-convertie" };

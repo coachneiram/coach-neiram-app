@@ -206,24 +206,18 @@ describe("routes du coach", () => {
     assert.equal(r.status, 401);
   });
 
-  test("liste, prolongation (exception), fin forcée", async () => {
+  test("liste, fin forcée ; aucune prolongation (30 jours stricts)", async () => {
     const { code, client } = await admin("creer", { libelle: "Julie D." });
-    assert.equal((await admin("prolonger", { client, jours: 7 })).error, "pas-encore-activee");
     const { corps } = await activer(code);
     let liste = (await admin("liste")).cartes;
     assert.equal(liste[0].statut, "actif");
     assert.equal(liste[0].jours_restants, 30);
-    const p = await admin("prolonger", { client, jours: 7 });
-    assert.equal(p.jours_restants, 37);
-    assert.equal((await admin("prolonger", { client, jours: 0 })).error, "jours-invalides");
+    const r = await post("/admin/declic/prolonger", { client, jours: 7 }, { Authorization: "Bearer " + ADMIN });
+    assert.equal(r.status, 404, "route retirée");
     await admin("fin", { client });
     assert.equal((await verifier(corps.jeton)).status, 403);
     liste = (await admin("liste")).cartes;
     assert.equal(liste[0].statut, "expire");
-    // Une carte expirée prolongée repart d'aujourd'hui.
-    const p2 = await admin("prolonger", { client, jours: 3 });
-    assert.equal(p2.jours_restants, 3);
-    assert.equal((await verifier(corps.jeton)).status, 200);
   });
 
   test("g. conversion en « en_ligne » : accès complet, même fiche, plus de date de fin", async () => {
@@ -316,27 +310,16 @@ describe("revue de sécurité du 4 décembre 2026", () => {
     await admin("fin", { client: a.client });
     const b = await admin("creer", { libelle: "Paul B." });
     await activer(b.code, "telephone-paul-001");
-    await admin("prolonger", { client: b.client, jours: 5 });
     maintenant += 21 * JOUR + 1000;
     await T.tacheDeclic(env, maintenant);
     const alertes = script.filter((e) => e.type === "alerte_declic_fin");
     assert.equal(alertes.length, 1);
     assert.equal(alertes[0].client, "Paul B.");
-    assert.match(alertes[0].message, /Fin d'accès dans 14 jours/);
+    assert.match(alertes[0].message, /Fin d'accès dans 9 jours/);
   });
 });
 
 describe("revue croisée du 4 décembre 2026", () => {
-  test("prolongation plafonnée à 60 jours après la 1re activation", async () => {
-    const { code, client } = await admin("creer", { libelle: "Julie D." });
-    await activer(code);
-    const debut = maintenant;
-    const p1 = await admin("prolonger", { client, jours: 60 });
-    assert.equal(Date.parse(p1.expires_at), debut + 60 * JOUR, "30 + 60 ramené au terme de 60 jours");
-    const p2 = await admin("prolonger", { client, jours: 7 });
-    assert.equal(p2.error, "prolongation-max");
-  });
-
   test("plafond par adresse IP propre aux cartes : les invitations des clients ne sont pas touchées", async () => {
     for (let k = 0; k < 12; k++) await activer("DECLIC-ZZZZZ" + "ABCDEFGHJKLM"[k], "telephone-test-" + String(k).padStart(4, "0"));
     const inv = await (await post("/admin/invitations", { libelle: "Paul P." }, { Authorization: "Bearer " + ADMIN })).json();
