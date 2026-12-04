@@ -95,8 +95,11 @@ try {
   // Présence : Marc a saisi aujourd'hui ; Thomas ouvre l'appli aujourd'hui
   // mais sa dernière saisie date de 8 jours (seules les saisies comptent) ;
   // Léa n'a pas de présence.
-  const aujourdhui = new Date().toISOString().slice(0, 10);
-  const ilYa8 = new Date(Date.now() - 8 * 86400000).toISOString().slice(0, 10);
+  // Dates à l'heure de Paris, comme le Worker (dateParis) : en UTC, entre
+  // minuit et 1 h (2 h l'été) à Paris, on comptait un jour de trop.
+  const dateParis = (t) => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(t));
+  const aujourdhui = dateParis(Date.now());
+  const ilYa8 = dateParis(Date.now() - 8 * 86400000);
   await commeClient(marc, "/presence", { derniereSaisie: aujourdhui });
   await commeClient(thomas, "/presence", { derniereSaisie: ilYa8 });
 
