@@ -62,8 +62,8 @@ import { FeuVert } from "./ecrans/FeuVert.jsx";
 import { feuVertActif, feuVertAJour, inscriptionDejaVerifiee, profilFeuVert, verifierInscriptionAuLancement } from "./lib/feu-vert.js";
 import { accesActuel } from "./lib/acces.js";
 import { ReglagesFeuVert } from "./ecrans/ReglagesFeuVert.jsx";
-import { BandeauDeclic, EcranAccesDeclic, EcranFinDeclic, ProgrammeDeclic, ReglagesDeclic } from "./ecrans/Declic.jsx";
-import { debutCarte, declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
+import { BandeauDeclic, EcranAccesDeclic, EcranFinDeclic, ProgrammeDeclic, ReglagesDeclic, ReperesDeclic } from "./ecrans/Declic.jsx";
+import { declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
 import { ChoixPhoto } from "./ui/ChoixPhoto.jsx";
 import { Modal } from "./ui/primitives.jsx";
 import { Droplet, Loader2 } from "./ui/icones.jsx";
@@ -967,13 +967,12 @@ export default function App() {
           setOngletActif(onglet);
         }}
         onToast={afficherToast}
-        sansMotivation={declic}
-        debutDeclic={debutCarte(etatDeclic)}
-        seancesServeurDeclic={(etatDeclic && etatDeclic.seancesServeur) || 0}
       />
     ),
     repas: <Repas api={dishesApi} profile={profil} targets={targets} logEntries={logEntries} />,
-    nutrition: (
+    nutrition: declic ? (
+      <ReperesDeclic form={dailyForm.find((f) => f.date === todayISO())} onChanger={(cle, valeur) => formApi.upsert(todayISO(), { [cle]: valeur })} />
+    ) : (
       <Nutrition
         profile={profil}
         targets={targets}
@@ -1048,8 +1047,6 @@ export default function App() {
         enGenerationMensuelle={enGenerationMensuelle}
         erreurGeneration={erreurGeneration}
         erreurGenerationMensuelle={erreurGenerationMensuelle}
-        iaDisponible={!declic}
-        avecPlateforme={!declic}
       />
     ) : null
   };

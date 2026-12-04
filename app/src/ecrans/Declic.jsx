@@ -20,6 +20,7 @@ import { todayISO } from "../lib/dates.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
 import {
   CONSIGNE_CHARGE,
+  REPERES_ALIMENTAIRES,
   LIEN_WHATSAPP,
   MSG_DECLIC,
   SEANCES_DECLIC,
@@ -38,6 +39,7 @@ import {
 import { Btn, Card, Field, Modal, NumberInput, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
 import { Dumbbell, Loader2, Send, X } from "../ui/icones.jsx";
 import { LienAide, RappelsAppFermee } from "../ui/Annonces.jsx";
+import { PortionsDuJour } from "./Journal.jsx";
 
 const VERSION_APP = typeof __VERSION_APP__ === "string" ? __VERSION_APP__ : "développement";
 
@@ -421,5 +423,26 @@ export function ReglagesDeclic({ open, onClose, profile, onSave, etat, seances, 
         <p style={{ fontSize: 10.5, color: COLORS.textFaint, textAlign: "center", fontFamily: "IBM Plex Mono", margin: "14px 0 0" }}>{VERSION_APP}</p>
       </div>
     </Modal>
+  );
+}
+
+/**
+ * Onglet Nutrition d'un client DÉCLIC : les repères de base de Marien et
+ * le compteur des portions du jour (le même que celui du Journal), sans
+ * calories, ni repas à noter, ni IA.
+ */
+export function ReperesDeclic({ form, onChanger }) {
+  return (
+    <div data-reperes-declic>
+      <Card style={{ marginBottom: 16 }}>
+        <SectionTitle>{T.reperesTitre}</SectionTitle>
+        {REPERES_ALIMENTAIRES.map((r) => (
+          <p key={r} style={{ ...styleAide, color: COLORS.text, fontSize: 13.5 }}>
+            {r}
+          </p>
+        ))}
+      </Card>
+      <PortionsDuJour form={form} onChanger={onChanger} />
+    </div>
   );
 }

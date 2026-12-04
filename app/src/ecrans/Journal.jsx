@@ -150,7 +150,7 @@ function RepriseVeille({ journee = false, resume, deLaVeille, onReprendre }) {
  * Portions du jour : un appui sur + par fruit, par poignee de legumes, par
  * paume de proteines. Pour apprendre a mieux manger sans rien peser.
  */
-function PortionsDuJour({ form, onChanger }) {
+export function PortionsDuJour({ form, onChanger }) {
   const fl = fruitsEtLegumes(form);
   const prot = lirePortion(form, "proteinPortions");
   const bouton = (cle, delta) => {

@@ -579,6 +579,7 @@ Carte à 99 € : 30 jours d'accès à un programme de 8 séances en salle (A/B)
 - **Routes** : `POST /acces/declic { code, appareil }`, `GET /acces/verifier?device=…` (jeton en en-tête), et pour le coach `POST /admin/declic/creer | liste | prolonger | fin | convertir` (secret `ADMIN_SECRET` en en-tête).
 - `/admin/revoquer` efface aussi la carte.
 - **Un code n'est pas partageable** : 5 activations au plus (1re + changements de téléphone), puis `429 activations-epuisees` (« écris à Marien »). À la **conversion**, le code est invalidé : le client garde son jeton, personne d'autre ne peut reprendre la fiche. Pour qu'un client passe en suivi après sa carte : **convertis d'abord** la carte (Espace coach), puis, s'il n'a plus son téléphone, crée un nouveau code de suivi pour sa fiche ; l'écran de fin l'accepte. Un code de suivi sur une fiche encore DÉCLIC est refusé (`409 carte-non-convertie`) et reste utilisable après la conversion.
+- **Ce que voit le client** : deux onglets seulement. Séances (son programme en autonomie, pointage, « Séance X/8 ») et Nutrition (les repères de base et les portions du jour, sans calories ni repas à noter). Ni Journal, ni Repas, ni Sommeil, ni Mesures, ni Tendances.
 - **Hors application complète, côté serveur aussi** : un client DÉCLIC est refusé (403) sur `/ai`, `/defis`, `/communaute` et `/presence`.
 - **Compteur** : table `declic_seances` (une ligne par jour pointé, dates bornées à la période de la carte) : alterner deux dates ne le gonfle pas.
 

@@ -229,17 +229,6 @@ describe("revue de code du 4 décembre 2026", () => {
     assert.equal(D.rappelDuJour({ etat, seances: [], maintenant: new Date("2026-12-08T12:00:00Z") }), "Ta prochaine séance t'attend");
   });
 
-  test("Journal : la ligne entraînement parle du programme, la ligne bilan sort", () => {
-    const lignes = [{ id: "entrainement", texte: "Aucune séance prévue" }, { id: "nutrition" }, { id: "bilan" }];
-    assert.equal(D.lignesAujourdhuiDeclic(lignes, { seances: [], date: "2026-12-04", seancesServeur: 4 })[0].texte, "Séance 5/8 · Séance A", "compteur du serveur pris en compte");
-    const r = D.lignesAujourdhuiDeclic(lignes, { seances: [], date: "2026-12-04" });
-    assert.deepEqual(r.map((l) => l.id), ["entrainement", "nutrition"]);
-    assert.equal(r[0].texte, "Séance 1/8 · Séance A");
-    assert.equal(r[0].action.onglet, "entrainements");
-    const fait = D.lignesAujourdhuiDeclic(lignes, { seances: [D.pointageDeclic({ numero: 1, date: "2026-12-04" }).seance], date: "2026-12-04" });
-    assert.equal(fait[0].etat, "fait");
-  });
-
   test("code de suivi sur l'écran de fin : le mode de coaching du profil est gardé", () => {
     assert.equal(D.profilConverti({ formule: "declic", coachingMode: "enligne" }, "suivi").coachingMode, "enligne");
     assert.equal(D.profilConverti({ formule: "declic", coachingMode: "enligne" }, "presentiel").coachingMode, "presentiel");
@@ -253,7 +242,7 @@ describe("checklist a–h, application ↔ Worker", () => {
     return c;
   }
 
-  test("a) code neuf : 30 jours, onglets Séances / Journal / Tendances", async () => {
+  test("a) code neuf : 30 jours, onglets Séances / Nutrition seulement", async () => {
     const { code } = await nouvelleCarte();
     const tel = telephone();
     const r = await D.activerCodeDeclic(code.toLowerCase().replace("-", " "), tel, serveur);
@@ -263,8 +252,10 @@ describe("checklist a–h, application ↔ Worker", () => {
     assert.equal(Date.parse(r.etat.expiresAt), serveur + 30 * JOUR);
     assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), serveur), "ok");
     const profil = D.profilDeclic({ name: "Julie" });
-    assert.deepEqual(ongletsPour(profil).map((o) => o.short), ["Séances", "Journal", "Tendances"]);
-    for (const cache of ["repas", "nutrition", "sommeil", "mensurations"]) assert.equal(ongletPermis(profil, cache), "entrainements");
+    assert.deepEqual(ongletsPour(profil).map((o) => o.id), ["entrainements", "nutrition"]);
+    for (const cache of ["repas", "journal", "sommeil", "mensurations", "tendances", "feuvert"]) assert.equal(ongletPermis(profil, cache), "entrainements");
+    assert.equal(ongletPermis(profil, "nutrition"), "nutrition");
+    assert.deepEqual(D.REPERES_ALIMENTAIRES.length, 2);
     assert.equal(D.TEXTES_DECLIC.bandeau(30), "Accès DÉCLIC : 30 jours restants");
     // La sauvegarde n'emporte ni le jeton ni l'état de la carte.
     assert.ok([...tel.donnees.keys()].every((k) => !k.startsWith("cn_") && !k.startsWith("coach_")));

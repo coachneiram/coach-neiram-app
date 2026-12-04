@@ -54,15 +54,14 @@ import { FeuTricolore } from "../ui/icones-feu-vert.jsx";
 import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
 import { TEXTES_DECLIC as TD, profilConverti, profilDeclic } from "../lib/carte-declic.js";
 import { FormulaireCodeDeclic } from "./Declic.jsx";
-import { NumberInput, SelectInput } from "../ui/primitives.jsx";
 
 export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   const [valeur, setValeur] = useState(PROFIL_PAR_DEFAUT);
-  // Carte DÉCLIC (4/12/2026) : code d'abord, puis âge, taille, poids.
+  // Carte DÉCLIC (4/12/2026) : le code, puis le prénom ; rien d'autre (programme
+  // en autonomie et repères de base : ni calories ni objectifs à calculer).
   // Carte déjà activée sur ce téléphone sans profil : directement l'étape profil.
   const [etapeDeclic, setEtapeDeclic] = useState(declicEnAttente ? "profil" : null);
   const [profilD, setProfilD] = useState({ ...PROFIL_PAR_DEFAUT });
-  const declicPret = profilD.age && profilD.heightCm && profilD.startWeightKg;
   const resultatDeclic = (r) => {
     if (onEtatDeclic) onEtatDeclic();
     if (!r.ok) return; // carte terminée : l'application affiche l'écran de fin
@@ -172,9 +171,8 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
               <Field label={TD.prenom}>
                 <TextInput data-prenom-profil-declic value={profilD.name || ""} maxLength={40} onChange={(e) => setProfilD({ ...profilD, name: e.target.value })} />
               </Field>
-              <ChampsCorps valeur={profilD} onChange={setProfilD} />
               <div data-commencer-declic>
-                <Btn onClick={() => onSave(profilDeclic(profilD))} disabled={!declicPret} style={{ width: "100%" }}>
+                <Btn onClick={() => onSave(profilDeclic(profilD))} style={{ width: "100%" }}>
                   {TD.commencer}
                 </Btn>
               </div>
@@ -282,39 +280,3 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   );
 }
 
-const entier = (e) => {
-  const n = parseInt(e.target.value, 10);
-  return Number.isFinite(n) && n > 0 ? n : "";
-};
-const decimal = (e) => {
-  const n = parseFloat(String(e.target.value).replace(",", "."));
-  return Number.isFinite(n) && n > 0 ? n : "";
-};
-
-/** Sexe, âge, taille, poids : le strict nécessaire au Journal (carte DÉCLIC). */
-function ChampsCorps({ valeur, onChange }) {
-  const set = (m) => onChange({ ...valeur, ...m });
-  return (
-    <div data-champs-corps-declic style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-      <Field label="Sexe">
-        <SelectInput
-          options={[
-            { id: "homme", label: "Homme" },
-            { id: "femme", label: "Femme" }
-          ]}
-          value={valeur.sex || "homme"}
-          onChange={(e) => set({ sex: e.target.value })}
-        />
-      </Field>
-      <Field label="Âge">
-        <NumberInput data-age-declic value={valeur.age || ""} onChange={(e) => set({ age: entier(e) })} />
-      </Field>
-      <Field label="Taille (cm)">
-        <NumberInput data-taille-declic value={valeur.heightCm || ""} onChange={(e) => set({ heightCm: entier(e) })} />
-      </Field>
-      <Field label="Poids de départ (kg)">
-        <NumberInput data-poids-declic step="0.1" value={valeur.startWeightKg || ""} onChange={(e) => set({ startWeightKg: decimal(e) })} />
-      </Field>
-    </div>
-  );
-}

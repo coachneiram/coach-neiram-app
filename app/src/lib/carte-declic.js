@@ -44,6 +44,16 @@ export const declicActif = (profil) => !!profil && profil.formule === FORMULE_DE
 // ─────────────────────────────────────────────────────────────────────
 
 export const ECHAUFFEMENT_DECLIC = "Échauffement 5 min : vélo ou rameur, puis mobilité hanches et épaules.";
+/**
+ * Repères alimentaires de base (onglet Nutrition DÉCLIC). Repris mot pour
+ * mot de l'aide de l'application (lib/aide.js, « portions ») : ce sont ceux
+ * de Marien, pas de nouveaux conseils.
+ */
+export const REPERES_ALIMENTAIRES = [
+  "Tes repères : 5 fruits et légumes par jour, 3 portions de protéines (une à chaque repas).",
+  "1 portion de fruit : 1 pomme, 1 banane, 1 poignée de fruits rouges. De légumes : 1 poignée, crus ou cuits, ou un bol de soupe. De protéines : 1 paume de main de viande ou de poisson, 2 œufs, 1 portion de tofu."
+];
+
 export const CONSIGNE_CHARGE = "Si tu fais toutes les répétitions à RPE ≤ 6, augmente la charge au palier suivant la séance d'après.";
 
 /**
@@ -480,27 +490,6 @@ export function rappelDuJour({ etat, seances = [], maintenant = new Date() }) {
   return maintenant.getTime() - derniere >= 7 * MS_JOUR ? RAPPELS_DECLIC.relance : null;
 }
 
-/**
- * Carte « Aujourd'hui » du Journal pour un client DÉCLIC : la ligne
- * entraînement parle de SON programme, la ligne du bilan du dimanche sort.
- */
-export function lignesAujourdhuiDeclic(lignes, { seances = [], date, depuis = null, seancesServeur = 0 }) {
-  const faites = compteurDeclic(seances, seancesServeur, depuis);
-  const ligne = pointeeLe(seances, date, depuis)
-    ? { id: "entrainement", libelle: TEXTES_DECLIC.ligneEntrainement, etat: "fait", texte: TEXTES_DECLIC.ligneFaite, detail: TEXTES_DECLIC.compteur(faites), action: null }
-    : faites >= SEANCES_DECLIC
-    ? { id: "entrainement", libelle: TEXTES_DECLIC.ligneEntrainement, etat: "fait", texte: TEXTES_DECLIC.compteur(SEANCES_DECLIC), detail: null, action: null }
-    : {
-        id: "entrainement",
-        libelle: TEXTES_DECLIC.ligneEntrainement,
-        etat: "a-faire",
-        texte: TEXTES_DECLIC.prochaine(faites + 1, lettreSeance(faites + 1)),
-        detail: null,
-        action: { libelle: TEXTES_DECLIC.voirSeance, onglet: "entrainements" }
-      };
-  return [ligne, ...(lignes || []).filter((l) => l && l.id !== "entrainement" && l.id !== "bilan")];
-}
-
 // ─────────────────────────────────────────────────────────────────────
 // Textes affichés (les écrans n'en contiennent aucun en dur)
 // ─────────────────────────────────────────────────────────────────────
@@ -553,11 +542,9 @@ export const TEXTES_DECLIC = {
   enregistrer: "Enregistrer",
   aideReglages: "Ta carte est gérée par Marien. Pour toute question, écris-lui.",
   profilTitre: "Pour commencer",
-  profilAide: "Âge, taille et poids servent à ton journal. Tu pourras les corriger plus tard.",
+  profilAide: "Ton accès de 30 jours a démarré. Ton prénom sert à Marien pour suivre tes séances.",
   commencer: "Commencer mon programme DÉCLIC",
   rappelsPush: "Tes rappels DÉCLIC (7 jours et 2 jours avant la fin, séance qui t'attend) arrivent même si l'appli est fermée.",
-  ligneEntrainement: "Entraînement",
-  ligneFaite: "Séance DÉCLIC pointée",
-  voirSeance: "Voir ma séance",
+  reperesTitre: "Mes repères alimentaires",
   carteActivee: (j) => "Carte activée : " + j + " jours d'accès."
 };

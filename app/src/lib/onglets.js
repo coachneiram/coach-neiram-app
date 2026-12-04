@@ -38,10 +38,12 @@ export const ONGLETS = [
 export const ONGLET_FEU_VERT = { id: "feuvert", label: "Feu Vert", short: "Feu Vert" };
 
 /**
- * Carte DÉCLIC (4 décembre 2026) : Séances (son programme), Journal et
- * Tendances. Repas, Nutrition, Sommeil et Mesures sortent.
+ * Carte DÉCLIC (4 décembre 2026, précisé par Marien le même jour : « vraiment
+ * les trucs de base ») : Séances (son programme en autonomie) et Nutrition
+ * (ses repères de base et les portions du jour, écran propre à DÉCLIC).
+ * Journal, Repas, Sommeil, Mesures et Tendances sortent.
  */
-export const ONGLETS_DECLIC = ["entrainements", "journal", "tendances"];
+export const ONGLETS_DECLIC = ["entrainements", "nutrition"];
 
 export function ongletsPour(profil) {
   if (profil && profil.formule === "declic") return ONGLETS.filter((o) => ONGLETS_DECLIC.includes(o.id));

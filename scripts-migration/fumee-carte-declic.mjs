@@ -7,8 +7,9 @@
  * est simulé. L'heure du SERVEUR est pilotée ici, celle du téléphone par
  * l'horloge de Playwright.
  *
- *   1. accueil → « J'ai une carte DÉCLIC » → code → âge, taille, poids →
- *      onglets Séances / Journal / Tendances, bandeau « 30 jours restants » ;
+ *   1. accueil → « J'ai une carte DÉCLIC » → code → prénom → onglets
+ *      Séances / Nutrition seulement, bandeau « 30 jours restants » ;
+ *      Nutrition : repères de base et portions du jour, sans calories ;
  *   2. Séances : séance 1/8 (A), échauffement, vidéos, consigne de charge ;
  *      pointage (charges, durée, RPE) → « Séance 1/8 », événement « declic »
  *      reçu par le script ;
@@ -135,9 +136,6 @@ try {
   await page.locator("[data-prenom-declic]").fill("Julie");
   await page.locator("[data-activer-declic] button").click();
   await page.locator("[data-profil-declic]").waitFor({ timeout: 5000 });
-  await page.locator("[data-age-declic]").fill("34");
-  await page.locator("[data-taille-declic]").fill("168");
-  await page.locator("[data-poids-declic]").fill("64");
   await capturer(page, "01-profil");
   await page.locator("[data-commencer-declic] button").click();
   await page.locator("[data-bandeau-declic]").waitFor({ timeout: 5000 });
@@ -146,9 +144,19 @@ try {
   const bandeau = net(await page.locator("[data-bandeau-declic]").innerText());
   ligne(
     "1. ACCÈS 30 JOURS",
-    bandeau === "Accès DÉCLIC : 30 jours restants" && /Séances/.test(texteOnglets) && /Journal/.test(texteOnglets) && /Tendances/.test(texteOnglets) && !/Repas|Nutrition|Sommeil|Mesures/.test(texteOnglets),
+    bandeau === "Accès DÉCLIC : 30 jours restants" && /Séances/.test(texteOnglets) && /Nutrition/.test(texteOnglets) && !/Journal|Repas|Sommeil|Mesures|Tendances/.test(texteOnglets),
     `bandeau « ${bandeau} », onglets : ${texteOnglets}`
   );
+
+  // 1 bis. Nutrition : repères et portions, rien d'autre.
+  await page.getByRole("button", { name: /Nutrition/ }).first().click();
+  await page.locator("[data-reperes-declic]").waitFor({ timeout: 5000 });
+  const reperes = net(await page.locator("[data-reperes-declic]").innerText());
+  await page.locator('[data-reperes-declic] button[aria-label="Ajouter une portion"]').first().click();
+  await page.waitForTimeout(300);
+  const portion = await page.locator("[data-reperes-declic] [data-portion]").first().innerText();
+  await capturer(page, "01b-nutrition");
+  ligne("   NUTRITION", /5 fruits et légumes par jour/.test(reperes) && /Portions du jour/i.test(reperes) && portion === "1" && !/kcal|calories/i.test(reperes), "repères de base + portions du jour, sans calories");
 
   // 2. Programme et pointage.
   await page.getByRole("button", { name: /Séances/ }).first().click();
