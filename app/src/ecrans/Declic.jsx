@@ -15,6 +15,7 @@
 import { useState } from "react";
 import { COLORS } from "../tokens.js";
 import { CHAMP_RPE } from "../lib/force.js";
+import { MSG_ACTIVATION } from "../lib/acces.js";
 import { todayISO } from "../lib/dates.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
 import {
@@ -24,7 +25,9 @@ import {
   SEANCES_DECLIC,
   TEXTES_DECLIC as T,
   activerCodeDeclic,
+  activerCodeSuivi,
   compteurDeclic,
+  ressembleCodeDeclic,
   pointageDeclic,
   pointeeLe,
   resumeDeclic,
@@ -68,7 +71,7 @@ function Titre({ children }) {
 }
 
 /** Saisie et activation d'un code. onResultat reçoit la réponse de activerCodeDeclic. */
-export function FormulaireCodeDeclic({ onResultat, avecPrenom = false, onPrenom }) {
+export function FormulaireCodeDeclic({ onResultat, avecPrenom = false, onPrenom, accepteCodeClassique = false }) {
   const [code, setCode] = useState("");
   const [prenom, setPrenom] = useState("");
   const [enCours, setEnCours] = useState(false);
@@ -76,7 +79,9 @@ export function FormulaireCodeDeclic({ onResultat, avecPrenom = false, onPrenom 
   const activer = async () => {
     setEnCours(true);
     setErreur(null);
-    const r = await activerCodeDeclic(code);
+    // Écran de fin : Marien peut aussi donner un code de suivi classique
+    // (8 caractères) ; il remplace alors la carte sur ce téléphone.
+    const r = accepteCodeClassique && !ressembleCodeDeclic(code) ? await activerCodeSuivi(code) : await activerCodeDeclic(code);
     setEnCours(false);
     if (!r.ok && r.erreur !== "acces_expire") {
       setErreur(r.erreur);
@@ -111,7 +116,7 @@ export function FormulaireCodeDeclic({ onResultat, avecPrenom = false, onPrenom 
       </div>
       {erreur && (
         <p data-erreur-declic={erreur} style={styleErreur}>
-          {MSG_DECLIC[erreur] || MSG_DECLIC.indisponible}
+          {MSG_DECLIC[erreur] || MSG_ACTIVATION[erreur] || MSG_DECLIC.indisponible}
         </p>
       )}
     </div>
@@ -210,7 +215,7 @@ export function EcranFinDeclic({ seances, seancesServeur, onResultat }) {
               {T.nouveauCode}
             </Btn>
           ) : (
-            <FormulaireCodeDeclic onResultat={onResultat} />
+            <FormulaireCodeDeclic onResultat={onResultat} accepteCodeClassique />
           )}
         </div>
       </div>

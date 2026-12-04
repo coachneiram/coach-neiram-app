@@ -16,6 +16,8 @@ import { enTetesAcces } from "./acces.js";
 export const MSG_ERREUR = {
   quota: "Quota IA gratuit du jour atteint — les fonctions IA reviennent après 9 h du matin (réinitialisation quotidienne).",
   "bad-key": "Clé IA invalide ou inactive — préviens ton coach.",
+  // Carte DÉCLIC (4/12/2026) : l'IA fait partie du suivi, pas de la carte.
+  reserve: "L'assistant IA fait partie du suivi Coach Neiram : il n'est pas inclus dans la carte DÉCLIC.",
   indisponible: "Service IA momentanément indisponible. Réessaie dans un instant.",
   /* TEXTE-NOUVEAU
      L'application d'origine n'avait pas ce message : une coupure réseau y
@@ -100,6 +102,7 @@ async function appelerModele({ fonction, model, systemPrompt, messages, maxToken
   // Worker pas encore mis a jour : il ne connait pas la fonction.
   if (reponse.status === 400 && code === "fonction-invalide" && fonction === "planrepas") throw new Error("menu-pas-pret");
   if (reponse.status === 429 && code === "trop-de-requetes") throw new Error("frequence");
+  if (reponse.status === 403 && code === "reserve-coaching-individuel") throw new Error("reserve");
 
   // Statuts conserves a l'identique : l'interface s'appuie dessus.
   if (reponse.status === 429) throw new Error("quota");
@@ -160,7 +163,7 @@ export async function genererTexte({ fonction, prompt, images, history, systemPr
       derniereErreur = e;
       // Un delai depasse ne se rattrape pas en essayant le modele suivant :
       // l'attente s'additionnerait, et c'est justement ce qu'on veut borner.
-      if (["bad-key", "delai", "acces", "quota-client", "quota-menu", "menu-pas-pret", "frequence", "consentement"].includes(e.message)) throw e;
+      if (["bad-key", "delai", "acces", "quota-client", "quota-menu", "menu-pas-pret", "frequence", "consentement", "reserve"].includes(e.message)) throw e;
       if (e.message === "quota" && fonction !== "planrepas") {
         await new Promise((r) => setTimeout(r, 1600));
         try {

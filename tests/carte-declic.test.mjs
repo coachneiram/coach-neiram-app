@@ -293,7 +293,8 @@ describe("checklist a–h, application ↔ Worker", () => {
     await D.activerCodeDeclic(code, tel, serveur);
     const seances = [];
     for (let n = 1; n <= 8; n++) {
-      const date = new Date(serveur + n * 3 * JOUR).toISOString().slice(0, 10);
+      serveur += 3 * JOUR; // une séance tous les 3 jours, pointée le jour même
+      const date = new Date(serveur).toISOString().slice(0, 10);
       const p = D.pointageDeclic({ numero: n, date, dureeMin: 50, rpe: 6, charges: { presse: 60 + n } });
       seances.push(p.seance);
       const r = await syncCoach(tel, p.evenement);
@@ -334,6 +335,24 @@ describe("checklist a–h, application ↔ Worker", () => {
     // Le jeton reste valide : synchro du coaching en ligne ouverte.
     const r = await syncCoach(tel, { type: "pointage", date: "2027-01-14", creneau: "hors créneau", dureeMin: 40, rpe: 6 });
     assert.equal(r.status, 200);
+  });
+
+  test("g bis) carte expirée, données effacées, puis convertie : le code de suivi de Marien rouvre l'application", async () => {
+    const c = await nouvelleCarte();
+    const tel = telephone();
+    await D.activerCodeDeclic(c.code, tel, serveur);
+    serveur += 31 * JOUR;
+    tel.localStorage.clear();
+    assert.equal((await D.activerCodeDeclic(c.code, tel, serveur)).erreur, "acces_expire");
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), serveur), "fin");
+    await admin("convertir", { client: c.client, type: "presentiel" });
+    assert.equal((await D.activerCodeDeclic(c.code, tel, serveur)).erreur, "code-invalide", "le code de la carte ne sert plus");
+    const inv = await (await worker.fetch(new Request("https://proxy.test/admin/invitations", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer " + ADMIN }, body: JSON.stringify({ client: c.client }) }), env)).json();
+    const r = await D.activerCodeSuivi(inv.code, tel);
+    assert.equal(r.ok, true);
+    assert.equal(D.lireEtatDeclic(tel), null, "plus d'écran de fin");
+    const sync = await syncCoach(tel, { type: "pointage", date: new Date(serveur).toISOString().slice(0, 10), creneau: "hors créneau", dureeMin: 40, rpe: 6 });
+    assert.equal(sync.status, 200);
   });
 
   test("h) clients existants : onglets, rappels, synchro, accès inchangés", async () => {

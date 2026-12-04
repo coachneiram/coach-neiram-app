@@ -279,7 +279,8 @@ export function Journal({
   planSemaine = {},
   onAller = () => {},
   onToast,
-  // Carte DÉCLIC : pas de carte de motivation du coaching.
+  // Carte DÉCLIC : ni carte de motivation du coaching, ni défis entre amis
+  // (réservés au suivi, refusés par le serveur).
   sansMotivation = false
 }) {
   const [date, setDate] = useState(todayISO());
@@ -647,7 +648,7 @@ export function Journal({
       )}
 
       {/* Defis entre amis, reserves aux clients du coach (24 octobre 2026). */}
-      {date === todayISO() && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
+      {date === todayISO() && !sansMotivation && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
 
       <Card style={{ marginBottom: 16 }}>
         <SectionTitle>Nutrition — mes repas du jour</SectionTitle>

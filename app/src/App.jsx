@@ -893,8 +893,8 @@ export default function App() {
   };
   const resultatCodeDeclic = (r) => {
     rafraichirDeclic();
+    // Carte convertie (code de suivi saisi sur l'écran de fin) : application complète.
     if (r && r.ok && r.type !== "declic" && profile && declicActif(profile)) enregistrerProfil(profilConverti(profile, r.type));
-    else if (r && r.ok && r.type === "declic" && profile && !declicActif(profile)) enregistrerProfil({ ...profile, formule: "declic", coachingMode: "presentiel", slots: [] });
   };
   if (etatDeclic && etatDeclic.statut === "expire") {
     return <EcranFinDeclic seances={sessions} seancesServeur={etatDeclic.seancesServeur} onResultat={resultatCodeDeclic} />;

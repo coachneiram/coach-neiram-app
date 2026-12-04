@@ -23,7 +23,7 @@
  */
 
 import { PROXY_BASE_URL } from "./config.js";
-import { CLE_ACCES } from "./acces.js";
+import { CLE_ACCES, activerCode } from "./acces.js";
 import { videoExercice } from "./constructeur-seances.js";
 
 export const FORMULE_DECLIC = "declic";
@@ -261,7 +261,8 @@ export const MSG_DECLIC = {
   "trop-de-tentatives": "Trop d'essais. Réessaie dans une heure.",
   reseau: "Pas de connexion. Réessaie une fois le réseau revenu.",
   indisponible: "Activation momentanément impossible. Réessaie plus tard.",
-  acces_expire: "Ce code DÉCLIC est terminé."
+  acces_expire: "Ce code DÉCLIC est terminé.",
+  "activations-epuisees": "Ce code a déjà été activé trop de fois. Écris à Marien pour le réactiver."
 };
 
 /**
@@ -305,6 +306,18 @@ export async function activerCodeDeclic(code, env = globalThis, maintenant = Dat
   const etat = etatValide(d, maintenant, lireEtatDeclic(env));
   ecrireEtatDeclic(etat, env);
   return { ok: true, type: FORMULE_DECLIC, etat, libelle: d.libelle || "" };
+}
+
+/**
+ * Code de suivi classique (8 caractères) saisi sur l'écran de fin : Marien
+ * a converti la carte et redonné un code. Le jeton remplace celui de la
+ * carte, l'état DÉCLIC est oublié : l'application redevient complète.
+ */
+export async function activerCodeSuivi(code, env = globalThis) {
+  const r = await activerCode(code, env);
+  if (!r.ok) return r;
+  ecrireEtatDeclic(null, env);
+  return { ok: true, type: "suivi", libelle: r.libelle || "" };
 }
 
 /**

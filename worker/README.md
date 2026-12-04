@@ -578,6 +578,9 @@ Carte à 99 € : 30 jours d'accès à un programme de 8 séances en salle (A/B)
 - **Alerte `alerte_declic_fin`** (niveau attention → mail « [Coach] … : fin de carte DÉCLIC ») à la 8e séance et à J+21. Anti-doublon du script : 12 h par client et par type ; si les deux tombent le même jour, une seule ligne de mail, deux lignes dans Alertes.
 - **Routes** : `POST /acces/declic { code, appareil }`, `GET /acces/verifier?device=…` (jeton en en-tête), et pour le coach `POST /admin/declic/creer | liste | prolonger | fin | convertir` (secret `ADMIN_SECRET` en en-tête).
 - `/admin/revoquer` efface aussi la carte.
+- **Un code n'est pas partageable** : 5 activations au plus (1re + changements de téléphone), puis `429 activations-epuisees` (« écris à Marien »). À la **conversion**, le code est invalidé : le client garde son jeton, personne d'autre ne peut reprendre la fiche. Si le client a perdu son téléphone après la fin, Espace coach → nouveau code de suivi pour sa fiche ; l'écran de fin l'accepte.
+- **Hors application complète, côté serveur aussi** : un client DÉCLIC est refusé (403) sur `/ai`, `/defis`, `/communaute` et `/presence`.
+- **Compteur** : table `declic_seances` (une ligne par jour pointé, dates bornées à la période de la carte) : alterner deux dates ne le gonfle pas.
 
 ### Mise en service (Marien, 10 minutes)
 

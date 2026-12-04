@@ -111,7 +111,7 @@ describe("fin d'accès (heure du serveur)", () => {
   test("c. et d. date de fin passée : vérification, IA et pointage en 403 ; réactivation refusée", async () => {
     const { code, client } = await admin("creer", { libelle: "Julie D." });
     const { corps } = await activer(code);
-    assert.equal((await ia(corps.jeton)).status, 200);
+    assert.equal((await verifier(corps.jeton)).status, 200);
     env.DB.sqlite.prepare("UPDATE declic SET expire_le = ? WHERE client_id = ?").run(maintenant - 1000, client);
     const v = await verifier(corps.jeton);
     assert.equal(v.status, 403);
@@ -152,7 +152,11 @@ describe("compteur et alertes du coach", () => {
   test("f. 8 séances pointées (une par jour) → une seule alerte_declic_fin ; doublons du jour ignorés", async () => {
     const { code } = await admin("creer", { libelle: "Julie D." });
     const { corps } = await activer(code);
-    for (let k = 0; k < 8; k++) assert.equal((await pointer(corps.jeton, `2026-12-${String(5 + k).padStart(2, "0")}`)).status, 200);
+    for (let k = 0; k < 8; k++) {
+      const date = `2026-12-${String(5 + k).padStart(2, "0")}`;
+      maintenant = Date.parse(date + "T17:00:00Z");
+      assert.equal((await pointer(corps.jeton, date)).status, 200);
+    }
     await pointer(corps.jeton, "2026-12-12");
     await pointer(corps.jeton, "2026-12-14");
     const ligne = env.DB.sqlite.prepare("SELECT seances, fin_8_le FROM declic").get();
@@ -264,5 +268,60 @@ describe("h. périmètre strict : clients présentiel et en ligne inchangés", (
     assert.equal((await activer(inv.code)).statut, 400);
     const { code } = await admin("creer", { libelle: "Julie D." });
     assert.equal((await post("/auth/activer", { code })).status, 400);
+  });
+});
+
+describe("revue de sécurité du 4 décembre 2026", () => {
+  test("conversion : le code de la carte ne sert plus (le client garde son jeton)", async () => {
+    const { code, client } = await admin("creer", { libelle: "Julie D." });
+    const { corps } = await activer(code);
+    assert.equal((await admin("convertir", { client, type: "en_ligne" })).ok, true);
+    const vol = await activer(code, "telephone-offreur-01");
+    assert.equal(vol.statut, 400);
+    assert.equal(vol.corps.error, "code-invalide");
+    assert.equal((await verifier(corps.jeton)).status, 200, "la cliente n'est pas déconnectée");
+  });
+
+  test("un code ne se partage pas : 5 activations au plus", async () => {
+    const { code } = await admin("creer", { libelle: "Julie D." });
+    for (let k = 0; k < 5; k++) assert.equal((await activer(code, "telephone-num-000" + k)).statut, 200);
+    const sixieme = await activer(code, "telephone-num-0009");
+    assert.equal(sixieme.statut, 429);
+    assert.equal(sixieme.corps.error, "activations-epuisees");
+  });
+
+  test("compteur : alterner deux dates ne le gonfle pas ; dates hors de la carte ignorées", async () => {
+    const { code } = await admin("creer", { libelle: "Julie D." });
+    const { corps } = await activer(code);
+    for (let k = 0; k < 8; k++) await pointer(corps.jeton, k % 2 ? "2026-12-04" : "2026-12-05");
+    await pointer(corps.jeton, "2004-01-01");
+    await pointer(corps.jeton, "2027-06-01");
+    assert.equal(env.DB.sqlite.prepare("SELECT seances FROM declic").get().seances, 2);
+    assert.equal(script.filter((e) => e.type === "alerte_declic_fin").length, 0);
+  });
+
+  test("carte DÉCLIC : ni IA, ni défis, ni communauté, ni présence", async () => {
+    const { code } = await admin("creer", { libelle: "Julie D." });
+    const { corps } = await activer(code);
+    const auth = { Authorization: "Bearer " + corps.jeton };
+    assert.equal((await ia(corps.jeton)).status, 403);
+    assert.equal((await post("/defis/creer", { titre: "x" }, auth)).status, 403);
+    assert.equal((await post("/communaute/etat", {}, auth)).status, 403);
+    assert.equal((await post("/presence", { derniereSaisie: "2026-12-04" }, auth)).status, 403);
+  });
+
+  test("J+21 : pas d'alerte pour une carte déjà terminée par le coach ; jours restants exacts", async () => {
+    const a = await admin("creer", { libelle: "Julie D." });
+    await activer(a.code);
+    await admin("fin", { client: a.client });
+    const b = await admin("creer", { libelle: "Paul B." });
+    await activer(b.code, "telephone-paul-001");
+    await admin("prolonger", { client: b.client, jours: 5 });
+    maintenant += 21 * JOUR + 1000;
+    await T.tacheDeclic(env, maintenant);
+    const alertes = script.filter((e) => e.type === "alerte_declic_fin");
+    assert.equal(alertes.length, 1);
+    assert.equal(alertes[0].client, "Paul B.");
+    assert.match(alertes[0].message, /Fin d'accès dans 14 jours/);
   });
 });
