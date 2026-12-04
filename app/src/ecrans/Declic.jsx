@@ -14,7 +14,6 @@
 
 import { useEffect, useState } from "react";
 import { COLORS } from "../tokens.js";
-import { CHAMP_RPE } from "../lib/force.js";
 import { MSG_ACTIVATION } from "../lib/acces.js";
 import { todayISO } from "../lib/dates.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
@@ -319,9 +318,11 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
                 {e.avecCharge && (
                   <div style={{ marginTop: 6 }}>
                     <Field label={T.charge}>
-                      <NumberInput
+                      <TextInput
                         data-charge-declic={e.id}
+                        type="text"
                         inputMode="decimal"
+                        autoComplete="off"
                         value={charges[e.id] ?? ""}
                         onChange={(ev) => setCharges({ ...charges, [e.id]: ev.target.value })}
                       />
@@ -342,11 +343,15 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
             </p>
           ) : (
             <div data-pointage-declic>
+              {/* RPE (et charges plus haut) en champ texte au clavier décimal :
+                  un champ type="number" jette la virgule sur certains claviers,
+                  « 62,5 » kg devenait 625 kg et un RPE « 6,5 » devenait 10
+                  (constaté le 4 décembre 2026). pointageDeclic lit « , » et « . ». */}
               <Field label={T.duree}>
                 <NumberInput data-duree-declic inputMode="numeric" value={duree} onChange={(e) => setDuree(e.target.value)} />
               </Field>
               <Field label={T.rpe}>
-                <NumberInput data-rpe-declic {...CHAMP_RPE} inputMode="decimal" value={rpe} onChange={(e) => setRpe(e.target.value)} />
+                <TextInput data-rpe-declic type="text" inputMode="decimal" autoComplete="off" value={rpe} onChange={(e) => setRpe(e.target.value)} />
               </Field>
               <Field label={T.note}>
                 <TextArea data-note-declic value={note} maxLength={300} onChange={(e) => setNote(e.target.value)} />

@@ -447,3 +447,33 @@ describe("checklist a–h, application ↔ Worker", () => {
     assert.equal(r.status, 200, "aucune date de fin pour un client classique");
   });
 });
+
+// Correctifs du 4 décembre 2026 (test de bout en bout de la carte « Test M. »).
+describe("DÉCLIC — correctifs du test de bout en bout", () => {
+  const lire = async (chemin) => (await import("node:fs")).readFileSync(new URL("../" + chemin, import.meta.url), "utf8");
+
+  test("charges et RPE : champ texte au clavier décimal (la virgule n'est plus jetée)", async () => {
+    const src = await lire("app/src/ecrans/Declic.jsx");
+    for (const champ of ["data-charge-declic", "data-rpe-declic"]) {
+      const i = src.indexOf(champ);
+      assert.ok(i > 0, champ + " présent");
+      const balise = src.slice(src.lastIndexOf("<", i), src.indexOf("/>", i));
+      assert.match(balise, /<TextInput/, champ + " doit être un TextInput");
+      assert.match(balise, /type="text"/, champ + " doit être type=text");
+      assert.match(balise, /inputMode="decimal"/, champ + " doit garder le clavier décimal");
+      assert.doesNotMatch(balise, /CHAMP_RPE|type="number"/, champ + " ne doit pas être type=number");
+    }
+    // Et la saisie à virgule est bien lue : 62,5 kg reste 62,5 kg.
+    const p = D.pointageDeclic({ numero: 1, date: "2026-12-04", dureeMin: "50", rpe: "6,5", charges: { presse: "62,5" } });
+    assert.equal(p.evenement.rpe, 6.5);
+    assert.match(p.evenement.note, /Presse à cuisses 62\.5 kg/);
+  });
+
+  test("Espace coach : Actualiser et les actions rechargent aussi les cartes DÉCLIC", async () => {
+    const coach = await lire("app/src/ui/EspaceCoach.jsx");
+    const declic = await lire("app/src/ui/DeclicCoach.jsx");
+    assert.match(coach, /const recharger = async \(s = secret\) => \{\s*setTour\(\(t\) => t \+ 1\);/);
+    assert.match(coach, /<CarteDeclicCoach secret=\{secret\} tour=\{tour\}/);
+    assert.match(declic, /\}, \[secret, tour\]\);/);
+  });
+});
