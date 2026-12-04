@@ -39,7 +39,11 @@ export const TYPES_EVENEMENTS = [
   "alerte_poids",
   "alerte_nutrition",
   // Feu Vert (14 novembre 2026) : check-in du lundi (lib/feu-vert.js).
-  "checkin_feu_vert"
+  "checkin_feu_vert",
+  // Carte DÉCLIC (4 décembre 2026) : séance pointée (lib/declic.js). La fin
+  // de carte (8e séance, J+21) est produite par le Worker, jamais ici.
+  "declic",
+  "alerte_declic_fin"
 ];
 
 /**

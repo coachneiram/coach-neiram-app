@@ -56,7 +56,10 @@ export const TABLE_NIVEAUX = [
   // Feu Vert (14 novembre 2026) : un check-in n'est pas un incident. Niveau
   // info : il entre dans l'onglet Alertes (colonne Statut, pour pointer les
   // réponses de la journée) sans déclencher de mail.
-  { type: "checkin_feu_vert", niveau: "info" }
+  { type: "checkin_feu_vert", niveau: "info" },
+  // Carte DÉCLIC (4 décembre 2026) : 8e séance ou J+21, produite par le
+  // Worker. Niveau attention : c'est le signal pour proposer un suivi (mail).
+  { type: "alerte_declic_fin", niveau: "attention" }
 ];
 
 /**

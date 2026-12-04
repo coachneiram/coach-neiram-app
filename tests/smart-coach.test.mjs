@@ -350,7 +350,8 @@ describe("gravité", () => {
   });
 
   test("chaque type d'alerte de la liste a une ligne dans la table", () => {
-    const alertes = TYPES_EVENEMENTS.filter((t) => t !== "pointage" && t !== "activite");
+    // « declic » est un pointage (carte DÉCLIC), pas une alerte.
+    const alertes = TYPES_EVENEMENTS.filter((t) => t !== "pointage" && t !== "activite" && t !== "declic");
     for (const t of alertes) assert.ok(TABLE_NIVEAUX.some((r) => r.type === t), t);
   });
 
