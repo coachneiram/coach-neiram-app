@@ -222,7 +222,13 @@ export function EspaceCoach() {
       return null;
     }
   };
+  // Compteur de rechargements : « Actualiser » et chaque action du coach
+  // rechargent aussi le bloc « Cartes DÉCLIC », qui sinon ne se lisait
+  // qu'à l'ouverture de l'espace (constaté le 4 décembre 2026 : carte
+  // activée affichée « pas encore activée », carte révoquée toujours listée).
+  const [tour, setTour] = useState(0);
   const recharger = async (s = secret) => {
+    setTour((t) => t + 1);
     const [c, m, p] = await Promise.all([agir(() => listeClients(s)), agir(() => moderation("signalements", null, s)), agir(() => presenceClients(s))]);
     if (c) setClients(c.clients || []);
     if (m) setModer(m);
@@ -356,7 +362,7 @@ export function EspaceCoach() {
       </Card>
 
       {/* Feu Vert (14 novembre 2026) : Passeport et missions des participantes. */}
-      <CarteDeclicCoach secret={secret} agir={agir} onErreur={setErreur} />
+      <CarteDeclicCoach secret={secret} tour={tour} agir={agir} onErreur={setErreur} />
       <CarteFeuVertCoach secret={secret} clients={clients} agir={agir} />
 
       <Card>

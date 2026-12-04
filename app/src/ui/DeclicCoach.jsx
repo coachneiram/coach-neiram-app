@@ -29,7 +29,7 @@ const sCreation = {
   margin: "10px 0"
 };
 
-export function CarteDeclicCoach({ secret, agir, onErreur }) {
+export function CarteDeclicCoach({ secret, tour = 0, agir, onErreur }) {
   const [cartes, setCartes] = useState([]);
   const [libelle, setLibelle] = useState("");
   const [nouveau, setNouveau] = useState(null);
@@ -39,7 +39,7 @@ export function CarteDeclicCoach({ secret, agir, onErreur }) {
   };
   useEffect(() => {
     recharger();
-  }, [secret]);
+  }, [secret, tour]);
 
   const creer = async () => {
     if (!libelleValide(libelle)) return onErreur(ERREURS_ESPACE_COACH["libelle-invalide"]);
