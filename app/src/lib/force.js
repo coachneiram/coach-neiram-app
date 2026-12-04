@@ -40,13 +40,16 @@ export const PALIERS_RPE = [10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5];
  * l'entier jette la moitie de l'information qui sert a calculer sa
  * prochaine charge.
  */
-export const CHAMP_RPE = { type: "number", min: "1", max: "10", step: "0.5" };
+export const CHAMP_RPE = { min: "1", max: "10", step: "0.5" };
+// Le pas de 0,5 fait du champ un champ décimal (ui/primitives.jsx,
+// ChampDecimal) : texte au clavier décimal, virgule acceptée. Un
+// `type="number"` jetait la virgule (« 6,5 » devenait 65).
 
 /**
  * RPE affiche a la francaise : « 6,5 » et non « 6.5 ».
  *
- * Un champ `type="number"` stocke toujours le point decimal, quelle que
- * soit la langue du clavier. Sans cette conversion, le client saisit
+ * La saisie stocke toujours le point decimal (ChampDecimal convertit la
+ * virgule), quelle que soit la langue du clavier. Sans cette conversion, le client saisit
  * « 6,5 » et se voit relire « 6.5 » dans son historique — et le coach le
  * lit ainsi dans son bilan.
  *

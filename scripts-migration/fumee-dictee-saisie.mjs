@@ -151,14 +151,14 @@ try {
     const saisi = await dicterEtRemplir(page, page.locator('[data-dictee="plat"]'));
     const fiche = modale(page);
     const nom = await fiche.locator("input").first().inputValue();
-    const kcal = await fiche.locator('input[type="number"]').first().inputValue();
+    const kcal = await fiche.locator('input[type="number"], input[data-decimal]').first().inputValue();
     console.log(
       "   fiche remplie       :",
       saisi === DICTE && prompts.some((p) => p.includes(DICTE)) && nom === "Bol du matin" && kcal === "480"
         ? "texte dicté envoyé, « Bol du matin » 480 kcal à vérifier"
         : `*** saisi « ${saisi} », nom « ${nom} », kcal ${kcal} ***`
     );
-    await fiche.locator('input[type="number"]').first().fill("450");
+    await fiche.locator('input[type="number"], input[data-decimal]').first().fill("450");
     await fiche.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await page.waitForTimeout(400);
     const plats = await lire(page, "coach_dishes");
@@ -226,7 +226,7 @@ try {
     const notes = await m.locator("textarea").last().inputValue();
     console.log(
       "   séance remplie      :",
-      champs.includes("62.5") && champs.includes("50") && champs.includes("55") && champs.includes("Rowing barre") && /Épaule droite/.test(notes)
+      champs.includes("62,5") && champs.includes("50") && champs.includes("55") && champs.includes("Rowing barre") && /Épaule droite/.test(notes)
         ? "62,5 kg au développé, rowing ajouté, 55 min, notes"
         : `*** champs ${JSON.stringify(champs)}, notes « ${notes} » ***`
     );

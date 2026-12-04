@@ -77,7 +77,7 @@ console.log("EDITEUR OUVERT", corps.includes("Ajuste la quantité de chaque alim
 console.log("COMPTER EN GRAMMES", corps.includes("Compter en grammes") ? "present" : "ABSENT");
 
 const editeur = page.locator("div").filter({ hasText: /^Déjeuner typeAjuste la quantité/ }).last();
-const champs = editeur.locator('input[type="number"]');
+const champs = editeur.locator('input[type="number"], input[data-decimal]');
 console.log("CHAMPS NUMERIQUES", await champs.count(), "(attendu 3 : un par aliment)");
 const totalDe = async () => (await editeur.innerText()).match(/TOTAL\s*\n?\s*([\d ]+ kcal[^\n]*)/i)?.[1];
 console.log("TOTAL AVANT", await totalDe());

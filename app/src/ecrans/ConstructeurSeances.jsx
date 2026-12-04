@@ -98,8 +98,7 @@ import {
   STYLE_LIGNE_TUTO,
   SectionTitle,
   TextArea,
-  TextInput
-} from "../ui/primitives.jsx";
+  TextInput, ChampDecimal } from "../ui/primitives.jsx";
 import { Dumbbell, Pencil, Plus, Search, Trash2, X } from "../ui/icones.jsx";
 
 const CLE_EXERCICES_PERSO = "cn_custom_exercises";
@@ -1030,8 +1029,7 @@ export function ConstructeurSeances({
                             {champsCardio.map((f) => (
                               <div key={f}>
                                 <div style={styleEtiquette}>{CARDIO_FIELD_DEFS[f].label}</div>
-                                <input
-                                  type="number"
+                                <ChampDecimal
                                   step="0.5"
                                   placeholder={CARDIO_FIELD_DEFS[f].ph}
                                   value={ex[f] ?? ""}
@@ -1098,12 +1096,10 @@ export function ConstructeurSeances({
                                   {k + 1}
                                 </div>,
                                 avecCharge && (
-                                  <input
+                                  <ChampDecimal
                                     key={`w${k}`}
                                     aria-label="Charge (kg)"
-                                    type="number"
                                     step="0.5"
-                                    inputMode="decimal"
                                     placeholder={avant.weight ? String(avant.weight) : ""}
                                     value={serie.weight ?? ""}
                                     onChange={(e) => modifierSerie(i, k, { weight: e.target.value })}
@@ -1119,10 +1115,9 @@ export function ConstructeurSeances({
                                   onChange={(e) => modifierSerie(i, k, { reps: e.target.value })}
                                   style={serie.fait ? champFait : champCompact}
                                 />,
-                                <input
+                                <ChampDecimal
                                   key={`p${k}`}
                                   {...CHAMP_RPE}
-                                  inputMode="decimal"
                                   value={serie.rpe ?? ""}
                                   onChange={(e) => modifierSerie(i, k, { rpe: e.target.value })}
                                   style={serie.fait ? champFait : champCompact}

@@ -76,7 +76,7 @@ const lignesSquat = () =>
     const champ = [...document.querySelectorAll('input[placeholder="Exercice"]')].find((x) => x.value === "Squat");
     const carte = champ && champ.closest("[data-exercice]");
     if (!carte) return null;
-    const charges = [...carte.querySelectorAll('input[type="number"][step="0.5"]:not([max])')].map((x) => x.value);
+    const charges = [...carte.querySelectorAll('input[data-decimal][step="0.5"]:not([max])')].map((x) => x.value);
     const reps = [...carte.querySelectorAll('input[inputmode="numeric"]')].map((x) => x.value);
     const faits = [...carte.querySelectorAll('[aria-label="Série faite"]')].map((x) => x.getAttribute("aria-pressed"));
     return { texte: carte.innerText, charges, reps, faits };

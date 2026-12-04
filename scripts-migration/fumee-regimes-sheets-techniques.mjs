@@ -293,7 +293,7 @@ try {
   // Le nom est mis en capitales par le style, pas dans le DOM.
   await page.getByText("JOUR 1", { exact: true }).last().click();
   await page.waitForTimeout(600);
-  const charges = await page.locator('input[type="number"]').evaluateAll((n) => n.map((x) => x.value));
+  const charges = await page.locator('input[type="number"], input[data-decimal]').evaluateAll((n) => n.map((x) => x.value));
   verifier("les charges du Sheets pré-remplissent la séance", charges.includes("60"), charges.join(","));
   await page.context().close();
 
@@ -302,7 +302,9 @@ try {
   page = await ouvrir(PROFIL, "Séances");
   await page.getByRole("button", { name: /Nouvelle séance type/i }).first().click();
   await page.waitForTimeout(400);
-  await page.getByRole("textbox").first().fill("Test");
+  // Le nom se saisit dans la fenêtre ouverte : depuis le 5/12/2026, les
+  // champs décimaux de la page (charges, maxis) sont aussi des « textbox ».
+  await page.locator(".modal-panel").last().getByRole("textbox").first().fill("Test");
   await page.getByRole("button", { name: "Enregistrer", exact: true }).click();
   await page.waitForTimeout(500);
   await page.getByText("Test", { exact: true }).last().click();
@@ -317,11 +319,13 @@ try {
   // LE DEMI-RPE, SAISI A LA MAIN. Le champ du constructeur refusait le
   // demi-point alors que celui du pointage l'acceptait : deux ecrans, deux
   // comportements, sans que rien ne le signale.
-  const champRpe = page.locator('input[type="number"][max="10"][step="0.5"]').first();
+  const champRpe = page.locator('input[data-decimal][max="10"][step="0.5"]').first();
   verifier("le champ RPE accepte le demi-point", (await champRpe.count()) > 0);
-  await champRpe.fill("7.5");
+  // Au clavier français : « 7,5 » s'affiche tel quel (champ décimal, 5/12/2026).
+  await champRpe.fill("");
+  await champRpe.pressSequentially("7,5", { delay: 30 });
   await page.waitForTimeout(200);
-  verifier("la valeur saisie est conservée", (await champRpe.inputValue()) === "7.5");
+  verifier("la valeur saisie est conservée", (await champRpe.inputValue()) === "7,5");
 
   // Un exercice sans nom est ecarte a l'enregistrement — c'est voulu, et
   // c'est ce qui a fait echouer la premiere version de ce script.
@@ -337,7 +341,7 @@ try {
   await page.waitForTimeout(300);
   // La charge de depart est necessaire pour que les paliers se calculent.
   await page.getByLabel("Charge (kg)").fill("60").catch(async () => {
-    const champs = page.locator('input[type="number"]');
+    const champs = page.locator('input[type="number"], input[data-decimal]');
     await champs.nth(3).fill("60");
   });
   await page.waitForTimeout(400);

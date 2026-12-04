@@ -11,6 +11,8 @@
  * c'est un bug de portage ou un choix assume.
  */
 
+import { useState } from "react";
+import { afficherDecimal, brouillonDecimal, memeValeur, pasDecimal, saisieDecimale } from "../lib/saisie-decimale.js";
 import { COLORS, POLICES } from "../tokens.js";
 import { addDays, clamp, fmtDateLong, todayISO } from "../lib/dates.js";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
@@ -232,7 +234,49 @@ export function TextInput(props) {
   return <input {...props} style={{ ...styleChamp, ...(props.style || {}) }} />;
 }
 
-export function NumberInput(props) {
+/**
+ * Champ décimal, sans style imposé (les écrans qui ont leur propre style
+ * l'utilisent tel quel). `data-decimal` le désigne aux tests navigateur.
+ *
+ * L'écran reçoit toujours un point (« 62.5 »). Le champ, lui, affiche la
+ * virgule française : ce que le client tape (« 62,5 », « 70, ») tant que
+ * cela correspond à la
+ * valeur enregistrée : beaucoup d'écrans ne gardent que le NOMBRE lu
+ * (70 pour « 70, ») et, sans ce brouillon, le séparateur disparaîtrait à
+ * chaque frappe — impossible de taper 70,4.
+ */
+export function ChampDecimal({ onChange, type, value, ...props }) {
+  const [brouillon, setBrouillon] = useState(null);
+  const affiche = brouillon != null && memeValeur(brouillon, value) ? brouillon : afficherDecimal(value);
+  return (
+    <input
+      {...props}
+      type="text"
+      inputMode="decimal"
+      autoComplete="off"
+      data-decimal=""
+      value={affiche}
+      onChange={(e) => {
+        const tape = brouillonDecimal(e.target.value);
+        setBrouillon(tape);
+        e.target.value = saisieDecimale(tape);
+        if (onChange) onChange(e);
+      }}
+      onBlur={(e) => {
+        setBrouillon(null);
+        if (props.onBlur) props.onBlur(e);
+      }}
+    />
+  );
+}
+
+/**
+ * Champ numérique. Avec un pas décimal (ou `decimal`), c'est un
+ * ChampDecimal ; sinon un `type="number"` classique (entiers : âge, pas,
+ * minutes, grammes…), qui garde ses flèches et son clavier.
+ */
+export function NumberInput({ decimal, ...props }) {
+  if (decimal || pasDecimal(props.step)) return <ChampDecimal {...props} style={{ ...styleChamp, ...(props.style || {}) }} />;
   return <input type="number" {...props} style={{ ...styleChamp, ...(props.style || {}) }} />;
 }
 
