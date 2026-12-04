@@ -17,7 +17,6 @@ import { CarteHabitudes } from "../ui/CarteHabitudes.jsx";
 import { CarteLecon } from "../ui/CarteLecon.jsx";
 import { CarteAujourdhui } from "../ui/CarteAujourdhui.jsx";
 import { lignesAujourdhui } from "../lib/aujourdhui.js";
-import { lignesAujourdhuiDeclic } from "../lib/carte-declic.js";
 import { CLE_BILAN_ENVOYE } from "../lib/rappel-dimanche.js";
 import { charger } from "../lib/stockage.js";
 import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
@@ -279,12 +278,7 @@ export function Journal({
   routines = [],
   planSemaine = {},
   onAller = () => {},
-  onToast,
-  // Carte DÉCLIC : ni carte de motivation du coaching, ni défis entre amis
-  // (réservés au suivi, refusés par le serveur).
-  sansMotivation = false,
-  debutDeclic = null,
-  seancesServeurDeclic = 0
+  onToast
 }) {
   const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
@@ -593,30 +587,23 @@ export function Journal({
           séance, nutrition et bilan du jour, d'un coup d'œil. */}
       {date === todayISO() && (
         <CarteAujourdhui
-          lignes={
-            sansMotivation
-              ? lignesAujourdhuiDeclic(
-                  lignesAujourdhui({ routines, seances: sessionsApi.items, plan: planSemaine, profil: profile, totaux, objectifs: targets, bilanEnvoye: null, date }),
-                  { seances: sessionsApi.items, date, depuis: debutDeclic, seancesServeur: seancesServeurDeclic }
-                )
-              : lignesAujourdhui({
-                  routines,
-                  seances: sessionsApi.items,
-                  plan: planSemaine,
-                  profil: profile,
-                  totaux,
-                  objectifs: targets,
-                  bilanEnvoye: charger(CLE_BILAN_ENVOYE, null),
-                  date
-                })
-          }
+          lignes={lignesAujourdhui({
+            routines,
+            seances: sessionsApi.items,
+            plan: planSemaine,
+            profil: profile,
+            totaux,
+            objectifs: targets,
+            bilanEnvoye: charger(CLE_BILAN_ENVOYE, null),
+            date
+          })}
           onAction={(a) => (a.onglet ? onAller(a.onglet, a.intention) : a.intention && poserIntention(a.intention))}
         />
       )}
 
       <MotDuCoach mot={mot} contexte={contexteMot} />
 
-      {!sansMotivation && <MotivationCard text={motivation} icone={Flame} />}
+      <MotivationCard text={motivation} icone={Flame} />
 
       <BandeauSerie serie={serie} />
 
@@ -658,7 +645,7 @@ export function Journal({
       )}
 
       {/* Defis entre amis, reserves aux clients du coach (24 octobre 2026). */}
-      {date === todayISO() && !sansMotivation && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
+      {date === todayISO() && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
 
       <Card style={{ marginBottom: 16 }}>
         <SectionTitle>Nutrition — mes repas du jour</SectionTitle>
