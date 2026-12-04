@@ -171,6 +171,15 @@ describe("décision d'accès (sans réseau)", () => {
     assert.equal(D.decisionAcces(e, t0 + 25 * 3600000), "connexion");
     assert.equal(D.decisionAcces(e, t0 - 25 * 3600000), "connexion", "horloge reculée : pas d'accès infini");
   });
+  test("hors ligne, la tolérance de 24 h ne dépasse jamais la date de fin (heure serveur)", () => {
+    const fin = t0 + 3 * 3600000;
+    const e = { statut: "actif", verifieLe: t0, expiresAt: new Date(fin).toISOString(), ecartServeur: 0 };
+    assert.equal(D.decisionAcces(e, t0 + 2 * 3600000), "ok");
+    assert.equal(D.decisionAcces(e, t0 + 4 * 3600000), "connexion", "fin passée : programme fermé");
+    // Téléphone en retard de 2 h sur le serveur : la fin arrive plus tôt à son horloge.
+    assert.equal(D.decisionAcces({ ...e, ecartServeur: 2 * 3600000 }, t0 + 90 * 60000), "connexion");
+  });
+
   test("pas d'état : code ; expiré : fin ; autre téléphone : code", () => {
     assert.equal(D.decisionAcces(null, t0), "code");
     assert.equal(D.decisionAcces({ statut: "expire", verifieLe: t0 }, t0), "fin");
@@ -269,6 +278,7 @@ describe("checklist a–h, application ↔ Worker", () => {
     const telephoneDecale = serveur + 40 * JOUR;
     const v = await D.verifierCarteDeclic(tel, telephoneDecale);
     assert.equal(v.resultat, "actif");
+    assert.equal(D.lireEtatDeclic(tel).ecartServeur, -40 * JOUR, "écart serveur / téléphone mémorisé");
     assert.equal(v.etat.joursRestants, 27, "jours comptés à l'heure du serveur");
     assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), telephoneDecale), "ok");
   });

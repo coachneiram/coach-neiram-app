@@ -261,7 +261,9 @@ function etatValide(d, maintenant, avant = null) {
     expiresAt: typeof d.expires_at === "string" ? d.expires_at : null,
     joursRestants: Number.isFinite(Number(d.jours_restants)) ? Number(d.jours_restants) : null,
     seancesServeur: Number(d.seances) || 0,
-    verifieLe: maintenant
+    verifieLe: maintenant,
+    // Écart entre l'heure du serveur et celle du téléphone (0 si inconnu).
+    ecartServeur: Number.isFinite(Date.parse(d.maintenant || "")) ? Date.parse(d.maintenant) - maintenant : 0
   };
 }
 
@@ -279,7 +281,13 @@ export function decisionAcces(etat, maintenant = Date.now()) {
   if (etat.statut === "expire") return "fin";
   if (etat.statut !== "actif") return "code";
   const ecart = Math.abs(maintenant - Number(etat.verifieLe || 0));
-  return ecart <= TOLERANCE_HORS_LIGNE_MS ? "ok" : "connexion";
+  if (ecart > TOLERANCE_HORS_LIGNE_MS) return "connexion";
+  // La tolérance hors ligne s'arrête à la date de fin (heure du serveur
+  // estimée) : au-delà, le programme se ferme jusqu'à la prochaine
+  // vérification, qui affichera l'écran de fin.
+  const fin = Date.parse(etat.expiresAt || "");
+  if (Number.isFinite(fin) && maintenant + (Number(etat.ecartServeur) || 0) >= fin) return "connexion";
+  return "ok";
 }
 
 /** Erreurs d'activation, en phrases pour le client. */

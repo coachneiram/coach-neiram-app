@@ -37,6 +37,7 @@ export const ERREURS_ESPACE_COACH = {
   introuvable: "Pseudo ou publication introuvable.",
   // Carte DÉCLIC (4/12/2026).
   "jours-invalides": "Prolongation : 1 à 60 jours.",
+  "prolongation-max": "Cette carte a déjà atteint son terme maximal (60 jours après l'activation).",
   "deja-convertie": "Cette carte DÉCLIC est déjà convertie en suivi.",
   "pas-encore-activee": "Carte pas encore activée : ses 30 jours partiront à la 1re activation.",
   "type-invalide": "Conversion : présentiel ou en ligne.",

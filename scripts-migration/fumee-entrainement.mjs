@@ -83,9 +83,12 @@ const corps = (page) => page.locator("body").innerText();
 
 /** Cherche une section par son titre et rend les lignes qui suivent. */
 async function section(page, titre, lignes = 6) {
-  const t = await corps(page);
-  const i = t.toUpperCase().indexOf(titre.toUpperCase());
-  return i < 0 ? null : t.slice(i, i + 500).split("\n").slice(0, lignes).join(" | ");
+  // Le titre doit être une ligne à lui seul : depuis le 1er décembre, la
+  // carte « Ton bilan 2026 est prêt : … tes records … » contient le mot
+  // « records » plus haut dans la page et faisait lire la mauvaise carte.
+  const t = (await corps(page)).split("\n");
+  const i = t.findIndex((l) => l.trim().toUpperCase() === titre.toUpperCase());
+  return i < 0 ? null : t.slice(i, i + lignes).join(" | ").slice(0, 500);
 }
 
 /** Ouvre l'application avec un profil donne, sur l'onglet entrainement. */

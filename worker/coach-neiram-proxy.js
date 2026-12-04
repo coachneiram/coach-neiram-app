@@ -3448,6 +3448,8 @@ const MS_JOUR_DECLIC = 86400000;
 const DECLIC_COLONNES_FIN = ["fin_8_le", "fin_j21_le"];
 /** Activations d'un même code (1re + changements de téléphone). */
 const DECLIC_ACTIVATIONS_MAX = 5;
+/** Terme absolu d'une carte, prolongations comprises (60 jours après la 1re activation). */
+const DECLIC_TERME_MAX_MS = 60 * 24 * 3600 * 1000;
 
 function nouveauCodeDeclic() {
   return "DECLIC-" + Array.from(crypto.getRandomValues(new Uint8Array(DECLIC_LONGUEUR)), (o) => ALPHABET_CODE[o % ALPHABET_CODE.length]).join("");
@@ -3477,6 +3479,9 @@ function etatDeclic(ligne, maintenant) {
     expires_at: ligne.expire_le ? new Date(Number(ligne.expire_le)).toISOString() : null,
     active_le: ligne.active_le ? new Date(Number(ligne.active_le)).toISOString() : null,
     jours_restants: valide ? joursRestantsDeclic(ligne.expire_le, maintenant) : 0,
+    // Heure du serveur : l'application en déduit l'écart avec son horloge et
+    // ne garde pas le programme ouvert, hors ligne, au-delà de la date de fin.
+    maintenant: new Date(maintenant).toISOString(),
     seances: Number(ligne.seances) || 0
   };
 }
@@ -3502,7 +3507,7 @@ async function activerDeclic(request, env, cors, ip) {
   const heure = heureUtc(maintenant);
   const raisonIp = await depasse(
     db,
-    [{ cle: `act:ip:${(await hachage(ip)).slice(0, 16)}:${heure}`, limite: PLAFONDS.activationParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
+    [{ cle: `act:ip:declic:${(await hachage(ip)).slice(0, 16)}:${heure}`, limite: PLAFONDS.activationParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
     maintenant
   );
   if (raisonIp) return refus(route, 429, raisonIp, cors);
@@ -3716,7 +3721,11 @@ async function adminDeclic(chemin, db, corps, maintenant) {
     if (!ligne.active_le) return { erreur: "pas-encore-activee" };
     // Une carte deja expiree repart d'aujourd'hui, pas de sa date de fin passee.
     const depart = Math.max(Number(ligne.expire_le) || 0, maintenant);
-    const expire = depart + jours * MS_JOUR_DECLIC;
+    // Plafond absolu : jamais au-delà de 60 jours après la 1re activation
+    // (revue croisée du 4/12/2026) — une carte reste une carte d'essai.
+    const plafond = Number(ligne.active_le) + DECLIC_TERME_MAX_MS;
+    if (depart >= plafond) return { erreur: "prolongation-max" };
+    const expire = Math.min(depart + jours * MS_JOUR_DECLIC, plafond);
     await db.prepare("UPDATE declic SET expire_le = ?1, statut = 'actif' WHERE client_id = ?2").bind(expire, clientId).run();
     return { client: clientId, expires_at: new Date(expire).toISOString(), jours_restants: joursRestantsDeclic(expire, maintenant) };
   }

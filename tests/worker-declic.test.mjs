@@ -325,3 +325,29 @@ describe("revue de sécurité du 4 décembre 2026", () => {
     assert.match(alertes[0].message, /Fin d'accès dans 14 jours/);
   });
 });
+
+describe("revue croisée du 4 décembre 2026", () => {
+  test("prolongation plafonnée à 60 jours après la 1re activation", async () => {
+    const { code, client } = await admin("creer", { libelle: "Julie D." });
+    await activer(code);
+    const debut = maintenant;
+    const p1 = await admin("prolonger", { client, jours: 60 });
+    assert.equal(Date.parse(p1.expires_at), debut + 60 * JOUR, "30 + 60 ramené au terme de 60 jours");
+    const p2 = await admin("prolonger", { client, jours: 7 });
+    assert.equal(p2.error, "prolongation-max");
+  });
+
+  test("plafond par adresse IP propre aux cartes : les invitations des clients ne sont pas touchées", async () => {
+    for (let k = 0; k < 12; k++) await activer("DECLIC-ZZZZZ" + "ABCDEFGHJKLM"[k], "telephone-test-" + String(k).padStart(4, "0"));
+    const inv = await (await post("/admin/invitations", { libelle: "Paul P." }, { Authorization: "Bearer " + ADMIN })).json();
+    const r = await post("/auth/activer", { code: inv.code });
+    assert.equal(r.status, 200, "un client ordinaire s'active malgré le balayage DÉCLIC");
+  });
+
+  test("la vérification donne l'heure du serveur", async () => {
+    const { code } = await admin("creer", { libelle: "Julie D." });
+    const { corps } = await activer(code);
+    const v = await (await verifier(corps.jeton)).json();
+    assert.equal(Date.parse(v.maintenant), maintenant);
+  });
+});
