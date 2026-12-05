@@ -130,7 +130,8 @@ export function creerScript({ reglages = {}, proprietes = {}, entetesExistants =
     },
     MailApp: {
       sendEmail: (a, sujet, corps) => {
-        if (mailEchoue) throw new Error("quota Gmail atteint");
+        // mailEchoue : true (tout refusé) ou fonction (adresse → refusée ?).
+        if (typeof mailEchoue === "function" ? mailEchoue(a) : mailEchoue) throw new Error("quota Gmail atteint");
         mails.push({ a, sujet, corps });
       }
     },

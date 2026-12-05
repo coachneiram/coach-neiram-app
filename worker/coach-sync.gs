@@ -358,7 +358,15 @@ function doPost(e) {
     if (recu.type === TYPE_RESERVATION_FV) return reponse(enregistrerReservationFeuVert(recu));
     // v2.9 : vente Stripe d'une carte DÉCLIC. Traitée À PART : le code et
     // l'e-mail de l'acheteur n'entrent jamais dans le Journal ni dans Erreurs.
-    if (recu.type === TYPE_VENTE_DECLIC) return reponse(enregistrerVenteDeclic(recu));
+    if (recu.type === TYPE_VENTE_DECLIC) {
+      try {
+        return reponse(enregistrerVenteDeclic(recu));
+      } catch (err) {
+        // Jamais le corps (code, e-mail de l'acheteur) : la référence seule.
+        journaliserErreur('Vente DÉCLIC : erreur (référence ' + String(recu.reference || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 20) + ')', '');
+        return reponse(false, 'erreur');
+      }
+    }
     if (TYPES_AUTORISES.indexOf(String(recu.type || '')) === -1) {
       journaliserErreur('Type inconnu : ' + court(recu.type), JSON.stringify(nettoyer(recu)));
       return reponse(false, 'type-inconnu');
@@ -1373,23 +1381,22 @@ function enregistrerVenteDeclic(v) {
   var email = String(v.email || '');
   var adresse = adresseCoach();
   var envoyeAcheteur = false;
+  var copieEnvoyee = false;
 
   if (/^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[^\s@<>".]{2,24}$/.test(email)) {
     var m = mailVenteDeclic(code, beneficiaire);
     try {
       MailApp.sendEmail(email, m.sujet, m.corps, { name: 'Coach Neiram', replyTo: adresse });
+      envoyeAcheteur = true;
     } catch (err) {
-      // Quota Gmail… : false, le Worker retentera plus tard. Jamais le corps
-      // (code, e-mail de l'acheteur) dans l'onglet Erreurs.
-      journaliserErreur('Vente DÉCLIC : e-mail à l\'acheteur non envoyé, nouvel essai plus tard (' + String(err).slice(0, 120) + ')', '');
-      return false;
+      // Adresse refusée, quota… : Marien reçoit le code (« [URGENT] »). Le
+      // message d'erreur n'est pas noté : il peut contenir l'adresse.
+      journaliserErreur('Vente DÉCLIC : e-mail à l\'acheteur non envoyé (référence ' + reference + ')', '');
     }
-    envoyeAcheteur = true;
   }
-  props.setProperty(cle, String(new Date().getTime()));
 
-  try {
-    if (!/@exemple\.com$/.test(adresse)) {
+  if (!/@exemple\.com$/.test(adresse)) {
+    try {
       MailApp.sendEmail(
         adresse,
         (envoyeAcheteur ? '[Coach] Carte DÉCLIC vendue : ' : '[URGENT] Carte DÉCLIC vendue, code à transmettre : ') + client,
@@ -1398,17 +1405,28 @@ function enregistrerVenteDeclic(v) {
           'Code : ' + code + '\n\n' +
           (envoyeAcheteur
             ? 'Le code a été envoyé automatiquement par e-mail à l\'acheteur.'
-            : 'AUCUN e-mail valide pour l\'acheteur : transmets-lui ce code toi-même (Stripe → Paiements pour ses coordonnées).')
+            : 'Le code n\'a PAS pu être envoyé à l\'acheteur (e-mail absent ou refusé) : transmets-le-lui toi-même (Stripe → Paiements pour ses coordonnées).')
       );
+      copieEnvoyee = true;
+    } catch (err) {
+      journaliserErreur('Copie de vente DÉCLIC non envoyée (référence ' + reference + ')', '');
     }
-  } catch (err) {
-    journaliserErreur('Copie de vente DÉCLIC non envoyée : ' + err, '');
   }
-  consignerAlerte({
-    type: TYPE_VENTE_DECLIC,
-    client: client,
-    niveau: envoyeAcheteur ? 'info' : 'critique',
-    message: 'Carte DÉCLIC vendue (Stripe …' + reference + ')' + (envoyeAcheteur ? ' · code envoyé à l\'acheteur par e-mail' : ' · code À TRANSMETTRE (pas d\'e-mail acheteur)')
-  });
+
+  // Personne n'a reçu le code (Gmail en panne) : refus, le Worker retentera
+  // et l'Espace coach affiche la vente en attente avec son code.
+  if (!envoyeAcheteur && !copieEnvoyee) return false;
+
+  props.setProperty(cle, String(new Date().getTime()));
+  try {
+    consignerAlerte({
+      type: TYPE_VENTE_DECLIC,
+      client: client,
+      niveau: envoyeAcheteur ? 'info' : 'critique',
+      message: 'Carte DÉCLIC vendue (Stripe …' + reference + ')' + (envoyeAcheteur ? ' · code envoyé à l\'acheteur par e-mail' : ' · code À TRANSMETTRE (e-mail acheteur absent ou refusé)')
+    });
+  } catch (err) {
+    journaliserErreur('Vente DÉCLIC : ligne Alertes non écrite (référence ' + reference + ')', '');
+  }
   return true;
 }

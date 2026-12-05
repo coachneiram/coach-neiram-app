@@ -618,13 +618,18 @@ Ignorés : les cartes Élan et Cap 90, les paiements pas encore encaissés (la c
 
 ### Mise en service (Marien, 10 minutes, dans cet ordre)
 
-1. **Stripe → Développeurs → Webhooks → Ajouter une destination**.
+1. **Apps Script, en premier** : colle `worker/coach-sync.gs` (v2.9), puis Gérer les déploiements → crayon → Nouvelle version (même URL). L'URL du script doit afficher `v2.9`.
+2. **Stripe → Développeurs → Webhooks → Ajouter une destination**.
    - URL : `https://coach-neiram-proxy.pelissier-marien.workers.dev/stripe/webhook`
    - Événements : `checkout.session.completed` et `checkout.session.async_payment_succeeded`
    - Copie le **secret de signature** (`whsec_…`).
-2. **Cloudflare → Workers → coach-neiram-proxy → Settings → Variables and Secrets → Add → Secret**.
+3. **Cloudflare → Workers → coach-neiram-proxy → Settings → Variables and Secrets → Add → Secret**.
    - Nom : `STRIPE_WEBHOOK_SECRET`
    - Valeur : le `whsec_…`
-3. **Apps Script** : colle `worker/coach-sync.gs` (v2.9), puis Gérer les déploiements → crayon → Nouvelle version (même URL). L'URL du script doit afficher `v2.9`.
-4. **Test** : Stripe → le webhook → « Envoyer un événement de test » ne suffit pas, car la session de test n'a pas `carte = declic`. Fais un vrai achat : soit avec un code promo à 100 % (accepté, statut `no_payment_required`), soit en achetant puis en remboursant.
+4. **Test** : fais un vrai achat, soit avec un code promo à 100 % (accepté, statut `no_payment_required`), soit en achetant puis en remboursant. **Désactive ensuite le code promo**, sinon il donne des cartes gratuites.
+
+Filets de sécurité :
+- Si l'e-mail ne peut pas partir à l'acheteur (adresse absente ou refusée, quota Gmail), tu reçois « [URGENT] … code à transmettre » avec le code.
+- Si le script est injoignable, l'Espace coach → « Cartes DÉCLIC » affiche les ventes en attente avec leur code.
+
 5. Ensuite seulement, la page de paiement annonce « code par e-mail juste après le paiement ».

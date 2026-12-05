@@ -141,6 +141,56 @@ describe("paiement d'une carte DÉCLIC", () => {
   });
 });
 
+describe("revue de sécurité : jamais de vente payée perdue", () => {
+  const ADMIN = "secret-admin-de-test-0123456789abcdef";
+  const liste = async () =>
+    (await worker.fetch(new Request("https://proxy.test/admin/declic/liste", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer " + ADMIN }, body: "{}" }), env)).json();
+
+  test("panne de la base au milieu de la création : rien d'orphelin, Stripe renvoie, la vente aboutit", async () => {
+    const corps = evenement("checkout.session.completed", session());
+    await liste(); // crée le schéma
+    const batch = env.DB.batch.bind(env.DB);
+    env.DB.batch = async () => {
+      throw new Error("D1 indisponible");
+    };
+    const r1 = await webhook(corps);
+    assert.equal(r1.status, 503);
+    env.DB.batch = batch;
+    assert.equal(ventes().length, 0, "réservation libérée");
+    assert.equal(cartes().length, 0, "aucune carte orpheline");
+    const r2 = await webhook(corps);
+    assert.equal((await r2.json()).remis, true);
+    assert.equal(cartes().length, 1);
+    assert.equal(script.length, 1);
+  });
+
+  test("réservation restée sans carte (Worker coupé) : reprise au renvoi de Stripe après 2 min", async () => {
+    const corps = evenement("checkout.session.completed", session());
+    await liste(); // crée le schéma
+    env.DB.sqlite.prepare("INSERT INTO declic_ventes (session, cree_le) VALUES (?, ?)").run(session().id, maintenant);
+    assert.equal((await (await webhook(corps)).json()).deja, true, "moins de 2 min : on attend");
+    maintenant += 3 * 60000;
+    assert.equal((await (await webhook(corps, signer(corps, Math.floor(maintenant / 1000)))).json()).remis, true);
+    assert.equal(cartes().length, 1);
+  });
+
+  test("script en panne durable : la vente apparaît avec son code dans l'Espace coach, l'e-mail est effacé après 20 essais", async () => {
+    scriptEnPanne = true;
+    await webhook(evenement("checkout.session.completed", session()));
+    let l = await liste();
+    assert.equal(l.ventesEnAttente.length, 1);
+    assert.match(l.ventesEnAttente[0].code, /^DECLIC-/);
+    assert.equal(l.ventesEnAttente[0].libelle, "Julie M.");
+    assert.ok(!("email" in l.ventesEnAttente[0]), "jamais l'e-mail de l'acheteur dans l'Espace coach");
+    for (let k = 0; k < 25; k++) await T.relancerVentesDeclic(env, maintenant);
+    assert.equal(ventes()[0].essais, 20);
+    assert.equal(ventes()[0].email, null);
+    l = await liste();
+    assert.equal(l.ventesEnAttente.length, 1, "toujours visible pour être transmis à la main");
+    scriptEnPanne = false;
+  });
+});
+
 describe("sécurité du webhook", () => {
   test("signature fausse, secret faux, horodatage de plus de 5 min : 400, rien de créé", async () => {
     const corps = evenement("checkout.session.completed", session());

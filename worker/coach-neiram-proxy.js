@@ -3720,7 +3720,16 @@ async function adminDeclic(chemin, db, corps, maintenant) {
       statut: l.type !== "declic" ? "converti" : !l.active_le ? "non-active" : Number(l.expire_le) > maintenant ? "actif" : "expire",
       jours_restants: l.type === "declic" && l.active_le ? joursRestantsDeclic(l.expire_le, maintenant) : null
     }));
-    return { cartes };
+    // Ventes Stripe payées dont l'e-mail n'est pas (encore) parti : code
+    // visible ici pour que Marien puisse le transmettre lui-même.
+    let enAttente = [];
+    try {
+      const v = await db.prepare("SELECT libelle, code, cree_le, essais FROM declic_ventes WHERE remis_le IS NULL AND code IS NOT NULL ORDER BY cree_le").all();
+      enAttente = v.results || [];
+    } catch (e) {
+      enAttente = [];
+    }
+    return { cartes, ventesEnAttente: enAttente };
   }
 
   const clientId = String(corps.client || "");
@@ -3868,24 +3877,45 @@ async function webhookStripe(request, env, maintenant) {
   if (!/^cs_[A-Za-z0-9_]{8,250}$/.test(idSession)) return refus(route, 400, "session-invalide", {});
 
   // Une seule carte par paiement, même si Stripe livre l'événement deux fois.
+  // Une réservation restée sans carte (panne au milieu, il y a plus de
+  // 2 min) est reprise au renvoi de Stripe au lieu de bloquer la vente.
+  await db.prepare("DELETE FROM declic_ventes WHERE session = ?1 AND client_id IS NULL AND cree_le < ?2").bind(idSession, maintenant - 120000).run();
   const reserve = await db.prepare("INSERT OR IGNORE INTO declic_ventes (session, cree_le) VALUES (?1, ?2)").bind(idSession, maintenant).run();
   if (!reserve || !reserve.meta || reserve.meta.changes !== 1) return reponseJson({ ok: true, deja: true }, 200, {});
 
-  const beneficiaire = champStripe(session, "prenombeneficiaire") || (session.customer_details && session.customer_details.name) || "";
+  const beneficiaire = String(champStripe(session, "prenombeneficiaire") || (session.customer_details && session.customer_details.name) || "").trim();
   const libelle = libelleAcheteur(beneficiaire);
-  const carte = await adminDeclic("/admin/declic/creer", db, { libelle }, maintenant);
-  if (carte.erreur) {
-    // Libère la réservation : Stripe renverra l'événement.
-    await db.prepare("DELETE FROM declic_ventes WHERE session = ?1").bind(idSession).run();
-    return refus(route, 503, carte.erreur, {});
-  }
   const email = String((session.customer_details && session.customer_details.email) || "").trim();
-  const vente = { session: idSession, libelle, beneficiaire: String(beneficiaire).trim(), email, code: carte.code };
-  await db
-    .prepare("UPDATE declic_ventes SET client_id = ?1, libelle = ?2, beneficiaire = ?3, email = ?4, code = ?5 WHERE session = ?6")
-    .bind(carte.client, libelle, vente.beneficiaire.slice(0, 80), email.slice(0, 254), carte.code, idSession)
-    .run();
-  journal(route, 200, null, { id: carte.client });
+  let vente;
+  try {
+    // Fiche, carte et vente écrites d'un seul bloc : jamais de carte sans
+    // vente, ni de vente réservée sans carte.
+    const clientId = aleatoireHex(12);
+    let code = null;
+    let empreinte = null;
+    for (let essai = 0; essai < 5 && !code; essai++) {
+      const c = nouveauCodeDeclic();
+      const e = await empreinteDeclic(normaliserCodeDeclic(c));
+      if (!(await db.prepare("SELECT 1 AS x FROM declic WHERE code_empreinte = ?1").bind(e).first())) {
+        code = c;
+        empreinte = e;
+      }
+    }
+    if (!code) throw new Error("code-indisponible");
+    await db.batch([
+      db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le) VALUES (?1, ?2, ?3, NULL)").bind(clientId, libelle, maintenant),
+      db.prepare("INSERT INTO declic (client_id, code_empreinte, type, statut, cree_le) VALUES (?1, ?2, 'declic', 'actif', ?3)").bind(clientId, empreinte, maintenant),
+      db
+        .prepare("UPDATE declic_ventes SET client_id = ?1, libelle = ?2, beneficiaire = ?3, email = ?4, code = ?5 WHERE session = ?6")
+        .bind(clientId, libelle, beneficiaire.slice(0, 80), email.slice(0, 254), code, idSession)
+    ]);
+    vente = { session: idSession, libelle, beneficiaire, email, code };
+    journal(route, 200, null, { id: clientId });
+  } catch (e) {
+    // Libère la réservation : Stripe renverra l'événement.
+    await db.prepare("DELETE FROM declic_ventes WHERE session = ?1 AND client_id IS NULL").bind(idSession).run().catch(() => null);
+    return refus(route, 503, "creation-impossible", {});
+  }
   // Remise au script maintenant ; en cas d'échec, la tâche planifiée retente.
   const remise = env.COACH_SYNC_URL && env.COACH_SYNC_SECRET ? await remettreVente(env, db, vente, maintenant) : false;
   return reponseJson({ ok: true, remis: remise }, 200, {});
@@ -3901,5 +3931,9 @@ async function relancerVentesDeclic(env, maintenant) {
     .all();
   let remises = 0;
   for (const v of r.results || []) if (await remettreVente(env, db, v, maintenant)) remises++;
+  // Essais épuisés : l'e-mail de l'acheteur est effacé (Marien le retrouve
+  // dans Stripe) ; le code reste visible dans l'Espace coach (ventes en
+  // attente) pour qu'il le transmette lui-même.
+  await db.prepare("UPDATE declic_ventes SET email = NULL WHERE remis_le IS NULL AND essais >= ?1").bind(VENTE_ESSAIS_MAX).run();
   return { remises, enAttente: (r.results || []).length - remises };
 }

@@ -70,13 +70,24 @@ describe("vente DÉCLIC", () => {
     assert.match(s.lignes("Alertes")[0]["Détail"], /À TRANSMETTRE/);
   });
 
-  test("Gmail en panne : refus (le Worker retentera), aucune trace du code ni de l'e-mail", () => {
+  test("adresse de l'acheteur refusée : Marien reçoit « [URGENT] » avec le code, aucune trace dans le classeur", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" }, mailEchoue: (a) => a === "acheteur@example.org" });
+    const r = s.poster(vente());
+    assert.notEqual(r.ok, false);
+    assert.equal(s.mails.length, 1);
+    assert.match(s.mails[0].sujet, /^\[URGENT\]/);
+    assert.match(s.mails[0].corps, /DECLIC-K7PM4Q/);
+    assert.equal(s.lignes("Alertes")[0].Niveau, "critique");
+    assert.doesNotMatch(tout(s), /DECLIC-K7PM4Q|acheteur@example\.org/);
+  });
+
+  test("Gmail en panne totale : refus (le Worker retentera), rien marqué, aucune trace", () => {
     const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" }, mailEchoue: true });
     const r = s.poster(vente());
     assert.equal(r.ok, false);
     assert.equal(s.lignes("Alertes").length, 0);
+    assert.equal(s.props.vente_declic_aaaaaaaaaaa1, undefined);
     assert.doesNotMatch(tout(s), /DECLIC-K7PM4Q|acheteur@example\.org/);
-    assert.equal(s.props.vente_declic_aaaaaaaaaaa1, undefined, "pas marquée traitée");
   });
 
   test("code mal formé : refusé, rien envoyé", () => {
