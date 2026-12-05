@@ -153,6 +153,7 @@ describe("programme DÉCLIC", () => {
     assert.deepEqual(r.charges.find((c) => c.id === "leg-curl"), { id: "leg-curl", nom: "Leg curl assis", depart: 25, fin: 25 });
     assert.equal(D.TEXTES_DECLIC.finTexte, "Ton accès DÉCLIC est terminé. Les 99 € de ta carte sont déduits de ton 1er mois si tu démarres un suivi dans les 15 jours suivant ton bilan.");
     assert.equal(D.TEXTES_DECLIC.ecrire, "Écrire à Marien");
+    assert.equal(D.TEXTES_DECLIC.ligneCharge({ nom: "Presse à cuisses", depart: 62.5, fin: 70 }), "Presse à cuisses : 62,5 kg → 70 kg", "virgule française à l'écran de fin");
     assert.equal(D.LIEN_WHATSAPP, "https://wa.me/33675359069?text=" + encodeURIComponent("Bonjour Marien, j'ai terminé mon programme DÉCLIC et je veux continuer"));
   });
 

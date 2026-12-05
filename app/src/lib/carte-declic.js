@@ -593,7 +593,8 @@ export const TEXTES_DECLIC = {
   finTexte: "Ton accès DÉCLIC est terminé. Les 99 € de ta carte sont déduits de ton 1er mois si tu démarres un suivi dans les 15 jours suivant ton bilan.",
   finResume: (x) => "Séances réalisées : " + x + "/" + SEANCES_DECLIC,
   finCharges: "Tes charges, du départ à la fin",
-  ligneCharge: (c) => c.nom + " : " + c.depart + " kg → " + c.fin + " kg",
+  // Charges à la française sur l'écran de fin : « 62,5 kg ».
+  ligneCharge: (c) => c.nom + " : " + String(c.depart).replace(".", ",") + " kg → " + String(c.fin).replace(".", ",") + " kg",
   aucuneCharge: "Aucune charge notée.",
   ecrire: "Écrire à Marien",
   nouveauCode: "J'ai un nouveau code",

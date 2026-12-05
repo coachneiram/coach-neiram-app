@@ -11,8 +11,9 @@
  *      Séances / Nutrition seulement, bandeau « 30 jours restants » ;
  *      Nutrition : repères de base et portions du jour, sans calories ;
  *   2. Séances : séance 1/8 (A), échauffement, vidéos, consigne de charge ;
- *      pointage (charges, durée, RPE) → « Séance 1/8 », événement « declic »
- *      reçu par le script ;
+ *      pointage au clavier français (« 62,5 » kg, RPE « 6,5 ») → « Séance
+ *      1/8 », événement « declic » reçu par le script avec RPE 6.5 et
+ *      « Presse à cuisses 62.5 kg » ;
  *   3. date du téléphone +40 jours : l'accès reste ouvert (heure serveur) ;
  *   4. code activé sur un 2e téléphone : le 1er retombe sur l'écran de code ;
  *   5. fin d'accès (serveur +31 jours) : écran de fin SEUL, 1/8, charges,
@@ -168,17 +169,24 @@ try {
     /Séance 0\/8/.test(programme) && /Séance 1\/8 · Séance A/.test(programme) && /Presse à cuisses/.test(programme) && /2 × 12 · RPE 6/.test(programme) && /mobilité hanches et épaules/.test(programme) && /RPE ≤ 6, augmente la charge/.test(programme) && videos === 6,
     `séance A affichée, ${videos} vidéos, consigne de charge`
   );
-  await page.locator('[data-charge-declic="presse"]').fill("60");
-  await page.locator('[data-charge-declic="tirage-vertical"]').fill("30");
+  // Saisie au clavier français, touche par touche : « 62,5 » kg et RPE « 6,5 »
+  // (un champ type="number" jetait la virgule : 625 kg, RPE 65).
+  await page.locator('[data-charge-declic="presse"]').pressSequentially("62,5", { delay: 30 });
+  await page.locator('[data-charge-declic="tirage-vertical"]').pressSequentially("30", { delay: 30 });
   await page.locator("[data-duree-declic]").fill("50");
-  await page.locator("[data-rpe-declic]").fill("6");
+  await page.locator("[data-rpe-declic]").pressSequentially("6,5", { delay: 30 });
+  const saisis = [await page.locator('[data-charge-declic="presse"]').inputValue(), await page.locator("[data-rpe-declic]").inputValue()];
   await page.locator("[data-pointer-declic] button").click();
   await page.locator("[data-declic-pointee]").waitFor({ timeout: 5000 });
   await page.waitForTimeout(800);
   const compteur = net(await page.locator("[data-compteur-declic]").innerText());
   const recu = recusParLeScript.find((e) => e.type === "declic");
   await capturer(page, "02-pointage");
-  ligne("   POINTAGE", compteur === "Séance 1/8" && !!recu && /Presse à cuisses 60 kg/.test(recu.note || recu.message || JSON.stringify(recu)), `compteur « ${compteur} », événement declic ${recu ? "reçu par le script" : "ABSENT"}`);
+  ligne(
+    "   POINTAGE",
+    compteur === "Séance 1/8" && saisis[0] === "62,5" && saisis[1] === "6,5" && !!recu && recu.rpe === 6.5 && recu.dureeMin === 50 && /Presse à cuisses 62\.5 kg/.test(recu.note || ""),
+    `champs « ${saisis.join(" » / « ")} », compteur « ${compteur} », événement declic ${recu ? `reçu : RPE ${recu.rpe}, ${recu.dureeMin} min, « ${(recu.note || "").slice(0, 70)} »` : "ABSENT"}`
+  );
 
   // 3. Téléphone +40 jours, serveur +2 jours.
   heureServeur += 2 * JOUR;
@@ -221,7 +229,7 @@ try {
   ligne(
     "5. FIN D'ACCÈS",
     /Séances réalisées : 1\/8/.test(fin) &&
-      /Presse à cuisses : 60 kg → 60 kg/.test(fin) &&
+      /Presse à cuisses : 62,5 kg → 62,5 kg/.test(fin) &&
       /Ton accès DÉCLIC est terminé\. Les 99 € de ta carte sont déduits de ton 1er mois si tu démarres un suivi dans les 15 jours suivant ton bilan\./.test(fin) &&
       /Écrire à Marien/.test(fin) &&
       lien === "https://wa.me/33675359069?text=" + encodeURIComponent("Bonjour Marien, j'ai terminé mon programme DÉCLIC et je veux continuer") &&
