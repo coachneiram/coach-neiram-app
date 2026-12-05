@@ -7,6 +7,7 @@
  * serie est cochee, jusqu'a « Arrêter »).
  */
 
+import { ChampDecimal } from "./primitives.jsx";
 import { COLORS } from "../tokens.js";
 import {
   CHOIX_AUTRE,
@@ -51,9 +52,7 @@ export function ChoixRepos({ ex, onChange, largeur = 132 }) {
       </select>
       {ex && ex.reposLibre && (
         <span style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
-          <input
-            type="number"
-            inputMode="decimal"
+          <ChampDecimal
             min="0.25"
             step="0.25"
             aria-label={TEXTES_SERIES.ariaMinutes}

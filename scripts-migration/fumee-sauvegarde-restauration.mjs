@@ -80,7 +80,7 @@ const boutons = (await page2.locator("button").allInnerTexts()).filter(Boolean);
 console.log("ONBOARDING — boutons :", JSON.stringify(boutons.slice(0, 8)));
 console.log("  reprise de sauvegarde proposee ?", boutons.some((b) => /sauvegarde|restaur/i.test(b)) ? "OUI" : "NON");
 // Age, taille et poids sont obligatoires pour debloquer le bouton.
-const champs = page2.locator('input[type="number"]');
+const champs = page2.locator('input[type="number"], input[data-decimal]');
 for (const [i, v] of [[0, "42"], [1, "165"], [2, "72"]]) {
   if (await champs.nth(i).count()) await champs.nth(i).fill(v);
 }

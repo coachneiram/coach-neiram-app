@@ -55,7 +55,7 @@ const dlg = page.locator("[role=dialog], .modal-panel").last();
 const nom = dlg.locator('input[type="text"], input:not([type])').first();
 console.log("VALEUR PRE-REMPLIE", JSON.stringify(await nom.inputValue()));
 await nom.fill("Pancakes du dimanche");
-await dlg.locator('input[type="number"]').first().fill("8");
+await dlg.locator('input[type="number"], input[data-decimal]').first().fill("8");
 await page.waitForTimeout(200);
 await dlg.getByRole("button", { name: "Enregistrer", exact: true }).click();
 await page.waitForTimeout(500);

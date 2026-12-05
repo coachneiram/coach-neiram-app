@@ -81,7 +81,7 @@ async function ajouterIngredient(terme, grammes) {
   // Le premier resultat : son bouton porte le nom de l'aliment, pas un libelle fixe.
   await m.locator("button:has(span)").filter({ hasText: /kcal/ }).first().click();
   await page.waitForTimeout(300);
-  await m.locator('input[type="number"]').last().fill(String(grammes));
+  await m.locator('input[type="number"], input[data-decimal]').last().fill(String(grammes));
   await m.getByRole("button", { name: "Ajouter", exact: true }).click();
   await page.waitForTimeout(400);
 }
@@ -183,7 +183,7 @@ try {
   await page.waitForTimeout(500);
   await modale().getByRole("button", { name: /^2 parts/ }).click();
   await page.waitForTimeout(300);
-  const saisie = await modale().locator('input[type="number"]').first().inputValue();
+  const saisie = await modale().locator('input[type="number"], input[data-decimal]').first().inputValue();
   await modale().getByRole("button", { name: "Ajouter", exact: true }).last().click();
   await page.waitForTimeout(600);
   journal = (await lire("coach_log_entries")).filter((e) => e.date === AUJ);

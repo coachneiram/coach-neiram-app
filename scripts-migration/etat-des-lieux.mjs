@@ -97,7 +97,7 @@ await exercer("Journal", "Retirer de l'eau", async () => {
   return apres === avant - 250 ? `${avant} → ${apres} ml` : false;
 });
 await exercer("Journal", "Saisir les pas", async () => {
-  const champs = page.locator('input[type="number"]');
+  const champs = page.locator('input[type="number"], input[data-decimal]');
   await champs.first().fill("9200");
   await page.waitForTimeout(600);
   const f = (await lire("coach_daily_form")).find((x) => x.date === AUJ);
@@ -113,7 +113,7 @@ await exercer("Journal", "Ajouter un aliment (saisie libre)", async () => {
   // Le premier champ numerique est « quantite en grammes (optionnel) », pas
   // les kcal : la premiere version de ce script s'y est trompee et a cru a
   // un aliment enregistre a 6 kcal.
-  const nums = m.locator('input[type="number"]');
+  const nums = m.locator('input[type="number"], input[data-decimal]');
   await nums.nth(1).fill("180");
   await nums.nth(2).fill("6");
   await nums.nth(3).fill("4");
@@ -170,7 +170,7 @@ await exercer("Mesures", "Enregistrer des mensurations", async () => {
   await page.getByRole("button", { name: /Nouvelle prise|Première prise/ }).first().click();
   await page.waitForTimeout(600);
   const m = page.locator(".modal-panel").last();
-  const nums = m.locator('input[type="number"]');
+  const nums = m.locator('input[type="number"], input[data-decimal]');
   const combien = await nums.count();
   if (!combien) return false;
   for (let i = 0; i < combien; i += 1) await nums.nth(i).fill(String(80 + i));
@@ -189,7 +189,7 @@ await exercer("Repas", "Créer un plat", async () => {
   await page.waitForTimeout(500);
   const m = page.locator(".modal-panel").last();
   await m.locator("input").first().fill("Salade César");
-  const nums = m.locator('input[type="number"]');
+  const nums = m.locator('input[type="number"], input[data-decimal]');
   await nums.nth(0).fill("420");
   await nums.nth(1).fill("28");
   await nums.nth(2).fill("18");

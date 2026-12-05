@@ -17,7 +17,7 @@ import { useMemo, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { fmtWeekShort, round } from "../lib/dates.js";
 import { MOUVEMENTS_FORCE, PALIERS_RPE, RPE_CHART, meilleursMaxis, totalForce } from "../lib/force.js";
-import { Card, SectionTitle } from "../ui/primitives.jsx";
+import { Card, SectionTitle, ChampDecimal } from "../ui/primitives.jsx";
 import { NiveauForce, SourcesBaremes } from "../ui/NiveauPerformances.jsx";
 import { maxisRetenus } from "../lib/performances.js";
 import { TEXTES_PERF } from "../lib/textes-performances.js";
@@ -188,8 +188,7 @@ export function ForceAthletique({ maxis, onDefinirMaxi, sessions, profil, poidsK
                   </div>
                 )}
               </div>
-              <input
-                type="number"
+              <ChampDecimal
                 step="0.5"
                 placeholder="1RM kg"
                 value={(maxis || {})[l.id] ?? ""}

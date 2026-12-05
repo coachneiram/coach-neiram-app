@@ -9,6 +9,7 @@
  * fichier, le constructeur affiche un verrou Premium a la place.)
  */
 
+import { ChampDecimal } from "../ui/primitives.jsx";
 import { COLORS } from "../tokens.js";
 import { AIDE_MAXI_MANQUANT, appliquerProposition, propositionsCharge } from "../lib/calcul-charge.js";
 
@@ -36,11 +37,9 @@ export function CalculCharge({ ex, maxis, onModifier, champ, etiquette }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
         <div>
           <div style={etiquette}>% 1RM</div>
-          <input
-            type="number"
+          <ChampDecimal
             min="1"
             max="110"
-            inputMode="decimal"
             aria-label="Pourcentage du 1RM"
             value={ex.pct1rm ?? ""}
             onChange={(e) => onModifier({ pct1rm: e.target.value })}
@@ -49,12 +48,10 @@ export function CalculCharge({ ex, maxis, onModifier, champ, etiquette }) {
         </div>
         <div>
           <div style={etiquette}>RIR</div>
-          <input
-            type="number"
+          <ChampDecimal
             min="0"
             max="6"
             step="0.5"
-            inputMode="decimal"
             aria-label="Répétitions en réserve"
             value={ex.rir ?? ""}
             onChange={(e) => onModifier({ rir: e.target.value })}

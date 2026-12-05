@@ -15,7 +15,7 @@ import { COLORS } from "../tokens.js";
 import { num, round } from "../lib/dates.js";
 import { basisMacros, fmtPortion, itemBasis, scaleMacros, sumMacros, toGramBasis } from "../lib/portions.js";
 import { PALIERS_PORTION, multiplicateur, quantitesDUnePortion, totauxRepasType } from "../lib/repas-types.js";
-import { Btn, Field, Modal, NumberInput, TextInput } from "../ui/primitives.jsx";
+import { Btn, ChampDecimal, Field, Modal, NumberInput, TextInput } from "../ui/primitives.jsx";
 import { Trash2, X } from "../ui/icones.jsx";
 import { RechercheAliment } from "./RechercheAliment.jsx";
 import { TableauParts } from "./Recettes.jsx";
@@ -253,8 +253,8 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
               ) : (
                 <>
                   {etiquette(b.unit === "g" ? "Grammes" : "Portions")}
-                  <input
-                    type="number"
+                  {/* Portions au quart (« 1,5 ») : champ décimal, virgule acceptée. */}
+                  <ChampDecimal
                     step={b.unit === "g" ? "10" : "0.25"}
                     min="0"
                     value={quantites[i]}
@@ -722,16 +722,16 @@ export function AjoutAliment({
                 />
               </Field>
               <Field label="P (g)">
-                <NumberInput
+                <NumberInput decimal
                   value={saisie.protein}
                   onChange={(e) => setSaisie({ ...saisie, protein: e.target.value })}
                 />
               </Field>
               <Field label="G (g)">
-                <NumberInput value={saisie.carbs} onChange={(e) => setSaisie({ ...saisie, carbs: e.target.value })} />
+                <NumberInput decimal value={saisie.carbs} onChange={(e) => setSaisie({ ...saisie, carbs: e.target.value })} />
               </Field>
               <Field label="L (g)">
-                <NumberInput value={saisie.fat} onChange={(e) => setSaisie({ ...saisie, fat: e.target.value })} />
+                <NumberInput decimal value={saisie.fat} onChange={(e) => setSaisie({ ...saisie, fat: e.target.value })} />
               </Field>
             </div>
             <Btn onClick={ajouterLibre} style={{ width: "100%", marginTop: 8 }}>

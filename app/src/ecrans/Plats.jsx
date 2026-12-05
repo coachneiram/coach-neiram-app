@@ -187,16 +187,16 @@ export function Plats({ api, habitudePesee, profile }) {
                 />
               </Field>
               <Field label="P (g)">
-                <NumberInput
+                <NumberInput decimal
                   value={edition.protein}
                   onChange={(e) => setEdition({ ...edition, protein: e.target.value })}
                 />
               </Field>
               <Field label="G (g)">
-                <NumberInput value={edition.carbs} onChange={(e) => setEdition({ ...edition, carbs: e.target.value })} />
+                <NumberInput decimal value={edition.carbs} onChange={(e) => setEdition({ ...edition, carbs: e.target.value })} />
               </Field>
               <Field label="L (g)">
-                <NumberInput value={edition.fat} onChange={(e) => setEdition({ ...edition, fat: e.target.value })} />
+                <NumberInput decimal value={edition.fat} onChange={(e) => setEdition({ ...edition, fat: e.target.value })} />
               </Field>
             </div>
             <Btn onClick={enregistrer} style={{ width: "100%", marginTop: 8 }}>

@@ -174,7 +174,7 @@ try {
         ? "description envoyée, estimation affichée"
         : "*** PAS D'ESTIMATION ***"
     );
-    await modale.locator('input[type="number"]').first().fill("300");
+    await modale.locator('input[type="number"], input[data-decimal]').first().fill("300");
     await modale.getByRole("button", { name: "Ajouter", exact: true }).last().click();
     await page.waitForTimeout(500);
     const journal = await lire(page, "coach_log_entries");

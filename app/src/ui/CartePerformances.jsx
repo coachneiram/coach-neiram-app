@@ -17,7 +17,7 @@ import { COLORS, POLICES } from "../tokens.js";
 import { DISCIPLINES_PERF, EPREUVES, enregistrerPerformance, fmtTemps, lirePerformances, maxisRetenus, valeurEpreuve } from "../lib/performances.js";
 import { MOUVEMENTS_FORCE } from "../lib/force.js";
 import { TEXTES_PERF as T } from "../lib/textes-performances.js";
-import { Card, SectionTitle } from "./primitives.jsx";
+import { Card, SectionTitle, ChampDecimal } from "./primitives.jsx";
 import { CarteCompetitions } from "./CarteCompetitions.jsx";
 import { NiveauCourse, NiveauForce, NiveauHalterophilie, NiveauNatation, SourcesBaremes } from "./NiveauPerformances.jsx";
 
@@ -126,11 +126,9 @@ export function CartePerformances({ profil = {}, poidsKg, maxisForce, onDefinirM
                   <div style={{ fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{l.label}</div>
                   {maxis.source[l.id] === "estime" && <div style={{ fontSize: 10.5, color: COLORS.textFaint }}>{T.unRmEstime(maxis[l.id])}</div>}
                 </div>
-                <input
+                <ChampDecimal
                   data-perf={`pl_${l.id}`}
-                  type="number"
                   step="0.5"
-                  inputMode="decimal"
                   placeholder={T.placeholderRm}
                   value={(maxisForce || {})[l.id] ?? ""}
                   onChange={(e) => onDefinirMaxiForce(l.id, e.target.value)}

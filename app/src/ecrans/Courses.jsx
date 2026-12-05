@@ -603,19 +603,19 @@ export function Courses({ profile }) {
                 />
               </Field>
               <Field label="P (g) /100 g">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.protein}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, protein: e.target.value })}
                 />
               </Field>
               <Field label="G (g) /100 g">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.carbs}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, carbs: e.target.value })}
                 />
               </Field>
               <Field label="L (g) /100 g">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.fat}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, fat: e.target.value })}
                 />
