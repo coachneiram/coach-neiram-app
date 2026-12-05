@@ -63,7 +63,7 @@ import { feuVertActif, feuVertAJour, inscriptionDejaVerifiee, profilFeuVert, ver
 import { accesActuel } from "./lib/acces.js";
 import { ReglagesFeuVert } from "./ecrans/ReglagesFeuVert.jsx";
 import { BandeauDeclic, EcranAccesDeclic, EcranFinDeclic, ProgrammeDeclic, ReglagesDeclic, ReperesDeclic } from "./ecrans/Declic.jsx";
-import { declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, verifierCarteDeclic } from "./lib/carte-declic.js";
+import { declicActif, decisionAcces, lireEtatDeclic, profilConverti, rappelDuJour, surveillerEcheance, verifierCarteDeclic } from "./lib/carte-declic.js";
 import { ChoixPhoto } from "./ui/ChoixPhoto.jsx";
 import { Modal } from "./ui/primitives.jsx";
 import { Droplet, Loader2 } from "./ui/icones.jsx";
@@ -764,6 +764,27 @@ export default function App() {
       window.clearInterval(minuteur);
     };
   }, [pret]);
+
+  // Carte DÉCLIC : écran maintenu ouvert et inactif. Un réveil local à la date
+  // de fin (heure du serveur) redessine l'écran, qui se ferme, puis redemande
+  // au serveur. Recalculé à chaque nouvel état et au retour au premier plan.
+  useEffect(() => {
+    if (!pret) return undefined;
+    const veille = surveillerEcheance({
+      surEcheance: () => {
+        setHorlogeDeclic((n) => n + 1);
+        verifierDeclic.current();
+      }
+    });
+    const surVisibilite = () => {
+      if (document.visibilityState === "visible") veille.rearmer();
+    };
+    document.addEventListener("visibilitychange", surVisibilite);
+    return () => {
+      document.removeEventListener("visibilitychange", surVisibilite);
+      veille.arreter();
+    };
+  }, [pret, etatDeclic]);
 
   // Carte DÉCLIC : rappel du jour dans l'appli ouverte (J-7, J-2, 7 jours
   // sans séance), au plus une fois par jour, même sans notifications.
