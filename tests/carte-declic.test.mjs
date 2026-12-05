@@ -10,6 +10,7 @@
  */
 
 import { test, describe, beforeEach, afterEach } from "node:test";
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { fauxD1 } from "./faux-d1.mjs";
 import { creerScript } from "./doublure-apps-script.mjs";
@@ -475,5 +476,175 @@ describe("DÉCLIC — correctifs du test de bout en bout", () => {
     assert.match(coach, /const recharger = async \(s = secret\) => \{\s*setTour\(\(t\) => t \+ 1\);/);
     assert.match(coach, /<CarteDeclicCoach secret=\{secret\} tour=\{tour\}/);
     assert.match(declic, /\}, \[secret, tour\]\);/);
+  });
+});
+
+// Écran maintenu ouvert et inactif au-delà de l'échéance (5 décembre 2026).
+// Horloge simulée : « serveur » est l'heure du Worker, le téléphone a la sienne
+// (décalage), et le planificateur ci-dessous remplace setTimeout.
+describe("écran DÉCLIC maintenu ouvert : blocage au terme exact", () => {
+  function horloge(decalage = 0) {
+    const timers = [];
+    let n = 0;
+    const h = {
+      delais: [],
+      maintenant: () => serveur + decalage,
+      setTimer: (fn, ms) => {
+        const id = ++n;
+        h.delais.push(ms);
+        timers.push({ id, fn, quand: serveur + ms });
+        return id;
+      },
+      clearTimer: (id) => {
+        const i = timers.findIndex((t) => t.id === id);
+        if (i >= 0) timers.splice(i, 1);
+      },
+      actifs: () => timers.length,
+      /** Avance l'heure du serveur jusqu'à `cible`, en tirant chaque minuteur à son heure (callbacks synchrones). */
+      avancerJusqua(cible, tirerEnAvance = 0) {
+        let avance = tirerEnAvance; // l'imprécision ne touche que le premier minuteur tiré
+        for (;;) {
+          timers.sort((a, b) => a.quand - b.quand);
+          const t = timers[0];
+          if (!t || t.quand - avance > cible) break;
+          timers.shift();
+          serveur = Math.max(serveur, t.quand - avance);
+          avance = 0;
+          t.fn();
+        }
+        serveur = Math.max(serveur, cible);
+      }
+    };
+    return h;
+  }
+
+  async function carteActive() {
+    const c = await admin("creer", { libelle: "Julie D." });
+    const tel = telephone();
+    const r = await D.activerCodeDeclic(c.code, tel, serveur);
+    assert.equal(r.ok, true);
+    return { tel, fin: Date.parse(r.etat.expiresAt) };
+  }
+
+  test("l'écran se ferme à la milliseconde de l'échéance, même si le téléphone est décalé de +40 jours", async () => {
+    const { tel, fin } = await carteActive();
+    const h = horloge(40 * JOUR);
+    // Appli ouverte depuis l'activation, vérifiée toutes les 30 min : dernière vérification 10 min avant la fin.
+    serveur = fin - 10 * 60000;
+    const v = await D.verifierCarteDeclic(tel, h.maintenant());
+    assert.equal(v.resultat, "actif");
+    const reveils = [];
+    const veille = D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => reveils.push(serveur), maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    assert.equal(h.delais.at(-1), 10 * 60000, "réveil calé sur la fin du serveur, pas sur l'horloge du téléphone");
+    h.avancerJusqua(fin - 1);
+    assert.deepEqual(reveils, [], "pas de réveil 1 ms avant la fin");
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "ok");
+    h.avancerJusqua(fin);
+    assert.deepEqual(reveils, [fin], "un seul réveil, à la fin exacte");
+    // Le redessin ferme déjà le programme, sans attendre le réseau ni les 30 min.
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "connexion");
+    // Puis la vérification serveur tranche : écran de fin, 403 partout.
+    const apres = await D.verifierCarteDeclic(tel, h.maintenant());
+    assert.equal(apres.resultat, "expire");
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "fin");
+    const r = await syncCoach(tel, D.pointageDeclic({ numero: 1, date: "2027-01-04" }).evenement);
+    assert.equal(r.status, 403);
+    assert.equal((await r.json()).error, "acces_expire");
+    assert.equal(h.actifs(), 0, "plus de minuteur après le réveil");
+    veille.arreter();
+  });
+
+  test("hors ligne : la tolérance de 24 h reste bornée à l'échéance, le réveil ferme quand même", async () => {
+    const { tel, fin } = await carteActive();
+    const h = horloge();
+    serveur = fin - 3600000; // dernière vérification réussie 1 h avant la fin, puis plus de réseau
+    await D.verifierCarteDeclic(tel, h.maintenant());
+    tel.fetch = async () => {
+      throw new Error("hors ligne");
+    };
+    let reveils = 0;
+    D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => reveils++, maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    h.avancerJusqua(fin - 1);
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "ok", "dans la tolérance, avant la fin");
+    h.avancerJusqua(fin);
+    assert.equal(reveils, 1);
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "connexion", "bloqué à la fin alors que 24 h ne sont pas écoulées");
+    assert.equal((await D.verifierCarteDeclic(tel, h.maintenant())).resultat, "hors-ligne");
+    assert.equal(D.decisionAcces(D.lireEtatDeclic(tel), h.maintenant()), "connexion", "hors ligne : toujours bloqué, jamais rouvert");
+  });
+
+  test("délai borné à 2^31-1 ms, puis reprogrammé jusqu'à la fin", async () => {
+    const { tel, fin } = await carteActive();
+    const h = horloge();
+    let reveils = 0;
+    D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => reveils++, maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    assert.equal(h.delais[0], D.DELAI_MAX_MS, "30 jours > 24,8 jours : premier minuteur plafonné");
+    h.avancerJusqua(fin - 1);
+    assert.equal(reveils, 0);
+    h.avancerJusqua(fin);
+    assert.equal(reveils, 1);
+    assert.ok(h.delais.length >= 2 && h.delais.every((d) => d > 0 && d <= D.DELAI_MAX_MS));
+  });
+
+  test("réveil en avance (minuteur imprécis) : on reprogramme au lieu de conclure", async () => {
+    const { tel, fin } = await carteActive();
+    const h = horloge();
+    serveur = fin - 3600000;
+    await D.verifierCarteDeclic(tel, h.maintenant());
+    let reveils = 0;
+    D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => reveils++, maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    h.avancerJusqua(fin - 1, 5000); // le minuteur tire 5 s trop tôt
+    assert.equal(reveils, 0, "trop tôt : pas de blocage prématuré");
+    assert.equal(h.actifs(), 1, "reprogrammé pour le reste");
+    h.avancerJusqua(fin);
+    assert.equal(reveils, 1);
+  });
+
+  test("retour au premier plan : rearmer() recalcule sur la nouvelle fin ; arreter() coupe tout", async () => {
+    const { tel, fin } = await carteActive();
+    const h = horloge();
+    serveur = fin - 7200000;
+    await D.verifierCarteDeclic(tel, h.maintenant());
+    let reveils = 0;
+    const veille = D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => reveils++, maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    // Appli en arrière-plan : le minuteur du navigateur n'a pas tourné. Retour à 30 min de la fin.
+    serveur = fin - 1800000;
+    veille.rearmer();
+    assert.equal(h.actifs(), 1, "un seul minuteur à la fois");
+    assert.equal(h.delais.at(-1), 1800000);
+    veille.arreter();
+    assert.equal(h.actifs(), 0);
+    h.avancerJusqua(fin + 1000);
+    assert.equal(reveils, 0, "arrêté : aucun réveil");
+    veille.rearmer();
+    assert.equal(h.actifs(), 0, "arrêté : rearmer ne relance rien");
+  });
+
+  test("e) clients présentiel et en ligne inchangés : rien à surveiller, aucun minuteur", async () => {
+    const h = horloge();
+    // Aucun état DÉCLIC sur le téléphone d'un client ordinaire.
+    const tel = telephone();
+    const veille = D.surveillerEcheance({ lireEtat: () => D.lireEtatDeclic(tel), surEcheance: () => assert.fail("jamais"), maintenant: h.maintenant, setTimer: h.setTimer, clearTimer: h.clearTimer });
+    assert.equal(h.delais.length, 0);
+    assert.equal(D.delaiAvantEcheance(null, serveur), null);
+    assert.equal(D.delaiAvantEcheance({ statut: "expire" }, serveur), null);
+    assert.equal(D.delaiAvantEcheance({ statut: "actif" }, serveur), null, "pas de date de fin : rien");
+    assert.equal(D.delaiAvantEcheance({ statut: "actif", expiresAt: new Date(serveur + 5000).toISOString(), ecartServeur: 2000 }, serveur), 3000);
+    veille.arreter();
+    // Un client en ligne converti (état effacé) : même chose, et ses routes répondent comme avant.
+    const inv = await (await worker.fetch(new Request("https://proxy.test/admin/invitations", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer " + ADMIN }, body: JSON.stringify({ libelle: "Paul P." }) }), env)).json();
+    const act = await (await worker.fetch(new Request("https://proxy.test/auth/activer", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io" }, body: JSON.stringify({ code: inv.code }) }), env)).json();
+    serveur += 400 * JOUR;
+    const r = await worker.fetch(new Request("https://proxy.test/coach-sync", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer " + act.jeton }, body: JSON.stringify({ type: "pointage", date: "2028-01-10", dureeMin: 40, rpe: 6 }) }), env);
+    assert.equal(r.status, 200);
+    for (const profil of [{ coachingMode: "presentiel", slots: [] }, { coachingMode: "enligne", slots: [] }]) assert.equal(D.declicActif(profil), false);
+  });
+
+  test("l'application branche la veille : réveil, retour au premier plan, nettoyage", () => {
+    const app = readFileSync(new URL("../app/src/App.jsx", import.meta.url), "utf8");
+    assert.match(app, /surveillerEcheance\(\{/);
+    assert.match(app, /veille\.rearmer\(\)/);
+    assert.match(app, /veille\.arreter\(\)/);
+    assert.match(app, /\[pret, etatDeclic\]/);
   });
 });

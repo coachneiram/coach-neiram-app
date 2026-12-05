@@ -290,6 +290,61 @@ export function decisionAcces(etat, maintenant = Date.now()) {
   return "ok";
 }
 
+/** Plus grand délai d'un setTimeout (entier signé 32 bits) : au-delà, le navigateur tire tout de suite. */
+export const DELAI_MAX_MS = 2 ** 31 - 1;
+
+/**
+ * Temps restant (ms) avant la date de fin, à l'heure du SERVEUR estimée
+ * (même règle que decisionAcces), ou null s'il n'y a rien à surveiller
+ * (pas de carte DÉCLIC active, pas de date de fin).
+ */
+export function delaiAvantEcheance(etat, maintenant = Date.now()) {
+  if (!etat || etat.statut !== "actif") return null;
+  const fin = Date.parse(etat.expiresAt || "");
+  if (!Number.isFinite(fin)) return null;
+  return fin - (maintenant + (Number(etat.ecartServeur) || 0));
+}
+
+/**
+ * Écran maintenu ouvert et inactif : programme un réveil local à la date de
+ * fin exacte. Au réveil, `surEcheance` est appelé (l'application redessine,
+ * decisionAcces ferme alors le programme, puis redemande au serveur, qui
+ * répond 403 acces_expire). Le délai est borné à DELAI_MAX_MS ; un réveil
+ * trop tôt (minuteur en retard ou en avance, veille de l'appareil) se
+ * reprogramme au lieu de conclure. `rearmer()` recalcule à partir de l'état
+ * courant : à appeler au retour au premier plan et après chaque vérification.
+ * Ne remplace pas le refus du serveur : il ne fait que fermer l'écran à temps.
+ */
+export function surveillerEcheance({ lireEtat = lireEtatDeclic, surEcheance, maintenant = Date.now, setTimer = setTimeout, clearTimer = clearTimeout }) {
+  let id = null;
+  let arrete = false;
+  const annuler = () => {
+    if (id !== null) clearTimer(id);
+    id = null;
+  };
+  const armer = () => {
+    annuler();
+    if (arrete) return;
+    const delai = delaiAvantEcheance(lireEtat(), maintenant());
+    if (delai === null || delai <= 0) return; // rien à surveiller, ou déjà échu (decisionAcces ferme déjà)
+    id = setTimer(() => {
+      id = null;
+      if (arrete) return;
+      const reste = delaiAvantEcheance(lireEtat(), maintenant());
+      if (reste !== null && reste > 0) return armer();
+      if (reste !== null) surEcheance();
+    }, Math.min(delai, DELAI_MAX_MS));
+  };
+  armer();
+  return {
+    rearmer: armer,
+    arreter: () => {
+      arrete = true;
+      annuler();
+    }
+  };
+}
+
 /** Erreurs d'activation, en phrases pour le client. */
 export const MSG_DECLIC = {
   "code-invalide": "Code DÉCLIC invalide. Vérifie les 6 caractères après DECLIC- ou écris à Marien.",
