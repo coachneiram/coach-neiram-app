@@ -603,6 +603,10 @@ Limite assumée : masquer des onglets est un confort d'affichage côté téléph
 
 ## Vente automatique des cartes DÉCLIC (Stripe) — ajout du 5 décembre 2026
 
+> **Statut au 05/12/2026 (relecture MINI, #211 du dépôt neiram-business-os)** : le code de la vente automatique est fusionné (#138). La **mise en service** ci-dessous (script v2.9, destination webhook Stripe, secret `STRIPE_WEBHOOK_SECRET`) et le **test de bout en bout** ne sont **pas encore prouvés** : aucune preuve d'achat test, d'e-mail reçu ni de fiche révoquée n'est consignée.
+> **Tant que ce test n'est pas réussi et consigné**, la procédure de vente en vigueur reste la **procédure manuelle** de la section précédente (« Créer une carte » dans l'Espace coach, puis code transmis par Marien). Le lien de paiement DÉCLIC peut encaisser, mais un acheteur ne reçoit pas de code automatiquement. La page de paiement ne doit donc pas annoncer « code par e-mail juste après le paiement » avant le test.
+> Quand le test est fait : remplacer ce bloc par la date et la preuve du test (achat test, e-mail reçu, fiche révoquée).
+
 Décision de Marien : « tout automatique ». Après un paiement du lien Stripe « carte DÉCLIC » (metadata `carte = declic`), sans intervention :
 
 1. Stripe appelle `POST /stripe/webhook`. Le Worker vérifie la signature (`Stripe-Signature`, 5 min de tolérance) avec le secret **`STRIPE_WEBHOOK_SECRET`**. Sans ce secret : 503, rien n'est créé.
