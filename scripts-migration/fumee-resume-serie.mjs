@@ -46,7 +46,11 @@ async function ouvrir({ jours, decalage }) {
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.addInitScript(({ jours, decalage }) => {
     if (localStorage.getItem("coach_profile")) return;
-    const auj = new Date().toISOString().slice(0, 10);
+    // Date LOCALE de la page (Europe/Paris), comme todayISO de l'application.
+    // toISOString donnait la date UTC : entre minuit et 1 h (2 h l'été) à
+    // Paris, c'était la veille, et toutes les séries étaient décalées d'un jour.
+    const n = new Date();
+    const auj = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, "0")}-${String(n.getDate()).padStart(2, "0")}`;
     const date = (k) => {
       const d = new Date(auj + "T00:00:00");
       d.setDate(d.getDate() - k);

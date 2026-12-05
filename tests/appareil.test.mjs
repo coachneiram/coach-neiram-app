@@ -12,7 +12,27 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
-import { appareil, nomAppareil } from "../scripts-migration/appareil.mjs";
+
+/*
+ * appareil.mjs lit la table des appareils de playwright-core. En CI, elle
+ * est installée (workflow Tests) : son absence y est une vraie panne, et le
+ * fichier échoue. En local, sans `npm i --no-save playwright-core@1.63.0`,
+ * les tests qui en dépendent sont SAUTÉS avec un message clair, au lieu de
+ * faire tomber tout le fichier (ERR_MODULE_NOT_FOUND).
+ */
+let appareil;
+let nomAppareil;
+let absent = null;
+try {
+  ({ appareil, nomAppareil } = await import("../scripts-migration/appareil.mjs"));
+} catch (e) {
+  if (e && e.code === "ERR_MODULE_NOT_FOUND" && /playwright-core/.test(String(e.message))) absent = e;
+  else throw e;
+}
+if (absent && process.env.CI) {
+  throw new Error("playwright-core absent en CI : la table des appareils n'est pas installée (workflow Tests, étape « Installer la table des appareils »).");
+}
+const SANS_TABLE = absent ? "playwright-core non installé en local (npm i --no-save playwright-core@1.63.0) : tests de la table des appareils sautés" : false;
 
 const ICI = dirname(fileURLToPath(import.meta.url));
 const SCRIPTS = join(ICI, "..", "scripts-migration");
@@ -21,7 +41,7 @@ afterEach(() => {
   delete process.env.APPAREIL;
 });
 
-describe("choisir l'appareil", () => {
+describe("choisir l'appareil", { skip: SANS_TABLE }, () => {
   test("sans variable, chaque script garde le sien", () => {
     assert.equal(nomAppareil(), "iPhone 13");
     assert.equal(nomAppareil("Pixel 7"), "Pixel 7");
