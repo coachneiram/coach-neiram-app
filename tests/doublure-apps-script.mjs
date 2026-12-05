@@ -85,7 +85,7 @@ function faireFeuille(nom) {
  * doPost. `reglages` remplace des variables du script (ex. EXIGER_SECRET)
  * et `proprietes` pre-remplit les proprietes du script (ex. SECRET_SYNC).
  */
-export function creerScript({ reglages = {}, proprietes = {}, entetesExistants = null, mailEchoue = false } = {}) {
+export function creerScript({ reglages = {}, proprietes = {}, entetesExistants = null, mailEchoue = false, ecritureProprieteEchoue = null } = {}) {
   const feuilles = new Map();
   const mails = [];
   const props = { ...proprietes };
@@ -130,7 +130,8 @@ export function creerScript({ reglages = {}, proprietes = {}, entetesExistants =
     },
     MailApp: {
       sendEmail: (a, sujet, corps) => {
-        if (mailEchoue) throw new Error("quota Gmail atteint");
+        // mailEchoue : true (tout refusé) ou fonction (adresse → refusée ?).
+        if (typeof mailEchoue === "function" ? mailEchoue(a) : mailEchoue) throw new Error("quota Gmail atteint");
         mails.push({ a, sujet, corps });
       }
     },
@@ -138,6 +139,7 @@ export function creerScript({ reglages = {}, proprietes = {}, entetesExistants =
       getScriptProperties: () => ({
         getProperty: (c) => (c in props ? props[c] : null),
         setProperty: (c, v) => {
+          if (ecritureProprieteEchoue && ecritureProprieteEchoue(c)) throw new Error("Service invoked too many times");
           props[c] = String(v);
         },
         deleteProperty: (c) => {

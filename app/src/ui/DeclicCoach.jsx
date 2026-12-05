@@ -31,11 +31,16 @@ const sCreation = {
 
 export function CarteDeclicCoach({ secret, tour = 0, agir, onErreur }) {
   const [cartes, setCartes] = useState([]);
+  // Ventes Stripe payées dont l'e-mail n'est pas parti : code à transmettre.
+  const [enAttente, setEnAttente] = useState([]);
   const [libelle, setLibelle] = useState("");
   const [nouveau, setNouveau] = useState(null);
   const recharger = async () => {
     const r = await agir(() => declicListe(secret));
-    if (r) setCartes(r.cartes || []);
+    if (r) {
+      setCartes(r.cartes || []);
+      setEnAttente(r.ventesEnAttente || []);
+    }
   };
   useEffect(() => {
     recharger();
@@ -67,6 +72,17 @@ export function CarteDeclicCoach({ secret, tour = 0, agir, onErreur }) {
         {nouveau && (
           <div data-nouveau-code-declic style={{ fontSize: 14, fontWeight: 700, color: COLORS.gold, margin: "6px 0 10px", fontFamily: "IBM Plex Mono" }}>
             {T.nouveau(nouveau)}
+          </div>
+        )}
+        {enAttente.length > 0 && (
+          <div data-ventes-en-attente style={{ border: `1px solid ${COLORS.bad}`, borderRadius: 10, padding: "8px 10px", margin: "8px 0 12px" }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.bad }}>{T.attenteTitre}</div>
+            <p style={sDetail}>{T.attenteAide}</p>
+            {enAttente.map((v, i) => (
+              <div key={v.cree_le + "-" + i} data-vente-en-attente style={{ fontSize: 13, color: COLORS.text, fontFamily: "IBM Plex Mono", padding: "3px 0" }}>
+                {T.attenteLigne(v)}
+              </div>
+            ))}
           </div>
         )}
         {cartes.length === 0 ? (

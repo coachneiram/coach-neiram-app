@@ -600,3 +600,41 @@ curl -s -X POST https://coach-neiram-proxy.pelissier-marien.workers.dev/admin/de
 ```
 
 Limite assumée : masquer des onglets est un confort d'affichage côté téléphone. La barrière réelle est le serveur (403 après la date de fin, types d'événements filtrés).
+
+## Vente automatique des cartes DÉCLIC (Stripe) — ajout du 5 décembre 2026
+
+Décision de Marien : « tout automatique ». Après un paiement du lien Stripe « carte DÉCLIC » (metadata `carte = declic`), sans intervention :
+
+1. Stripe appelle `POST /stripe/webhook`. Le Worker vérifie la signature (`Stripe-Signature`, 5 min de tolérance) avec le secret **`STRIPE_WEBHOOK_SECRET`**. Sans ce secret : 503, rien n'est créé.
+2. Une carte est créée **une seule fois par paiement** (table `declic_ventes`, clé = session Stripe). La fiche porte « Prénom I. » du bénéficiaire. Les 30 jours partent à l'activation, pas à l'achat.
+3. L'événement signé `vente_declic` part au script Google (v2.9) :
+   - e-mail à l'acheteur : code, lien de l'app, mode d'emploi, conditions de la page de paiement. Il part du compte Gmail du script, et une réponse arrive à l'adresse d'alerte ;
+   - copie à Marien ;
+   - une ligne dans Alertes, sans code ni e-mail.
+4. Script injoignable ou Gmail en panne : la vente attend, la tâche planifiée (15 min) retente, 20 essais au plus. Le code et l'e-mail de l'acheteur ne restent en base que jusqu'à la remise.
+5. Pas d'e-mail acheteur valable : Marien reçoit « [URGENT] … code à transmettre ».
+
+Conditions sur le lien de paiement (déjà vraies sur le lien DÉCLIC actuel, à garder si tu le recrées) : metadata `carte = declic`, champ personnalisé de clé `prenombeneficiaire`, prix 99 €. Seules les sessions en **mode réel** à **99 € ou 0 €** (code promo à 100 %) créent une carte. Si le prix change, mettre à jour `MONTANTS_DECLIC` dans le Worker.
+
+Payée à un autre montant (code promo partiel, quantité 2, prix changé) : pas de carte automatique, la vente apparaît aussitôt dans l'Espace coach (« Montant inattendu · voir Stripe ») ; crée la carte à la main si elle est légitime.
+
+Ignorés : le mode test de Stripe, les cartes Élan et Cap 90, les paiements pas encore encaissés (la carte part à `checkout.session.async_payment_succeeded`), tout autre événement. Les **remboursements restent à la main** : Stripe → rembourser, puis Espace coach → révoquer la fiche.
+
+### Mise en service (Marien, 10 minutes, dans cet ordre)
+
+1. **Apps Script, en premier** : colle `worker/coach-sync.gs` (v2.9), puis Gérer les déploiements → crayon → Nouvelle version (même URL). L'URL du script doit afficher `v2.9`.
+2. **Stripe → Développeurs → Webhooks → Ajouter une destination**.
+   - URL : `https://coach-neiram-proxy.pelissier-marien.workers.dev/stripe/webhook`
+   - Événements : `checkout.session.completed` et `checkout.session.async_payment_succeeded`
+   - Copie le **secret de signature** (`whsec_…`).
+3. **Cloudflare → Workers → coach-neiram-proxy → Settings → Variables and Secrets → Add → Secret**.
+   - Nom : `STRIPE_WEBHOOK_SECRET`
+   - Valeur : le `whsec_…`
+4. **Test** : fais un vrai achat, soit avec un code promo à 100 % (accepté, statut `no_payment_required`), soit en achetant puis en remboursant. **Désactive ensuite le code promo**, sinon il donne des cartes gratuites. Vérifie : l'e-mail avec le code est arrivé à l'adresse saisie au paiement, la copie est arrivée chez toi, et l'Espace coach → « Cartes DÉCLIC » ne montre **aucune** vente en attente. Puis révoque la fiche de test.
+
+Filets de sécurité :
+- Si l'e-mail ne peut pas partir à l'acheteur (adresse absente ou refusée, quota Gmail), tu reçois « [URGENT] … code à transmettre » avec le code.
+- Si le script est injoignable, l'Espace coach → « Cartes DÉCLIC » affiche les ventes en attente avec leur code (après 20 essais : « plus de nouvel essai : transmets le code toi-même »).
+- Si la carte n'a pas pu être créée (base en panne pendant que Stripe renvoie), la vente apparaît au bout de 10 min comme « Paiement reçu, carte non créée · voir Stripe ».
+
+Une fois le test réussi seulement, la page de paiement annonce « code par e-mail juste après le paiement ».
