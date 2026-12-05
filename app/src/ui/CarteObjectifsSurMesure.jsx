@@ -231,7 +231,7 @@ function BlocMacros({ reglages, maj }) {
       ) : (
         <div style={styleDeuxColonnes}>
           <Field label={T.proteinesGKg}>
-            <NumberInput
+            <NumberInput decimal
               data-proteines-gkg
               min="0.8"
               max="3"

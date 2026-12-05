@@ -548,19 +548,19 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
           />
         </Field>
         <Field label="P (g)">
-          <NumberInput
+          <NumberInput decimal
             value={resultatPhoto.protein}
             onChange={(e) => setResultatPhoto({ ...resultatPhoto, protein: e.target.value })}
           />
         </Field>
         <Field label="G (g)">
-          <NumberInput
+          <NumberInput decimal
             value={resultatPhoto.carbs}
             onChange={(e) => setResultatPhoto({ ...resultatPhoto, carbs: e.target.value })}
           />
         </Field>
         <Field label="L (g)">
-          <NumberInput
+          <NumberInput decimal
             value={resultatPhoto.fat}
             onChange={(e) => setResultatPhoto({ ...resultatPhoto, fat: e.target.value })}
           />

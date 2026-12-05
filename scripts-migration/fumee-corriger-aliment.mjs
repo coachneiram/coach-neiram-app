@@ -85,7 +85,7 @@ try {
     ? "*** OUI — or cette entrée n'a pas de poids fiable ***"
     : "non, comme il se doit");
 
-  const nums = m.locator('input[type="number"]');
+  const nums = m.locator('input[type="number"], input[data-decimal]');
   await nums.nth(0).fill("480");
   await nums.nth(3).fill("9");
   await m.getByRole("button", { name: "Enregistrer", exact: true }).click();
@@ -103,7 +103,7 @@ try {
   const texte2 = await m2.innerText();
   console.log("4. ALIMENT PESÉ       :", /quantité en grammes/i.test(texte2) ? "la quantité est proposée" : "*** QUANTITÉ ABSENTE ***");
 
-  const nums2 = m2.locator('input[type="number"]');
+  const nums2 = m2.locator('input[type="number"], input[data-decimal]');
   await nums2.first().fill("150");
   await page.waitForTimeout(500);
   const recalcul = await nums2.nth(1).inputValue();
@@ -154,7 +154,7 @@ try {
     // style : la comparaison doit ignorer la casse.
     console.log("   libellés           :", /\/100 ?g/i.test(tc) ? "disent « /100 g »" : "*** NE DISENT PAS LA QUANTITÉ ***");
     console.log("   pas de quantité    :", /quantité en grammes/i.test(tc) ? "*** PROPOSÉE À TORT ***" : "correct");
-    await mc.locator('input[type="number"]').first().fill("58");
+    await mc.locator('input[type="number"], input[data-decimal]').first().fill("58");
     await mc.getByRole("button", { name: "Enregistrer", exact: true }).click();
     await page.waitForTimeout(800);
     const art = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_shopping_custom") || "[]")[0]);

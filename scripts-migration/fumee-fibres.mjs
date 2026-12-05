@@ -78,7 +78,7 @@ try {
   if (!(await resultat.count())) throw new Error("aucun resultat pour « lentilles »");
   await resultat.click();
   await page.waitForTimeout(600);
-  await modale.locator('input[type="number"]').first().fill("100");
+  await modale.locator('input[type="number"], input[data-decimal]').first().fill("100");
   await page.waitForTimeout(300);
   await modale.getByRole("button", { name: "Ajouter", exact: true }).first().click();
   await page.waitForTimeout(800);

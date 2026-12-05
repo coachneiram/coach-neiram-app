@@ -1158,19 +1158,19 @@ export function Journal({
                 />
               </Field>
               <Field label="P (g)">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.protein}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, protein: e.target.value })}
                 />
               </Field>
               <Field label="G (g)">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.carbs}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, carbs: e.target.value })}
                 />
               </Field>
               <Field label="L (g)">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.fat}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, fat: e.target.value })}
                 />

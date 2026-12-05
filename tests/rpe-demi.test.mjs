@@ -22,6 +22,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { CHAMP_RPE, PALIERS_RPE, fmtRPE } from "../app/src/lib/force.js";
+import { pasDecimal } from "../app/src/lib/saisie-decimale.js";
 import { chargeSuivante, resumeExercice } from "../app/src/lib/constructeur-seances.js";
 import { resumeSeance } from "../app/src/lib/seances.js";
 import { seancesDepuisTexte, valeurPlausible } from "../app/src/lib/import-seances.js";
@@ -34,7 +35,10 @@ describe("la définition du champ", () => {
     assert.equal(CHAMP_RPE.step, "0.5");
     assert.equal(CHAMP_RPE.min, "1");
     assert.equal(CHAMP_RPE.max, "10");
-    assert.equal(CHAMP_RPE.type, "number");
+    // 5/12/2026 : plus de type="number" (il jetait la virgule : « 6,5 »
+    // devenait 65). Le pas de 0,5 en fait un champ décimal (ChampDecimal).
+    assert.equal(CHAMP_RPE.type, undefined);
+    assert.equal(pasDecimal(CHAMP_RPE.step), true);
   });
 
   test("elle couvre tous les paliers dont l'application se sert déjà", () => {
@@ -51,7 +55,7 @@ describe("aucun écran ne réécrit un champ de RPE à la main", () => {
   /** Champs de saisie dont la valeur est un RPE, dans un fichier d'écran. */
   function champsRPE(source) {
     const trouves = [];
-    for (const m of source.matchAll(/<(?:input|NumberInput)\b([\s\S]*?)\/>/g)) {
+    for (const m of source.matchAll(/<(?:input|NumberInput|ChampDecimal)\b([\s\S]*?)\/>/g)) {
       if (/value=\{[^}]*\brpe\b/i.test(m[1])) trouves.push(m[1]);
     }
     return trouves;
