@@ -1,0 +1,88 @@
+/**
+ * Script Google v2.9 : « vente_declic » (5 décembre 2026).
+ * Le code part à l'acheteur, une copie à Marien, une ligne dans Alertes
+ * SANS code ni e-mail ; jamais dans le Journal ni dans Erreurs.
+ */
+import { test, describe } from "node:test";
+import assert from "node:assert/strict";
+import { creerScript } from "./doublure-apps-script.mjs";
+
+const vente = (extra = {}) => ({
+  type: "vente_declic",
+  client: "Julie M.",
+  beneficiaire: "Julie Martin",
+  email: "acheteur@example.org",
+  code: "DECLIC-K7PM4Q",
+  reference: "aaaaaaaaaaa1",
+  niveau: "info",
+  ...extra
+});
+const tout = (s) => JSON.stringify([s.lignes("Journal"), s.lignes("Alertes"), s.lignes("Erreurs")]);
+
+describe("vente DÉCLIC", () => {
+  test("e-mail à l'acheteur avec le code et le mode d'emploi, copie à Marien", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    const r = s.poster(vente());
+    assert.notEqual(r.statut, "erreur", JSON.stringify(r));
+    assert.equal(s.mails.length, 2);
+    const [acheteur, copie] = s.mails;
+    assert.equal(acheteur.a, "acheteur@example.org");
+    assert.equal(acheteur.sujet, "Ta carte DÉCLIC Coach Neiram : ton code");
+    assert.match(acheteur.corps, /DECLIC-K7PM4Q/);
+    assert.match(acheteur.corps, / pour Julie Martin :/);
+    assert.match(acheteur.corps, /https:\/\/coachneiram\.github\.io\/coach-neiram-app\//);
+    assert.match(acheteur.corps, /J'ai une carte DÉCLIC/);
+    assert.match(acheteur.corps, /30 jours d'accès démarrent à cette première activation/);
+    assert.match(acheteur.corps, /99 € sont déduits du 1er mois/);
+    assert.doesNotMatch(acheteur.corps, /undefined|null|NaN/);
+    assert.equal(copie.a, "coach@test.fr");
+    assert.match(copie.sujet, /^\[Coach\] Carte DÉCLIC vendue : Julie M\./);
+    assert.match(copie.corps, /DECLIC-K7PM4Q/);
+  });
+
+  test("Alertes : une ligne sans code ni e-mail ; rien dans le Journal ni dans Erreurs", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    s.poster(vente());
+    assert.equal(s.lignes("Journal").length, 0);
+    assert.equal(s.lignes("Erreurs").length, 0);
+    const a = s.lignes("Alertes");
+    assert.equal(a.length, 1);
+    assert.equal(a[0].Type, "vente_declic");
+    assert.match(a[0]["Détail"], /code envoyé à l'acheteur/);
+    assert.doesNotMatch(tout(s), /DECLIC-K7PM4Q|acheteur@example\.org/);
+  });
+
+  test("même vente reçue deux fois : un seul envoi", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    s.poster(vente());
+    s.poster(vente());
+    assert.equal(s.mails.length, 2);
+    assert.equal(s.lignes("Alertes").length, 1);
+  });
+
+  test("pas d'e-mail acheteur valable : Marien reçoit « [URGENT] » avec le code", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    s.poster(vente({ email: "pas-un-email" }));
+    assert.equal(s.mails.length, 1);
+    assert.equal(s.mails[0].a, "coach@test.fr");
+    assert.match(s.mails[0].sujet, /^\[URGENT\] Carte DÉCLIC vendue, code à transmettre/);
+    assert.match(s.mails[0].corps, /DECLIC-K7PM4Q/);
+    assert.match(s.lignes("Alertes")[0]["Détail"], /À TRANSMETTRE/);
+  });
+
+  test("Gmail en panne : refus (le Worker retentera), aucune trace du code ni de l'e-mail", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" }, mailEchoue: true });
+    const r = s.poster(vente());
+    assert.equal(r.ok, false);
+    assert.equal(s.lignes("Alertes").length, 0);
+    assert.doesNotMatch(tout(s), /DECLIC-K7PM4Q|acheteur@example\.org/);
+    assert.equal(s.props.vente_declic_aaaaaaaaaaa1, undefined, "pas marquée traitée");
+  });
+
+  test("code mal formé : refusé, rien envoyé", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    const r = s.poster(vente({ code: "DECLIC-0000" }));
+    assert.equal(r.ok, false);
+    assert.equal(s.mails.length, 0);
+  });
+});

@@ -1,6 +1,15 @@
 /** @OnlyCurrentDoc */
 /**
  * Coach Neiram — synchro et alertes du coaching en ligne
+ * Version 2.9 (5 décembre 2026) — vente automatique des cartes DÉCLIC.
+ *
+ * La v2.9 :
+ *  - « vente_declic » : émise par le Worker après un paiement Stripe
+ *    vérifié. Le code part par e-mail à l'acheteur (depuis ce compte
+ *    Gmail, réponse vers l'adresse d'alerte), une copie à Marien, et une
+ *    ligne dans Alertes SANS code ni e-mail. Jamais dans le Journal.
+ *    Une vente n'est traitée qu'une fois (propriété vente_declic_<réf.>).
+ *
  * Version 2.8 (4 décembre 2026) — carte cadeau DÉCLIC.
  *
  * La v2.8 :
@@ -347,6 +356,9 @@ function doPost(e) {
     // v2.6 : questionnaire Feu Vert. Traité À PART : jamais dans le Journal,
     // les Alertes ni l'onglet Erreurs (il contient une donnée de santé).
     if (recu.type === TYPE_RESERVATION_FV) return reponse(enregistrerReservationFeuVert(recu));
+    // v2.9 : vente Stripe d'une carte DÉCLIC. Traitée À PART : le code et
+    // l'e-mail de l'acheteur n'entrent jamais dans le Journal ni dans Erreurs.
+    if (recu.type === TYPE_VENTE_DECLIC) return reponse(enregistrerVenteDeclic(recu));
     if (TYPES_AUTORISES.indexOf(String(recu.type || '')) === -1) {
       journaliserErreur('Type inconnu : ' + court(recu.type), JSON.stringify(nettoyer(recu)));
       return reponse(false, 'type-inconnu');
@@ -389,7 +401,7 @@ function doPost(e) {
 
 function doGet() {
   return ContentService.createTextOutput(
-    'Synchro Coach Neiram active (v2.8). Utiliser POST.');
+    'Synchro Coach Neiram active (v2.9). Utiliser POST.');
 }
 
 /* ------------------------------------------------------------------ LECTURE */
@@ -1309,4 +1321,94 @@ function reponse(ok, erreur) {
 function afficher(message) {
   try { SpreadsheetApp.getUi().alert(message); }
   catch (err) { Logger.log(message); }
+}
+
+/* ------------------------------------------------- VENTE DÉCLIC (v2.9) */
+
+/**
+ * Vente Stripe d'une carte DÉCLIC (5 décembre 2026). Émise par le Worker
+ * seulement (enveloppe signée), après un paiement vérifié par Stripe.
+ *   1. l'acheteur reçoit son code par e-mail (texte validé par Marien) ;
+ *   2. Marien reçoit une copie (code, bénéficiaire, référence) ;
+ *   3. une ligne « vente_declic » dans Alertes, SANS code ni e-mail.
+ * Une même vente (référence) n'est traitée qu'une fois. E-mail de
+ * l'acheteur absent ou refusé : Marien reçoit un e-mail « [URGENT] » avec
+ * le code à transmettre lui-même.
+ */
+var TYPE_VENTE_DECLIC = 'vente_declic';
+var LIEN_APP = 'https://coachneiram.github.io/coach-neiram-app/';
+var TEL_COACH = '06 75 35 90 69';
+
+function mailVenteDeclic(code, beneficiaire) {
+  var pour = beneficiaire ? ' pour ' + beneficiaire : '';
+  return {
+    sujet: 'Ta carte DÉCLIC Coach Neiram : ton code',
+    corps:
+      'Bonjour,\n\n' +
+      'Merci pour ton achat ! Voici le code de la carte DÉCLIC' + pour + ' :\n\n' +
+      '    ' + code + '\n\n' +
+      'Pour démarrer :\n' +
+      '1. Ouvre l\'application Coach Neiram : ' + LIEN_APP + '\n' +
+      '2. Touche « J\'ai une carte DÉCLIC » et saisis le code.\n' +
+      '3. Les 30 jours d\'accès démarrent à cette première activation : 8 séances guidées en salle et tes repères alimentaires.\n\n' +
+      'Carte nominative valable 12 mois (cessible une fois). Si c\'est un cadeau, transmets ce message à la personne qui la reçoit.\n' +
+      'Bonus : bilan réservé avant le 28/02/2027 = 1 séance offerte. Les 99 € sont déduits du 1er mois si un suivi est signé dans les 15 jours suivant le bilan.\n\n' +
+      'Une question ? Réponds à cet e-mail ou écris-moi au ' + TEL_COACH + '.\n\n' +
+      'Marien, Coach Neiram'
+  };
+}
+
+function enregistrerVenteDeclic(v) {
+  var code = String(v.code || '');
+  var reference = String(v.reference || '').replace(/[^A-Za-z0-9_]/g, '').slice(0, 20);
+  if (!/^DECLIC-[A-HJ-NP-Z2-9]{6}$/.test(code) || !reference) {
+    journaliserErreur('Vente DÉCLIC illisible (référence ' + reference + ')', '');
+    return false;
+  }
+  var props = PropertiesService.getScriptProperties();
+  var cle = 'vente_declic_' + reference;
+  if (props.getProperty(cle)) return true; // déjà traitée : le Worker ne renverra plus
+  var client = court(v.client).slice(0, 40);
+  var beneficiaire = court(v.beneficiaire).replace(/[\r\n]/g, ' ').slice(0, 80);
+  var email = String(v.email || '');
+  var adresse = adresseCoach();
+  var envoyeAcheteur = false;
+
+  if (/^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[^\s@<>".]{2,24}$/.test(email)) {
+    var m = mailVenteDeclic(code, beneficiaire);
+    try {
+      MailApp.sendEmail(email, m.sujet, m.corps, { name: 'Coach Neiram', replyTo: adresse });
+    } catch (err) {
+      // Quota Gmail… : false, le Worker retentera plus tard. Jamais le corps
+      // (code, e-mail de l'acheteur) dans l'onglet Erreurs.
+      journaliserErreur('Vente DÉCLIC : e-mail à l\'acheteur non envoyé, nouvel essai plus tard (' + String(err).slice(0, 120) + ')', '');
+      return false;
+    }
+    envoyeAcheteur = true;
+  }
+  props.setProperty(cle, String(new Date().getTime()));
+
+  try {
+    if (!/@exemple\.com$/.test(adresse)) {
+      MailApp.sendEmail(
+        adresse,
+        (envoyeAcheteur ? '[Coach] Carte DÉCLIC vendue : ' : '[URGENT] Carte DÉCLIC vendue, code à transmettre : ') + client,
+        'Carte DÉCLIC payée sur Stripe (référence …' + reference + ').\n' +
+          'Bénéficiaire : ' + (beneficiaire || 'non précisé') + '\n' +
+          'Code : ' + code + '\n\n' +
+          (envoyeAcheteur
+            ? 'Le code a été envoyé automatiquement par e-mail à l\'acheteur.'
+            : 'AUCUN e-mail valide pour l\'acheteur : transmets-lui ce code toi-même (Stripe → Paiements pour ses coordonnées).')
+      );
+    }
+  } catch (err) {
+    journaliserErreur('Copie de vente DÉCLIC non envoyée : ' + err, '');
+  }
+  consignerAlerte({
+    type: TYPE_VENTE_DECLIC,
+    client: client,
+    niveau: envoyeAcheteur ? 'info' : 'critique',
+    message: 'Carte DÉCLIC vendue (Stripe …' + reference + ')' + (envoyeAcheteur ? ' · code envoyé à l\'acheteur par e-mail' : ' · code À TRANSMETTRE (pas d\'e-mail acheteur)')
+  });
+  return true;
 }
