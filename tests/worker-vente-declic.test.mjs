@@ -49,6 +49,8 @@ const session = (extra = {}) => ({
   id: "cs_live_" + "a".repeat(20) + (extra.suffixe || "1"),
   object: "checkout.session",
   payment_status: "paid",
+  livemode: true,
+  amount_total: 9900,
   metadata: { campagne: "cartes-cadeaux-noel-2026", carte: "declic" },
   customer_details: { email: "acheteur@example.org", name: "Paul Payeur" },
   custom_fields: [
@@ -92,6 +94,7 @@ describe("paiement d'une carte DÉCLIC", () => {
     const ligne = ventes()[0];
     assert.equal(ligne.code, null, "code effacé une fois remis");
     assert.equal(ligne.email, null, "e-mail effacé une fois remis");
+    assert.equal(ligne.beneficiaire, null, "nom effacé une fois remis");
     assert.ok(ligne.remis_le);
     // Le code vendu s'active dans l'application.
     const a = await worker.fetch(new Request("https://proxy.test/acces/declic", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io" }, body: JSON.stringify({ code: v.code, appareil: "telephone-un-0001" }) }), env);
@@ -117,13 +120,22 @@ describe("paiement d'une carte DÉCLIC", () => {
   });
 
   test("code promo à 100 % (test de Marien) : carte créée", async () => {
-    await webhook(evenement("checkout.session.completed", session({ payment_status: "no_payment_required" })));
+    await webhook(evenement("checkout.session.completed", session({ payment_status: "no_payment_required", amount_total: 0 })));
     assert.equal(cartes().length, 1);
   });
 
   test("autres cartes (Élan, Cap 90), autres événements : ignorés", async () => {
     await webhook(evenement("checkout.session.completed", session({ metadata: { carte: "elan" } })));
     await webhook(evenement("charge.refunded", { id: "ch_1" }));
+    assert.equal(cartes().length, 0);
+    assert.equal(script.length, 0);
+  });
+
+  test("mode test de Stripe ou mauvais montant : ignorés", async () => {
+    const r = await webhook(evenement("checkout.session.completed", session({ livemode: false })));
+    assert.equal((await r.json()).ignore, true);
+    await webhook(evenement("checkout.session.completed", session({ amount_total: 100 })));
+    await webhook(evenement("checkout.session.completed", session({ amount_total: undefined })));
     assert.equal(cartes().length, 0);
     assert.equal(script.length, 0);
   });
@@ -168,8 +180,11 @@ describe("revue de sécurité : jamais de vente payée perdue", () => {
     const corps = evenement("checkout.session.completed", session());
     await liste(); // crée le schéma
     env.DB.sqlite.prepare("INSERT INTO declic_ventes (session, cree_le) VALUES (?, ?)").run(session().id, maintenant);
-    assert.equal((await (await webhook(corps)).json()).deja, true, "moins de 2 min : on attend");
-    maintenant += 3 * 60000;
+    assert.equal((await webhook(corps)).status, 503, "moins de 2 min : Stripe doit renvoyer plus tard");
+    maintenant += 11 * 60000;
+    const l = await liste();
+    assert.equal(l.ventesEnAttente.length, 1, "paiement sans carte visible dans l'Espace coach");
+    assert.match(l.ventesEnAttente[0].libelle, /carte non créée/);
     assert.equal((await (await webhook(corps, signer(corps, Math.floor(maintenant / 1000)))).json()).remis, true);
     assert.equal(cartes().length, 1);
   });
@@ -185,6 +200,7 @@ describe("revue de sécurité : jamais de vente payée perdue", () => {
     for (let k = 0; k < 25; k++) await T.relancerVentesDeclic(env, maintenant);
     assert.equal(ventes()[0].essais, 20);
     assert.equal(ventes()[0].email, null);
+    assert.equal(ventes()[0].beneficiaire, null);
     l = await liste();
     assert.equal(l.ventesEnAttente.length, 1, "toujours visible pour être transmis à la main");
     scriptEnPanne = false;

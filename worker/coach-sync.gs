@@ -428,7 +428,9 @@ function brutSansSecret(e) {
     var contenu = (e && e.postData && e.postData.contents) ? e.postData.contents : '';
     try {
       var d = JSON.parse(contenu);
-      if (d && typeof d === 'object') { delete d.secret; return JSON.stringify(d).slice(0, 2000); }
+      // « charge » (enveloppe v2) peut contenir un code DÉCLIC ou un e-mail :
+      // jamais recopiée dans Erreurs.
+      if (d && typeof d === 'object') { delete d.secret; if ('charge' in d) d.charge = '(masquée)'; return JSON.stringify(d).slice(0, 2000); }
     } catch (err) { /* pas du JSON : on masque ce qui ressemble au secret */ }
     return String(contenu).replace(/"secret"\s*:\s*"[^"]*"/g, '"secret":"***"').slice(0, 2000);
   } catch (err) { return ''; }
@@ -1417,7 +1419,11 @@ function enregistrerVenteDeclic(v) {
   // et l'Espace coach affiche la vente en attente avec son code.
   if (!envoyeAcheteur && !copieEnvoyee) return false;
 
-  props.setProperty(cle, String(new Date().getTime()));
+  // Marquage en échec : on répond quand même « ok » (un e-mail est parti),
+  // sinon le Worker renverrait et l'acheteur recevrait un 2e e-mail.
+  try {
+    props.setProperty(cle, String(new Date().getTime()));
+  } catch (err) { /* sans effet sur l'envoi déjà fait */ }
   try {
     consignerAlerte({
       type: TYPE_VENTE_DECLIC,

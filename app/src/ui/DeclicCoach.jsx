@@ -78,8 +78,8 @@ export function CarteDeclicCoach({ secret, tour = 0, agir, onErreur }) {
           <div data-ventes-en-attente style={{ border: `1px solid ${COLORS.bad}`, borderRadius: 10, padding: "8px 10px", margin: "8px 0 12px" }}>
             <div style={{ fontSize: 13, fontWeight: 700, color: COLORS.bad }}>{T.attenteTitre}</div>
             <p style={sDetail}>{T.attenteAide}</p>
-            {enAttente.map((v) => (
-              <div key={v.code} data-vente-en-attente style={{ fontSize: 13, color: COLORS.text, fontFamily: "IBM Plex Mono", padding: "3px 0" }}>
+            {enAttente.map((v, i) => (
+              <div key={v.cree_le + "-" + i} data-vente-en-attente style={{ fontSize: 13, color: COLORS.text, fontFamily: "IBM Plex Mono", padding: "3px 0" }}>
                 {T.attenteLigne(v)}
               </div>
             ))}

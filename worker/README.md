@@ -614,7 +614,9 @@ Décision de Marien : « tout automatique ». Après un paiement du lien Stripe 
 4. Script injoignable ou Gmail en panne : la vente attend, la tâche planifiée (15 min) retente, 20 essais au plus. Le code et l'e-mail de l'acheteur ne restent en base que jusqu'à la remise.
 5. Pas d'e-mail acheteur valable : Marien reçoit « [URGENT] … code à transmettre ».
 
-Ignorés : les cartes Élan et Cap 90, les paiements pas encore encaissés (la carte part à `checkout.session.async_payment_succeeded`), tout autre événement. Les **remboursements restent à la main** : Stripe → rembourser, puis Espace coach → révoquer la fiche.
+Conditions sur le lien de paiement (déjà vraies sur le lien DÉCLIC actuel, à garder si tu le recrées) : metadata `carte = declic`, champ personnalisé de clé `prenombeneficiaire`, prix 99 €. Seules les sessions en **mode réel** à **99 € ou 0 €** (code promo à 100 %) créent une carte. Si le prix change, mettre à jour `MONTANTS_DECLIC` dans le Worker.
+
+Ignorés : le mode test de Stripe, tout autre montant, les cartes Élan et Cap 90, les paiements pas encore encaissés (la carte part à `checkout.session.async_payment_succeeded`), tout autre événement. Les **remboursements restent à la main** : Stripe → rembourser, puis Espace coach → révoquer la fiche.
 
 ### Mise en service (Marien, 10 minutes, dans cet ordre)
 
@@ -626,10 +628,11 @@ Ignorés : les cartes Élan et Cap 90, les paiements pas encore encaissés (la c
 3. **Cloudflare → Workers → coach-neiram-proxy → Settings → Variables and Secrets → Add → Secret**.
    - Nom : `STRIPE_WEBHOOK_SECRET`
    - Valeur : le `whsec_…`
-4. **Test** : fais un vrai achat, soit avec un code promo à 100 % (accepté, statut `no_payment_required`), soit en achetant puis en remboursant. **Désactive ensuite le code promo**, sinon il donne des cartes gratuites.
+4. **Test** : fais un vrai achat, soit avec un code promo à 100 % (accepté, statut `no_payment_required`), soit en achetant puis en remboursant. **Désactive ensuite le code promo**, sinon il donne des cartes gratuites. Vérifie : l'e-mail avec le code est arrivé à l'adresse saisie au paiement, la copie est arrivée chez toi, et l'Espace coach → « Cartes DÉCLIC » ne montre **aucune** vente en attente. Puis révoque la fiche de test.
 
 Filets de sécurité :
 - Si l'e-mail ne peut pas partir à l'acheteur (adresse absente ou refusée, quota Gmail), tu reçois « [URGENT] … code à transmettre » avec le code.
-- Si le script est injoignable, l'Espace coach → « Cartes DÉCLIC » affiche les ventes en attente avec leur code.
+- Si le script est injoignable, l'Espace coach → « Cartes DÉCLIC » affiche les ventes en attente avec leur code (après 20 essais : « plus de nouvel essai : transmets le code toi-même »).
+- Si la carte n'a pas pu être créée (base en panne pendant que Stripe renvoie), la vente apparaît au bout de 10 min comme « Paiement reçu, carte non créée · voir Stripe ».
 
-5. Ensuite seulement, la page de paiement annonce « code par e-mail juste après le paiement ».
+Une fois le test réussi seulement, la page de paiement annonce « code par e-mail juste après le paiement ».

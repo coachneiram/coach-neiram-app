@@ -3724,7 +3724,14 @@ async function adminDeclic(chemin, db, corps, maintenant) {
     // visible ici pour que Marien puisse le transmettre lui-même.
     let enAttente = [];
     try {
-      const v = await db.prepare("SELECT libelle, code, cree_le, essais FROM declic_ventes WHERE remis_le IS NULL AND code IS NOT NULL ORDER BY cree_le").all();
+      // Plus une réservation restée sans carte depuis 10 min (Stripe n'a pas
+      // abouti à la renvoyer) : paiement reçu, carte à créer à la main.
+      const v = await db
+        .prepare(
+          "SELECT COALESCE(libelle, 'Paiement reçu, carte non créée') AS libelle, COALESCE(code, 'voir Stripe') AS code, cree_le, essais FROM declic_ventes WHERE remis_le IS NULL AND (code IS NOT NULL OR (client_id IS NULL AND cree_le < ?1)) ORDER BY cree_le"
+        )
+        .bind(maintenant - 600000)
+        .all();
       enAttente = v.results || [];
     } catch (e) {
       enAttente = [];
@@ -3797,6 +3804,7 @@ const ROUTE_STRIPE = "/stripe/webhook";
 const STRIPE_TOLERANCE_S = 300;
 const TAILLE_MAX_STRIPE = 64 * 1024;
 const VENTE_ESSAIS_MAX = 20;
+const MONTANTS_DECLIC = [9900, 0];
 const EMAIL_VALIDE = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[^\s@<>".]{2,24}$/;
 
 /** Vérifie l'en-tête Stripe-Signature (t=…,v1=…) sur le corps brut. */
@@ -3842,7 +3850,7 @@ function evenementVente(v, maintenant) {
 async function remettreVente(env, db, v, maintenant) {
   const ok = await remettreAuScript(env, evenementVente(v, maintenant), maintenant);
   if (ok) {
-    await db.prepare("UPDATE declic_ventes SET remis_le = ?1, code = NULL, email = NULL, essais = essais + 1 WHERE session = ?2").bind(maintenant, v.session).run();
+    await db.prepare("UPDATE declic_ventes SET remis_le = ?1, code = NULL, email = NULL, beneficiaire = NULL, essais = essais + 1 WHERE session = ?2").bind(maintenant, v.session).run();
   } else {
     await db.prepare("UPDATE declic_ventes SET essais = essais + 1 WHERE session = ?1").bind(v.session).run();
   }
@@ -3868,7 +3876,17 @@ async function webhookStripe(request, env, maintenant) {
   // Tout autre événement, ou une autre carte, ou un paiement pas encore
   // encaissé (virement, Klarna…) : accusé de réception, rien d'autre.
   // « no_payment_required » : code promo à 100 % créé par Marien (test).
-  if (!session || !typesPaiement.includes(evt.type) || !["paid", "no_payment_required"].includes(session.payment_status) || !session.metadata || session.metadata.carte !== "declic") {
+  // Seules comptent les vraies ventes : mode réel, 99 € (ou 0 € avec un
+  // code promo à 100 % de Marien). Prix changé : mettre à jour MONTANTS_DECLIC.
+  if (
+    !session ||
+    !typesPaiement.includes(evt.type) ||
+    !["paid", "no_payment_required"].includes(session.payment_status) ||
+    !session.metadata ||
+    session.metadata.carte !== "declic" ||
+    session.livemode !== true ||
+    !MONTANTS_DECLIC.includes(session.amount_total)
+  ) {
     return reponseJson({ ok: true, ignore: true }, 200, {});
   }
   const db = await base(env);
@@ -3881,7 +3899,13 @@ async function webhookStripe(request, env, maintenant) {
   // 2 min) est reprise au renvoi de Stripe au lieu de bloquer la vente.
   await db.prepare("DELETE FROM declic_ventes WHERE session = ?1 AND client_id IS NULL AND cree_le < ?2").bind(idSession, maintenant - 120000).run();
   const reserve = await db.prepare("INSERT OR IGNORE INTO declic_ventes (session, cree_le) VALUES (?1, ?2)").bind(idSession, maintenant).run();
-  if (!reserve || !reserve.meta || reserve.meta.changes !== 1) return reponseJson({ ok: true, deja: true }, 200, {});
+  if (!reserve || !reserve.meta || reserve.meta.changes !== 1) {
+    // Carte déjà créée : vrai doublon. Réservation encore sans carte (une
+    // création est en cours, ou a été coupée) : 503 pour que Stripe renvoie.
+    const existante = await db.prepare("SELECT client_id FROM declic_ventes WHERE session = ?1").bind(idSession).first();
+    if (existante && !existante.client_id) return refus(route, 503, "creation-en-cours", {});
+    return reponseJson({ ok: true, deja: true }, 200, {});
+  }
 
   const beneficiaire = String(champStripe(session, "prenombeneficiaire") || (session.customer_details && session.customer_details.name) || "").trim();
   const libelle = libelleAcheteur(beneficiaire);
@@ -3934,6 +3958,6 @@ async function relancerVentesDeclic(env, maintenant) {
   // Essais épuisés : l'e-mail de l'acheteur est effacé (Marien le retrouve
   // dans Stripe) ; le code reste visible dans l'Espace coach (ventes en
   // attente) pour qu'il le transmette lui-même.
-  await db.prepare("UPDATE declic_ventes SET email = NULL WHERE remis_le IS NULL AND essais >= ?1").bind(VENTE_ESSAIS_MAX).run();
+  await db.prepare("UPDATE declic_ventes SET email = NULL, beneficiaire = NULL WHERE remis_le IS NULL AND essais >= ?1").bind(VENTE_ESSAIS_MAX).run();
   return { remises, enAttente: (r.results || []).length - remises };
 }

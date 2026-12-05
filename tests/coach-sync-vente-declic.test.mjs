@@ -90,6 +90,21 @@ describe("vente DÉCLIC", () => {
     assert.doesNotMatch(tout(s), /DECLIC-K7PM4Q|acheteur@example\.org/);
   });
 
+  test("marquage « vente traitée » impossible : ok quand même (pas de 2e e-mail au renvoi)", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" }, ecritureProprieteEchoue: (c) => c.startsWith("vente_declic_") });
+    const r = s.poster(vente());
+    assert.notEqual(r.ok, false);
+    assert.notEqual(r.statut, "erreur");
+    assert.equal(s.mails.length, 2);
+  });
+
+  test("erreur sur une enveloppe v2 : ni code ni e-mail recopiés dans Erreurs", () => {
+    const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
+    const brut = s.contexte.brutSansSecret({ postData: { contents: JSON.stringify({ v: 2, ts: 1, nonce: "n", secret: "x", charge: JSON.stringify(vente()) }) } });
+    assert.doesNotMatch(brut, /DECLIC-K7PM4Q|acheteur@example\.org|"secret"/);
+    assert.match(brut, /nonce/);
+  });
+
   test("code mal formé : refusé, rien envoyé", () => {
     const s = creerScript({ reglages: { EMAIL_COACH: "coach@test.fr" } });
     const r = s.poster(vente({ code: "DECLIC-0000" }));
