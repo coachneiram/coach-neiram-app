@@ -3728,7 +3728,7 @@ async function adminDeclic(chemin, db, corps, maintenant) {
       // abouti à la renvoyer) : paiement reçu, carte à créer à la main.
       const v = await db
         .prepare(
-          "SELECT COALESCE(libelle, 'Paiement reçu, carte non créée') AS libelle, COALESCE(code, 'voir Stripe') AS code, cree_le, essais FROM declic_ventes WHERE remis_le IS NULL AND (code IS NOT NULL OR (client_id IS NULL AND cree_le < ?1)) ORDER BY cree_le"
+          "SELECT COALESCE(libelle, 'Paiement reçu, carte non créée') AS libelle, COALESCE(code, 'voir Stripe') AS code, cree_le, essais FROM declic_ventes WHERE remis_le IS NULL AND (code IS NOT NULL OR (client_id IS NULL AND (cree_le < ?1 OR libelle IS NOT NULL))) ORDER BY cree_le"
         )
         .bind(maintenant - 600000)
         .all();
@@ -3884,8 +3884,7 @@ async function webhookStripe(request, env, maintenant) {
     !["paid", "no_payment_required"].includes(session.payment_status) ||
     !session.metadata ||
     session.metadata.carte !== "declic" ||
-    session.livemode !== true ||
-    !MONTANTS_DECLIC.includes(session.amount_total)
+    session.livemode !== true
   ) {
     return reponseJson({ ok: true, ignore: true }, 200, {});
   }
@@ -3893,6 +3892,17 @@ async function webhookStripe(request, env, maintenant) {
   if (!db) return refus(route, 503, "acces-non-configure", {});
   const idSession = String(session.id || "");
   if (!/^cs_[A-Za-z0-9_]{8,250}$/.test(idSession)) return refus(route, 400, "session-invalide", {});
+  // Payée mais montant inattendu (promo partielle, quantité 2, prix changé) :
+  // pas de carte automatique, mais jamais en silence. La vente apparaît dans
+  // l'Espace coach (« montant inattendu ») pour que Marien la traite.
+  if (!MONTANTS_DECLIC.includes(session.amount_total)) {
+    await db
+      .prepare("INSERT OR IGNORE INTO declic_ventes (session, libelle, code, cree_le) VALUES (?1, 'Montant inattendu', NULL, ?2)")
+      .bind(idSession, maintenant)
+      .run();
+    journal(route, 200, "montant-inattendu", {});
+    return reponseJson({ ok: true, aVerifier: true }, 200, {});
+  }
 
   // Une seule carte par paiement, même si Stripe livre l'événement deux fois.
   // Une réservation restée sans carte (panne au milieu, il y a plus de
@@ -3926,13 +3936,23 @@ async function webhookStripe(request, env, maintenant) {
       }
     }
     if (!code) throw new Error("code-indisponible");
+    // La vente n'est attribuée que si la réservation est encore libre et
+    // date de CETTE livraison ; fiche et carte ne sont créées que si
+    // l'attribution a eu lieu (une livraison bloquée > 2 min puis reprise
+    // par un renvoi ne crée jamais de seconde carte).
     await db.batch([
-      db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le) VALUES (?1, ?2, ?3, NULL)").bind(clientId, libelle, maintenant),
-      db.prepare("INSERT INTO declic (client_id, code_empreinte, type, statut, cree_le) VALUES (?1, ?2, 'declic', 'actif', ?3)").bind(clientId, empreinte, maintenant),
       db
-        .prepare("UPDATE declic_ventes SET client_id = ?1, libelle = ?2, beneficiaire = ?3, email = ?4, code = ?5 WHERE session = ?6")
-        .bind(clientId, libelle, beneficiaire.slice(0, 80), email.slice(0, 254), code, idSession)
+        .prepare("UPDATE declic_ventes SET client_id = ?1, libelle = ?2, beneficiaire = ?3, email = ?4, code = ?5 WHERE session = ?6 AND client_id IS NULL AND cree_le = ?7")
+        .bind(clientId, libelle, beneficiaire.slice(0, 80), email.slice(0, 254), code, idSession, maintenant),
+      db
+        .prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le) SELECT ?1, ?2, ?3, NULL WHERE EXISTS (SELECT 1 FROM declic_ventes WHERE session = ?4 AND client_id = ?1)")
+        .bind(clientId, libelle, maintenant, idSession),
+      db
+        .prepare("INSERT INTO declic (client_id, code_empreinte, type, statut, cree_le) SELECT ?1, ?2, 'declic', 'actif', ?3 WHERE EXISTS (SELECT 1 FROM declic_ventes WHERE session = ?4 AND client_id = ?1)")
+        .bind(clientId, empreinte, maintenant, idSession)
     ]);
+    const attribuee = await db.prepare("SELECT 1 AS x FROM declic_ventes WHERE session = ?1 AND client_id = ?2").bind(idSession, clientId).first();
+    if (!attribuee) return reponseJson({ ok: true, deja: true }, 200, {});
     vente = { session: idSession, libelle, beneficiaire, email, code };
     journal(route, 200, null, { id: clientId });
   } catch (e) {

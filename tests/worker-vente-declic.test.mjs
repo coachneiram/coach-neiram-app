@@ -134,10 +134,51 @@ describe("paiement d'une carte DÉCLIC", () => {
   test("mode test de Stripe ou mauvais montant : ignorés", async () => {
     const r = await webhook(evenement("checkout.session.completed", session({ livemode: false })));
     assert.equal((await r.json()).ignore, true);
-    await webhook(evenement("checkout.session.completed", session({ amount_total: 100 })));
-    await webhook(evenement("checkout.session.completed", session({ amount_total: undefined })));
     assert.equal(cartes().length, 0);
-    assert.equal(script.length, 0);
+  });
+
+  test("payée à un montant inattendu (promo partielle, quantité 2) : pas de carte, mais visible tout de suite dans l'Espace coach", async () => {
+    const r = await webhook(evenement("checkout.session.completed", session({ amount_total: 7920 })));
+    assert.equal(r.status, 200);
+    assert.equal((await r.json()).aVerifier, true);
+    assert.equal(cartes().length, 0);
+    assert.deepEqual(await T.relancerVentesDeclic(env, maintenant), { remises: 0, enAttente: 0 });
+    assert.equal(script.length, 0, "rien envoyé au script");
+    const l = await worker.fetch(new Request("https://proxy.test/admin/declic/liste", { method: "POST", headers: { "Content-Type": "application/json", Origin: "https://coachneiram.github.io", Authorization: "Bearer secret-admin-de-test-0123456789abcdef" }, body: "{}" }), env);
+    const v = (await l.json()).ventesEnAttente;
+    assert.equal(v.length, 1);
+    assert.equal(v[0].libelle, "Montant inattendu");
+    assert.equal(v[0].code, "voir Stripe");
+    // Renvoi Stripe : toujours une seule ligne.
+    await webhook(evenement("checkout.session.completed", session({ amount_total: 7920 })));
+    assert.equal(ventes().length, 1);
+  });
+
+  test("livraison bloquée plus de 2 min puis reprise par un renvoi : une seule carte", async () => {
+    const corps = evenement("checkout.session.completed", session());
+    // A réserve, puis sa création est retardée : B (renvoi 3 min plus tard) passe avant.
+    const batch = env.DB.batch.bind(env.DB);
+    let libererA;
+    const attenteA = new Promise((ok) => (libererA = ok));
+    let premier = true;
+    env.DB.batch = async (liste) => {
+      if (premier && liste.length === 3) {
+        premier = false;
+        await attenteA;
+      }
+      return batch(liste);
+    };
+    const pA = webhook(corps);
+    await new Promise((ok) => setTimeout(ok, 20));
+    maintenant += 3 * 60000;
+    const rB = await webhook(corps, signer(corps, Math.floor(maintenant / 1000)));
+    assert.equal((await rB.json()).remis, true);
+    libererA();
+    const rA = await pA;
+    assert.equal((await rA.json()).deja, true);
+    assert.equal(cartes().length, 1, "aucune seconde carte");
+    assert.equal(lignes("SELECT * FROM clients").length, 1, "aucune fiche orpheline");
+    assert.equal(script.length, 1);
   });
 
   test("script injoignable : la vente attend, la tâche planifiée la remet, une seule fois", async () => {

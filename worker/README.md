@@ -616,7 +616,9 @@ Décision de Marien : « tout automatique ». Après un paiement du lien Stripe 
 
 Conditions sur le lien de paiement (déjà vraies sur le lien DÉCLIC actuel, à garder si tu le recrées) : metadata `carte = declic`, champ personnalisé de clé `prenombeneficiaire`, prix 99 €. Seules les sessions en **mode réel** à **99 € ou 0 €** (code promo à 100 %) créent une carte. Si le prix change, mettre à jour `MONTANTS_DECLIC` dans le Worker.
 
-Ignorés : le mode test de Stripe, tout autre montant, les cartes Élan et Cap 90, les paiements pas encore encaissés (la carte part à `checkout.session.async_payment_succeeded`), tout autre événement. Les **remboursements restent à la main** : Stripe → rembourser, puis Espace coach → révoquer la fiche.
+Payée à un autre montant (code promo partiel, quantité 2, prix changé) : pas de carte automatique, la vente apparaît aussitôt dans l'Espace coach (« Montant inattendu · voir Stripe ») ; crée la carte à la main si elle est légitime.
+
+Ignorés : le mode test de Stripe, les cartes Élan et Cap 90, les paiements pas encore encaissés (la carte part à `checkout.session.async_payment_succeeded`), tout autre événement. Les **remboursements restent à la main** : Stripe → rembourser, puis Espace coach → révoquer la fiche.
 
 ### Mise en service (Marien, 10 minutes, dans cet ordre)
 

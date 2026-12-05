@@ -5,7 +5,25 @@
  */
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { creerScript } from "./doublure-apps-script.mjs";
+import { createHmac } from "node:crypto";
+import { creerScript as creerScriptBrut } from "./doublure-apps-script.mjs";
+
+/** Script exigeant la signature ; poster() signe comme le Worker (enveloppe v2). */
+const SECRET = "secret-de-test-vente";
+let nonces = 0;
+function creerScript(options = {}) {
+  const s = creerScriptBrut({ ...options, reglages: { EXIGER_SECRET: true, ACCEPTER_SECRET_EN_CLAIR: false, ...(options.reglages || {}) }, proprietes: { SECRET_SYNC: SECRET } });
+  const brut = s.poster.bind(s);
+  s.posterEnClair = brut;
+  s.poster = (v) => {
+    const charge = JSON.stringify(v);
+    const ts = Date.now();
+    const nonce = (++nonces).toString(16).padStart(32, "0");
+    const sig = createHmac("sha256", SECRET).update(`v2.${ts}.${nonce}.${charge}`, "utf8").digest("hex");
+    return brut({ v: 2, ts, nonce, charge, sig });
+  };
+  return s;
+}
 
 const vente = (extra = {}) => ({
   type: "vente_declic",
@@ -103,6 +121,13 @@ describe("vente DÉCLIC", () => {
     const brut = s.contexte.brutSansSecret({ postData: { contents: JSON.stringify({ v: 2, ts: 1, nonce: "n", secret: "x", charge: JSON.stringify(vente()) }) } });
     assert.doesNotMatch(brut, /DECLIC-K7PM4Q|acheteur@example\.org|"secret"/);
     assert.match(brut, /nonce/);
+  });
+
+  test("vente_declic en clair (sans signature) : refusée même si EXIGER_SECRET = false", () => {
+    const s = creerScript({ reglages: { EXIGER_SECRET: false } });
+    const r = s.posterEnClair(vente());
+    assert.equal(r.ok, false);
+    assert.equal(s.mails.length, 0);
   });
 
   test("code mal formé : refusé, rien envoyé", () => {

@@ -359,6 +359,9 @@ function doPost(e) {
     // v2.9 : vente Stripe d'une carte DÉCLIC. Traitée À PART : le code et
     // l'e-mail de l'acheteur n'entrent jamais dans le Journal ni dans Erreurs.
     if (recu.type === TYPE_VENTE_DECLIC) {
+      // Envoie un e-mail à une adresse reçue : seulement sur enveloppe
+      // signée par le Worker, jamais en clair (même EXIGER_SECRET = false).
+      if (!auth.signe) return reponse(false, 'non-autorise');
       try {
         return reponse(enregistrerVenteDeclic(recu));
       } catch (err) {
@@ -496,7 +499,7 @@ function authentifier(corps) {
     var recu;
     try { recu = JSON.parse(corps.charge); } catch (err) { return { ok: false, erreur: 'json-invalide' }; }
     if (!recu || typeof recu !== 'object') return { ok: false, erreur: 'json-invalide' };
-    return { ok: true, recu: recu };
+    return { ok: true, recu: recu, signe: true };
   }
 
   // Ancien format (proxy v2.1) : secret en clair dans le corps.
