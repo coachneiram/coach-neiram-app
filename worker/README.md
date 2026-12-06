@@ -604,13 +604,14 @@ Limite assumée : masquer des onglets est un confort d'affichage côté téléph
 ## Vente automatique des cartes DÉCLIC (Stripe) — ajout du 5 décembre 2026
 
 > **Statut au 06/12/2026 : mise en service faite et test de bout en bout réussi** (neiram-business-os#211, décision D-46).
-> - Script Google v2.9 déployé ; l'URL /exec affiche « Synchro Coach Neiram active (v2.9) ».
+> - Script Google v2.9 déployé ; l'URL /exec affiche « Synchro Coach Neiram active (v2.9) » (relevé par Marien dans son Chrome le 06/12).
 > - Destination webhook Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` (compte live), avec 2 événements.
 > - Secret `STRIPE_WEBHOOK_SECRET` ajouté dans Cloudflare par Marien.
 > - Achat test à 0 € (code promo à 100 %, usage unique, désactivé ensuite ; codes promo de nouveau refusés sur le lien) le 06/12 à 11 h 32 :
 >   - session `checkout.session.completed` livrée ;
 >   - e-mail acheteur avec le code reçu 2 secondes plus tard ;
 >   - copie « [Coach] Carte DÉCLIC vendue » reçue.
+> - Non vérifié : la ligne dans l'onglet Alertes du classeur.
 > - Reste à faire par Marien : révoquer la fiche de test « Test N. » dans l'Espace coach.
 > La vente automatique est en vigueur ; la procédure manuelle reste le recours si un e-mail échoue.
 
