@@ -603,9 +603,17 @@ Limite assumée : masquer des onglets est un confort d'affichage côté téléph
 
 ## Vente automatique des cartes DÉCLIC (Stripe) — ajout du 5 décembre 2026
 
-> **Statut au 05/12/2026 (relecture MINI, #211 du dépôt neiram-business-os)** : le code de la vente automatique est fusionné (#138). La **mise en service** ci-dessous (script v2.9, destination webhook Stripe, secret `STRIPE_WEBHOOK_SECRET`) et le **test de bout en bout** ne sont **pas encore prouvés** : aucune preuve d'achat test, d'e-mail reçu ni de fiche révoquée n'est consignée.
-> **Tant que ce test n'est pas réussi et consigné**, la procédure de vente en vigueur reste la **procédure manuelle** de la section précédente (« Créer une carte » dans l'Espace coach, puis code transmis par Marien). Le lien de paiement DÉCLIC peut encaisser, mais un acheteur ne reçoit pas de code automatiquement. La page de paiement ne doit donc pas annoncer « code par e-mail juste après le paiement » avant le test.
-> Quand le test est fait : remplacer ce bloc par la date et la preuve du test (achat test, e-mail reçu, fiche révoquée).
+> **Statut au 06/12/2026 : mise en service faite et test de bout en bout réussi** (neiram-business-os#211, décision D-46).
+> - Script Google v2.9 déployé ; l'URL /exec affiche « Synchro Coach Neiram active (v2.9) » (relevé par Marien dans son Chrome le 06/12).
+> - Destination webhook Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` (compte live), avec 2 événements.
+> - Secret `STRIPE_WEBHOOK_SECRET` ajouté dans Cloudflare par Marien.
+> - Achat test à 0 € (code promo à 100 %, usage unique, désactivé ensuite ; codes promo de nouveau refusés sur le lien) le 06/12 à 11 h 32 :
+>   - session `checkout.session.completed` livrée ;
+>   - e-mail acheteur avec le code reçu 2 secondes plus tard ;
+>   - copie « [Coach] Carte DÉCLIC vendue » reçue.
+> - Non vérifié : la ligne dans l'onglet Alertes du classeur.
+> - Reste à faire par Marien : révoquer la fiche de test « Test N. » dans l'Espace coach.
+> La vente automatique est en vigueur ; la procédure manuelle reste le recours si un e-mail échoue.
 
 Décision de Marien : « tout automatique ». Après un paiement du lien Stripe « carte DÉCLIC » (metadata `carte = declic`), sans intervention :
 
