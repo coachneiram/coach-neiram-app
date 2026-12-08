@@ -56,6 +56,9 @@ const BASES_WA_2026 =
 export const RELEVE_INITIAL = "2026-10-24";
 // Contrôle sur les sites par Claude in Chrome : valeurs de contrôle identiques, édition inchangée.
 const RELEVE_CHROME_28_10 = "2026-10-28";
+// Relevé du 08/12/2026 : aucune nouvelle édition publiée pour les 5 sources
+// échéant le 31/12/2026 (voir #116) ; valeurs, saisons et échéances inchangées.
+const RELEVE_08_12 = "2026-12-08";
 
 /**
  * `verifierTousLesJours` : sans date de fin officielle, le jeu de données
@@ -79,7 +82,7 @@ export const SOURCES_BAREMES = [
     organisme: "FFForce",
     libelle: "Niveaux de force athlétique (total et développé couché)",
     saison: SAISON_FFFORCE,
-    releveLe: RELEVE_INITIAL,
+    releveLe: RELEVE_08_12,
     echeance: "2026-12-31",
     echeanceNote:
       "Au 28/10/2026 la page FFForce annonce la révision des niveaux Senior/Open de force athlétique fin 2026 pour 2027 ; Subjunior, Junior et Masters restent inchangés en 2026-2027. Les cellules du fichier Excel n'ont pas pu être relues à cette date : seule l'édition (V03-1) est confirmée.",
@@ -96,7 +99,7 @@ export const SOURCES_BAREMES = [
     organisme: "IPF",
     libelle: "Catégories de poids IPF et coefficients GL",
     saison: "IPF Technical Rulebook 2026 ; coefficients GL 2020",
-    releveLe: RELEVE_CHROME_28_10,
+    releveLe: RELEVE_08_12,
     echeance: "2026-12-31",
     echeanceNote: "Supposée : le règlement technique IPF porte le millésime de l'année ; les coefficients GL n'ont pas changé depuis 2020.",
     pages: ["https://www.powerlifting.sport/rules/codes/info/ipf-formula"],
@@ -179,7 +182,7 @@ export const SOURCES_BAREMES = [
     organisme: "FFA",
     libelle: "Minima des championnats de France de running",
     saison: "2025-2026",
-    releveLe: RELEVE_INITIAL,
+    releveLe: RELEVE_08_12,
     echeance: "2026-12-31",
     echeanceNote:
       "Supposée : le livret porte le millésime 2026 ; au plus tôt plausible, fin 2026. Le livret suivant se devine (livret_2027_running.pdf).",
@@ -210,7 +213,7 @@ export const SOURCES_BAREMES = [
     organisme: "FFN",
     libelle: "Temps de qualification France Élite et Challenge National (50 m)",
     saison: "2026",
-    releveLe: RELEVE_CHROME_28_10,
+    releveLe: RELEVE_08_12,
     echeance: "2026-12-31",
     echeanceNote:
       "Supposée : « Annuel Règlements 2026 », publié en septembre 2026. Si la FFN le rattache à la saison 2026-2027, l'alerte de janvier est une fausse alerte à lever.",
@@ -227,7 +230,7 @@ export const SOURCES_BAREMES = [
     organisme: "World Aquatics",
     libelle: "Temps de base des points World Aquatics",
     saison: "2026 (50 m) · 09/2026-08/2027 (25 m)",
-    releveLe: RELEVE_CHROME_28_10,
+    releveLe: RELEVE_08_12,
     echeance: "2026-12-31",
     echeanceNote: "Bassin de 50 m : valable du 01/01 au 31/12/2026 ; bassin de 25 m : du 01/09/2026 au 31/08/2027. Les deux sont revus à la première échéance.",
     pages: ["https://www.worldaquatics.com/swimming/points"],
