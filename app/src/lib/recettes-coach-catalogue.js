@@ -15,6 +15,908 @@
 
 export const RECETTES_COACH = [
   {
+    "id": "2026-12-07-smoothie-bowl-vegan-epinards-banane-mangue",
+    "semaine": "2026-12-07",
+    "nom": "Smoothie bowl vegan épinards, banane et mangue",
+    "description": "Un bol mixé épais aux épinards, à la banane et à la mangue, avec du tofu soyeux pour les protéines. Prêt en 10 minutes, sans cuisson.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "perte",
+      "remise-en-forme",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "soja"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 0,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Épinards frais",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Bananes mûres",
+        "quantite": "250 g (2 bananes pelées)"
+      },
+      {
+        "nom": "Mangue surgelée",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Lait de soja nature non sucré",
+        "quantite": "300 ml"
+      },
+      {
+        "nom": "Tofu soyeux",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Graines de chia",
+        "quantite": "20 g"
+      }
+    ],
+    "etapes": [
+      "Mets les épinards, la mangue, une banane, le tofu soyeux et le lait de soja dans un blender et mixe 1 minute jusqu'à obtenir une texture bien lisse et épaisse.",
+      "Verse dans deux bols. Coupe la seconde banane en rondelles et pose-les dessus.",
+      "Parsème de flocons d'avoine et de graines de chia, puis mange tout de suite à la cuillère."
+    ],
+    "parPortion": {
+      "kcal": 374,
+      "p": 16,
+      "c": 55,
+      "f": 10,
+      "fibres": 12
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : garde les portions telles quelles. Maintien ou remise en forme : ajoute 20 g de flocons d'avoine par bol. Si tu veux plus de protéines, remplace 100 g de lait de soja par 100 g de tofu soyeux.",
+    "tags": [
+      "rapide",
+      "sans-cuisson",
+      "vegan"
+    ]
+  },
+  {
+    "id": "2026-12-07-pad-thai-vegetal-tofu-cacahuetes",
+    "semaine": "2026-12-07",
+    "nom": "Pad thaï végétal au tofu, légumes et cacahuètes",
+    "description": "Des vermicelles de riz sautés avec du tofu doré, des carottes, du poivron et des cacahuètes. Des glucides pour l'effort, vegan et prêt en 25 minutes.",
+    "categorie": "dejeuner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "hyrox"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "arachides",
+      "soja"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 12,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Vermicelles de riz (secs)",
+        "quantite": "180 g"
+      },
+      {
+        "nom": "Tofu ferme",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Carottes",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Poivron rouge",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Cacahuètes non salées concassées",
+        "quantite": "45 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "20 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Tamari",
+        "quantite": "45 g (3 cuillères à soupe)"
+      },
+      {
+        "nom": "Jus de citron vert",
+        "quantite": "30 ml"
+      },
+      {
+        "nom": "Sucre roux",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Ail, ciboulette, piment",
+        "quantite": "1 gousse, 1 poignée, 1 pincée"
+      }
+    ],
+    "etapes": [
+      "Trempe les vermicelles 5 minutes dans de l'eau très chaude, puis égoutte-les. Coupe le tofu en dés, les carottes en bâtonnets fins et le poivron en lanières.",
+      "Fais dorer le tofu 5 minutes dans l'huile bien chaude, puis retire-le. Ajoute les légumes et l'ail et fais-les sauter 4 minutes : ils doivent rester croquants.",
+      "Mélange le tamari, le jus de citron vert et le sucre. Remets le tofu et les vermicelles dans la poêle, verse la sauce et mélange 2 minutes.",
+      "Sers avec les cacahuètes et la ciboulette sur le dessus."
+    ],
+    "parPortion": {
+      "kcal": 546,
+      "p": 22,
+      "c": 65,
+      "f": 22,
+      "fibres": 6
+    },
+    "moment": "avant-entrainement",
+    "adaptations": "Avant une séance longue : garde 1 portion complète. Hyrox ou récupération : ajoute 100 g de tofu pour monter les protéines. Perte : retire 30 g de vermicelles par portion.",
+    "tags": [
+      "vegan",
+      "repas-d-effort",
+      "rapide"
+    ]
+  },
+  {
+    "id": "2026-12-07-boulgour-pois-chiches-legumes-hiver",
+    "semaine": "2026-12-07",
+    "nom": "Boulgour, pois chiches rôtis et légumes d'hiver",
+    "description": "Du boulgour, des pois chiches et de la courge butternut rôtis au four avec des graines de courge. Un plat vegan copieux pour la prise de masse.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "force",
+      "bodybuilding"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 30,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Boulgour (cru)",
+        "quantite": "240 g"
+      },
+      {
+        "nom": "Pois chiches cuits (conserve égouttée et rincée)",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Courge butternut",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Carottes",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon rouge",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "30 g (3 cuillères à soupe)"
+      },
+      {
+        "nom": "Graines de courge",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "40 ml"
+      },
+      {
+        "nom": "Cumin, paprika, persil, sel, poivre",
+        "quantite": "1 cuillère à café de chaque, 1 poignée de persil"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Coupe la butternut, les carottes et l'oignon en morceaux. Mélange-les avec les pois chiches, l'huile et les épices sur une plaque.",
+      "Enfourne 30 minutes en remuant à mi-cuisson, jusqu'à ce que les légumes soient tendres et dorés.",
+      "Pendant ce temps, verse le boulgour dans un saladier, couvre-le d'eau bouillante à hauteur, couvre et laisse gonfler 10 minutes, puis égrène-le à la fourchette.",
+      "Mélange le boulgour avec les légumes rôtis, le jus de citron et le persil, puis parsème de graines de courge."
+    ],
+    "parPortion": {
+      "kcal": 520,
+      "p": 19,
+      "c": 75,
+      "f": 16,
+      "fibres": 15
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Prise : ajoute 20 g de boulgour cru et une cuillère d'huile par portion. Force ou bodybuilding : ajoute 100 g de tofu fumé en dés pour monter les protéines. Se conserve 3 jours au frais.",
+    "tags": [
+      "vegan",
+      "meal-prep",
+      "economique",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-07-boulettes-dinde-sauce-tomate-polenta",
+    "semaine": "2026-12-07",
+    "nom": "Boulettes de dinde, sauce tomate et polenta",
+    "description": "Des boulettes de dinde maigre mijotées dans une sauce tomate, servies sur une polenta crémeuse et des courgettes. Riche en protéines, sans porc.",
+    "categorie": "diner",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "hyrox"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille",
+      "oeufs"
+    ],
+    "portions": 4,
+    "preparationMin": 20,
+    "cuissonMin": 25,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Haché de dinde 5 % de matière grasse",
+        "quantite": "600 g"
+      },
+      {
+        "nom": "Œuf",
+        "quantite": "1 (environ 50 g)"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "120 g (1 gros)"
+      },
+      {
+        "nom": "Tomates concassées",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Courgettes",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Polenta précuite (farine de maïs)",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Ail, persil, origan, sel, poivre",
+        "quantite": "1 gousse, 1 poignée, 1 cuillère à café"
+      }
+    ],
+    "etapes": [
+      "Hache finement la moitié de l'oignon. Mélange-le dans un saladier avec la dinde, l'œuf, le persil, le sel et le poivre, puis forme 16 petites boulettes.",
+      "Fais dorer les boulettes 5 minutes dans la moitié de l'huile. Ajoute le reste de l'oignon émincé, l'ail, les tomates et l'origan, couvre et laisse mijoter 15 minutes.",
+      "Coupe les courgettes en dés et fais-les sauter 6 minutes dans le reste de l'huile.",
+      "Prépare la polenta dans 800 ml d'eau bouillante salée, en remuant 5 minutes. Sers-la avec les boulettes, la sauce et les courgettes."
+    ],
+    "parPortion": {
+      "kcal": 479,
+      "p": 39,
+      "c": 47,
+      "f": 15,
+      "fibres": 5
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : réduis la polenta à 40 g crus par personne. Prise ou hyrox : monte à 70 g et ajoute un filet d'huile d'olive. Les boulettes se congèlent crues ou cuites.",
+    "tags": [
+      "meal-prep",
+      "familial",
+      "sans-porc",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-07-gratin-poireaux-pommes-de-terre-thon",
+    "semaine": "2026-12-07",
+    "nom": "Gratin de poireaux, pommes de terre et thon",
+    "description": "Un gratin léger de pommes de terre, de poireaux et de thon au naturel, avec un peu d'emmental. Digeste et riche en glucides pour la veille d'une sortie.",
+    "categorie": "diner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "maintien"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "lactose",
+      "poisson"
+    ],
+    "portions": 4,
+    "preparationMin": 20,
+    "cuissonMin": 35,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pommes de terre",
+        "quantite": "900 g"
+      },
+      {
+        "nom": "Poireaux",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Thon au naturel (conserve égouttée)",
+        "quantite": "280 g"
+      },
+      {
+        "nom": "Lait demi-écrémé",
+        "quantite": "250 ml"
+      },
+      {
+        "nom": "Emmental râpé",
+        "quantite": "60 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g (1 cuillère à soupe)"
+      },
+      {
+        "nom": "Muscade, poivre, sel",
+        "quantite": "1 pincée de chaque"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Épluche les pommes de terre, coupe-les en fines rondelles, et émince les poireaux.",
+      "Fais revenir les poireaux 5 minutes dans l'huile, jusqu'à ce qu'ils soient fondants.",
+      "Dans un plat, alterne les pommes de terre, les poireaux et le thon émietté. Verse le lait assaisonné de muscade, de poivre et d'un peu de sel.",
+      "Couvre d'emmental et enfourne 35 minutes, jusqu'à ce que le dessus soit doré et que les pommes de terre soient tendres."
+    ],
+    "parPortion": {
+      "kcal": 377,
+      "p": 29,
+      "c": 45,
+      "f": 9,
+      "fibres": 6
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de course : mange la portion entière avec un peu de pain. Maintien : accompagne d'une salade verte. Perte : retire 100 g de pommes de terre par portion.",
+    "tags": [
+      "economique",
+      "familial",
+      "veille-de-course"
+    ]
+  },
+  {
+    "id": "2026-12-07-cuisses-poulet-laquees-soja-gingembre-riz",
+    "semaine": "2026-12-07",
+    "nom": "Cuisses de poulet laquées soja-gingembre, riz et brocoli",
+    "description": "Des hauts de cuisse laqués au soja, au gingembre et au sirop d'érable, servis avec du riz basmati et du brocoli. Un repas dense pour prendre de la force.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "force",
+      "ironman"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille",
+      "soja",
+      "gluten"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 35,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Hauts de cuisse de poulet sans peau",
+        "quantite": "800 g"
+      },
+      {
+        "nom": "Sauce soja",
+        "quantite": "60 g (4 cuillères à soupe)"
+      },
+      {
+        "nom": "Sirop d'érable",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Riz basmati (cru)",
+        "quantite": "280 g"
+      },
+      {
+        "nom": "Brocoli",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "15 g (1 cuillère à soupe)"
+      },
+      {
+        "nom": "Gingembre frais, ail, poivre",
+        "quantite": "15 g, 2 gousses, 1 pincée"
+      }
+    ],
+    "etapes": [
+      "Mélange la sauce soja, le sirop d'érable, le gingembre râpé et l'ail. Enrobe les hauts de cuisse et laisse mariner 10 minutes.",
+      "Dispose le poulet sur une plaque huilée et enfourne 30 à 35 minutes à 200 °C, en l'arrosant de marinade à mi-cuisson.",
+      "Cuis le riz selon le paquet. Fais cuire le brocoli 6 minutes à la vapeur.",
+      "Sers le poulet avec le riz, le brocoli et le jus de cuisson."
+    ],
+    "parPortion": {
+      "kcal": 594,
+      "p": 48,
+      "c": 60,
+      "f": 18,
+      "fibres": 3
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Prise : ajoute 30 g de riz cru par portion. Force : garde la portion telle quelle après la séance. Perte : réduis le riz à 50 g crus par portion. Se garde 3 jours au frais.",
+    "tags": [
+      "meal-prep",
+      "repas-d-effort",
+      "sans-porc"
+    ]
+  },
+  {
+    "id": "2026-12-07-quiche-sans-pate-poireaux-chevre",
+    "semaine": "2026-12-07",
+    "nom": "Quiche sans pâte aux poireaux et au chèvre frais",
+    "description": "Une quiche sans pâte aux œufs, aux poireaux et au fromage de chèvre frais. Riche en protéines, rassasiante et simple à préparer en avance.",
+    "categorie": "dejeuner",
+    "profils": [
+      "perte",
+      "maintien",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "oeufs",
+      "lactose"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 35,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Œufs",
+        "quantite": "6 (environ 300 g)"
+      },
+      {
+        "nom": "Poireaux",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Fromage de chèvre frais",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Lait demi-écrémé",
+        "quantite": "200 ml"
+      },
+      {
+        "nom": "Farine de blé",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g (1 cuillère à soupe)"
+      },
+      {
+        "nom": "Ciboulette, sel, poivre",
+        "quantite": "1 poignée, 1 pincée de chaque"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 180 °C. Émince les poireaux et fais-les revenir 8 minutes dans l'huile.",
+      "Fouette les œufs avec la farine, le lait, le sel et le poivre. Ajoute les poireaux et la ciboulette.",
+      "Verse dans un plat huilé, puis émiette le fromage de chèvre sur le dessus.",
+      "Enfourne 35 minutes, jusqu'à ce que la quiche soit dorée et ferme. Mange-la tiède ou froide."
+    ],
+    "parPortion": {
+      "kcal": 324,
+      "p": 18,
+      "c": 18,
+      "f": 20,
+      "fibres": 3
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : sers avec une grande salade et sans pain. Maintien : ajoute une tranche de pain complet. Se garde 3 jours au frais, parfaite à emporter au travail.",
+    "tags": [
+      "economique",
+      "meal-prep",
+      "vegetarien",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-07-panna-cotta-skyr-framboises-agar-agar",
+    "semaine": "2026-12-07",
+    "nom": "Panna cotta protéinée au skyr et coulis de framboises",
+    "description": "Un dessert frais au skyr et à la vanille, pris à l'agar-agar (sans gélatine), avec un coulis de framboises. Environ 17 g de protéines par portion.",
+    "categorie": "dessert",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "lactose"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 5,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Skyr nature",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Lait demi-écrémé",
+        "quantite": "250 ml"
+      },
+      {
+        "nom": "Agar-agar en poudre",
+        "quantite": "2 g (1 cuillère à café rase)"
+      },
+      {
+        "nom": "Sucre",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Extrait de vanille",
+        "quantite": "1 cuillère à café"
+      },
+      {
+        "nom": "Framboises surgelées",
+        "quantite": "250 g"
+      }
+    ],
+    "etapes": [
+      "Chauffe le lait avec le sucre, la vanille et l'agar-agar, et laisse bouillir 1 minute en remuant. Laisse tiédir 5 minutes.",
+      "Fouette le skyr dans un saladier, puis verse le lait tiède dessus en mélangeant bien pour obtenir une crème lisse.",
+      "Répartis dans quatre verrines et mets au frais au moins 2 heures.",
+      "Décongèle les framboises et écrase-les à la fourchette pour faire le coulis. Verse-le sur les panna cotta au moment de servir."
+    ],
+    "parPortion": {
+      "kcal": 162,
+      "p": 17,
+      "c": 19,
+      "f": 2,
+      "fibres": 4
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : sers tel quel en dessert ou en collation. Bodybuilding : ajoute 100 g de skyr par portion pour monter à environ 20 g de protéines.",
+    "tags": [
+      "sans-gelatine",
+      "dessert-proteine",
+      "sans-farine"
+    ]
+  },
+  {
+    "id": "2026-12-07-pommes-de-terre-grenaille-romarin-sortie-longue",
+    "semaine": "2026-12-07",
+    "nom": "Pommes de terre grenaille au romarin pour sortie longue",
+    "description": "Des pommes de terre grenaille rôties au romarin et au sel, faciles à manger en mouvement. Des glucides simples, vegan, à glisser dans la poche.",
+    "categorie": "collation",
+    "profils": [
+      "marathon",
+      "ironman",
+      "hyrox"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [],
+    "portions": 4,
+    "preparationMin": 10,
+    "cuissonMin": 30,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pommes de terre grenaille",
+        "quantite": "1 kg"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Romarin, sel",
+        "quantite": "2 branches, 1 cuillère à café de sel"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 210 °C. Lave les pommes de terre sans les éplucher et coupe les plus grosses en deux.",
+      "Mélange-les avec l'huile, le romarin et le sel, puis étale-les sur une plaque.",
+      "Enfourne 30 minutes en retournant à mi-cuisson, jusqu'à ce qu'elles soient dorées. Laisse tiédir, puis glisse-les dans une boîte ou du papier alu."
+    ],
+    "parPortion": {
+      "kcal": 229,
+      "p": 5,
+      "c": 41,
+      "f": 5,
+      "fibres": 5
+    },
+    "moment": "pendant-effort",
+    "adaptations": "Sortie longue : mange 4 à 6 pommes de terre par heure, avec de l'eau. Ajuste le sel selon la chaleur et ta transpiration. Teste toujours à l'entraînement avant un jour de course.",
+    "tags": [
+      "vegan",
+      "pendant-effort",
+      "economique",
+      "meal-prep"
+    ]
+  },
+  {
+    "id": "2026-12-07-skillet-oeufs-pommes-de-terre-poivrons",
+    "semaine": "2026-12-07",
+    "nom": "Skillet d'œufs, pommes de terre, poivrons et emmental",
+    "description": "Une grande poêle d'œufs brouillés avec des pommes de terre sautées, des poivrons et de l'emmental. Un petit-déjeuner copieux pour la prise de masse.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "prise",
+      "force",
+      "bodybuilding"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "oeufs",
+      "lactose"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Œufs",
+        "quantite": "6 (environ 300 g)"
+      },
+      {
+        "nom": "Pommes de terre",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Poivrons rouges",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Emmental râpé",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g (1 cuillère à soupe)"
+      },
+      {
+        "nom": "Paprika, sel, poivre",
+        "quantite": "1 cuillère à café, 1 pincée de chaque"
+      }
+    ],
+    "etapes": [
+      "Coupe les pommes de terre en petits dés et fais-les cuire 5 minutes à l'eau bouillante, puis égoutte-les.",
+      "Fais-les dorer 8 minutes dans l'huile, avec l'oignon et les poivrons coupés en dés, jusqu'à ce qu'ils soient tendres.",
+      "Bats les œufs avec le paprika, le sel et le poivre, puis verse-les dans la poêle. Remue doucement 3 minutes à feu moyen.",
+      "Parsème d'emmental, couvre 1 minute pour le faire fondre, puis sers dans la poêle."
+    ],
+    "parPortion": {
+      "kcal": 557,
+      "p": 30,
+      "c": 44,
+      "f": 29,
+      "fibres": 7
+    },
+    "moment": "quotidien",
+    "adaptations": "Prise : ajoute une tranche de pain complet par portion. Force : passe à 4 œufs par personne si l'appétit est là. Pour alléger, retire l'emmental.",
+    "tags": [
+      "rapide",
+      "vegetarien",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-07-bibimbap-boeuf-hache-riz-legumes",
+    "semaine": "2026-12-07",
+    "nom": "Bibimbap de bœuf haché, riz et légumes sautés",
+    "description": "Du riz, du bœuf haché maigre, des légumes sautés et un œuf au plat, avec une sauce soja-ail. Un bol complet inspiré de la Corée, équilibré et rassasiant.",
+    "categorie": "dejeuner",
+    "profils": [
+      "bodybuilding",
+      "hyrox",
+      "force"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "viande",
+      "oeufs",
+      "soja",
+      "gluten"
+    ],
+    "portions": 3,
+    "preparationMin": 20,
+    "cuissonMin": 20,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Bœuf haché 5 % de matière grasse",
+        "quantite": "450 g"
+      },
+      {
+        "nom": "Riz basmati (cru)",
+        "quantite": "210 g"
+      },
+      {
+        "nom": "Carottes",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Épinards frais",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Courgettes",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "3 (environ 150 g)"
+      },
+      {
+        "nom": "Sauce soja",
+        "quantite": "45 g (3 cuillères à soupe)"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "20 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Ail, gingembre, poivre",
+        "quantite": "2 gousses, 10 g, 1 pincée"
+      }
+    ],
+    "etapes": [
+      "Cuis le riz selon le paquet. Coupe les carottes et les courgettes en fins bâtonnets.",
+      "Fais sauter le bœuf haché 6 minutes dans une poêle avec l'ail, le gingembre et la moitié de la sauce soja. Réserve.",
+      "Dans la même poêle avec un peu d'huile, fais sauter successivement les carottes, les courgettes puis les épinards, 3 minutes chacun.",
+      "Fais cuire les œufs au plat dans le reste de l'huile. Dresse chaque bol avec le riz, le bœuf, les légumes, un œuf, et verse le reste de sauce soja dessus."
+    ],
+    "parPortion": {
+      "kcal": 629,
+      "p": 47,
+      "c": 63,
+      "f": 21,
+      "fibres": 6
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Hyrox : garde la portion entière après une séance. Bodybuilding en sèche : retire 30 g de riz cru par portion. Se prépare en meal-prep, sans l'œuf au plat.",
+    "tags": [
+      "meal-prep",
+      "repas-d-effort",
+      "sans-porc"
+    ]
+  },
+  {
+    "id": "2026-12-07-pates-completes-creme-butternut-noix",
+    "semaine": "2026-12-07",
+    "nom": "Pâtes complètes à la crème de butternut et aux noix",
+    "description": "Des pâtes complètes nappées d'une sauce onctueuse à la courge butternut et au lait d'avoine, avec des noix. Vegan, réconfortant, parfait pour l'hiver.",
+    "categorie": "diner",
+    "profils": [
+      "maintien",
+      "remise-en-forme",
+      "marathon"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "fruits-a-coque"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pâtes complètes (crues)",
+        "quantite": "320 g"
+      },
+      {
+        "nom": "Courge butternut",
+        "quantite": "600 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Lait d'avoine nature",
+        "quantite": "200 ml"
+      },
+      {
+        "nom": "Noix",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Sauge, noix de muscade, ail, sel, poivre",
+        "quantite": "4 feuilles, 1 pincée, 1 gousse"
+      }
+    ],
+    "etapes": [
+      "Coupe la butternut en cubes et l'oignon en lamelles. Fais-les revenir 5 minutes dans l'huile avec l'ail et la sauge.",
+      "Ajoute 150 ml d'eau, couvre et laisse cuire 15 minutes jusqu'à ce que la courge soit très tendre. Mixe avec le lait d'avoine, la muscade, le sel et le poivre.",
+      "Cuis les pâtes al dente dans l'eau bouillante salée, puis égoutte-les.",
+      "Mélange les pâtes avec la sauce et parsème de noix concassées au moment de servir."
+    ],
+    "parPortion": {
+      "kcal": 482,
+      "p": 14,
+      "c": 75,
+      "f": 14,
+      "fibres": 12
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de course : garde la portion entière et retire les noix si ta digestion est sensible. Maintien : ajoute une poignée de pois chiches pour monter les protéines. Remise en forme : sers avec une salade.",
+    "tags": [
+      "vegan",
+      "economique",
+      "familial"
+    ]
+  },
+  {
     "id": "2026-11-16-tartines-avocat-oeuf-mollet-graines",
     "semaine": "2026-11-16",
     "nom": "Tartines avocat, œuf mollet et graines de courge",
