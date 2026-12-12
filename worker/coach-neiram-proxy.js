@@ -341,6 +341,7 @@ export default {
     if (env.DB) taches.push(alerterInactivite(env, Date.now()).catch(() => null));
     if (env.DB) taches.push(tacheDeclic(env, Date.now()).catch(() => null));
     if (env.DB) taches.push(relancerVentesDeclic(env, Date.now()).catch(() => null));
+    if (env.DB) taches.push(revoquerFinsPlateforme(env, Date.now()).catch(() => null));
     const tout = Promise.all(taches);
     if (ctx && typeof ctx.waitUntil === "function") ctx.waitUntil(tout);
     await tout;
@@ -406,7 +407,9 @@ const MIGRATIONS = [
   { table: "clients", colonne: "appli_jusqu", sql: "ALTER TABLE clients ADD COLUMN appli_jusqu TEXT" },
   // Fin d'engagement (12/12/2026) : dernier jour d'accès (AAAA-MM-JJ) ; le lendemain, l'appli est bloquée. NULL : à
   // renseigner, aucune coupure.
-  { table: "clients", colonne: "fin_acces", sql: "ALTER TABLE clients ADD COLUMN fin_acces TEXT" }
+  { table: "clients", colonne: "fin_acces", sql: "ALTER TABLE clients ADD COLUMN fin_acces TEXT" },
+  // Client cree par la plateforme (12/12/2026) : identifiant du membre de la plateforme. NULL : client cree par le coach.
+  { table: "clients", colonne: "plateforme_ref", sql: "ALTER TABLE clients ADD COLUMN plateforme_ref TEXT" }
 ];
 
 /*
@@ -831,6 +834,104 @@ async function relaiIa(request, env, cors, ip) {
   return reponseJson({ candidates: Array.isArray(donnees.candidates) ? donnees.candidates : [] }, 200, cors);
 }
 
+/**
+ * Revocation complete d'un client (coach par /admin/revoquer, ou fin d'acces
+ * d'un client cree par la plateforme) : client et jetons revoques, invitations
+ * non utilisees expirees, donnees de defis, communaute, Feu Vert et DÉCLIC
+ * effacees.
+ */
+function requetesRevocation(db, clientId, maintenant) {
+  return [
+    db.prepare("UPDATE clients SET revoque_le = ?1 WHERE id = ?2 AND revoque_le IS NULL").bind(maintenant, clientId),
+    db.prepare("UPDATE jetons SET revoque_le = ?1 WHERE client_id = ?2 AND revoque_le IS NULL").bind(maintenant, clientId),
+    // Un client revoque sort de ses defis entre amis : son pseudo et son
+    // total disparaissent des classements.
+    db.prepare("DELETE FROM defis_participants WHERE client_id = ?1").bind(clientId),
+    // ... et de la communaute : profil, scores, transformations, bravos,
+    // signalements (requetesEffacementCommunaute, section Communaute).
+    ...requetesEffacementCommunaute(db, clientId),
+    // ... et de Feu Vert : Passeport et ligne du tableau de regularite.
+    db.prepare("DELETE FROM feuvert WHERE client_id = ?1").bind(clientId),
+    db.prepare("DELETE FROM feuvert_tableau WHERE client_id = ?1").bind(clientId),
+    // ... et de sa carte DÉCLIC.
+    db.prepare("DELETE FROM declic WHERE client_id = ?1").bind(clientId),
+    db.prepare("DELETE FROM declic_seances WHERE client_id = ?1").bind(clientId),
+    db.prepare("UPDATE invitations SET expire_le = ?1 WHERE client_id = ?2 AND utilise_le IS NULL AND expire_le > ?1").bind(maintenant, clientId)
+  ];
+}
+
+/* ------------------------------------------------------------------ */
+/* Plateforme Coach Neiram OS (12/12/2026) : code appli automatique     */
+/* ------------------------------------------------------------------ */
+/*
+ * Joignable SEULEMENT par la liaison de service « APPLI » du Worker
+ * coach-neiram-os (entree.js, classe PlateformeEntrypoint) : aucune route
+ * publique, aucun secret. Deux operations, limitees aux clients que la
+ * plateforme a elle-meme crees (colonne plateforme_ref) : elle ne lit ni ne
+ * modifie aucun autre client, jeton, defi, communaute ou bilan.
+ *  - plateformeAcces : formule et fin d'acces a jour ; si demande et si la
+ *    formule ouvre l'appli (suivi hebdomadaire), nouveau client + code
+ *    d'invitation (30 jours, usage unique), rendu une seule fois.
+ *  - plateformeRevoquer : revocation complete (comme /admin/revoquer).
+ * La coupure ne depend pas de la plateforme : le proxy bloque deja l'appli le
+ * lendemain de fin_acces, et la tache planifiee revoque ces clients
+ * (revoquerFinsPlateforme).
+ */
+const REF_PLATEFORME = /^[A-Za-z0-9_-]{1,64}$/;
+const FORMULE_PLATEFORME = /^[a-z0-9-]{1,30}$/;
+const JOUR_VALIDE = (j) => typeof j === "string" && /^\d{4}-\d{2}-\d{2}$/.test(j) && !Number.isNaN(Date.parse(j + "T00:00:00Z"));
+
+export async function plateformeAcces(env, demande, maintenant = Date.now()) {
+  const db = await base(env);
+  if (!db) return { ok: false, erreur: "acces-non-configure" };
+  const d = demande && typeof demande === "object" ? demande : {};
+  const ref = String(d.ref || "");
+  const formule = d.formule == null ? "" : String(d.formule);
+  const fin = d.fin == null ? "" : String(d.fin);
+  if (!REF_PLATEFORME.test(ref)) return { ok: false, erreur: "ref-invalide" };
+  if (formule && !FORMULE_PLATEFORME.test(formule)) return { ok: false, erreur: "formule-invalide" };
+  if (fin && !JOUR_VALIDE(fin)) return { ok: false, erreur: "date-invalide" };
+  const actif = await db.prepare("SELECT id, libelle FROM clients WHERE plateforme_ref = ?1 AND revoque_le IS NULL ORDER BY cree_le DESC").bind(ref).first();
+  if (actif) {
+    await db.prepare("UPDATE clients SET formule = ?1, fin_acces = ?2 WHERE id = ?3").bind(formule || null, fin || null, actif.id).run();
+    return { ok: true, client: actif.id, cree: false };
+  }
+  // Aucun client : rien a mettre a jour. Creation seulement sur demande, pour une formule avec appli, encore en cours.
+  if (!d.creer || !FORMULES_APPLI.includes(formule) || suiviTermine(fin || null, maintenant)) return { ok: true, client: null, cree: false };
+  const libelle = String(d.libelle || "").trim();
+  if (!LIBELLE_VALIDE.test(libelle)) return { ok: false, erreur: "libelle-invalide" };
+  const clientId = aleatoireHex(12);
+  const code = nouveauCode();
+  const expire = maintenant + DUREE_CODE_MS;
+  await db.batch([
+    db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le, formule, fin_acces, plateforme_ref) VALUES (?1, ?2, ?3, NULL, ?4, ?5, ?6)").bind(clientId, libelle, maintenant, formule, fin || null, ref),
+    db.prepare("INSERT INTO invitations (empreinte, client_id, cree_le, expire_le, utilise_le) VALUES (?1, ?2, ?3, ?4, NULL)").bind(await hachage("code:" + code), clientId, maintenant, expire)
+  ]);
+  return { ok: true, client: clientId, cree: true, code: code.slice(0, 4) + "-" + code.slice(4), expireLe: new Date(expire).toISOString() };
+}
+
+export async function plateformeRevoquer(env, demande, maintenant = Date.now()) {
+  const db = await base(env);
+  if (!db) return { ok: false, erreur: "acces-non-configure" };
+  const ref = String((demande && demande.ref) || "");
+  if (!REF_PLATEFORME.test(ref)) return { ok: false, erreur: "ref-invalide" };
+  const r = await db.prepare("SELECT id FROM clients WHERE plateforme_ref = ?1 AND revoque_le IS NULL").bind(ref).all();
+  for (const c of r.results || []) await db.batch(requetesRevocation(db, c.id, maintenant));
+  return { ok: true, revoques: (r.results || []).length };
+}
+
+/** Tache planifiee : revoque les clients crees par la plateforme dont la fin d'acces est passee. */
+export async function revoquerFinsPlateforme(env, maintenant = Date.now()) {
+  const db = await base(env);
+  if (!db) return 0;
+  const r = await db
+    .prepare("SELECT id FROM clients WHERE plateforme_ref IS NOT NULL AND revoque_le IS NULL AND fin_acces IS NOT NULL AND fin_acces < ?1 LIMIT 50")
+    .bind(jourParis(maintenant))
+    .all();
+  for (const c of r.results || []) await db.batch(requetesRevocation(db, c.id, maintenant));
+  return (r.results || []).length;
+}
+
 /* ------------------------------------------------------------------ */
 /* Route /auth/activer : code d'invitation → jeton client               */
 /* ------------------------------------------------------------------ */
@@ -1005,22 +1106,7 @@ async function routeAdmin(chemin, request, env, cors, ip) {
     const clientId = String(corps.client || "");
     const c = await db.prepare("SELECT id FROM clients WHERE id = ?1").bind(clientId).first();
     if (!c) return refus(route, 404, "client-inconnu", cors);
-    await db.batch([
-      db.prepare("UPDATE clients SET revoque_le = ?1 WHERE id = ?2 AND revoque_le IS NULL").bind(maintenant, clientId),
-      db.prepare("UPDATE jetons SET revoque_le = ?1 WHERE client_id = ?2 AND revoque_le IS NULL").bind(maintenant, clientId),
-      // Un client revoque sort de ses defis entre amis : son pseudo et son
-      // total disparaissent des classements.
-      db.prepare("DELETE FROM defis_participants WHERE client_id = ?1").bind(clientId),
-      // ... et de la communaute : profil, scores, transformations, bravos,
-      // signalements (requetesEffacementCommunaute, section Communaute).
-      ...requetesEffacementCommunaute(db, clientId),
-      // ... et de Feu Vert : Passeport et ligne du tableau de regularite.
-      db.prepare("DELETE FROM feuvert WHERE client_id = ?1").bind(clientId),
-      db.prepare("DELETE FROM feuvert_tableau WHERE client_id = ?1").bind(clientId),
-      // ... et de sa carte DÉCLIC.
-      db.prepare("DELETE FROM declic WHERE client_id = ?1").bind(clientId),
-      db.prepare("DELETE FROM declic_seances WHERE client_id = ?1").bind(clientId)
-    ]);
+    await db.batch(requetesRevocation(db, clientId, maintenant));
     return reponseJson({ ok: true }, 200, cors);
   }
 

@@ -672,3 +672,13 @@ Règle finale de Marien (12/12/2026) : l'appli est réservée au **suivi hebdoma
 - Espace coach : pour chaque client, formule, « appli maintenue jusqu'au » et fin d'engagement (`POST /admin/clients/formule`).
 - L'appli affiche la carte « Mon passeport 4 Gestes » et le pop-up de fin d'engagement (J-30, J-7, sur le Journal seulement) à partir de la plateforme, avec le code plateforme.
 - **Déploiement** : ce Worker ne se publie pas avec GitHub Pages. Après la fusion, Marien recolle `worker/coach-neiram-proxy.js` dans le Worker Cloudflare du proxy (ou `wrangler deploy` depuis `worker/`). Tests : `tests/worker-formule.test.mjs`.
+
+## Code appli créé par la plateforme — ajout du 12 décembre 2026
+
+Quand une formule avec appli (suivi hebdomadaire : Hebdo 3/6/12, AUTONOME 90, CAP 90, CAP 365) est payée ou attribuée sur Coach Neiram OS, la plateforme crée elle-même le client et son code d'invitation, et l'envoie dans l'e-mail de bienvenue. Plus de création à la main.
+
+- **Voie** : liaison de service Worker à Worker, sans secret. Le point d'entrée du déploiement est `worker/entree.js` (`main` de `wrangler.toml`) : il exporte le proxy public inchangé et une entrée nommée `PlateformeEntrypoint`, joignable seulement par la liaison `APPLI` déclarée dans le `wrangler.toml` de coach-neiram-os (même compte Cloudflare). Aucune route HTTP ne mène à ces opérations.
+- **Périmètre** : deux opérations seulement. `acces` met à jour la formule et la fin d'accès d'un client que la plateforme a créé (colonne `clients.plateforme_ref`, identifiant du membre de la plateforme) et, sur demande, en crée un avec son code (30 jours, usage unique). `revoquer` révoque ces clients. Elles ne lisent ni ne modifient aucun autre client, jeton, défi, communauté, Feu Vert ou DÉCLIC.
+- **Fin d'accès** : l'appli est bloquée le lendemain de `fin_acces` (règle existante) ; la tâche planifiée (toutes les 15 min) révoque ensuite les clients de la plateforme dont la fin est passée (`revoquerFinsPlateforme`). Chaque prolongation payée sur la plateforme repousse `fin_acces`.
+- **Ordre de déploiement** : fusionner d'abord ce dépôt (Workers Builds déploie le proxy avec `PlateformeEntrypoint`), puis la plateforme. Sans la liaison, la plateforme garde l'ancien circuit : notification « code appli à créer » au coach.
+- Tests : `tests/worker-plateforme-acces.test.mjs`.

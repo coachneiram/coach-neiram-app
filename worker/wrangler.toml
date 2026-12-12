@@ -1,7 +1,7 @@
 # Déploiement automatique (Cloudflare Workers Builds, répertoire racine « worker ») : chaque fusion dans main déploie le proxy.
 # Valeurs relevées sur la production le 25/11/2026. Variables et secrets restent dans le tableau de bord (keep_vars).
 name = "coach-neiram-proxy"
-main = "coach-neiram-proxy.js"
+main = "entree.js"  # proxy public (coach-neiram-proxy.js) + entree PlateformeEntrypoint (liaison de service de la plateforme)
 compatibility_date = "2026-09-05"
 keep_vars = true
 workers_dev = true
