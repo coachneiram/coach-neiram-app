@@ -267,8 +267,9 @@ export default {
       }
     }
 
-    // Vente de cartes DÉCLIC (5/12/2026) : appel de Stripe, sans origine de
+    // Webhook Stripe (cartes DÉCLIC) : appel de Stripe, sans origine de
     // navigateur. Protégé par la signature Stripe (STRIPE_WEBHOOK_SECRET).
+    // Depuis le 12/12/2026, un paiement DÉCLIC n'émet plus de code d'appli.
     if (url.pathname === ROUTE_STRIPE && request.method === "POST") {
       try {
         return await webhookStripe(request, env, Date.now());
@@ -3815,7 +3816,7 @@ if (typeof globalThis.__COACH_TEST__ === "object" && globalThis.__COACH_TEST__) 
   Object.assign(globalThis.__COACH_TEST__, { validerReservation, parcoursIndicatif, chargeCrm, ipPourCompteur, reponseScriptOk, DELAI_SCRIPT_MS, PLAFONDS, RESERVATION_FV: { ROUTE_RESERVATION_FV, RESA_CHOIX, RESA_PAR_IP_PAR_HEURE, RESA_PAR_JOUR, RESA_ALERTE_JOUR, RESA_DUREE_MIN_MS } });
   Object.assign(globalThis.__COACH_TEST__, { chiffrerWebPush, enTeteVapid, envoyerRappelsDus, envoyerAnnonces, heureParis, abonnementPropre, deB64url, b64url, validerRequeteIa, signerEvenement, validerPseudo, prenomDuLibelle, genererCodeDefi, valeurDefiBornee, nettoyerDefis, DEFIS_LIMITES: { DEFIS_PAR_JOUR, DEFIS_PARTICIPANTS_MAX, DEFIS_ACTIFS_MAX, DEFIS_CONSERVATION_JOURS } });
   Object.assign(globalThis.__COACH_TEST__, { tacheDeclic, normaliserCodeDeclic, DECLIC: { DECLIC_DUREE_MS, DECLIC_J21_MS, DECLIC_SEANCES } });
-  Object.assign(globalThis.__COACH_TEST__, { libelleAcheteur, relancerVentesDeclic, signatureStripeValide });
+  Object.assign(globalThis.__COACH_TEST__, { relancerVentesDeclic, signatureStripeValide });
   Object.assign(globalThis.__COACH_TEST__, { normaliserRequetePhoto, adresseImagePexels, PHOTOS: { PHOTOS_PAR_JOUR, PHOTOS_PAR_IP_JOUR, IMAGES_PAR_IP_JOUR }, PLAN_REPAS_PAR_JOUR: PLAFONDS.planRepasParJour, IA_FONCTIONS, IA_JETONS_SORTIE_PAR_FONCTION });
   Object.assign(globalThis.__COACH_TEST__, { alerterInactivite, joursInactivite, niveauInactivite, dateParis, INACTIVITE: { INACTIVITE_ATTENTION_JOURS, INACTIVITE_CRITIQUE_JOURS, PRESENCE_PAR_JOUR: PLAFONDS.presenceParJour } });
   Object.assign(globalThis.__COACH_TEST__, { MIGRATIONS, migrer, reglagesFeuVertServeur, FV_DEBUT_COHORTES });
@@ -3835,25 +3836,33 @@ if (typeof globalThis.__COACH_TEST__ === "object" && globalThis.__COACH_TEST__) 
 /* ===================================================== VENTE DÉCLIC (STRIPE) */
 
 /**
- * Vente automatique des cartes DÉCLIC (5 décembre 2026, décision de Marien :
- * « tout automatique »).
+ * Cartes DÉCLIC vendues par Stripe.
  *
- *   Stripe (paiement du lien « carte DÉCLIC », metadata carte = declic)
- *     → POST /stripe/webhook (signature Stripe vérifiée, 5 min de tolérance)
- *     → une carte créée par paiement (table declic_ventes, clé = session)
- *     → événement signé « vente_declic » au script Google, qui envoie le
- *       code par e-mail à l'acheteur, une copie à Marien, et note la vente.
+ * Du 5 au 12 décembre 2026, ce webhook créait une carte DÉCLIC (code
+ * DECLIC-XXXXXX, 30 jours d'appli) à chaque paiement et l'envoyait par
+ * e-mail via le script Google (« vente_declic »).
  *
- * Secret : STRIPE_WEBHOOK_SECRET (Cloudflare). Sans lui : 503, rien n'est
- * créé. Le Worker n'appelle jamais l'API Stripe (aucune clé Stripe ici).
- * Script injoignable : la vente reste en attente, la tâche planifiée
- * retente (relancerVentesDeclic). Remboursements : à la main (Marien).
+ * Depuis le 12 décembre 2026 (règle de Marien : seule une formule
+ * hebdomadaire donne l'appli ; DÉCLIC = 1 mois d'accès à la PLATEFORME), un
+ * nouveau paiement DÉCLIC n'émet plus rien ici : ni carte, ni code, ni
+ * e-mail. Le circuit de la plateforme Coach Neiram (coach-neiram-os,
+ * /api/hooks/stripe) crée le code CADEAU et envoie le seul e-mail. Le webhook
+ * répond 200 pour que Stripe ne renvoie pas l'événement.
+ *
+ * Ce qui reste :
+ *   - les cartes DECLIC-XXXXXX déjà émises restent valables jusqu'à leur
+ *     échéance (30 jours après activation) : l'appli leur a été promise ;
+ *   - une vente déjà enregistrée dont l'e-mail n'était pas encore parti est
+ *     toujours remise par la tâche planifiée (relancerVentesDeclic) ;
+ *   - la création manuelle par le coach (/admin/declic/creer) est inchangée.
+ *
+ * Secret : STRIPE_WEBHOOK_SECRET (Cloudflare). Sans lui : 503. Le Worker
+ * n'appelle jamais l'API Stripe.
  */
 const ROUTE_STRIPE = "/stripe/webhook";
 const STRIPE_TOLERANCE_S = 300;
 const TAILLE_MAX_STRIPE = 64 * 1024;
 const VENTE_ESSAIS_MAX = 20;
-const MONTANTS_DECLIC = [9900, 0];
 const EMAIL_VALIDE = /^[^\s@<>"]{1,64}@[^\s@<>"]{1,190}\.[^\s@<>".]{2,24}$/;
 
 /** Vérifie l'en-tête Stripe-Signature (t=…,v1=…) sur le corps brut. */
@@ -3867,20 +3876,6 @@ async function signatureStripeValide(corps, entete, secret, maintenant) {
   const attendu = await hmacHex(secret, t + "." + corps);
   return v1.some((v) => egaliteConstante(v, attendu));
 }
-
-/** « julie MARTIN » → « Julie M. » (libellé de la fiche client). */
-function libelleAcheteur(nom) {
-  const mots = String(nom || "").normalize("NFC").replace(/[^\p{L}\p{N} .'-]/gu, " ").trim().split(/\s+/).filter(Boolean);
-  if (!mots.length) return "Carte DÉCLIC";
-  const cap = (m) => m.charAt(0).toUpperCase() + m.slice(1).toLowerCase();
-  const libelle = (cap(mots[0]).slice(0, 30) + (mots[1] ? " " + mots[1].charAt(0).toUpperCase() + "." : "")).trim();
-  return LIBELLE_VALIDE.test(libelle) ? libelle : "Carte DÉCLIC";
-}
-
-const champStripe = (session, cle) => {
-  const f = (session.custom_fields || []).find((x) => x && x.key === cle);
-  return f ? (f.text && f.text.value) || (f.dropdown && f.dropdown.value) || "" : "";
-};
 
 /** Événement pour le script Google (forme fixe, textes plafonnés). */
 function evenementVente(v, maintenant) {
@@ -3921,97 +3916,13 @@ async function webhookStripe(request, env, maintenant) {
     return refus(route, 400, "json-invalide", {});
   }
   const session = evt && evt.data && evt.data.object;
-  const typesPaiement = ["checkout.session.completed", "checkout.session.async_payment_succeeded"];
-  // Tout autre événement, ou une autre carte, ou un paiement pas encore
-  // encaissé (virement, Klarna…) : accusé de réception, rien d'autre.
-  // « no_payment_required » : code promo à 100 % créé par Marien (test).
-  // Seules comptent les vraies ventes : mode réel, 99 € (ou 0 € avec un
-  // code promo à 100 % de Marien). Prix changé : mettre à jour MONTANTS_DECLIC.
-  if (
-    !session ||
-    !typesPaiement.includes(evt.type) ||
-    !["paid", "no_payment_required"].includes(session.payment_status) ||
-    !session.metadata ||
-    session.metadata.carte !== "declic" ||
-    session.livemode !== true
-  ) {
-    return reponseJson({ ok: true, ignore: true }, 200, {});
+  // Paiement DÉCLIC : traité par la plateforme seule depuis le 12/12/2026
+  // (aucune carte d'appli, aucun e-mail d'ici). Tout le reste : ignoré.
+  if (session && session.metadata && session.metadata.carte === "declic") {
+    journal(route, 200, "declic-circuit-plateforme", null);
+    return reponseJson({ ok: true, ignore: true, circuit: "plateforme" }, 200, {});
   }
-  const db = await base(env);
-  if (!db) return refus(route, 503, "acces-non-configure", {});
-  const idSession = String(session.id || "");
-  if (!/^cs_[A-Za-z0-9_]{8,250}$/.test(idSession)) return refus(route, 400, "session-invalide", {});
-  // Payée mais montant inattendu (promo partielle, quantité 2, prix changé) :
-  // pas de carte automatique, mais jamais en silence. La vente apparaît dans
-  // l'Espace coach (« montant inattendu ») pour que Marien la traite.
-  if (!MONTANTS_DECLIC.includes(session.amount_total)) {
-    await db
-      .prepare("INSERT OR IGNORE INTO declic_ventes (session, libelle, code, cree_le) VALUES (?1, 'Montant inattendu', NULL, ?2)")
-      .bind(idSession, maintenant)
-      .run();
-    journal(route, 200, "montant-inattendu", {});
-    return reponseJson({ ok: true, aVerifier: true }, 200, {});
-  }
-
-  // Une seule carte par paiement, même si Stripe livre l'événement deux fois.
-  // Une réservation restée sans carte (panne au milieu, il y a plus de
-  // 2 min) est reprise au renvoi de Stripe au lieu de bloquer la vente.
-  await db.prepare("DELETE FROM declic_ventes WHERE session = ?1 AND client_id IS NULL AND cree_le < ?2").bind(idSession, maintenant - 120000).run();
-  const reserve = await db.prepare("INSERT OR IGNORE INTO declic_ventes (session, cree_le) VALUES (?1, ?2)").bind(idSession, maintenant).run();
-  if (!reserve || !reserve.meta || reserve.meta.changes !== 1) {
-    // Carte déjà créée : vrai doublon. Réservation encore sans carte (une
-    // création est en cours, ou a été coupée) : 503 pour que Stripe renvoie.
-    const existante = await db.prepare("SELECT client_id FROM declic_ventes WHERE session = ?1").bind(idSession).first();
-    if (existante && !existante.client_id) return refus(route, 503, "creation-en-cours", {});
-    return reponseJson({ ok: true, deja: true }, 200, {});
-  }
-
-  const beneficiaire = String(champStripe(session, "prenombeneficiaire") || (session.customer_details && session.customer_details.name) || "").trim();
-  const libelle = libelleAcheteur(beneficiaire);
-  const email = String((session.customer_details && session.customer_details.email) || "").trim();
-  let vente;
-  try {
-    // Fiche, carte et vente écrites d'un seul bloc : jamais de carte sans
-    // vente, ni de vente réservée sans carte.
-    const clientId = aleatoireHex(12);
-    let code = null;
-    let empreinte = null;
-    for (let essai = 0; essai < 5 && !code; essai++) {
-      const c = nouveauCodeDeclic();
-      const e = await empreinteDeclic(normaliserCodeDeclic(c));
-      if (!(await db.prepare("SELECT 1 AS x FROM declic WHERE code_empreinte = ?1").bind(e).first())) {
-        code = c;
-        empreinte = e;
-      }
-    }
-    if (!code) throw new Error("code-indisponible");
-    // La vente n'est attribuée que si la réservation est encore libre et
-    // date de CETTE livraison ; fiche et carte ne sont créées que si
-    // l'attribution a eu lieu (une livraison bloquée > 2 min puis reprise
-    // par un renvoi ne crée jamais de seconde carte).
-    await db.batch([
-      db
-        .prepare("UPDATE declic_ventes SET client_id = ?1, libelle = ?2, beneficiaire = ?3, email = ?4, code = ?5 WHERE session = ?6 AND client_id IS NULL AND cree_le = ?7")
-        .bind(clientId, libelle, beneficiaire.slice(0, 80), email.slice(0, 254), code, idSession, maintenant),
-      db
-        .prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le) SELECT ?1, ?2, ?3, NULL WHERE EXISTS (SELECT 1 FROM declic_ventes WHERE session = ?4 AND client_id = ?1)")
-        .bind(clientId, libelle, maintenant, idSession),
-      db
-        .prepare("INSERT INTO declic (client_id, code_empreinte, type, statut, cree_le) SELECT ?1, ?2, 'declic', 'actif', ?3 WHERE EXISTS (SELECT 1 FROM declic_ventes WHERE session = ?4 AND client_id = ?1)")
-        .bind(clientId, empreinte, maintenant, idSession)
-    ]);
-    const attribuee = await db.prepare("SELECT 1 AS x FROM declic_ventes WHERE session = ?1 AND client_id = ?2").bind(idSession, clientId).first();
-    if (!attribuee) return reponseJson({ ok: true, deja: true }, 200, {});
-    vente = { session: idSession, libelle, beneficiaire, email, code };
-    journal(route, 200, null, { id: clientId });
-  } catch (e) {
-    // Libère la réservation : Stripe renverra l'événement.
-    await db.prepare("DELETE FROM declic_ventes WHERE session = ?1 AND client_id IS NULL").bind(idSession).run().catch(() => null);
-    return refus(route, 503, "creation-impossible", {});
-  }
-  // Remise au script maintenant ; en cas d'échec, la tâche planifiée retente.
-  const remise = env.COACH_SYNC_URL && env.COACH_SYNC_SECRET ? await remettreVente(env, db, vente, maintenant) : false;
-  return reponseJson({ ok: true, remis: remise }, 200, {});
+  return reponseJson({ ok: true, ignore: true }, 200, {});
 }
 
 /** Tâche planifiée : ventes payées dont l'e-mail n'est pas encore parti. */

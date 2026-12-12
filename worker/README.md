@@ -603,6 +603,18 @@ Limite assumée : masquer des onglets est un confort d'affichage côté téléph
 
 ## Vente automatique des cartes DÉCLIC (Stripe) — ajout du 5 décembre 2026
 
+> **Mise à jour du 12/12/2026 : un nouveau paiement DÉCLIC n'émet plus de code d'appli.**
+> Règle de Marien : seule une formule hebdomadaire donne l'appli ; DÉCLIC (99 €, vendue jusqu'au 15/01/2027) donne **1 mois d'accès à la plateforme** (description du produit Stripe à jour).
+> - `POST /stripe/webhook` vérifie toujours la signature, puis répond `200 { ok, ignore, circuit: "plateforme" }` à un paiement DÉCLIC : ni carte, ni fiche, ni vente, ni e-mail `vente_declic`. Stripe ne renvoie donc pas l'événement.
+> - Le seul circuit est celui de la plateforme (coach-neiram-os, `/api/hooks/stripe`) : code CADEAU, activation sur la plateforme, niveau DÉCOUVERTE, 30 jours, sans prolongation, sans appli. Un acheteur reçoit donc un seul code et un seul e-mail.
+> - **Déjà émis** : les codes DECLIC-XXXXXX restent valables jusqu'à leur échéance (30 jours après activation), l'appli ayant été promise à ces acheteurs. Une vente enregistrée avant le changement dont l'e-mail n'est pas parti est toujours remise par la tâche planifiée (et reste visible dans l'Espace coach).
+> - La création manuelle d'une carte par le coach (`/admin/declic/creer`) est inchangée.
+> - Déploiement : Workers Builds publie le proxy à la fusion sur `main` (check « Workers Builds: coach-neiram-proxy »). Ensuite, la destination Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` peut être supprimée par Marien ; la garder ne crée rien.
+> - Tests : `tests/worker-vente-declic.test.mjs`.
+>
+> Le texte ci-dessous décrit le circuit du 5 au 12 décembre 2026 (historique).
+
+
 > **Statut au 06/12/2026 : mise en service faite et test de bout en bout réussi** (neiram-business-os#211, décision D-46).
 > - Script Google v2.9 déployé ; l'URL /exec affiche « Synchro Coach Neiram active (v2.9) » (relevé par Marien dans son Chrome le 06/12).
 > - Destination webhook Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` (compte live), avec 2 événements.
