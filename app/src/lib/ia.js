@@ -18,6 +18,9 @@ export const MSG_ERREUR = {
   "bad-key": "Clé IA invalide ou inactive — préviens ton coach.",
   // Carte DÉCLIC (4/12/2026) : l'IA fait partie du suivi, pas de la carte.
   reserve: "L'assistant IA fait partie du suivi Coach Neiram : il n'est pas inclus dans la carte DÉCLIC.",
+  // Formule suivie sur la plateforme seulement (règle de Marien du 12/12/2026) : l'appli est réservée au suivi hebdomadaire.
+  termine: "Ton suivi est terminé. Pour reprendre : un suivi, ou l'accès plateforme à 29,99 €/mois, sur la plateforme Coach Neiram. Tes données restent sur ce téléphone.",
+  plateforme: "Ta formule se suit sur la plateforme Coach Neiram : l'appli est réservée au suivi hebdomadaire. Retrouve ton programme, tes menus et Marien sur la plateforme.",
   indisponible: "Service IA momentanément indisponible. Réessaie dans un instant.",
   /* TEXTE-NOUVEAU
      L'application d'origine n'avait pas ce message : une coupure réseau y
@@ -103,6 +106,8 @@ async function appelerModele({ fonction, model, systemPrompt, messages, maxToken
   if (reponse.status === 400 && code === "fonction-invalide" && fonction === "planrepas") throw new Error("menu-pas-pret");
   if (reponse.status === 429 && code === "trop-de-requetes") throw new Error("frequence");
   if (reponse.status === 403 && code === "reserve-coaching-individuel") throw new Error("reserve");
+  if (reponse.status === 403 && code === "formule-plateforme") throw new Error("plateforme");
+  if (reponse.status === 403 && code === "suivi-termine") throw new Error("termine");
 
   // Statuts conserves a l'identique : l'interface s'appuie dessus.
   if (reponse.status === 429) throw new Error("quota");
@@ -163,7 +168,7 @@ export async function genererTexte({ fonction, prompt, images, history, systemPr
       derniereErreur = e;
       // Un delai depasse ne se rattrape pas en essayant le modele suivant :
       // l'attente s'additionnerait, et c'est justement ce qu'on veut borner.
-      if (["bad-key", "delai", "acces", "quota-client", "quota-menu", "menu-pas-pret", "frequence", "consentement", "reserve"].includes(e.message)) throw e;
+      if (["bad-key", "delai", "acces", "quota-client", "quota-menu", "menu-pas-pret", "frequence", "consentement", "reserve", "plateforme", "termine"].includes(e.message)) throw e;
       if (e.message === "quota" && fonction !== "planrepas") {
         await new Promise((r) => setTimeout(r, 1600));
         try {

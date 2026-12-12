@@ -650,3 +650,13 @@ Filets de sécurité :
 - Si la carte n'a pas pu être créée (base en panne pendant que Stripe renvoie), la vente apparaît au bout de 10 min comme « Paiement reçu, carte non créée · voir Stripe ».
 
 Une fois le test réussi seulement, la page de paiement annonce « code par e-mail juste après le paiement ».
+
+## Accès à l'appli selon la formule et fin d'engagement — ajout du 12 décembre 2026
+
+Règle finale de Marien (12/12/2026) : l'appli est réservée au **suivi hebdomadaire** (Hebdo 3, 6 et 12 mois, AUTONOME 90, CAP 90, CAP 365, Binôme hebdo compris). Toutes les autres offres (Suivi Mensuel, en ligne, ÉLAN, DÉCLIC, BASE 30, Analyse, packs) se suivent sur la plateforme Coach Neiram.
+
+- Colonnes ajoutées automatiquement à `clients` (migration sans perte) : `formule`, `appli_jusqu` (« appli maintenue jusqu'au », pour les clients actuels et un acheteur DÉCLIC à qui l'appli avait été promise), `fin_acces` (dernier jour d'engagement).
+- Contrôle à chaque appel (jeton client) : formule sans appli → 403 `formule-plateforme` ; lendemain de `fin_acces` → 403 `suivi-termine`. Formule ou date non renseignée : **aucune coupure**. Les cartes DÉCLIC actives gardent leurs 30 jours.
+- Espace coach : pour chaque client, formule, « appli maintenue jusqu'au » et fin d'engagement (`POST /admin/clients/formule`).
+- L'appli affiche la carte « Mon passeport 4 Gestes » et le pop-up de fin d'engagement (J-30, J-7, sur le Journal seulement) à partir de la plateforme, avec le code plateforme.
+- **Déploiement** : ce Worker ne se publie pas avec GitHub Pages. Après la fusion, Marien recolle `worker/coach-neiram-proxy.js` dans le Worker Cloudflare du proxy (ou `wrangler deploy` depuis `worker/`). Tests : `tests/worker-formule.test.mjs`.

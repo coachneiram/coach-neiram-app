@@ -79,6 +79,31 @@ export async function appelerAdmin(chemin, corps, secret, env = globalThis) {
 export const listeClients = (secret, env) => appelerAdmin("/admin/clients", {}, secret, env);
 export const creerCode = ({ libelle, client }, secret, env) => appelerAdmin("/admin/invitations", client ? { client } : { libelle }, secret, env);
 export const revoquerClient = (client, secret, env) => appelerAdmin("/admin/revoquer", { client }, secret, env);
+/** Formule et « appli maintenue jusqu'au » d'un client (12/12/2026). formule « » : non renseignée (accès inchangé). */
+export const clientFormule = ({ client, formule, appliJusqu, finAcces }, secret, env) =>
+  appelerAdmin("/admin/clients/formule", { client, formule: formule || "", appli_jusqu: appliJusqu || "", fin_acces: finAcces || "" }, secret, env);
+/**
+ * Formules (règle finale de Marien, 12/12/2026) : l'appli est réservée au suivi hebdomadaire ; les autres offres se
+ * suivent sur la plateforme. Doit rester identique à FORMULES_APPLI / FORMULES_PLATEFORME du proxy.
+ */
+export const FORMULES_CLIENT = [
+  { id: "", libelle: "Formule non renseignée (accès inchangé)", appli: true },
+  { id: "hebdo3", libelle: "Hebdo 3 mois · appli + plateforme", appli: true },
+  { id: "hebdo6", libelle: "Hebdo 6 mois · appli + plateforme", appli: true },
+  { id: "hebdo12", libelle: "Hebdo 12 mois · appli + plateforme", appli: true },
+  { id: "autonome90", libelle: "AUTONOME 90 · appli + plateforme", appli: true },
+  { id: "cap90", libelle: "CAP 90 · appli + plateforme", appli: true },
+  { id: "cap365", libelle: "CAP 365 · appli + plateforme", appli: true },
+  { id: "mensuel", libelle: "Suivi Mensuel · plateforme", appli: false },
+  { id: "enligne", libelle: "Coaching en ligne · plateforme", appli: false },
+  { id: "elan", libelle: "ÉLAN · plateforme", appli: false },
+  { id: "declic", libelle: "DÉCLIC · plateforme", appli: false },
+  { id: "base30", libelle: "BASE 30 · plateforme", appli: false },
+  { id: "analyse", libelle: "Analyse 4 Gestes · plateforme", appli: false },
+  { id: "pack3", libelle: "Pack 3 séances · plateforme", appli: false },
+  { id: "pack5", libelle: "Pack 5 séances · plateforme", appli: false },
+  { id: "pack10", libelle: "Pack 10 séances · plateforme", appli: false }
+];
 export const presenceClients = (secret, env) => appelerAdmin("/admin/presence", {}, secret, env);
 // Feu Vert (14 novembre 2026) : inscription des membres et Passeport.
 export const feuVertListe = (secret, env) => appelerAdmin("/admin/feuvert", { action: "liste" }, secret, env);
@@ -169,6 +194,12 @@ export const TEXTES_ESPACE_COACH = {
   sansJeton: "code pas encore activé",
   nouveauCodeClient: "Nouveau code",
   revoquer: "Révoquer",
+  formule: "Formule",
+  appliJusqu: "Appli maintenue jusqu'au",
+  finAcces: "Fin d'engagement (dernier jour)",
+  enregistrerFormule: "Enregistrer",
+  formuleOk: (libelle) => `Formule de ${libelle} enregistrée.`,
+  aideFormule: "Appli réservée au suivi hebdomadaire (Hebdo 3, 6, 12 mois, AUTONOME 90, CAP 90, CAP 365). Les autres offres se suivent sur la plateforme. « Appli maintenue jusqu'au » : un client actuel garde l'appli jusqu'à la fin de sa période en cours.",
   confirmerRevoquer: (l) =>
     `Révoquer ${l} ? Ses téléphones perdent l'accès (IA, synchro), et il sort aussi des défis entre amis et de la communauté : profil, chiffres et publications effacés.`,
   revoqueOk: (l) => `${l} est révoqué.`,
