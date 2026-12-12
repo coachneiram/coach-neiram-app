@@ -609,7 +609,7 @@ Limite assumée : masquer des onglets est un confort d'affichage côté téléph
 > - Le seul circuit est celui de la plateforme (coach-neiram-os, `/api/hooks/stripe`) : code CADEAU, activation sur la plateforme, niveau DÉCOUVERTE, 30 jours, sans prolongation, sans appli. Un acheteur reçoit donc un seul code et un seul e-mail.
 > - **Déjà émis** : les codes DECLIC-XXXXXX restent valables jusqu'à leur échéance (30 jours après activation), l'appli ayant été promise à ces acheteurs. Une vente enregistrée avant le changement dont l'e-mail n'est pas parti est toujours remise par la tâche planifiée (et reste visible dans l'Espace coach).
 > - La création manuelle d'une carte par le coach (`/admin/declic/creer`) est inchangée.
-> - À faire par Marien : recoller `worker/coach-neiram-proxy.js` dans le Worker Cloudflare (le proxy ne se publie pas avec GitHub Pages). Ensuite, la destination Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` peut être supprimée ; la garder ne crée rien.
+> - Déploiement : Workers Builds publie le proxy à la fusion sur `main` (check « Workers Builds: coach-neiram-proxy »). Ensuite, la destination Stripe `we_1UjcgJIPLTK5N0NbBZxBAO7h` peut être supprimée par Marien ; la garder ne crée rien.
 > - Tests : `tests/worker-vente-declic.test.mjs`.
 >
 > Le texte ci-dessous décrit le circuit du 5 au 12 décembre 2026 (historique).
