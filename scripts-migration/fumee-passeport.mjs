@@ -31,9 +31,10 @@ const PROFIL = {
   dietType: "aucun", allergies: [], reportReminderEnabled: false
 };
 let autonomie = false;
+let avecPopup = false;
 const requetes = [];
 
-async function ouvrir(avecCode) {
+async function ouvrir(avecCode, popupJournal = false) {
   const ctx = await nav.newContext({ ...appareil() });
   await ctx.addInitScript(({ profil, code }) => {
     localStorage.clear();
@@ -46,8 +47,10 @@ async function ouvrir(avecCode) {
     const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-neiram-code", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
     if (r.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
     requetes.push({ url: r.url(), methode: r.method(), code: r.headers()["x-neiram-code"], corps: r.postData() });
+    if (r.url().endsWith("/api/app/fin-choix")) return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true }) });
     if (r.url().endsWith("/api/app/autonomie")) { autonomie = true; return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ ok: true, deja: false }) }); }
     return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({
+      renouvellement: avecPopup ? { afficher: true, etape: 30, titre: "Ton engagement se termine le 30/04. Tu veux continuer ?", message_arret: "Si tu arrêtes, le 01/05 tu perds l'accès à : ton programme. Ton historique reste exportable.", option_legere: "", options: [{ formule: "acces-plateforme", nom: "Accès plateforme", prix: "29,99 €/mois", lien: "https://buy.stripe.com/9B6cN66t2aBy30keRL3gk0d" }] } : null,
       palier: { n: 2, nom: "Fondations", total: 5 }, prochain_retest: { du: "2027-03-13", libelle: "Re-test trimestriel" }, tests: 2,
       autonome: { semaine: 5, seances: 5, objectif: 12, autonomie_total: 6, autonomie_semaine: autonomie ? 2 : 1, autonomie_aujourdhui: autonomie, permis: false, modules: { valides: 1, total: 3 } }
     }) });
@@ -56,6 +59,10 @@ async function ouvrir(avecCode) {
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto("http://localhost:4761/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
+  if (popupJournal) {
+    await page.waitForTimeout(900);
+    return { ctx, page };
+  }
   await page.getByRole("button", { name: "Séances", exact: true }).first().click();
   await page.waitForTimeout(900);
   return { ctx, page };
@@ -80,6 +87,18 @@ try {
   console.log("3. AUTONOMIE            :", post && /"jour":"\d{4}-\d{2}-\d{2}"/.test(post.corps) && /Séance en autonomie du jour notée/.test(apres) && /cette semaine : 2/.test(apres) ? "déclarée, bouton passé à « notée », compteur relu" : `*** ${apres} ***`);
   const lien = await carte.locator("a").getAttribute("href");
   console.log("4. LIEN PLATEFORME      :", lien === "https://coach-neiram-os.pelissier-marien.workers.dev/#passeport" ? "vers Mon passeport" : `*** ${lien} ***`);
+  // 5. Pop-up de fin d'engagement : sur le Journal, jamais sur l'écran Séances
+  const surSeances = !!(await page.$("[data-popup-engagement]"));
+  avecPopup = true;
+  const j = await ouvrir(true, true);
+  await j.page.locator("[data-popup-engagement]").waitFor({ timeout: 5000 });
+  await j.page.getByRole("button", { name: "J'arrête à la fin" }).click();
+  const arret = (await j.page.locator("[data-popup-engagement]").innerText()).replace(/\s+/g, " ");
+  await j.page.getByRole("button", { name: "Retour" }).click();
+  await j.page.getByRole("button", { name: "J'en parle à mon coach" }).click();
+  await j.page.waitForTimeout(600);
+  const choix = requetes.find((r) => r.url.endsWith("/api/app/fin-choix"));
+  console.log("5. POP-UP FIN           :", !surSeances && /tu perds l'accès à/.test(arret) && choix && /"choix":"coach"/.test(choix.corps) ? "Journal seulement, message d'arrêt, choix « coach » envoyé" : `*** séances ${surSeances} ${arret} ***`);
 } catch (e) {
   console.log("ECHEC :", e.message.split("\n")[0]);
 }

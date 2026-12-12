@@ -22,6 +22,8 @@ import {
   moderation,
   presenceClients,
   revoquerClient,
+  clientFormule,
+  FORMULES_CLIENT,
   trierPresence,
   ERREURS_ESPACE_COACH
 } from "../lib/espace-coach.js";
@@ -261,6 +263,9 @@ export function EspaceCoach() {
       recharger();
     }
   };
+  const enregistrerFormule = async (c, formule, appliJusqu, finAcces) => {
+    if (await agir(() => clientFormule({ client: c.id, formule, appliJusqu, finAcces }, secret), T.formuleOk(c.libelle))) recharger();
+  };
   const revoquer = async (c) => {
     if (!window.confirm(T.confirmerRevoquer(c.libelle))) return;
     if (await agir(() => revoquerClient(c.id, secret), T.revoqueOk(c.libelle))) recharger();
@@ -333,6 +338,7 @@ export function EspaceCoach() {
 
       <Card>
         <SectionTitle>{T.clientsTitre}</SectionTitle>
+        <p style={STYLE_AIDE}>{T.aideFormule}</p>
         {!clients.length ? (
           <p style={STYLE_AIDE}>{T.aucunClient}</p>
         ) : (
@@ -344,6 +350,7 @@ export function EspaceCoach() {
                   <div style={STYLE_NOM}>{c.libelle}</div>
                   <div style={STYLE_DETAIL}>{T.creeLe(c.cree_le)}</div>
                   <div style={styleEtat(etat)}>{etat === "revoque" ? T.revoqueLe(c.revoque_le) : etat === "actif" ? T.jetons(Number(c.jetons)) : T.sansJeton}</div>
+                  {etat !== "revoque" && <FormuleClient client={c} onEnregistrer={enregistrerFormule} />}
                 </div>
                 {etat !== "revoque" && (
                   <span style={STYLE_ACTIONS}>
@@ -478,6 +485,29 @@ export function EspaceCoach() {
           </div>
         </div>
       </Card>
+    </div>
+  );
+}
+
+/** Formule d'un client et « appli maintenue jusqu'au » (12/12/2026), contrôlées par le proxy à chaque appel. */
+function FormuleClient({ client, onEnregistrer }) {
+  const [formule, setFormule] = useState(client.formule || "");
+  const [jusqu, setJusqu] = useState(client.appli_jusqu || "");
+  const [fin, setFin] = useState(client.fin_acces || "");
+  return (
+    <div data-formule-client={client.libelle} style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginTop: 6 }}>
+      <select aria-label={T.formule} value={formule} onChange={(e) => setFormule(e.target.value)} style={{ fontSize: 12.5 }}>
+        {FORMULES_CLIENT.map((f) => (
+          <option key={f.id || "aucune"} value={f.id}>{f.libelle}</option>
+        ))}
+      </select>
+      <label style={{ fontSize: 12, color: COLORS.textMuted }}>
+        {T.appliJusqu} <input type="date" value={jusqu} onChange={(e) => setJusqu(e.target.value)} style={{ fontSize: 12.5 }} />
+      </label>
+      <label style={{ fontSize: 12, color: COLORS.textMuted }}>
+        {T.finAcces} <input type="date" value={fin} onChange={(e) => setFin(e.target.value)} style={{ fontSize: 12.5 }} />
+      </label>
+      <button type="button" onClick={() => onEnregistrer(client, formule, jusqu, fin)} style={{ fontSize: 12.5 }}>{T.enregistrerFormule}</button>
     </div>
   );
 }

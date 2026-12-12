@@ -366,7 +366,7 @@ describe("Routes du coach", () => {
     await clientActive("Zoé");
     const liste = await (await admin("/admin/clients", {})).json();
     assert.equal(liste.clients.length, 1);
-    assert.deepEqual(Object.keys(liste.clients[0]).sort(), ["cree_le", "id", "jetons", "libelle", "revoque_le"]);
+    assert.deepEqual(Object.keys(liste.clients[0]).sort(), ["appli_jusqu", "cree_le", "fin_acces", "formule", "id", "jetons", "libelle", "revoque_le"]); // formule, appli et fin d’accès : 12/12/2026
     assert.equal(liste.clients[0].jetons, 1);
   });
 });

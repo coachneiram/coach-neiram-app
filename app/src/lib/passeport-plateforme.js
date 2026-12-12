@@ -20,6 +20,7 @@ import { URL_PLATEFORME, normaliserCode } from "./plateforme.js";
 
 export const ROUTE_PASSEPORT = "/api/app/passeport";
 export const ROUTE_AUTONOMIE = "/api/app/autonomie";
+export const ROUTE_FIN_CHOIX = "/api/app/fin-choix";
 export const LIEN_PASSEPORT = URL_PLATEFORME + "/#passeport";
 export const DELAI_PASSEPORT_MS = 15000;
 /** Lien vers la plateforme : nouvel onglet, sans accès à la page d'origine. */
@@ -44,7 +45,19 @@ export const TEXTES_PASSEPORT = {
   codeIncorrect: "Code plateforme incorrect : vérifie-le dans les réglages.",
   limite: "Trop de demandes pour le moment. Réessaie plus tard.",
   echec: "Passeport indisponible pour le moment (réseau ?). Réessaie plus tard.",
-  sansProgramme: "Pas de programme AUTONOME 90 en cours."
+  sansProgramme: "Pas de programme AUTONOME 90 en cours.",
+  // Pop-up de fin d'engagement (J-30 et J-7), même contenu que sur la plateforme (calculé par le serveur)
+  finProlonger: "Je prolonge",
+  finArreter: "J'arrête à la fin",
+  finCoach: "J'en parle à mon coach",
+  finConfirmer: "Je confirme : j'arrête à la fin",
+  finRetour: "Retour",
+  finPayer: "Payer en ligne",
+  finDemanderLien: "Demander mon lien à Marien",
+  finOptions: "Les formules pour continuer, à leur prix réel :",
+  finCoachOk: "Marien est prévenu : il revient vers toi.",
+  finArretOk: "C'est noté : ton accès s'arrêtera à la date prévue.",
+  finDemandeOk: "Marien t'envoie ton lien de paiement."
 };
 
 const entier = (v, min, max) => {
@@ -67,6 +80,7 @@ export function nettoyerPasseport(d) {
     palier: { n: entier(p.n, 0, 5) ?? 0, total: entier(p.total, 1, 10) ?? 5, nom: texteCourt(p.nom, 40) || "Pas encore démarré" },
     prochainRetest: r && jourValide(r.du) ? { du: r.du, libelle: texteCourt(r.libelle, 40) || "Re-test" } : null,
     tests: entier(x.tests, 0, 999) ?? 0,
+    renouvellement: nettoyerRenouvellement(x.renouvellement),
     autonome: a
       ? {
           semaine: entier(a.semaine, 1, 14) ?? 1,
@@ -79,6 +93,18 @@ export function nettoyerPasseport(d) {
           modules: a.modules && typeof a.modules === "object" ? { valides: entier(a.modules.valides, 0, 99) ?? 0, total: entier(a.modules.total, 0, 99) ?? 0 } : { valides: 0, total: 0 }
         }
       : null
+  };
+}
+
+const lienStripe = (u) => (typeof u === "string" && /^https:\/\/buy\.stripe\.com\/[A-Za-z0-9]+$/.test(u) ? u : null);
+/** Pop-up de fin d'engagement : textes et options du serveur, bornés ; null si rien à afficher. */
+export function nettoyerRenouvellement(r) {
+  if (!r || typeof r !== "object" || r.afficher !== true) return null;
+  return {
+    titre: texteCourt(r.titre, 120),
+    messageArret: texteCourt(r.message_arret, 600),
+    optionLegere: texteCourt(r.option_legere, 200),
+    options: (Array.isArray(r.options) ? r.options : []).slice(0, 6).map((o) => ({ formule: texteCourt(o && o.formule, 30), nom: texteCourt(o && o.nom, 60), prix: texteCourt(o && o.prix, 60), lien: lienStripe(o && o.lien) }))
   };
 }
 
@@ -112,6 +138,7 @@ async function appeler({ chemin, methode, code, corps, fetchImpl, delaiMs }) {
   if (reponse.ok) return { ok: true, donnees: d };
   if (reponse.status === 401) return { ok: false, erreur: "code", message: T.codeIncorrect };
   if (reponse.status === 429) return { ok: false, erreur: "limite", message: T.limite };
+  if (reponse.status === 403) return { ok: false, erreur: "formule", message: typeof d.error === "string" && d.error ? d.error.slice(0, 300) : T.echec };
   if (reponse.status === 409 || reponse.status === 400) return { ok: false, erreur: "refus", message: typeof d.error === "string" && d.error ? d.error.slice(0, 200) : T.echec };
   return { ok: false, erreur: "reseau", message: T.echec };
 }
@@ -120,6 +147,12 @@ async function appeler({ chemin, methode, code, corps, fetchImpl, delaiMs }) {
 export async function lirePasseport({ code, fetchImpl = globalThis.fetch, delaiMs = DELAI_PASSEPORT_MS }) {
   const r = await appeler({ chemin: ROUTE_PASSEPORT, methode: "GET", code, fetchImpl, delaiMs });
   return r.ok ? { ok: true, passeport: nettoyerPasseport(r.donnees) } : r;
+}
+
+/** Choix de fin d'engagement : prolonger | arreter (confirme) | coach | fermer. */
+export async function choisirFin({ code, choix, formule = null, confirme = false, fetchImpl = globalThis.fetch, delaiMs = DELAI_PASSEPORT_MS }) {
+  const r = await appeler({ chemin: ROUTE_FIN_CHOIX, methode: "POST", code, corps: { choix, ...(formule ? { formule } : {}), ...(confirme ? { confirme: true } : {}) }, fetchImpl, delaiMs });
+  return r.ok ? { ok: true } : r;
 }
 
 /** Déclare la séance en autonomie du jour. Rend { ok, deja } ou { ok: false, erreur, message }. */

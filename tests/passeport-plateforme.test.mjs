@@ -96,3 +96,18 @@ test("écran Entraînements : la carte est montée dans les deux modes, et n'aff
   assert.ok(!/dangerouslySetInnerHTML/.test(carte));
   assert.equal(P.LIEN_PASSEPORT, URL_PLATEFORME + "/#passeport");
 });
+
+test("pop-up de fin d'engagement : options bornées (liens Stripe seulement), choix envoyés, monté sur le Journal seulement", async () => {
+  const r = P.nettoyerRenouvellement({ afficher: true, titre: "Ton engagement se termine le 30/04. Tu veux continuer ?", message_arret: "Si tu arrêtes…", option_legere: "Option…",
+    options: [{ formule: "acces-plateforme", nom: "Accès plateforme", prix: "29,99 €/mois", lien: "https://buy.stripe.com/9B6cN66t2aBy30keRL3gk0d" }, { formule: "hebdo3", nom: "Suivi hebdo 3 mois", prix: "280 €/mois", lien: "javascript:alert(1)" }] });
+  assert.equal(r.options[0].lien, "https://buy.stripe.com/9B6cN66t2aBy30keRL3gk0d");
+  assert.equal(r.options[1].lien, null, "aucun lien hors Stripe");
+  assert.equal(P.nettoyerRenouvellement({ afficher: false }), null);
+  const { appels, fetchImpl } = reseau([{ status: 200, json: { ok: true } }]);
+  assert.deepEqual(await P.choisirFin({ code: "NEIRAM-AB12CD", choix: "arreter", confirme: true, fetchImpl }), { ok: true });
+  assert.equal(appels[0].url, URL_PLATEFORME + "/api/app/fin-choix");
+  assert.deepEqual(JSON.parse(appels[0].init.body), { choix: "arreter", confirme: true });
+  const app = lire("app/src/App.jsx");
+  assert.match(app, /<PopupEngagement actif=\{ongletActif === "journal"\} \/>/);
+  assert.ok(!/dangerouslySetInnerHTML/.test(lire("app/src/ui/PopupEngagement.jsx")));
+});

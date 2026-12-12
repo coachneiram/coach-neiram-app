@@ -85,6 +85,7 @@ import { messageEau } from "./lib/raccourcis.js";
 import { brancherMessagesSW, brancherRaccourcis, ecouterRaccourcis, poserIntention } from "./lib/reception-raccourcis.js";
 import { brancherInvitationDefi } from "./lib/defis-amis.js";
 import { publierSiBesoin, statsCommunaute } from "./lib/communaute.js";
+import { PopupEngagement } from "./ui/PopupEngagement.jsx";
 
 /** Duree d'affichage d'une notification passagere, en millisecondes. */
 const DUREE_TOAST = 8000;
@@ -1129,6 +1130,9 @@ export default function App() {
           {ecrans[ongletActif]}
         </FiletEcran>
       </Coque>
+
+      {/* Fin d'engagement (J-30, J-7) : sur le Journal seulement, jamais pendant une séance. */}
+      <PopupEngagement actif={ongletActif === "journal"} />
 
       <Modal
         open={!!poseAPhotographier}

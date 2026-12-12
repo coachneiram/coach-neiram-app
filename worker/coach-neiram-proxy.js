@@ -398,8 +398,39 @@ const SCHEMA = [
 const MIGRATIONS = [
   // Feu Vert (25 novembre 2026) : parcours fixe par le coach (reprise |
   // basesplus). NULL : pas encore fixe, le membre le choisit une fois.
-  { table: "feuvert", colonne: "parcours", sql: "ALTER TABLE feuvert ADD COLUMN parcours TEXT" }
+  { table: "feuvert", colonne: "parcours", sql: "ALTER TABLE feuvert ADD COLUMN parcours TEXT" },
+  // Accès à l'appli selon la formule (12 décembre 2026, règle de Marien) : code de formule et « appli maintenue
+  // jusqu'au » (AAAA-MM-JJ). NULL : formule pas encore renseignée, accès inchangé.
+  { table: "clients", colonne: "formule", sql: "ALTER TABLE clients ADD COLUMN formule TEXT" },
+  { table: "clients", colonne: "appli_jusqu", sql: "ALTER TABLE clients ADD COLUMN appli_jusqu TEXT" },
+  // Fin d'engagement (12/12/2026) : dernier jour d'accès (AAAA-MM-JJ) ; le lendemain, l'appli est bloquée. NULL : à
+  // renseigner, aucune coupure.
+  { table: "clients", colonne: "fin_acces", sql: "ALTER TABLE clients ADD COLUMN fin_acces TEXT" }
 ];
+
+/*
+ * Accès à l'appli selon la formule (règle finale de Marien, 12/12/2026, 13 h 40) :
+ *  - suivi hebdomadaire (Hebdo 3, 6 et 12 mois, AUTONOME 90, CAP 90, CAP 365, Binôme hebdo compris) : PLATEFORME + APPLI ;
+ *  - toutes les autres offres (Suivi Mensuel, en ligne, ÉLAN, DÉCLIC, BASE 30, Analyse, packs) : PLATEFORME seulement ;
+ *  - « appli maintenue jusqu'au » : les clients actuels (et un acheteur DÉCLIC à qui l'appli a été promise) la gardent
+ *    jusqu'à la fin de leur période, date incluse ;
+ *  - formule non renseignée : accès inchangé (rien ne coupe avant que le coach ait renseigné la formule).
+ * Les cartes DÉCLIC actives (table declic) gardent leurs 30 jours : engagement déjà pris.
+ */
+const FORMULES_APPLI = ["hebdo3", "hebdo6", "hebdo12", "autonome90", "cap90", "cap365"];
+const FORMULES_PLATEFORME = ["mensuel", "enligne", "elan", "declic", "base30", "analyse", "pack3", "pack5", "pack10"];
+const FORMULES = [...FORMULES_APPLI, ...FORMULES_PLATEFORME];
+function jourParis(ms) {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+}
+function suiviTermine(finAcces, maintenant = Date.now()) {
+  return typeof finAcces === "string" && /^\d{4}-\d{2}-\d{2}$/.test(finAcces) && jourParis(maintenant) > finAcces;
+}
+function appliAutorisee(formule, appliJusqu, maintenant = Date.now()) {
+  if (!formule) return true;
+  if (FORMULES_APPLI.includes(formule)) return true;
+  return typeof appliJusqu === "string" && /^\d{4}-\d{2}-\d{2}$/.test(appliJusqu) && jourParis(maintenant) <= appliJusqu;
+}
 
 /**
  * Rend true si tout est en place. Un ALTER qui echoue pour une autre raison
@@ -585,7 +616,7 @@ async function identifier(route, request, env, cors) {
   if (!m) return { reponse: refus(route, 401, "jeton-invalide", cors) };
   const ligne = await db
     .prepare(
-      "SELECT c.id AS id, c.libelle AS libelle, f.client_id AS feuvert, d.type AS declic_type, d.expire_le AS declic_expire FROM jetons j JOIN clients c ON c.id = j.client_id LEFT JOIN feuvert f ON f.client_id = c.id LEFT JOIN declic d ON d.client_id = c.id WHERE j.empreinte = ?1 AND j.revoque_le IS NULL AND c.revoque_le IS NULL"
+      "SELECT c.id AS id, c.libelle AS libelle, c.formule AS formule, c.appli_jusqu AS appli_jusqu, c.fin_acces AS fin_acces, f.client_id AS feuvert, d.type AS declic_type, d.expire_le AS declic_expire FROM jetons j JOIN clients c ON c.id = j.client_id LEFT JOIN feuvert f ON f.client_id = c.id LEFT JOIN declic d ON d.client_id = c.id WHERE j.empreinte = ?1 AND j.revoque_le IS NULL AND c.revoque_le IS NULL"
     )
     .bind(await hachage(m[1]))
     .first();
@@ -595,6 +626,10 @@ async function identifier(route, request, env, cors) {
   // sans carte n'est pas concerne.
   const declic = ligne.declic_type === "declic";
   if (declic && !(Number(ligne.declic_expire) > Date.now())) return { reponse: refusExpire(route, cors, ligne) };
+  // Formule sans appli (plateforme seulement), hors carte DÉCLIC active : refus explicite, lu à chaque appel.
+  if (!declic && !appliAutorisee(ligne.formule, ligne.appli_jusqu)) return { reponse: refus(route, 403, "formule-plateforme", cors, ligne) };
+  // Fin d'engagement passée (lendemain de la date de fin) : appli bloquée, compte et données conservés.
+  if (!declic && suiviTermine(ligne.fin_acces)) return { reponse: refus(route, 403, "suivi-termine", cors, ligne) };
   // feuVert : client inscrit dans Feu Vert (table feuvert), lu a chaque appel.
   return { client: { id: ligne.id, libelle: ligne.libelle, feuVert: Boolean(ligne.feuvert), declic }, db };
 }
@@ -945,10 +980,24 @@ async function routeAdmin(chemin, request, env, cors, ip) {
   if (chemin === "/admin/clients") {
     const r = await db
       .prepare(
-        "SELECT c.id AS id, c.libelle AS libelle, c.cree_le AS cree_le, c.revoque_le AS revoque_le, (SELECT COUNT(*) FROM jetons j WHERE j.client_id = c.id AND j.revoque_le IS NULL) AS jetons FROM clients c ORDER BY c.cree_le"
+        "SELECT c.id AS id, c.libelle AS libelle, c.cree_le AS cree_le, c.revoque_le AS revoque_le, c.formule AS formule, c.appli_jusqu AS appli_jusqu, c.fin_acces AS fin_acces, (SELECT COUNT(*) FROM jetons j WHERE j.client_id = c.id AND j.revoque_le IS NULL) AS jetons FROM clients c ORDER BY c.cree_le"
       )
       .all();
     return reponseJson({ ok: true, clients: r.results || [] }, 200, cors);
+  }
+
+  // Formule et « appli maintenue jusqu'au » d'un client (12/12/2026). formule « » : non renseignée (accès inchangé).
+  if (chemin === "/admin/clients/formule") {
+    const clientId = String(corps.client || "");
+    const formule = corps.formule == null ? "" : String(corps.formule);
+    const jusqu = corps.appli_jusqu == null ? "" : String(corps.appli_jusqu);
+    const fin = corps.fin_acces == null ? "" : String(corps.fin_acces);
+    if (fin && !(/^\d{4}-\d{2}-\d{2}$/.test(fin) && !Number.isNaN(Date.parse(fin + "T00:00:00Z")))) return refus(route, 400, "date-invalide", cors);
+    if (formule && !FORMULES.includes(formule)) return refus(route, 400, "formule-invalide", cors);
+    if (jusqu && !(/^\d{4}-\d{2}-\d{2}$/.test(jusqu) && !Number.isNaN(Date.parse(jusqu + "T00:00:00Z")))) return refus(route, 400, "date-invalide", cors);
+    const r = await db.prepare("UPDATE clients SET formule = ?1, appli_jusqu = ?2, fin_acces = ?3 WHERE id = ?4").bind(formule || null, jusqu || null, fin || null, clientId).run();
+    if (!(r && r.meta && r.meta.changes)) return refus(route, 404, "client-inconnu", cors);
+    return reponseJson({ ok: true, client: clientId, formule: formule || null, appli_jusqu: jusqu || null, fin_acces: fin || null, appli: appliAutorisee(formule || null, jusqu || null, maintenant) && !suiviTermine(fin || null, maintenant) }, 200, cors);
   }
 
   if (chemin === "/admin/revoquer") {
