@@ -38,6 +38,7 @@ import { ModaleActivite } from "./ModaleActivite.jsx";
 import { CarteActivite } from "../ui/CarteActivite.jsx";
 import { CarteMesSports } from "../ui/CarteMesSports.jsx";
 import { CarteProgrammes } from "../ui/CarteProgrammes.jsx";
+import { CartePasseport } from "../ui/CartePasseport.jsx";
 import { CarteCalendrier } from "../ui/CarteCalendrier.jsx";
 import { CarteBilanAnnee } from "../ui/CarteBilanAnnee.jsx";
 import {
@@ -113,6 +114,9 @@ export function Entrainements({
     const pointage = pointageDepuisSeance(profile, seance, { aujourdhui: todayISO() });
     if (pointage) envoyerEvenement(profile, pointage);
   };
+  // Passeport 4 Gestes et AUTONOME 90 (12/12/2026) : lu sur la plateforme, rien
+  // n'est copié dans l'appli (lib/passeport-plateforme.js). Rien sans code plateforme.
+  const passeport = <CartePasseport style={{ marginBottom: 20 }} />;
   const sports = (
     <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 20 }}>
       <ModaleActivite
@@ -219,6 +223,7 @@ export function Entrainements({
       <>
         {forme}
         {enTete}
+        {passeport}
         <Seances sessionsApi={sessionsApi} profile={profile} />
         <div style={{ marginTop: 20 }}>
           <ImportSeancesSheets
@@ -274,6 +279,7 @@ export function Entrainements({
     >
       {forme}
       {enTete}
+      {passeport}
       {sports}
       <div style={{ marginBottom: 20 }}>
         <CarteImporterProgramme routinesApi={routinesApi} />
