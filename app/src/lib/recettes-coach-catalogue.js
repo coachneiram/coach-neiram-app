@@ -15,6 +15,888 @@
 
 export const RECETTES_COACH = [
   {
+    "id": "2026-12-14-crepes-vegan-avoine-compote",
+    "semaine": "2026-12-14",
+    "nom": "Crêpes vegan à l'avoine, compote et graines de lin",
+    "description": "Des crêpes épaisses mixées à l'avoine, au lait de soja et à la banane. Prêtes en 20 minutes, avec de la compote sans sucre ajouté.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "remise-en-forme",
+      "maintien",
+      "perte"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "soja"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 10,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Lait de soja nature non sucré",
+        "quantite": "300 ml"
+      },
+      {
+        "nom": "Banane mûre",
+        "quantite": "1 (120 g pelée)"
+      },
+      {
+        "nom": "Tofu soyeux",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Graines de lin moulues",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Levure chimique",
+        "quantite": "1 cuillère à café"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "10 g (2 cuillères à café)"
+      },
+      {
+        "nom": "Compote de pommes sans sucre ajouté",
+        "quantite": "200 g"
+      }
+    ],
+    "etapes": [
+      "Mixe les flocons d'avoine, le lait de soja, la banane, le tofu soyeux, les graines de lin et la levure pendant 1 minute, jusqu'à une pâte lisse. Laisse reposer 5 minutes.",
+      "Huile légèrement une poêle antiadhésive à feu moyen et verse une petite louche de pâte. Cuis 2 minutes de chaque côté. Répète avec le reste de pâte (environ 8 crêpes).",
+      "Sers 4 crêpes par personne avec la compote de pommes chaude ou froide."
+    ],
+    "parPortion": {
+      "kcal": 415,
+      "p": 16,
+      "c": 54,
+      "f": 15,
+      "fibres": 10
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 3 crêpes par personne et 150 g de compote. Maintien ou remise en forme : portion telle quelle. Pour plus d'énergie, ajoute une banane en rondelles.",
+    "tags": [
+      "rapide",
+      "vegan",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-14-patates-douces-farcies-haricots-noirs-avocat",
+    "semaine": "2026-12-14",
+    "nom": "Patates douces farcies aux haricots noirs, maïs et avocat",
+    "description": "Des patates douces au four garnies de haricots noirs épicés, de maïs et d'avocat. Un dîner vegan riche en glucides et en fibres pour la prise de masse.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "bodybuilding",
+      "force"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "soja"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 45,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Patates douces",
+        "quantite": "4 moyennes (800 g)"
+      },
+      {
+        "nom": "Haricots noirs cuits, égouttés",
+        "quantite": "1 boîte (240 g)"
+      },
+      {
+        "nom": "Maïs en conserve, égoutté",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Tomates concassées",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon rouge",
+        "quantite": "1 (100 g)"
+      },
+      {
+        "nom": "Avocat",
+        "quantite": "1 (150 g de chair)"
+      },
+      {
+        "nom": "Tofu soyeux mixé avec le citron vert",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Graines de courge",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Cumin moulu, piment doux, jus de citron vert",
+        "quantite": "1 cuillère à café de chaque"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Pique les patates douces à la fourchette et enfourne-les 40 à 45 minutes, jusqu'à ce qu'elles soient tendres.",
+      "Pendant ce temps, fais revenir l'oignon émincé 5 minutes dans une poêle, ajoute les haricots noirs, le maïs, les tomates concassées, le cumin et le piment, puis laisse mijoter 10 minutes.",
+      "Ouvre les patates douces en deux, garnis-les du mélange de haricots, ajoute l'avocat en tranches, les graines de courge et une crème obtenue en mixant le tofu soyeux avec le jus de citron vert."
+    ],
+    "parPortion": {
+      "kcal": 518,
+      "p": 17,
+      "c": 81,
+      "f": 14,
+      "fibres": 19
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Prise : ajoute une demi-patate douce par personne et 10 g de graines de courge. Force : garde la recette telle quelle après la séance. Bodybuilding en sèche : retire la moitié de l'avocat.",
+    "tags": [
+      "meal-prep",
+      "vegan",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-14-riz-au-lait-de-coco-mangue",
+    "semaine": "2026-12-14",
+    "nom": "Riz au lait de coco et mangue, veille de course",
+    "description": "Un riz au lait de coco allégé, relevé de mangue et de chia. Facile à digérer, riche en glucides, idéal la veille d'une sortie longue ou d'une course.",
+    "categorie": "dessert",
+    "profils": [
+      "marathon",
+      "ironman",
+      "hyrox"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [],
+    "portions": 4,
+    "preparationMin": 5,
+    "cuissonMin": 30,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Riz rond cru",
+        "quantite": "160 g"
+      },
+      {
+        "nom": "Lait de coco allégé",
+        "quantite": "400 ml"
+      },
+      {
+        "nom": "Eau",
+        "quantite": "400 ml"
+      },
+      {
+        "nom": "Sirop d'agave",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Mangue surgelée, décongelée",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Noix de coco râpée",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Graines de chia",
+        "quantite": "20 g"
+      }
+    ],
+    "etapes": [
+      "Rince le riz, mets-le dans une casserole avec le lait de coco allégé, l'eau et le sirop d'agave. Porte à frémissement puis cuis 25 à 30 minutes à feu doux en remuant souvent, jusqu'à ce que le riz soit fondant.",
+      "Hors du feu, incorpore les graines de chia et laisse gonfler 5 minutes.",
+      "Sers tiède ou froid avec la mangue en dés et la noix de coco râpée."
+    ],
+    "parPortion": {
+      "kcal": 338,
+      "p": 6,
+      "c": 47,
+      "f": 14,
+      "fibres": 4
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de course : mange la portion complète ou ajoute 30 g de riz cru. Sortie longue : rajoute 100 g de mangue. Récupération : complète avec un dessert de soja pour les protéines.",
+    "tags": [
+      "meal-prep",
+      "vegan",
+      "repas-d-effort",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-14-saumon-four-lentilles-epinards",
+    "semaine": "2026-12-14",
+    "nom": "Saumon au four, lentilles vertes et épinards",
+    "description": "Un pavé de saumon rôti sur un lit de lentilles vertes et d'épinards au citron. Riche en protéines et en fibres, rassasiant pour la sèche.",
+    "categorie": "diner",
+    "profils": [
+      "perte",
+      "maintien",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "poisson"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pavés de saumon",
+        "quantite": "2 de 130 g"
+      },
+      {
+        "nom": "Lentilles vertes crues",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Épinards frais",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "1 (80 g)"
+      },
+      {
+        "nom": "Citron",
+        "quantite": "1/2 (30 g)"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g (1 cuillère à soupe)"
+      }
+    ],
+    "etapes": [
+      "Cuis les lentilles dans 3 fois leur volume d'eau pendant 20 à 25 minutes, puis égoutte-les. Préchauffe le four à 180 °C.",
+      "Dispose les pavés de saumon sur une plaque avec un filet d'huile d'olive, du sel et du poivre, et enfourne 12 à 15 minutes.",
+      "Fais revenir l'oignon émincé 4 minutes, ajoute les épinards jusqu'à ce qu'ils tombent, puis les lentilles. Sers avec le saumon et un jus de citron."
+    ],
+    "parPortion": {
+      "kcal": 522,
+      "p": 41,
+      "c": 31,
+      "f": 26,
+      "fibres": 9
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : portion telle quelle. Maintien : ajoute 30 g de lentilles crues par personne. Remise en forme : sers avec une tranche de pain complet.",
+    "tags": [
+      "economique",
+      "facile",
+      "omega-3"
+    ]
+  },
+  {
+    "id": "2026-12-14-poulet-champignons-creme-legere-tagliatelles",
+    "semaine": "2026-12-14",
+    "nom": "Poulet aux champignons, crème légère et tagliatelles",
+    "description": "Des tagliatelles avec du poulet doré, des champignons et une sauce à la crème légère. Un plat énergétique, simple et familial en 25 minutes.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "force",
+      "ironman",
+      "marathon"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "volaille"
+    ],
+    "portions": 3,
+    "preparationMin": 10,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Blanc de poulet",
+        "quantite": "450 g"
+      },
+      {
+        "nom": "Tagliatelles sèches",
+        "quantite": "240 g"
+      },
+      {
+        "nom": "Champignons de Paris",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Crème fraîche légère 15 %",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Parmesan râpé",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "1 (100 g)"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g (1 cuillère à soupe)"
+      },
+      {
+        "nom": "Persil frais",
+        "quantite": "1 poignée"
+      }
+    ],
+    "etapes": [
+      "Cuis les tagliatelles dans l'eau bouillante salée selon le temps indiqué, puis égoutte-les en gardant un verre d'eau de cuisson.",
+      "Coupe le poulet en morceaux et fais-le dorer 6 minutes dans l'huile d'olive avec l'oignon émincé. Ajoute les champignons en lamelles et cuis 8 minutes.",
+      "Baisse le feu, verse la crème, ajoute un peu d'eau de cuisson, puis les pâtes. Mélange 2 minutes et termine avec le parmesan et le persil."
+    ],
+    "parPortion": {
+      "kcal": 622,
+      "p": 51,
+      "c": 64,
+      "f": 18,
+      "fibres": 5
+    },
+    "moment": "avant-entrainement",
+    "adaptations": "Prise : ajoute 50 g de pâtes crues par personne. Force ou ironman : mange-le 2 à 3 heures avant la séance. Marathon : sers-le la veille d'une sortie longue en retirant la moitié de la crème.",
+    "tags": [
+      "familial",
+      "rapide",
+      "meal-prep"
+    ]
+  },
+  {
+    "id": "2026-12-14-keema-boeuf-petits-pois-riz-basmati",
+    "semaine": "2026-12-14",
+    "nom": "Keema de bœuf aux petits pois et riz basmati",
+    "description": "Un bœuf haché mijoté aux épices douces, aux petits pois et aux tomates, servi sur du riz basmati. Très riche en protéines, parfait pour le meal-prep.",
+    "categorie": "dejeuner",
+    "profils": [
+      "force",
+      "bodybuilding",
+      "hyrox"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "viande"
+    ],
+    "portions": 3,
+    "preparationMin": 10,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Bœuf haché 5 % de matière grasse",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Petits pois surgelés",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Tomates concassées",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "1 (120 g)"
+      },
+      {
+        "nom": "Riz basmati cru",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "10 g (2 cuillères à café)"
+      },
+      {
+        "nom": "Ail, gingembre frais, garam masala, cumin",
+        "quantite": "2 gousses, 1 cuillère à soupe de gingembre, 2 cuillères à café de chaque épice"
+      }
+    ],
+    "etapes": [
+      "Cuis le riz basmati selon les indications du paquet. Fais revenir l'oignon haché dans l'huile 5 minutes avec l'ail et le gingembre.",
+      "Ajoute le bœuf haché et fais-le dorer 6 minutes en l'émiettant, puis les épices et les tomates concassées. Laisse mijoter 10 minutes.",
+      "Ajoute les petits pois, cuis encore 5 minutes et sers sur le riz basmati."
+    ],
+    "parPortion": {
+      "kcal": 515,
+      "p": 38,
+      "c": 66,
+      "f": 11,
+      "fibres": 6
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Force : portion telle quelle après l'entraînement. Bodybuilding en sèche : réduis le riz à 50 g cru par personne. Hyrox : ajoute 30 g de riz cru par personne la veille de compétition.",
+    "tags": [
+      "meal-prep",
+      "repas-d-effort",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-14-crevettes-ail-citron-vermicelles-brocoli",
+    "semaine": "2026-12-14",
+    "nom": "Crevettes sautées ail-citron, vermicelles de riz et brocoli",
+    "description": "Des crevettes dorées à l'ail et au citron, des vermicelles de riz, du brocoli et des œufs brouillés. Léger, riche en protéines et prêt en 20 minutes.",
+    "categorie": "dejeuner",
+    "profils": [
+      "hyrox",
+      "remise-en-forme",
+      "ironman"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "crustaces",
+      "oeufs"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 10,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Crevettes cuites décortiquées",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Vermicelles de riz secs",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Brocoli en petits bouquets",
+        "quantite": "250 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "2 (110 g)"
+      },
+      {
+        "nom": "Ail",
+        "quantite": "2 gousses"
+      },
+      {
+        "nom": "Citron",
+        "quantite": "1 (jus et zeste)"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g (1 cuillère à soupe)"
+      }
+    ],
+    "etapes": [
+      "Plonge les vermicelles dans l'eau bouillante le temps indiqué, égoutte-les. Cuis le brocoli 4 minutes à la vapeur ou à l'eau.",
+      "Fais chauffer l'huile avec l'ail émincé, ajoute les crevettes 2 minutes puis pousse-les sur le côté et brouille les œufs dans la poêle.",
+      "Ajoute le brocoli et les vermicelles, mélange 1 minute et termine avec le jus et le zeste de citron."
+    ],
+    "parPortion": {
+      "kcal": 556,
+      "p": 46,
+      "c": 57,
+      "f": 16,
+      "fibres": 5
+    },
+    "moment": "quotidien",
+    "adaptations": "Hyrox ou ironman : ajoute 30 g de vermicelles secs par personne. Remise en forme : portion telle quelle. Sèche : retire les œufs et ajoute 100 g de crevettes.",
+    "tags": [
+      "rapide",
+      "repas-d-effort"
+    ]
+  },
+  {
+    "id": "2026-12-14-muffins-oeufs-epinards-poivron-emmental",
+    "semaine": "2026-12-14",
+    "nom": "Muffins aux œufs, épinards, poivron et emmental",
+    "description": "Des muffins salés aux œufs, aux légumes et au fromage blanc, cuits au four. Une collation riche en protéines et facile à préparer pour la semaine.",
+    "categorie": "collation",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "oeufs",
+      "lactose"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Œufs",
+        "quantite": "8 (440 g)"
+      },
+      {
+        "nom": "Fromage blanc 0 %",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Épinards frais hachés",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Poivron rouge en petits dés",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Emmental râpé",
+        "quantite": "60 g"
+      },
+      {
+        "nom": "Poivre, sel, ciboulette",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 180 °C. Bats les œufs avec le fromage blanc, du sel et du poivre.",
+      "Répartis les épinards, le poivron et l'emmental dans 12 moules à muffins huilés, puis verse le mélange d'œufs.",
+      "Enfourne 18 à 20 minutes, jusqu'à ce que les muffins soient dorés et fermes. Laisse tiédir avant de démouler."
+    ],
+    "parPortion": {
+      "kcal": 248,
+      "p": 22,
+      "c": 4,
+      "f": 16,
+      "fibres": 1
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 2 muffins par collation. Bodybuilding : 3 muffins avec un fruit. Maintien : 2 muffins avec une tranche de pain complet.",
+    "tags": [
+      "meal-prep",
+      "rapide",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-14-cake-yaourt-grec-orange",
+    "semaine": "2026-12-14",
+    "nom": "Cake moelleux au yaourt grec et à l'orange",
+    "description": "Un cake moelleux au yaourt grec et au zeste d'orange, plus riche en protéines qu'un gâteau classique. Se conserve 4 jours, idéal en collation.",
+    "categorie": "dessert",
+    "profils": [
+      "prise",
+      "maintien",
+      "marathon"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "oeufs"
+    ],
+    "portions": 8,
+    "preparationMin": 15,
+    "cuissonMin": 40,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Yaourt grec nature 0 %",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "3 (165 g)"
+      },
+      {
+        "nom": "Sucre",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Farine de blé T65",
+        "quantite": "180 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Jus d'orange pressé",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Levure chimique et zeste d'orange",
+        "quantite": "1 sachet (8 g) et 1 orange"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 175 °C et huile un moule à cake. Fouette les œufs avec le sucre, puis ajoute le yaourt, l'huile, le jus et le zeste d'orange.",
+      "Incorpore la farine et la levure tamisées jusqu'à une pâte lisse, sans trop mélanger.",
+      "Verse dans le moule et cuis 38 à 40 minutes : une lame plantée au centre doit ressortir sèche. Laisse refroidir avant de couper 8 parts."
+    ],
+    "parPortion": {
+      "kcal": 233,
+      "p": 9,
+      "c": 29,
+      "f": 9,
+      "fibres": 1
+    },
+    "moment": "recuperation",
+    "adaptations": "Prise : 2 parts avec un fruit. Maintien : 1 part. Marathon : 1 part après la sortie longue avec une boisson.",
+    "tags": [
+      "meal-prep",
+      "economique",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-14-bircher-muesli-pomme-yaourt-grec-noisettes",
+    "semaine": "2026-12-14",
+    "nom": "Bircher muesli pomme, yaourt grec et noisettes",
+    "description": "Des flocons d'avoine trempés une nuit avec une pomme râpée, du yaourt grec et des noisettes. Un petit-déjeuner prêt la veille, sans cuisson.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "prise",
+      "maintien",
+      "marathon"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "fruits-a-coque"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 0,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Pomme râpée avec la peau",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Yaourt grec nature 0 %",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Lait demi-écrémé",
+        "quantite": "100 ml"
+      },
+      {
+        "nom": "Noisettes concassées",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Raisins secs",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Cannelle",
+        "quantite": "1 cuillère à café"
+      }
+    ],
+    "etapes": [
+      "La veille, mélange les flocons d'avoine, la pomme râpée, le yaourt grec, le lait et la cannelle dans un bocal. Ferme et place au frais toute la nuit.",
+      "Le matin, remue et ajuste la texture avec un peu de lait si besoin.",
+      "Répartis dans deux bols et ajoute les noisettes et les raisins secs."
+    ],
+    "parPortion": {
+      "kcal": 354,
+      "p": 18,
+      "c": 48,
+      "f": 10,
+      "fibres": 7
+    },
+    "moment": "avant-entrainement",
+    "adaptations": "Prise : ajoute 20 g de flocons d'avoine et une banane. Marathon : mange-le 2 à 3 heures avant une sortie. Maintien : portion telle quelle.",
+    "tags": [
+      "sans-cuisson",
+      "meal-prep",
+      "rapide"
+    ]
+  },
+  {
+    "id": "2026-12-14-salade-soba-edamame-concombre-cacahuetes",
+    "semaine": "2026-12-14",
+    "nom": "Salade de soba, edamame, concombre et cacahuètes",
+    "description": "Des nouilles soba froides avec de l'edamame, du concombre, des carottes et des cacahuètes, relevées de citron vert. Vegan, protéinée et sans cuisson longue.",
+    "categorie": "dejeuner",
+    "profils": [
+      "perte",
+      "hyrox",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "soja",
+      "arachides"
+    ],
+    "portions": 2,
+    "preparationMin": 15,
+    "cuissonMin": 6,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Nouilles soba sèches",
+        "quantite": "140 g"
+      },
+      {
+        "nom": "Edamame écossés surgelés",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Concombre",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Carottes râpées",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Sauce soja",
+        "quantite": "30 g (2 cuillères à soupe)"
+      },
+      {
+        "nom": "Cacahuètes non salées concassées",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Citron vert, vinaigre de riz, coriandre",
+        "quantite": "1 citron vert, 1 cuillère à soupe, 1 bouquet"
+      }
+    ],
+    "etapes": [
+      "Cuis les nouilles soba 5 à 6 minutes dans l'eau bouillante, rince-les à l'eau froide et égoutte-les. Cuis l'edamame 3 minutes.",
+      "Coupe le concombre en demi-lunes et mélange-le avec les carottes, l'edamame et les nouilles.",
+      "Assaisonne avec la sauce soja, le jus de citron vert et le vinaigre de riz. Parsème de cacahuètes et de coriandre."
+    ],
+    "parPortion": {
+      "kcal": 514,
+      "p": 27,
+      "c": 70,
+      "f": 14,
+      "fibres": 12
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : portion telle quelle. Hyrox : ajoute 50 g de nouilles sèches par personne. Remise en forme : ajoute 100 g d'edamame.",
+    "tags": [
+      "rapide",
+      "vegan",
+      "meal-prep"
+    ]
+  },
+  {
+    "id": "2026-12-14-poivrons-farcis-dinde-riz-tomate",
+    "semaine": "2026-12-14",
+    "nom": "Poivrons farcis à la dinde, au riz et à l'emmental",
+    "description": "Des poivrons garnis de dinde hachée, de riz et de tomate, gratinés à l'emmental. Un plat complet, riche en protéines et facile à préparer à l'avance.",
+    "categorie": "diner",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille",
+      "lactose"
+    ],
+    "portions": 4,
+    "preparationMin": 20,
+    "cuissonMin": 40,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Gros poivrons",
+        "quantite": "4 (700 g)"
+      },
+      {
+        "nom": "Dinde hachée 5 % de matière grasse",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Riz basmati cru",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Tomates concassées",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "1 (100 g)"
+      },
+      {
+        "nom": "Emmental râpé",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g (2 cuillères à café)"
+      }
+    ],
+    "etapes": [
+      "Cuis le riz basmati, puis préchauffe le four à 190 °C. Coupe le chapeau des poivrons et retire les graines.",
+      "Fais revenir l'oignon dans l'huile, ajoute la dinde 6 minutes, puis les tomates, le sel et le poivre. Mélange avec le riz cuit.",
+      "Garnis les poivrons, pose-les dans un plat, saupoudre d'emmental et enfourne 35 à 40 minutes."
+    ],
+    "parPortion": {
+      "kcal": 351,
+      "p": 29,
+      "c": 34,
+      "f": 11,
+      "fibres": 5
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 1 poivron par personne avec une salade verte. Bodybuilding : ajoute 50 g de dinde par personne. Remise en forme : sers avec une tranche de pain complet.",
+    "tags": [
+      "meal-prep",
+      "familial",
+      "proteine"
+    ]
+  },
+  {
     "id": "2026-12-07-smoothie-bowl-vegan-epinards-banane-mangue",
     "semaine": "2026-12-07",
     "nom": "Smoothie bowl vegan épinards, banane et mangue",
