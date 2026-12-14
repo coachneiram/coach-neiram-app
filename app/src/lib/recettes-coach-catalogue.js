@@ -342,7 +342,7 @@ export const RECETTES_COACH = [
         "quantite": "450 g"
       },
       {
-        "nom": "Tagliatelles sèches",
+        "nom": "Tagliatelles sèches sans œufs (vérifie l’étiquette)",
         "quantite": "240 g"
       },
       {
@@ -573,7 +573,7 @@ export const RECETTES_COACH = [
         "quantite": "100 g"
       },
       {
-        "nom": "Emmental râpé",
+        "nom": "Emmental râpé à présure microbienne",
         "quantite": "60 g"
       },
       {
@@ -583,7 +583,7 @@ export const RECETTES_COACH = [
     ],
     "etapes": [
       "Préchauffe le four à 180 °C. Bats les œufs avec le fromage blanc, du sel et du poivre.",
-      "Répartis les épinards, le poivron et l'emmental dans 12 moules à muffins huilés, puis verse le mélange d'œufs.",
+      "Répartis les épinards, le poivron et l'emmental dans 12 moules à muffins antiadhésifs en silicone, puis verse le mélange d'œufs.",
       "Enfourne 18 à 20 minutes, jusqu'à ce que les muffins soient dorés et fermes. Laisse tiédir avant de démouler."
     ],
     "parPortion": {
