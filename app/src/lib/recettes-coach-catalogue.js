@@ -342,7 +342,7 @@ export const RECETTES_COACH = [
         "quantite": "450 g"
       },
       {
-        "nom": "Tagliatelles sèches sans œufs (vérifie l’étiquette)",
+        "nom": "Tagliatelles sèches de semoule de blé",
         "quantite": "240 g"
       },
       {
@@ -371,7 +371,7 @@ export const RECETTES_COACH = [
       }
     ],
     "etapes": [
-      "Cuis les tagliatelles dans l'eau bouillante salée selon le temps indiqué, puis égoutte-les en gardant un verre d'eau de cuisson.",
+      "Vérifie sur l’étiquette que les tagliatelles sont sans œufs, puis cuis-les dans l'eau bouillante salée selon le temps indiqué, puis égoutte-les en gardant un verre d'eau de cuisson.",
       "Coupe le poulet en morceaux et fais-le dorer 6 minutes dans l'huile d'olive avec l'oignon émincé. Ajoute les champignons en lamelles et cuis 8 minutes.",
       "Baisse le feu, verse la crème, ajoute un peu d'eau de cuisson, puis les pâtes. Mélange 2 minutes et termine avec le parmesan et le persil."
     ],
