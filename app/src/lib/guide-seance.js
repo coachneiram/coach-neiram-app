@@ -92,6 +92,8 @@ export const TEXTES_GUIDE = {
   enSecondes: "Secondes",
   retirer: (nom) => `Retirer « ${nom} » de la séance ?`,
   ariaRetirer: "Retirer l'exercice",
+  remplacer: "Remplacer",
+  ariaRemplacer: (nom) => `Remplacer « ${nom} » par un autre exercice, en gardant les séries`,
   dureeAuto: (min) => (min ? `auto : ${min} min` : "auto"),
   aideDuree: "Laisse vide : la durée se calcule depuis le démarrage."
 };

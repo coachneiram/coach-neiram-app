@@ -27,6 +27,7 @@ import {
 } from "../lib/catalogues.js";
 import {
   ajouterDepuisBibliotheque,
+  remplacerExercice,
   CHOIX_TYPE_SERIE,
   cleExercice,
   DEGRESSIVE_PAR_DEFAUT,
@@ -168,6 +169,17 @@ const styleBoutonGarder = {
   fontSize: 11.5,
   cursor: "pointer",
   padding: "4px 8px",
+  flexShrink: 0
+};
+const styleBoutonRemplacer = {
+  background: "none",
+  border: `1px solid ${COLORS.border}`,
+  borderRadius: 8,
+  color: COLORS.textMuted,
+  fontSize: 11.5,
+  cursor: "pointer",
+  padding: "0 10px",
+  minHeight: 36,
   flexShrink: 0
 };
 const styleBarreEnregistrer = {
@@ -520,6 +532,16 @@ export function ConstructeurSeances({
   const ajouterDeLaBibliotheque = (item) => {
     // La recherche ne doit pas filtrer la bibliotheque a sa prochaine ouverture.
     setExerciceLibre("");
+    if (typeof cibleBibliotheque === "object" && cibleBibliotheque && "remplacer" in cibleBibliotheque) {
+      const k = cibleBibliotheque.remplacer;
+      setSeanceEditee({
+        ...seanceEditee,
+        exercises: seanceEditee.exercises.map((e, j) => (j === k ? remplacerExercice(e, item) : e))
+      });
+      setCibleBibliotheque("seance");
+      setBibliothequeOuverte(false);
+      return;
+    }
     if (cibleBibliotheque === "routine") {
       setRoutineEditee((r) => ({ ...r, exercises: [...(r.exercises || []), exercicePourProgramme(item)] }));
       setBibliothequeOuverte(false);
@@ -566,7 +588,7 @@ export function ConstructeurSeances({
           routines={routinesApi.items}
           sessions={sessionsApi.items}
           plan={planSemaine}
-          onDemarrer={(r) => demarrerSeance(r)}
+          onDemarrer={(r, date) => demarrerSeance(r, date)}
           onCreer={nouvelleRoutine}
           onVoirSeances={voirSeancesTypes}
           onPrendreProgramme={prendreProgramme}
@@ -983,6 +1005,16 @@ export function ConstructeurSeances({
                           onChange={(e) => modifierExercice(i, { name: e.target.value })}
                           style={{ ...champCompact, flex: 1, minWidth: 0 }}
                         />
+                        {String(ex.name || "").trim() && (
+                          <button
+                            data-remplacer-exercice
+                            onClick={() => ouvrirBibliotheque({ remplacer: i })}
+                            aria-label={TEXTES_GUIDE.ariaRemplacer(ex.name)}
+                            style={styleBoutonRemplacer}
+                          >
+                            {TEXTES_GUIDE.remplacer}
+                          </button>
+                        )}
                         <button
                           onClick={() => retirerExercice(i)}
                           aria-label={TEXTES_GUIDE.ariaRetirer}

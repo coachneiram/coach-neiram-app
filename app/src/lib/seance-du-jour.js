@@ -8,8 +8,9 @@
  * proposée, pas une liste à choisir.
  */
 
-import { JOURS_SEMAINE, dayIdOf } from "./semaine.js";
-import { addDays } from "./dates.js";
+import { JOURS_SEMAINE, dayIdOf, getMonday } from "./semaine.js";
+import { addDays, num } from "./dates.js";
+import { REPOS_CHRONO, reposDe } from "./series.js";
 
 /**
  * Séance à proposer aujourd'hui.
@@ -46,7 +47,11 @@ export function seanceDuJour(routines, seances, plan, aujourdhui) {
       const r = parId(plan[dayIdOf(date)]);
       if (r) {
         const jour = JOURS_SEMAINE.find((j) => j.id === dayIdOf(date));
-        return { etat: "repos", prochaine: { routine: r, jour: jour ? jour.label : "", date } };
+        return {
+          etat: "repos",
+          prochaine: { routine: r, jour: jour ? jour.label : "", date },
+          aRattraper: seanceARattraper(liste, toutes, plan, aujourdhui)
+        };
       }
     }
   }
@@ -64,6 +69,70 @@ export function seanceDuJour(routines, seances, plan, aujourdhui) {
     }
   }
   return { etat: "rotation", routine: choisie, derniere: plusAncienne };
+}
+
+/**
+ * Séance manquée à rattraper un jour de repos (20 décembre 2026).
+ *
+ * Inspiré de ChestPower (« déplacer la séance ») : les séances qui sautent
+ * (maladie, fêtes, enfants) cassent la régularité, et donc le suivi. Un
+ * jour de repos, la carte propose la plus ancienne séance prévue cette
+ * semaine, déjà passée et jamais faite à sa date ni depuis. Elle se pointe
+ * à sa date d'origine, comme le bouton « Démarrer » du programme de la
+ * semaine : le bilan du coach la compte alors comme faite.
+ *
+ * Seulement dans la semaine en cours : une séance de la semaine passée ne
+ * se rattrape pas, la semaine suivante a déjà son programme.
+ */
+export function seanceARattraper(routines, seances, plan, aujourdhui) {
+  const lundi = getMonday(aujourdhui);
+  for (let k = 0; k < 7; k++) {
+    const date = addDays(lundi, k);
+    if (date >= aujourdhui) break;
+    const id = (plan || {})[dayIdOf(date)];
+    const routine = (routines || []).find((r) => r.id === id);
+    if (!routine) continue;
+    const faite = (seances || []).some((s) => s.routineId === routine.id && s.date && s.date >= date && !s.activite);
+    if (faite) continue;
+    const jour = JOURS_SEMAINE.find((j) => j.id === dayIdOf(date));
+    return { routine, date, jour: jour ? jour.label : "" };
+  }
+  return null;
+}
+
+/**
+ * Durée estimée d'une séance type, en minutes (20 décembre 2026).
+ *
+ * Inspiré de ChestPower : un client qui a 45 minutes de créneau veut savoir
+ * avant de partir si la séance tient dedans. Estimation volontairement
+ * simple, arrondie à 5 minutes :
+ * - 5 minutes d'échauffement ;
+ * - 1 minute de passage d'un exercice à l'autre (machine, réglages) ;
+ * - par série, 4 secondes par répétition (ou la durée en secondes pour un
+ *   gainage), 3 séries de 10 quand rien n'est renseigné ;
+ * - le repos de l'exercice après chaque série, sauf la toute dernière ;
+ *   1 minute quand le repos se compte au chronomètre ;
+ * - un cardio compte sa durée, 10 minutes sans durée.
+ * Rend null quand la séance type n'a aucun exercice programmé.
+ */
+export function dureeEstimee(routine) {
+  const exos = ((routine && routine.exercises) || []).filter((e) => e && String(e.name || "").trim());
+  if (!exos.length) return null;
+  let secondes = 5 * 60;
+  exos.forEach((ex, i) => {
+    secondes += 60;
+    if ((ex.mode || "muscu") === "cardio") {
+      secondes += (num(ex.durationMin) > 0 ? num(ex.durationMin) : 10) * 60;
+      return;
+    }
+    const series = num(ex.sets) > 0 ? Math.floor(num(ex.sets)) : 3;
+    const reps = num(ex.reps) > 0 ? num(ex.reps) : 10;
+    const execution = ex.repUnit === "sec" ? reps : reps * 4;
+    const repos = ex.repos === REPOS_CHRONO ? 60 : reposDe(ex);
+    const derniere = i === exos.length - 1;
+    secondes += series * execution + (derniere ? series - 1 : series) * repos;
+  });
+  return Math.max(5, Math.round(secondes / 300) * 5);
 }
 
 /** Date de la dernière séance faite sur cette séance type, ou null. */
@@ -115,6 +184,10 @@ export const TEXTES_DEBUTANT = {
   repos: "Repos aujourd'hui",
   prochaine: "Prochaine séance",
   quandMeme: "M'entraîner quand même",
+  rattraper: "Séance à rattraper",
+  rattraperDetail: (nom, jour) => `${nom}, prévue ${jour.toLowerCase()}, n'a pas été faite. Tu peux la faire aujourd'hui : elle comptera pour ${jour.toLowerCase()}.`,
+  rattraperBouton: "Rattraper cette séance",
+  duree: (min) => `≈ ${min} min`,
   vide: "Commence ici : prends le programme débutant du coach, ou crée ta propre séance en choisissant tes exercices.",
   creer: "Créer ma première séance",
   // Séance type programmée.

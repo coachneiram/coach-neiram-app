@@ -9,6 +9,7 @@ import { COLORS } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
 import {
   apercuExercices,
+  dureeEstimee,
   exercicesAnnonces,
   seanceDuJour,
   TEXTES_DEBUTANT as T,
@@ -86,6 +87,19 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
         <p style={styleDetail}>
           {`${T.prochaine} : ${nomJour} — ${routine.name}`}
         </p>
+        {jour.aRattraper && (
+          <div data-rattrapage style={{ marginTop: 12 }}>
+            <div style={{ ...styleSurtitre, color: COLORS.warn }}>{T.rattraper}</div>
+            <p style={styleDetail}>{T.rattraperDetail(jour.aRattraper.routine.name, jour.aRattraper.jour)}</p>
+            <Btn
+              icon={Dumbbell}
+              style={{ width: "100%", marginTop: 10 }}
+              onClick={() => onDemarrer(jour.aRattraper.routine, jour.aRattraper.date)}
+            >
+              {T.rattraperBouton}
+            </Btn>
+          </div>
+        )}
         <Btn variant="ghost" style={{ width: "100%", marginTop: 10 }} onClick={onVoirSeances}>
           {T.quandMeme}
         </Btn>
@@ -96,6 +110,7 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
   // « prevue » ou « rotation » : toute la carte demarre la seance.
   const { routine, derniere } = jour;
   const apercu = apercuExercices(exercicesAnnonces(routine, sessions));
+  const duree = dureeEstimee(routine);
   return (
     <Card
       style={{ marginBottom: 20, borderColor: COLORS.gold, cursor: "pointer" }}
@@ -105,6 +120,11 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
       <div style={styleNom}>
         <span style={pastille(routine.color)} />
         {routine.name}
+        {duree && (
+          <span data-duree-estimee style={{ marginLeft: "auto", fontSize: 12, fontWeight: 600, color: COLORS.textMuted, textTransform: "none" }}>
+            {T.duree(duree)}
+          </span>
+        )}
       </div>
       {apercu && <p style={styleDetail}>{apercu}</p>}
       <p style={{ ...styleDetail, fontSize: 11.5, color: COLORS.textFaint }}>
