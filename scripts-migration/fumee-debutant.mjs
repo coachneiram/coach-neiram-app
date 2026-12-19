@@ -112,7 +112,7 @@ try {
   const t3 = await corps();
   console.log(
     "3. CARTE                :",
-    /À faire aujourd'hui Full body A Presse à cuisses · Développé poitrine machine Jamais faite/i.test(t3)
+    /À faire aujourd'hui Full body A ≈ \d+ min Presse à cuisses · Développé poitrine machine Jamais faite/i.test(t3)
       ? "« Full body A », ses exercices, jamais faite"
       : `*** ${t3.slice(0, 260)} ***`
   );
@@ -192,7 +192,7 @@ try {
   console.log(
     "7. PROGRAMME DU COACH   :",
     r7.map((r) => r.name).join(",") === "Full body A,Full body B" &&
-      /À faire aujourd'hui Full body A Presse à cuisses · Développé poitrine machine · Tirage vertical poitrine · \+3/i.test(t7) &&
+      /À faire aujourd'hui Full body A ≈ \d+ min Presse à cuisses · Développé poitrine machine · Tirage vertical poitrine · \+3/i.test(t7) &&
       exos === 6
       ? "Full body A et B ajoutées, A proposée, 6 exercices prêts au démarrage"
       : `*** ${r7.map((r) => r.name)} · ${exos} exercices · ${t7.slice(0, 220)} ***`

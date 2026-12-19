@@ -641,6 +641,44 @@ export function exerciceDepuisBibliotheque(item) {
 }
 
 /**
+ * Remplace un exercice de la seance en cours par un autre de la
+ * bibliotheque, en gardant ses lignes (20 decembre 2026).
+ *
+ * Inspire de ChestPower : a la salle, la machine prevue est prise ou
+ * absente. Le client change d'exercice sans refaire sa saisie : le nombre
+ * de series, les repetitions, le repos et les series deja cochees restent.
+ * Les charges, elles, sont videes : 60 kg au developpe couche ne disent
+ * rien du developpe a la machine. La charge proposee et la consigne du
+ * coach, propres a l'ancien exercice, partent aussi.
+ *
+ * Un passage vers ou depuis le cardio n'a pas de series a garder :
+ * l'exercice est alors simplement remplace, en gardant sa place.
+ */
+export function remplacerExercice(exercice, item) {
+  const neuf = exerciceDepuisBibliotheque(item);
+  const ancien = exercice || {};
+  const cardio = (m) => (m || "muscu") === "cardio";
+  if (cardio(ancien.mode) || cardio(neuf.mode)) return { ...neuf, id: ancien.id || neuf.id };
+  // L'unite (repetitions ou secondes) et le type de serie appartiennent a
+  // l'exercice : un gainage en secondes remplace par un squat ne doit pas
+  // donner un squat de 30 secondes.
+  const { suggested, consigne, weight, series, name, mode, fields, repUnit, setType, ...garde } = ancien;
+  const remplace = { ...garde, id: ancien.id || neuf.id, name: neuf.name, mode: neuf.mode || "muscu", weight: "" };
+  if (neuf.fields) remplace.fields = neuf.fields;
+  if (neuf.repUnit) remplace.repUnit = neuf.repUnit;
+  if ((neuf.repUnit || "") !== (repUnit || "")) {
+    // Unite differente : les repetitions notees ne veulent plus rien dire.
+    remplace.reps = neuf.reps || "";
+    if (Array.isArray(series)) remplace.series = series.map((x) => ({ ...x, weight: "", reps: remplace.reps === "" ? "" : String(remplace.reps) }));
+    return remplace;
+  }
+  if (!remplace.sets && neuf.sets) remplace.sets = neuf.sets;
+  if (!remplace.reps && neuf.reps) remplace.reps = neuf.reps;
+  if (Array.isArray(series)) remplace.series = series.map((x) => ({ ...x, weight: "" }));
+  return remplace;
+}
+
+/**
  * Insere un exercice de la bibliotheque dans la seance en cours.
  *
  * La ligne vide laissee par le formulaire est remplacee plutot que
