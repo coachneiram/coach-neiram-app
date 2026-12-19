@@ -124,4 +124,17 @@ describe("remplacer un exercice", () => {
     assert.equal(r.mode, "cardio");
     assert.equal(r.series, undefined);
   });
+
+  test("l'unité et le type de série suivent le nouvel exercice", () => {
+    const gainage = { id: "g", name: "Gainage", sets: 3, reps: 30, repUnit: "sec", setType: "top", series: [{ weight: "", reps: "30", fait: false }] };
+    const squat = remplacerExercice(gainage, { name: "Squat", mode: "muscu" });
+    assert.equal(squat.repUnit, undefined);
+    assert.equal(squat.setType, undefined);
+    assert.equal(squat.reps, "");
+    assert.equal(squat.series[0].reps, "");
+    assert.equal(squat.sets, 3);
+    const retour = remplacerExercice({ id: "s", name: "Squat", sets: 3, reps: 8 }, { name: "Gainage", mode: "muscu", defaults: { repUnit: "sec", reps: 30 } });
+    assert.equal(retour.repUnit, "sec");
+    assert.equal(retour.reps, 30);
+  });
 });

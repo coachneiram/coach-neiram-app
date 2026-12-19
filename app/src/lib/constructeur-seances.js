@@ -659,9 +659,19 @@ export function remplacerExercice(exercice, item) {
   const ancien = exercice || {};
   const cardio = (m) => (m || "muscu") === "cardio";
   if (cardio(ancien.mode) || cardio(neuf.mode)) return { ...neuf, id: ancien.id || neuf.id };
-  const { suggested, consigne, weight, series, name, mode, fields, ...garde } = ancien;
+  // L'unite (repetitions ou secondes) et le type de serie appartiennent a
+  // l'exercice : un gainage en secondes remplace par un squat ne doit pas
+  // donner un squat de 30 secondes.
+  const { suggested, consigne, weight, series, name, mode, fields, repUnit, setType, ...garde } = ancien;
   const remplace = { ...garde, id: ancien.id || neuf.id, name: neuf.name, mode: neuf.mode || "muscu", weight: "" };
   if (neuf.fields) remplace.fields = neuf.fields;
+  if (neuf.repUnit) remplace.repUnit = neuf.repUnit;
+  if ((neuf.repUnit || "") !== (repUnit || "")) {
+    // Unite differente : les repetitions notees ne veulent plus rien dire.
+    remplace.reps = neuf.reps || "";
+    if (Array.isArray(series)) remplace.series = series.map((x) => ({ ...x, weight: "", reps: remplace.reps === "" ? "" : String(remplace.reps) }));
+    return remplace;
+  }
   if (!remplace.sets && neuf.sets) remplace.sets = neuf.sets;
   if (!remplace.reps && neuf.reps) remplace.reps = neuf.reps;
   if (Array.isArray(series)) remplace.series = series.map((x) => ({ ...x, weight: "" }));
