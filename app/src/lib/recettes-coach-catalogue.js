@@ -15,6 +15,952 @@
 
 export const RECETTES_COACH = [
   {
+    "id": "2026-12-21-escalopes-dinde-citron-capres-pommes-de-terre",
+    "semaine": "2026-12-21",
+    "nom": "Escalopes de dinde citron-câpres, pommes de terre et haricots verts",
+    "description": "Des escalopes de dinde farinées et dorées, déglacées au citron et aux câpres, avec pommes de terre vapeur et haricots verts. Prêt en 30 minutes.",
+    "categorie": "diner",
+    "profils": [
+      "perte",
+      "maintien",
+      "force"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "volaille"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Escalopes de dinde",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Pommes de terre",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Haricots verts",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Farine de blé",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Câpres égouttées",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "1 citron"
+      },
+      {
+        "nom": "Persil, sel, poivre",
+        "quantite": "quelques brins"
+      }
+    ],
+    "etapes": [
+      "Cuis les pommes de terre en morceaux 15 minutes à la vapeur ou à l'eau, et les haricots verts 8 minutes.",
+      "Aplatis les escalopes, sale, poivre et farine-les légèrement. Fais-les dorer 3 minutes de chaque côté dans l'huile chaude, puis réserve.",
+      "Dans la même poêle, verse le jus de citron, 50 ml d'eau et les câpres. Gratte les sucs 1 minute pour obtenir une sauce courte.",
+      "Remets les escalopes 1 minute dans la sauce. Sers avec les pommes de terre, les haricots verts et du persil ciselé."
+    ],
+    "parPortion": {
+      "kcal": 490,
+      "p": 44,
+      "c": 56,
+      "f": 10,
+      "fibres": 10
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 250 g de pommes de terre au lieu de 500 g pour deux, et plus de haricots verts. Force : ajoute 100 g de dinde par personne. Maintien : portion telle quelle.",
+    "tags": [
+      "rapide",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-21-pain-banane-vegan-noix",
+    "semaine": "2026-12-21",
+    "nom": "Pain de banane vegan aux noix",
+    "description": "Un cake moelleux à la banane mûre, à l'avoine et aux noix, sans œuf ni beurre. Se coupe en tranches et se transporte partout.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "prise",
+      "maintien",
+      "marathon"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "fruits-a-coque",
+      "soja"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 45,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Farine de blé T65",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Bananes mûres (pelées)",
+        "quantite": "3 (330 g)"
+      },
+      {
+        "nom": "Noix concassées",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Lait de soja nature non sucré",
+        "quantite": "100 ml"
+      },
+      {
+        "nom": "Sirop d'érable",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Levure chimique",
+        "quantite": "1 sachet (11 g)"
+      },
+      {
+        "nom": "Cannelle en poudre",
+        "quantite": "1 cuillère à café"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 180 °C. Écrase les bananes à la fourchette, puis mélange-les avec le lait de soja, le sirop d'érable et l'huile de colza.",
+      "Ajoute la farine, les flocons d'avoine, la levure et la cannelle. Mélange juste assez pour obtenir une pâte homogène, puis incorpore les noix.",
+      "Verse dans un moule à cake chemisé de papier cuisson. Cuis 45 minutes : une lame de couteau doit ressortir sèche. Laisse tiédir avant de démouler, puis coupe 8 tranches.",
+      "Compte 2 tranches par portion. Le reste se garde 3 jours dans une boîte ou se congèle en tranches."
+    ],
+    "parPortion": {
+      "kcal": 452,
+      "p": 9,
+      "c": 59,
+      "f": 20,
+      "fibres": 5
+    },
+    "moment": "quotidien",
+    "adaptations": "Prise : 3 tranches et un verre de lait de soja. Maintien : 2 tranches. Marathon : 2 tranches 2 h avant la sortie, ou 1 tranche dans la poche pendant l'effort.",
+    "tags": [
+      "meal-prep",
+      "vegan",
+      "economique",
+      "transportable"
+    ]
+  },
+  {
+    "id": "2026-12-21-harira-pois-chiches-lentilles",
+    "semaine": "2026-12-21",
+    "nom": "Harira vegan aux pois chiches et lentilles corail",
+    "description": "La soupe-repas marocaine : tomate, lentilles, pois chiches, vermicelles, coriandre. Épaisse, parfumée et très rassasiante pour peu de calories.",
+    "categorie": "diner",
+    "profils": [
+      "perte",
+      "remise-en-forme",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "celeri"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 35,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pois chiches cuits égouttés",
+        "quantite": "240 g"
+      },
+      {
+        "nom": "Lentilles corail sèches",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Tomates concassées en boîte",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Céleri branche",
+        "quantite": "60 g"
+      },
+      {
+        "nom": "Vermicelles de blé",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Coriandre et persil frais",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Cumin, gingembre, cannelle, curcuma",
+        "quantite": "2 cuillères à café en tout"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "1 citron"
+      }
+    ],
+    "etapes": [
+      "Fais revenir l'oignon et le céleri émincés dans l'huile d'olive 5 minutes. Ajoute les épices et mélange 30 secondes.",
+      "Verse les tomates, les lentilles corail, les pois chiches et 1 litre d'eau. Porte à ébullition puis laisse mijoter 20 minutes à feu doux.",
+      "Ajoute les vermicelles et cuis 5 minutes de plus. Hors du feu, ajoute la coriandre et le persil ciselés et le jus de citron.",
+      "Sers bien chaud. La soupe épaissit en refroidissant : ajoute un peu d'eau pour la réchauffer."
+    ],
+    "parPortion": {
+      "kcal": 316,
+      "p": 16,
+      "c": 45,
+      "f": 8,
+      "fibres": 11
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : portion telle quelle, avec une salade verte. Remise en forme ou maintien : ajoute une tranche de pain complet. Sans gluten : remplace les vermicelles par du riz.",
+    "tags": [
+      "economique",
+      "meal-prep",
+      "vegan",
+      "soupe"
+    ]
+  },
+  {
+    "id": "2026-12-21-mujaddara-lentilles-riz-oignons",
+    "semaine": "2026-12-21",
+    "nom": "Mujaddara, lentilles, riz et oignons dorés",
+    "description": "Le plat libanais de lentilles et de riz couronné d'oignons caramélisés. Glucides complets, 20 g de protéines par part, idéal la veille d'une grosse sortie.",
+    "categorie": "dejeuner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "soja"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 40,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Lentilles vertes sèches",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Riz basmati",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignons",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Dessert au soja nature non sucré",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Persil frais",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Cumin moulu",
+        "quantite": "2 cuillères à café"
+      },
+      {
+        "nom": "Sel, poivre",
+        "quantite": "1 pincée"
+      }
+    ],
+    "etapes": [
+      "Cuis les lentilles 15 minutes dans 600 ml d'eau salée, sans les égoutter. Ajoute le riz, le cumin, 300 ml d'eau et laisse cuire 12 minutes à couvert, à feu doux.",
+      "Pendant ce temps, émince finement les oignons. Fais-les dorer dans l'huile d'olive 20 minutes à feu moyen, en remuant, jusqu'à ce qu'ils soient bien colorés.",
+      "Laisse reposer le riz et les lentilles 5 minutes à couvert, puis égrène à la fourchette.",
+      "Sers en part avec les oignons dorés par-dessus, une cuillère de dessert au soja nature et du persil ciselé."
+    ],
+    "parPortion": {
+      "kcal": 472,
+      "p": 20,
+      "c": 71,
+      "f": 12,
+      "fibres": 10
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de course : portion telle quelle, sans le dessert au soja si ton ventre est sensible aux fibres. Ironman : ajoute 50 g de riz cuit par personne. Remise en forme : portion de départ suffisante.",
+    "tags": [
+      "meal-prep",
+      "economique",
+      "vegan",
+      "glucides"
+    ]
+  },
+  {
+    "id": "2026-12-21-poulet-roti-grecque-pommes-de-terre-citron",
+    "semaine": "2026-12-21",
+    "nom": "Poulet rôti à la grecque, pommes de terre au citron",
+    "description": "Hauts de cuisse de poulet, pommes de terre, olives et citron cuits ensemble au four. Un plat, une plaque, 37 g de protéines par part.",
+    "categorie": "diner",
+    "profils": [
+      "force",
+      "bodybuilding",
+      "maintien"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 50,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Hauts de cuisse de poulet désossés, sans peau",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Pommes de terre",
+        "quantite": "600 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Olives noires dénoyautées",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "2 citrons"
+      },
+      {
+        "nom": "Origan séché, ail, sel, poivre",
+        "quantite": "1 cuillère à soupe d'origan, 2 gousses d'ail"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Coupe les pommes de terre en quartiers et l'oignon en lamelles. Mélange avec la moitié de l'huile, le jus de 1 citron, l'origan et l'ail écrasé.",
+      "Étale sur une plaque et enfourne 15 minutes. Pendant ce temps, enrobe le poulet du reste d'huile, du jus de citron restant, de sel et de poivre.",
+      "Pose le poulet sur les pommes de terre, ajoute les olives et cuis 35 minutes, en retournant le poulet à mi-cuisson. Le poulet doit atteindre 75 °C à cœur.",
+      "Sers directement sur la plaque, avec les sucs de cuisson."
+    ],
+    "parPortion": {
+      "kcal": 512,
+      "p": 37,
+      "c": 37,
+      "f": 24,
+      "fibres": 5
+    },
+    "moment": "quotidien",
+    "adaptations": "Force ou bodybuilding en prise : 250 g de poulet par personne et 250 g de pommes de terre. Sèche : 200 g de poulet et 150 g de pommes de terre avec une salade. Maintien : portion telle quelle.",
+    "tags": [
+      "familial",
+      "meal-prep",
+      "une-plaque"
+    ]
+  },
+  {
+    "id": "2026-12-21-curry-cabillaud-coco-tomate-basmati",
+    "semaine": "2026-12-21",
+    "nom": "Curry rapide de cabillaud, tomate et lait de coco",
+    "description": "Du cabillaud mijoté 10 minutes dans une sauce tomate-coco au curry, avec du riz basmati. Léger, rapide et riche en protéines maigres.",
+    "categorie": "diner",
+    "profils": [
+      "hyrox",
+      "perte",
+      "maintien"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "poisson"
+    ],
+    "portions": 4,
+    "preparationMin": 10,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Dos de cabillaud (frais ou surgelé)",
+        "quantite": "600 g"
+      },
+      {
+        "nom": "Lait de coco",
+        "quantite": "200 ml"
+      },
+      {
+        "nom": "Tomates concassées en boîte",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Riz basmati",
+        "quantite": "240 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Curry en poudre",
+        "quantite": "8 g (2 cuillères à café)"
+      },
+      {
+        "nom": "Gingembre frais, ail, coriandre",
+        "quantite": "1 morceau, 2 gousses, quelques brins"
+      }
+    ],
+    "etapes": [
+      "Cuis le riz basmati selon le temps du paquet. Fais revenir l'oignon émincé, l'ail et le gingembre dans l'huile 5 minutes, puis ajoute le curry 30 secondes.",
+      "Verse les tomates et le lait de coco. Laisse mijoter 10 minutes à feu moyen pour réduire la sauce.",
+      "Coupe le cabillaud en gros cubes, plonge-les dans la sauce et cuis 8 à 10 minutes à feu doux, sans trop remuer pour ne pas l'émietter.",
+      "Sers sur le riz avec la coriandre ciselée."
+    ],
+    "parPortion": {
+      "kcal": 495,
+      "p": 34,
+      "c": 56,
+      "f": 15,
+      "fibres": 3
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Perte : 40 g de riz cru par personne au lieu de 60 g. Hyrox : 80 g de riz cru par personne après une séance longue. Maintien : portion telle quelle.",
+    "tags": [
+      "rapide",
+      "poisson",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-21-cheesecake-sans-cuisson-fromage-blanc-skyr",
+    "semaine": "2026-12-21",
+    "nom": "Cheesecake sans cuisson au skyr et coulis de fruits rouges",
+    "description": "Une base avoine-dattes, une crème de fromage blanc et de skyr prise à l'agar-agar, un coulis de fruits rouges. 13 g de protéines pour 250 kcal.",
+    "categorie": "dessert",
+    "profils": [
+      "bodybuilding",
+      "force",
+      "perte"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose"
+    ],
+    "portions": 6,
+    "preparationMin": 25,
+    "cuissonMin": 5,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Dattes dénoyautées",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Beurre doux fondu",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Fromage blanc 0 %",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Skyr nature",
+        "quantite": "250 g"
+      },
+      {
+        "nom": "Sucre en poudre",
+        "quantite": "50 g"
+      },
+      {
+        "nom": "Agar-agar",
+        "quantite": "3 g"
+      },
+      {
+        "nom": "Fruits rouges surgelés",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Extrait de vanille, jus de citron",
+        "quantite": "1 cuillère à café, 1/2 citron"
+      }
+    ],
+    "etapes": [
+      "Mixe les flocons d'avoine, les dattes et le beurre fondu jusqu'à obtenir une pâte collante. Tasse-la au fond d'un moule à charnière de 20 cm et mets au frais.",
+      "Dissous l'agar-agar dans 50 ml d'eau, porte à ébullition 1 minute en remuant. Mélange aussitôt avec le fromage blanc, le skyr, 30 g de sucre, la vanille et le citron.",
+      "Verse la crème sur la base et lisse. Laisse prendre 3 heures au réfrigérateur.",
+      "Chauffe les fruits rouges avec le reste de sucre 5 minutes, laisse refroidir, puis nappe le cheesecake au moment de servir."
+    ],
+    "parPortion": {
+      "kcal": 251,
+      "p": 13,
+      "c": 34,
+      "f": 7,
+      "fibres": 4
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : une part sans la base, avec le coulis. Bodybuilding ou force : une part et demie, ou ajoute une cuillère de skyr. Prise : sers avec 20 g de noix.",
+    "tags": [
+      "sans-cuisson",
+      "dessert-proteine",
+      "meal-prep"
+    ]
+  },
+  {
+    "id": "2026-12-21-wrap-pois-chiches-ecrases-carotte-roquette",
+    "semaine": "2026-12-21",
+    "nom": "Wrap de pois chiches écrasés, carotte et roquette",
+    "description": "Des pois chiches écrasés au dessert au soja nature et aux cornichons, façon salade de thon vegan, roulés avec carotte râpée et roquette. Prêt en 10 minutes.",
+    "categorie": "dejeuner",
+    "profils": [
+      "perte",
+      "remise-en-forme",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "soja",
+      "moutarde"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 0,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Tortillas de blé (grandes)",
+        "quantite": "2 (125 g)"
+      },
+      {
+        "nom": "Pois chiches cuits égouttés",
+        "quantite": "240 g"
+      },
+      {
+        "nom": "Dessert au soja nature non sucré",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Carotte râpée",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Roquette",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Cornichons",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Moutarde, citron, poivre",
+        "quantite": "1 cuillère à café, 1/2 citron"
+      }
+    ],
+    "etapes": [
+      "Écrase les pois chiches à la fourchette en gardant quelques morceaux. Mélange avec le dessert au soja nature, la moutarde, le citron, les cornichons hachés et le poivre.",
+      "Réchauffe les tortillas 20 secondes à la poêle sèche pour les assouplir.",
+      "Étale la préparation au centre de chaque tortilla, ajoute la carotte râpée arrosée d'huile et la roquette.",
+      "Replie les côtés puis roule serré. Coupe en deux et mange tout de suite, ou emballe pour la journée."
+    ],
+    "parPortion": {
+      "kcal": 402,
+      "p": 16,
+      "c": 53,
+      "f": 14,
+      "fibres": 11
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : portion telle quelle, avec des crudités à volonté. Maintien : ajoute un fruit. Remise en forme : ajoute 30 g de houmous à côté.",
+    "tags": [
+      "rapide",
+      "sans-cuisson",
+      "economique",
+      "vegan"
+    ]
+  },
+  {
+    "id": "2026-12-21-cuisses-poulet-paprika-patates-douces-pois-chiches",
+    "semaine": "2026-12-21",
+    "nom": "Poulet au paprika fumé, patates douces et pois chiches rôtis",
+    "description": "Une plaque de hauts de cuisse, patates douces, pois chiches et poivron rôtis au paprika fumé. Dense en énergie, 50 g de protéines par part.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "ironman",
+      "bodybuilding"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille"
+    ],
+    "portions": 4,
+    "preparationMin": 20,
+    "cuissonMin": 45,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Hauts de cuisse de poulet désossés, sans peau",
+        "quantite": "800 g"
+      },
+      {
+        "nom": "Patates douces",
+        "quantite": "800 g"
+      },
+      {
+        "nom": "Pois chiches cuits égouttés",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Poivrons rouges",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Paprika fumé",
+        "quantite": "2 cuillères à soupe"
+      },
+      {
+        "nom": "Ail, sel, poivre",
+        "quantite": "3 gousses"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 210 °C. Coupe les patates douces en cubes de 3 cm et les poivrons en lanières. Mélange avec les pois chiches, la moitié de l'huile et la moitié du paprika.",
+      "Enrobe le poulet du reste d'huile, de paprika, de l'ail écrasé, de sel et de poivre.",
+      "Étale les légumes sur une grande plaque, pose le poulet par-dessus et enfourne 45 minutes en mélangeant à mi-cuisson, jusqu'à ce que le poulet atteigne 75 °C à cœur.",
+      "Répartis en 4 boîtes pour la semaine : ça se garde 3 jours au frais."
+    ],
+    "parPortion": {
+      "kcal": 629,
+      "p": 50,
+      "c": 51,
+      "f": 25,
+      "fibres": 12
+    },
+    "moment": "recuperation",
+    "adaptations": "Prise : ajoute 100 g de riz cuit et une cuillère d'huile d'olive. Ironman : prévois 300 g de patate douce par personne. Bodybuilding : garde la portion, et ajuste les glucides selon la phase.",
+    "tags": [
+      "meal-prep",
+      "familial",
+      "une-plaque"
+    ]
+  },
+  {
+    "id": "2026-12-21-gyudon-boeuf-oignons-riz-oeuf",
+    "semaine": "2026-12-21",
+    "nom": "Gyudon, bol de bœuf, oignons et œuf mollet",
+    "description": "Le bol japonais : bœuf émincé mijoté avec des oignons dans une sauce soja-sucre, sur du riz, avec un œuf. Prêt en 20 minutes.",
+    "categorie": "diner",
+    "profils": [
+      "hyrox",
+      "ironman",
+      "prise"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "viande",
+      "oeufs",
+      "soja",
+      "gluten"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Bœuf émincé (rumsteck ou basse côte)",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Riz rond à sushi",
+        "quantite": "160 g"
+      },
+      {
+        "nom": "Oignons",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Sauce soja",
+        "quantite": "40 ml"
+      },
+      {
+        "nom": "Sucre",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "2 (100 g)"
+      },
+      {
+        "nom": "Gingembre frais, eau",
+        "quantite": "1 morceau, 150 ml"
+      }
+    ],
+    "etapes": [
+      "Rince le riz et cuis-le 12 minutes à couvert dans 1,3 fois son volume d'eau. Cuis les œufs 6 minutes et 30 secondes dans l'eau bouillante, puis refroidis-les et écale-les.",
+      "Émince les oignons en lamelles. Fais-les cuire 5 minutes dans 150 ml d'eau avec la sauce soja, le sucre et le gingembre râpé.",
+      "Ajoute le bœuf, sépare les tranches et cuis 4 à 5 minutes à feu moyen.",
+      "Sers sur le riz avec la sauce de cuisson et un œuf coupé en deux."
+    ],
+    "parPortion": {
+      "kcal": 635,
+      "p": 45,
+      "c": 80,
+      "f": 15,
+      "fibres": 3
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Hyrox : portion telle quelle après une séance longue. Ironman : 120 g de riz cru par personne. Prise : ajoute un 2e œuf. Perte : 60 g de riz cru et le double d'oignons.",
+    "tags": [
+      "rapide",
+      "repas-d-effort"
+    ]
+  },
+  {
+    "id": "2026-12-21-gaufres-avoine-skyr-pomme-cannelle",
+    "semaine": "2026-12-21",
+    "nom": "Gaufres d'avoine au skyr, pomme et cannelle",
+    "description": "Des gaufres épaisses à l'avoine, à la pomme râpée et au skyr. 20 g de protéines par part, sans sucre ajouté, à congeler pour la semaine.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "bodybuilding",
+      "force",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "oeufs"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 15,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Flocons d'avoine",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Farine de blé T65",
+        "quantite": "60 g"
+      },
+      {
+        "nom": "Skyr nature",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "2 (110 g)"
+      },
+      {
+        "nom": "Pomme",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Lait demi-écrémé",
+        "quantite": "100 ml"
+      },
+      {
+        "nom": "Huile de colza",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Levure chimique, cannelle",
+        "quantite": "1 cuillère à café chacune"
+      }
+    ],
+    "etapes": [
+      "Mixe les flocons d'avoine en farine grossière. Mélange avec la farine, la levure et la cannelle.",
+      "Dans un autre bol, fouette les œufs, le skyr, le lait et l'huile. Ajoute la pomme râpée, puis verse sur les ingrédients secs. Mélange sans trop insister et laisse reposer 5 minutes.",
+      "Cuis dans un gaufrier chaud et légèrement huilé, 4 à 5 minutes par gaufre, jusqu'à ce qu'elles soient dorées (environ 6 gaufres).",
+      "Sers 2 gaufres par portion avec une cuillère de skyr. Elles se congèlent et se réchauffent au grille-pain."
+    ],
+    "parPortion": {
+      "kcal": 375,
+      "p": 20,
+      "c": 49,
+      "f": 11,
+      "fibres": 6
+    },
+    "moment": "quotidien",
+    "adaptations": "Bodybuilding ou force : 3 gaufres et 100 g de skyr. Maintien : 2 gaufres. Prise : ajoute une banane et 20 g de flocons d'avoine en plus.",
+    "tags": [
+      "meal-prep",
+      "congelable",
+      "proteine"
+    ]
+  },
+  {
+    "id": "2026-12-21-lasagnes-epinards-ricotta",
+    "semaine": "2026-12-21",
+    "nom": "Lasagnes aux épinards, ricotta et sauce tomate",
+    "description": "Des lasagnes végétariennes : épinards, ricotta, mozzarella et sauce tomate maison. Un plat de glucides pour la veille d'une longue sortie.",
+    "categorie": "diner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose"
+    ],
+    "portions": 4,
+    "preparationMin": 25,
+    "cuissonMin": 40,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Feuilles de lasagne sèches",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Épinards hachés surgelés",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Ricotta",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Tomates concassées en boîte",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "80 g"
+      },
+      {
+        "nom": "Mozzarella",
+        "quantite": "125 g"
+      },
+      {
+        "nom": "Parmesan râpé",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Ail, basilic, muscade, sel, poivre",
+        "quantite": "2 gousses"
+      }
+    ],
+    "etapes": [
+      "Fais revenir l'oignon dans l'huile d'olive, ajoute l'ail et les tomates concassées. Laisse mijoter 15 minutes avec le basilic, sel et poivre.",
+      "Décongèle et essore bien les épinards. Mélange-les avec la ricotta, la muscade, du sel et du poivre.",
+      "Préchauffe le four à 190 °C. Dans un plat, alterne une couche de sauce, des feuilles de lasagne, du mélange épinards-ricotta, en terminant par de la sauce.",
+      "Couvre de mozzarella en tranches et de parmesan. Cuis 40 minutes, puis laisse reposer 10 minutes avant de couper."
+    ],
+    "parPortion": {
+      "kcal": 460,
+      "p": 24,
+      "c": 46,
+      "f": 20,
+      "fibres": 6
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Marathon : portion telle quelle la veille de la sortie longue. Ironman : ajoute une tranche de pain et 100 g de fruits. Maintien : accompagne d'une salade verte.",
+    "tags": [
+      "familial",
+      "meal-prep",
+      "vegetarien"
+    ]
+  },
+  {
     "id": "2026-12-14-crepes-vegan-avoine-compote",
     "semaine": "2026-12-14",
     "nom": "Crêpes vegan à l'avoine, compote et graines de lin",
