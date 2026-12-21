@@ -645,7 +645,7 @@ export const RECETTES_COACH = [
       "fibres": 11
     },
     "moment": "quotidien",
-    "adaptations": "Perte : portion telle quelle, avec des crudités à volonté. Maintien : ajoute un fruit. Remise en forme : ajoute 30 g de fromage blanc nature à côté.",
+    "adaptations": "Perte : portion telle quelle, avec des crudités à volonté. Maintien : ajoute un fruit. Remise en forme : ajoute 30 g de houmous à côté.",
     "tags": [
       "rapide",
       "sans-cuisson",
@@ -871,7 +871,7 @@ export const RECETTES_COACH = [
       "fibres": 6
     },
     "moment": "quotidien",
-    "adaptations": "Bodybuilding ou force : 3 gaufres et 100 g de skyr. Maintien : 2 gaufres. Prise : ajoute une banane et une cuillère de beurre de cacahuète à côté.",
+    "adaptations": "Bodybuilding ou force : 3 gaufres et 100 g de skyr. Maintien : 2 gaufres. Prise : ajoute une banane et 20 g de flocons d'avoine en plus.",
     "tags": [
       "meal-prep",
       "congelable",
