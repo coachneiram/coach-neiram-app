@@ -102,10 +102,8 @@ export const SOURCES_BAREMES = [
     releveLe: "2026-12-21",
     verifierTousLesJours: 365,
     echeanceNote: "Le cycle officiel du règlement IPF court du 01/03/2026 au 01/03/2030. Une revue annuelle permet de contrôler les amendements possibles et les coefficients GL.",
-    pages: [
-      "https://www.powerlifting.sport/rules/codes/info/ipf-formula",
-      "https://www.powerlifting.sport/rules/codes/info/technical-rules"
-    ],
+    pages: ["https://www.powerlifting.sport/rules/codes/info/ipf-formula"],
+    references: ["https://www.powerlifting.sport/rules/codes/info/technical-rules"],
     documentsConnus: [IPF_COEFFICIENTS_GL, IPF_ANNONCE_GL],
     motsCles: ["gl", "coefficient", "technical", "rulebook"],
     sondes: []
