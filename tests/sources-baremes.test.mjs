@@ -82,12 +82,18 @@ describe("calendrier", () => {
     assert.equal(R.echeanceDe({ releveLe: "2026-10-24", verifierTousLesJours: 90 }), "2027-01-22");
     assert.equal(R.echeanceDe({ releveLe: "2026-10-24", verifierTousLesJours: 365 }), "2027-10-24");
   });
-  test("aujourd'hui, 28/10/2026 : tout est valable ; le 16/11, cinq sources entrent dans leur préavis ; aucune n'est en retard avant le 31/12", () => {
+  test("aujourd'hui, 28/10/2026 : tout est valable ; le 16/11, quatre sources entrent dans leur préavis ; aucune n'est en retard avant le 31/12", () => {
     assert.deepEqual(R.sourcesATraiter("2026-10-28"), []);
     assert.deepEqual(R.sourcesATraiter("2026-11-15"), []);
-    assert.deepEqual(R.sourcesATraiter("2026-11-16").map((x) => x.source.id).sort(), ["ffa-minima-france", "ffforce-niveaux", "ffn-qualifications", "ipf-categories-gl", "world-aquatics-points"]);
+    assert.deepEqual(R.sourcesATraiter("2026-11-16").map((x) => x.source.id).sort(), ["ffa-minima-france", "ffforce-niveaux", "ffn-qualifications", "world-aquatics-points"]);
     assert.ok(R.sourcesATraiter("2026-11-24").every((x) => x.etat === "bientot"));
     assert.ok(R.sourcesATraiter("2027-01-05").some((x) => x.source.id === "ffforce-niveaux" && x.etat === "perimee"));
+  });
+  test("IPF : la revue annuelle suit la date du relevé", () => {
+    const ipf = R.sourceParId("ipf-categories-gl");
+    assert.equal(R.echeanceDe(ipf), "2027-12-21");
+    assert.equal(R.etatSource(ipf, "2027-01-05").etat, "ok");
+    assert.equal(R.etatSource(ipf, "2027-12-22").etat, "perimee");
   });
   test("à l'approche de 2027, les sources de l'année glissent dans la liste, la plus en retard d'abord", () => {
     const ids = R.sourcesATraiter("2027-01-05").map((x) => x.source.id);
@@ -115,7 +121,7 @@ describe("ce que l'app dit", () => {
   test("relevé trop ancien : avertissement prudent (« a pu paraître »), jamais d'affirmation", () => {
     const r = R.resumeSourcesDiscipline("force", "2027-01-05");
     assert.equal(r.texte, "Barèmes relevés le 08/12/2026 : FFForce 2025-2026 (V03-1) et IPF 2026.");
-    assert.equal(r.avertissement, "Une nouvelle édition a pu paraître depuis (FFForce 2025-2026 (V03-1) et IPF 2026). Avant une compétition, vérifie sur le site de la fédération.");
+    assert.equal(r.avertissement, "Une nouvelle édition a pu paraître depuis (FFForce 2025-2026 (V03-1)). Avant une compétition, vérifie sur le site de la fédération.");
     assert.equal(R.resumeSourcesDiscipline("force", "2026-10-28").avertissement, null);
   });
   test("discipline sans source : rien", () => {
@@ -236,11 +242,11 @@ describe("contrôleur : rapport", () => {
     assert.match(r.markdown, /Rien à faire : tous les barèmes sont à jour/);
     assert.match(r.markdown, /Contrôle hors ligne/);
   });
-  test("le 24/11/2026 avec le vrai registre : cinq échéances proches (FFForce comprise), tableau de toutes les sources", async () => {
+  test("le 24/11/2026 avec le vrai registre : quatre échéances proches (FFForce comprise), tableau de toutes les sources", async () => {
     const rs = await V.verifierSources({ aujourdhui: "2026-11-24", enLigne: false });
     const r = V.construireRapport(rs, "2026-11-24", { enLigne: false });
     assert.equal(r.aAgir, true);
-    assert.match(r.markdown, /\*\*5 jeux de données à vérifier ou à mettre à jour\.\*\*/);
+    assert.match(r.markdown, /\*\*4 jeux de données à vérifier ou à mettre à jour\.\*\*/);
     assert.match(r.markdown, /Échéance le 31\/12\/2026 \(dans 37 jours\) : la nouvelle édition est attendue\./);
     assert.match(r.markdown, /## FFForce 2025-2026 \(V03-1\)\n\n- \[ \] Échéance le 31\/12\/2026/);
     assert.equal((r.markdown.match(/^\| /gm) || []).length, R.SOURCES_BAREMES.length + 1, "une ligne par source et l'en-tête");
