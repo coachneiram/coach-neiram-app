@@ -159,7 +159,9 @@ async function viderFileMaintenant(profil) {
 
   const remisCles = [];
   for (const evenement of file) {
-    if (await remettre(evenement)) remisCles.push(JSON.stringify(evenement));
+    const remis = await remettre(evenement);
+    if (remis === TROP_DE_REQUETES) break; // le reste repartira plus tard, sans user le quota du jour
+    if (remis) remisCles.push(JSON.stringify(evenement));
   }
 
   // On relit la file : un evenement ajoute pendant les envois ne doit pas
@@ -179,7 +181,9 @@ async function viderFileMaintenant(profil) {
   return remisCles.length;
 }
 
-/** Un envoi. Renvoie true seulement si la reception est confirmee. */
+const TROP_DE_REQUETES = "trop-de-requetes";
+
+/** Un envoi. Renvoie true seulement si la reception est confirmee ; TROP_DE_REQUETES sur un 429. */
 async function remettre(evenement) {
   try {
     const reponse = await fetch(PROXY_BASE_URL + "/coach-sync", {
@@ -204,6 +208,7 @@ async function remettre(evenement) {
       // restée en file ne partira plus jamais — retirée plutôt que renvoyée.
       if (refus && refus.error === "acces_expire" && evenement && evenement.type === "declic") return true;
     }
+    if (reponse.status === 429) return TROP_DE_REQUETES;
     if (!reponse.ok) return false;
     // Le proxy repond { ok: false } quand le script coach refuse l'envoi :
     // un statut 200 ne suffit donc pas a conclure.

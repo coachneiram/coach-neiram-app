@@ -332,7 +332,7 @@ export default {
   /** Cron Trigger : envoie les rappels push arrives a echeance, nettoie les compteurs. */
   async scheduled(evenement, env, ctx) {
     const taches = [];
-    if (env.PUSH_KV) taches.push(envoyerRappelsDus(env, Date.now()));
+    if (env.PUSH_KV) taches.push(envoyerRappelsDus(env, Date.now()).catch(() => null));
     if (env.PUSH_KV) taches.push(envoyerAnnonces(env, Date.now(), env.ANNONCES_TEST || ANNONCES).catch(() => null));
     if (env.DB) taches.push(nettoyerCompteurs(env, Date.now()).catch(() => null));
     if (env.DB) taches.push(nettoyerDefis(env, Date.now()).catch(() => null));
@@ -409,7 +409,9 @@ const MIGRATIONS = [
   // renseigner, aucune coupure.
   { table: "clients", colonne: "fin_acces", sql: "ALTER TABLE clients ADD COLUMN fin_acces TEXT" },
   // Client cree par la plateforme (12/12/2026) : identifiant du membre de la plateforme. NULL : client cree par le coach.
-  { table: "clients", colonne: "plateforme_ref", sql: "ALTER TABLE clients ADD COLUMN plateforme_ref TEXT" }
+  { table: "clients", colonne: "plateforme_ref", sql: "ALTER TABLE clients ADD COLUMN plateforme_ref TEXT" },
+  // Profil de communaute masque puis supprime (22/12/2026) : un profil recree reste masque jusqu'a « Afficher ».
+  { table: "clients", colonne: "communaute_masque", sql: "ALTER TABLE clients ADD COLUMN communaute_masque INTEGER" }
 ];
 
 /*
@@ -906,8 +908,9 @@ export async function plateformeAcces(env, demande, maintenant = Date.now()) {
   if (formule && !FORMULE_PLATEFORME.test(formule)) return { ok: false, erreur: "formule-invalide" };
   if (fin && !JOUR_VALIDE(fin)) return { ok: false, erreur: "date-invalide" };
   const actif = await db.prepare("SELECT id, libelle FROM clients WHERE plateforme_ref = ?1 AND revoque_le IS NULL ORDER BY cree_le DESC").bind(ref).first();
+  const mettreAJour = () => db.prepare("UPDATE clients SET formule = ?1, fin_acces = ?2 WHERE plateforme_ref = ?3 AND revoque_le IS NULL").bind(formule || null, fin || null, ref).run();
   if (actif) {
-    await db.prepare("UPDATE clients SET formule = ?1, fin_acces = ?2 WHERE id = ?3").bind(formule || null, fin || null, actif.id).run();
+    await mettreAJour(); // toutes les fiches du membre : aucune ne garde un ancien droit
     return { ok: true, client: actif.id, cree: false };
   }
   // Aucun client : rien a mettre a jour. Creation seulement sur demande, pour une formule avec appli, encore en cours.
@@ -917,10 +920,16 @@ export async function plateformeAcces(env, demande, maintenant = Date.now()) {
   const clientId = aleatoireHex(12);
   const code = nouveauCode();
   const expire = maintenant + DUREE_CODE_MS;
-  await db.batch([
-    db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le, formule, fin_acces, plateforme_ref) VALUES (?1, ?2, ?3, NULL, ?4, ?5, ?6)").bind(clientId, libelle, maintenant, formule, fin || null, ref),
-    db.prepare("INSERT INTO invitations (empreinte, client_id, cree_le, expire_le, utilise_le) VALUES (?1, ?2, ?3, ?4, NULL)").bind(await hachage("code:" + code), clientId, maintenant, expire)
+  // Deux demandes simultanees : une seule fiche, un seul code (la condition est revue dans l'insertion).
+  const [pose] = await db.batch([
+    db.prepare("INSERT INTO clients (id, libelle, cree_le, revoque_le, formule, fin_acces, plateforme_ref) SELECT ?1, ?2, ?3, NULL, ?4, ?5, ?6 WHERE NOT EXISTS (SELECT 1 FROM clients WHERE plateforme_ref = ?6 AND revoque_le IS NULL)").bind(clientId, libelle, maintenant, formule, fin || null, ref),
+    db.prepare("INSERT INTO invitations (empreinte, client_id, cree_le, expire_le, utilise_le) SELECT ?1, ?2, ?3, ?4, NULL WHERE EXISTS (SELECT 1 FROM clients WHERE id = ?2)").bind(await hachage("code:" + code), clientId, maintenant, expire)
   ]);
+  if (!pose || !pose.meta || pose.meta.changes !== 1) {
+    await mettreAJour();
+    const autre = await db.prepare("SELECT id FROM clients WHERE plateforme_ref = ?1 AND revoque_le IS NULL").bind(ref).first();
+    return { ok: true, client: (autre && autre.id) || null, cree: false };
+  }
   return { ok: true, client: clientId, cree: true, code: code.slice(0, 4) + "-" + code.slice(4), expireLe: new Date(expire).toISOString() };
 }
 
@@ -977,16 +986,6 @@ async function activerCode(request, env, cors, ip) {
     return refus(route, 400, "code-invalide", cors);
   }
 
-  // Global (17/11/2026) : seulement les codes bien formes, ceux qui touchent
-  // la table des invitations. Le JSON illisible ou un code mal forme ne
-  // consomme plus le plafond commun a tous les clients.
-  const raisonGlobale = await depasse(
-    db,
-    [{ cle: `act:global:${heure}`, limite: PLAFONDS.activationGlobaleParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
-    maintenant
-  );
-  if (raisonGlobale) return refus(route, 429, raisonGlobale, cors);
-
   const empreinte = await hachage("code:" + code);
   // Usage unique, sans course possible : la mise a jour ne touche la ligne
   // que si elle n'est ni utilisee ni expiree.
@@ -994,7 +993,16 @@ async function activerCode(request, env, cors, ip) {
     .prepare("UPDATE invitations SET utilise_le = ?1 WHERE empreinte = ?2 AND utilise_le IS NULL AND expire_le > ?1")
     .bind(maintenant, empreinte)
     .run();
-  if (!mise || !mise.meta || mise.meta.changes !== 1) return refus(route, 400, "code-invalide", cors);
+  if (!mise || !mise.meta || mise.meta.changes !== 1) {
+    // Plafond global : seulement les codes bien formes et FAUX (22/12/2026). Un vrai code passe toujours, meme pendant un
+    // balayage (32^8 combinaisons, 10 essais par heure et par adresse).
+    const raisonGlobale = await depasse(
+      db,
+      [{ cle: `act:global:${heure}`, limite: PLAFONDS.activationGlobaleParHeure, dureeMs: 2 * 3600000, raison: "trop-de-tentatives" }],
+      maintenant
+    );
+    return refus(route, raisonGlobale ? 429 : 400, raisonGlobale || "code-invalide", cors);
+  }
 
   const client = await db
     .prepare("SELECT c.id AS id, c.libelle AS libelle FROM invitations i JOIN clients c ON c.id = i.client_id WHERE i.empreinte = ?1 AND c.revoque_le IS NULL")
@@ -1086,6 +1094,8 @@ async function routeAdmin(chemin, request, env, cors, ip) {
     }
     const code = nouveauCode();
     const expire = maintenant + DUREE_CODE_MS;
+    // Un nouveau code remplace l'ancien s'il n'a pas servi : un code egare ne s'active plus.
+    await db.prepare("UPDATE invitations SET expire_le = ?1 WHERE client_id = ?2 AND utilise_le IS NULL AND expire_le > ?1").bind(maintenant, clientId).run();
     await db
       .prepare("INSERT INTO invitations (empreinte, client_id, cree_le, expire_le, utilise_le) VALUES (?1, ?2, ?3, ?4, NULL)")
       .bind(await hachage("code:" + code), clientId, maintenant, expire)
@@ -1301,8 +1311,11 @@ async function relaiCoachSync(request, env, cors, ip) {
           { cle: `sync:jour:${client.id}:${jourUtc(maintenant)}`, limite: PLAFONDS.syncParJour, dureeMs: 2 * 86400000, raison: "trop-de-requetes" }
         ]
       : [{ cle: `sync:ip:${(await hachage(ip)).slice(0, 16)}:${heureUtc(maintenant)}`, limite: PLAFONDS.syncAnonymeParHeure, dureeMs: 2 * 3600000, raison: "trop-de-requetes" }];
-    const raison = await depasse(db, liste, maintenant);
-    if (raison) return refus(route, 429, raison, cors, client);
+    // L'un apres l'autre : un refus « par minute » n'entame pas le quota du jour.
+    for (const plafond of liste) {
+      const raison = await depasse(db, [plafond], maintenant);
+      if (raison) return refus(route, 429, raison, cors, client);
+    }
   } else if (tropDeRequetes("sync:" + ip, "sync")) {
     return refus(route, 429, "trop-de-requetes", cors);
   }
@@ -1582,11 +1595,13 @@ async function alerterInactivite(env, maintenant) {
   const bilan = { envoyees: 0, echecs: 0, remises: 0 };
   const r = await db
     .prepare(
-      "SELECT p.client_id AS id, c.libelle AS libelle, p.vu_le AS vu_le, p.derniere_saisie AS derniere_saisie, p.niveau AS niveau " +
+      "SELECT p.client_id AS id, c.libelle AS libelle, p.vu_le AS vu_le, p.derniere_saisie AS derniere_saisie, p.niveau AS niveau, c.formule AS formule, c.appli_jusqu AS appli_jusqu, c.fin_acces AS fin_acces " +
         "FROM presence p JOIN clients c ON c.id = p.client_id WHERE c.revoque_le IS NULL"
     )
     .all();
   for (const l of r.results || []) {
+    // Suivi termine ou formule sans l'appli : son silence est normal
+    if (suiviTermine(l.fin_acces, maintenant) || !appliAutorisee(l.formule, l.appli_jusqu, maintenant)) continue;
     const jours = joursInactivite(l, maintenant);
     const cible = niveauInactivite(jours);
     if (!cible) {
@@ -1751,7 +1766,12 @@ async function enTeteVapid(adresse, vapid, maintenant) {
 
 /** Envoie une notification ; rend le statut HTTP du service (0 si injoignable). */
 async function envoyerPush(abonnement, message, vapid, maintenant) {
-  const corps = await chiffrerWebPush({ texte: JSON.stringify(message), p256dh: abonnement.keys.p256dh, auth: abonnement.keys.auth });
+  let corps;
+  try {
+    corps = await chiffrerWebPush({ texte: JSON.stringify(message), p256dh: abonnement.keys.p256dh, auth: abonnement.keys.auth });
+  } catch (e) {
+    return 410; // cles inutilisables : aucun envoi n'aboutira jamais, l'abonnement est oublie
+  }
   try {
     const r = await fetch(abonnement.endpoint, {
       method: "POST",
@@ -1791,6 +1811,8 @@ function abonnementPropre(brut, maintenant) {
   const cles = ab.keys || {};
   if (typeof cles.p256dh !== "string" || typeof cles.auth !== "string") return null;
   if (cles.p256dh.length > 120 || cles.auth.length > 40) return null;
+  // Point P-256 non compresse (65 octets) et secret de 16 octets : la seule forme que donne un navigateur.
+  if (!/^B[A-Za-z0-9_-]{86}=?$/.test(cles.p256dh) || !/^[A-Za-z0-9_-]{22}={0,2}$/.test(cles.auth)) return null;
   const rappels = (Array.isArray(brut.rappels) ? brut.rappels : [])
     .map((r) => ({
       quand: Number(r && r.quand),
@@ -1847,12 +1869,12 @@ async function routePush(chemin, request, env, cors, ip) {
  * personne.
  */
 async function envoyerRappelsDus(env, maintenant) {
-  const bilan = { envoyes: 0, perimes: 0, oublies: 0 };
+  const bilan = { envoyes: 0, perimes: 0, oublies: 0, echecs: 0 };
   let vapid = null;
   let curseur;
   do {
     const page = await env.PUSH_KV.list({ prefix: "ab:", cursor: curseur });
-    for (const { name } of page.keys) {
+    for (const { name } of page.keys) try {
       const fiche = await env.PUSH_KV.get(name, "json");
       if (!fiche || !Array.isArray(fiche.rappels)) continue;
       const dus = fiche.rappels.filter((r) => r.quand <= maintenant);
@@ -1878,6 +1900,8 @@ async function envoyerRappelsDus(env, maintenant) {
       } else {
         await env.PUSH_KV.put(name, JSON.stringify({ ...fiche, rappels: restants }));
       }
+    } catch (e) {
+      bilan.echecs++; // un telephone en erreur n'arrete jamais les rappels des autres (22/12/2026)
     }
     curseur = page.list_complete ? undefined : page.cursor;
   } while (curseur);
@@ -1925,7 +1949,7 @@ async function envoyerAnnonces(env, maintenant, annonces = ANNONCES) {
   let curseur;
   do {
     const page = await env.PUSH_KV.list({ prefix: "ab:", cursor: curseur });
-    for (const { name } of page.keys) {
+    for (const { name } of page.keys) try {
       const fiche = await env.PUSH_KV.get(name, "json");
       if (!fiche || !fiche.abonnement) continue;
       for (const a of actives) {
@@ -1944,6 +1968,8 @@ async function envoyerAnnonces(env, maintenant, annonces = ANNONCES) {
           bilan.envoyees++;
         }
       }
+    } catch (e) {
+      // un telephone en erreur n'arrete pas l'annonce pour les autres
     }
     curseur = page.list_complete ? undefined : page.cursor;
   } while (curseur);
@@ -2406,6 +2432,7 @@ function validerTransformationCommunaute(corps) {
  */
 function requetesEffacementCommunaute(db, clientId) {
   return [
+    db.prepare("UPDATE clients SET communaute_masque = 1 WHERE id = ?1 AND EXISTS (SELECT 1 FROM communaute_profils WHERE client_id = ?1 AND masque = 1)").bind(clientId),
     db.prepare("DELETE FROM communaute_bravos WHERE client_id = ?1 OR transformation IN (SELECT id FROM communaute_transformations WHERE client_id = ?1)").bind(clientId),
     db.prepare("DELETE FROM communaute_signalements WHERE auteur = ?1 OR (cible_type = 'profil' AND cible = ?1) OR (cible_type = 'transformation' AND cible IN (SELECT CAST(id AS TEXT) FROM communaute_transformations WHERE client_id = ?1))").bind(clientId),
     db.prepare("DELETE FROM communaute_transformations WHERE client_id = ?1").bind(clientId),
@@ -2579,7 +2606,7 @@ async function routeCommunaute(chemin, request, env, cors) {
     const stats = nettoyerStatsCommunaute(corps.stats, maintenant, accords);
     await db
       .prepare(
-        "INSERT INTO communaute_profils (client_id, pseudo, pseudo_norme, stats, maj_le, cree_le) VALUES (?1, ?2, ?3, ?4, ?5, ?5) ON CONFLICT(client_id) DO UPDATE SET pseudo = ?2, pseudo_norme = ?3, stats = ?4, maj_le = ?5"
+        "INSERT INTO communaute_profils (client_id, pseudo, pseudo_norme, stats, maj_le, cree_le, masque) VALUES (?1, ?2, ?3, ?4, ?5, ?5, COALESCE((SELECT communaute_masque FROM clients WHERE id = ?1), 0)) ON CONFLICT(client_id) DO UPDATE SET pseudo = ?2, pseudo_norme = ?3, stats = ?4, maj_le = ?5"
       )
       .bind(client.id, v.pseudo, v.norme, JSON.stringify(stats), maintenant)
       .run();
@@ -2783,6 +2810,7 @@ async function adminCommunaute(db, corps) {
     if (!p) return { ok: false, error: "introuvable" };
     await db.batch([
       db.prepare("UPDATE communaute_profils SET masque = ?2 WHERE client_id = ?1").bind(p.client_id, action === "masquer" ? 1 : 0),
+      db.prepare("UPDATE clients SET communaute_masque = ?2 WHERE id = ?1").bind(p.client_id, action === "masquer" ? 1 : 0),
       db.prepare("UPDATE communaute_signalements SET traite = 1 WHERE cible_type = 'profil' AND cible = ?1").bind(p.client_id)
     ]);
     return { ok: true };
@@ -3451,13 +3479,10 @@ async function plafondPhotos(db, request, maintenant) {
   // contourne pas le plafond (meme regle que les autres compteurs).
   const ip = (await hachage("photo:" + ipPourCompteur(request.headers.get("CF-Connecting-IP") || "inconnue"))).slice(0, 32);
   const jour = jourUtc(maintenant);
-  return depasse(
-    db,
-    [
-      { cle: `photo:ip:${ip}:${jour}`, limite: PHOTOS_PAR_IP_JOUR, dureeMs: 2 * 86400000, raison: "trop-de-requetes" },
-      { cle: `photo:global:${jour}`, limite: PHOTOS_PAR_JOUR, dureeMs: 2 * 86400000, raison: "service-sature" }
-    ],
-    maintenant
+  // L'adresse d'abord, seule : au-dela de sa part, elle n'entame plus le plafond commun.
+  return (
+    (await depasse(db, [{ cle: `photo:ip:${ip}:${jour}`, limite: PHOTOS_PAR_IP_JOUR, dureeMs: 2 * 86400000, raison: "trop-de-requetes" }], maintenant)) ||
+    depasse(db, [{ cle: `photo:global:${jour}`, limite: PHOTOS_PAR_JOUR, dureeMs: 2 * 86400000, raison: "service-sature" }], maintenant)
   );
 }
 

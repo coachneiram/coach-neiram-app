@@ -457,6 +457,16 @@ export async function verifierCarteDeclic(env = globalThis, maintenant = Date.no
     ecrireEtatDeclic({ statut: "remplace", verifieLe: maintenant }, env);
     return { resultat: "remplace" };
   }
+  // Carte convertie par Marien, puis formule suivie sur la plateforme ou suivi termine (22/12/2026) : une reponse
+  // definitive, pas une panne de reseau.
+  if (r.status === 403 && d.error === "formule-plateforme") {
+    ecrireEtatDeclic(null, env);
+    return { resultat: "converti", type: "en_ligne" };
+  }
+  if (r.status === 403 && d.error === "suivi-termine") {
+    ecrireEtatDeclic({ ...(avant || {}), statut: "expire", verifieLe: maintenant }, env);
+    return { resultat: "expire" };
+  }
   if (!r.ok || !d.ok) return { resultat: "hors-ligne" };
   if (d.type && d.type !== FORMULE_DECLIC) {
     ecrireEtatDeclic(null, env);
