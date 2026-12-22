@@ -1030,3 +1030,24 @@ details[open] > summary::after {
   text-align: center;
   color: #b4b4ac;
 }
+
+.sous-page-contrepoids {
+  width: 86px;
+  flex-shrink: 0;
+}
+
+/* Petit ecran : la fleche seule (aria-label « Retour »), le titre en entier. */
+@media (max-width: 374px) {
+  .sous-page-retour span {
+    display: none;
+  }
+
+  .sous-page-retour {
+    width: 44px;
+    justify-content: center;
+  }
+
+  .sous-page-contrepoids {
+    width: 44px;
+  }
+}

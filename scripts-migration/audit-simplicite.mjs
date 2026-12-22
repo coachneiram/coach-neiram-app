@@ -50,7 +50,7 @@ const onglet = (nom) => (page) => ouvrirEcran(page, nom);
 const sousOnglet = (nom) => async (page) => {
   await onglet("Repas")(page);
   await page.waitForTimeout(250);
-  await page.locator(".sous-onglets").getByRole("tab", { name: nom, exact: true }).click();
+  await page.locator(".sous-onglets").getByRole("button", { name: nom, exact: true }).click();
 };
 
 // { id, aller(page), conteneur : selecteur de la zone qui defile, premium : false = version gratuite, neuf : sans donnees }

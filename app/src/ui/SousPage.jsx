@@ -110,7 +110,7 @@ export function SousPage({ open, onClose, titre, children }) {
           {titre}
         </h2>
         {/* Contrepoids du bouton retour : le titre reste centre. */}
-        <span aria-hidden="true" style={{ width: 86, flexShrink: 0 }} />
+        <span aria-hidden="true" className="sous-page-contrepoids" />
       </div>
       <div className="sous-page-contenu" style={{ display: "flex", flexDirection: "column", gap: ESPACE.entreCartes }}>
         {children}

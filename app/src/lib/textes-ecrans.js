@@ -105,7 +105,7 @@ export const TEXTES_NUTRITION = {
   parJour: "kcal par jour",
   calcul: "Le calcul",
   formule: "Calculés d'après ton profil",
-  calibrageDetail: "Tu peux les affiner avec tes pesées",
+  calibrageDetail: "À affiner avec tes pesées",
   repere: "Repère sur mesure",
   repereDetail: "Quelques questions pour affiner",
   complements: "Compléments",
