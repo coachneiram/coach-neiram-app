@@ -10,8 +10,8 @@ import { COLORS } from "../tokens.js";
 import { fmtEcart, fmtValeur, pointsMiniCourbe } from "../lib/progression-corps.js";
 import { Card, SectionTitle } from "./primitives.jsx";
 
-/** Vert quand l'ecart va dans le sens de l'objectif ; or sinon, jamais rouge. */
-const couleurDe = (sens) => (sens === "bon" ? COLORS.good : COLORS.gold);
+/** Vert quand l'ecart va dans le sens de l'objectif ; neutre sinon, jamais rouge. */
+const couleurDe = (sens) => (sens === "bon" ? COLORS.good : COLORS.textMuted);
 
 function MiniCourbe({ valeurs, couleur }) {
   const points = pointsMiniCourbe(valeurs, 100, 28, 2);
@@ -106,11 +106,7 @@ export function ProgressionCorps({ progression, choisie, onChoisir }) {
           data-titre-progression
           style={{
             marginTop: 12,
-            background: `${COLORS.gold}14`,
-            border: `1px solid ${COLORS.gold}44`,
-            borderRadius: 10,
-            padding: "10px 12px",
-            fontSize: 14,
+            fontSize: 15,
             fontWeight: 600,
             color: COLORS.text,
             lineHeight: 1.45
@@ -157,10 +153,10 @@ export function EvolutionDuMois({ monthStats }) {
         Évolution du mois
       </div>
       {lignes.map((l) => (
-        <div key={l.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0" }}>
+        <div key={l.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 14, padding: "8px 0" }}>
           <span style={{ color: COLORS.textMuted }}>{l.label}</span>
           <span style={{ color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
-            {fmtValeur(l.actuel)} {l.unite} <span style={{ color: COLORS.gold }}>({fmtEcart(l.ecart)})</span>
+            {fmtValeur(l.actuel)} {l.unite} <span style={{ color: COLORS.textMuted }}>({fmtEcart(l.ecart)})</span>
           </span>
         </div>
       ))}

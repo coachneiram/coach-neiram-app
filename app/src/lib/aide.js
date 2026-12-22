@@ -132,7 +132,7 @@ export const AIDE = [
         id: "ecart",
         question: "J'ai fait un écart (raclette, resto) : je fais quoi ?",
         reponse: [
-          "Rien de grave, et surtout pas de jeûne le lendemain. Ce qui compte, c'est ton total de la semaine, pas une journée. Onglet Nutrition, carte « Ta semaine compte plus que ta journée » : l'appli te dit combien viser chaque jour qui reste pour lisser l'écart, sans jamais descendre sous 80 % de ton objectif.",
+          "Rien de grave, et surtout pas de jeûne le lendemain. Ce qui compte, c'est ton total de la semaine, pas une journée. Onglet Nutrition, « Manger flexible » : l'appli te dit combien viser chaque jour qui reste pour lisser l'écart, sans jamais descendre sous 80 % de ton objectif.",
           "Exemple : un repas de fête qui ajoute un tiers de ta journée (1 000 kcal pour un objectif de 3 000) se lisse avec environ 7 % de moins sur les 5 jours suivants (200 kcal). La carte fait le calcul avec ton objectif. La balance qui monte le lendemain, c'est surtout de l'eau et du sel.",
           "Ton total de la journée compte plus que la répartition par repas, et un plaisir prévu de 7 à 10 % de tes calories (200 à 300 kcal pour 3 000) aide à ne pas craquer."
         ],
@@ -218,9 +218,9 @@ export const AIDE = [
         id: "mon-evolution",
         question: "Comment voir mon évolution sur une semaine, un mois ou une année ?",
         reponse: [
-          "Tendances, carte « Mon évolution » : choisis une donnée (pas, calories, protéines, sommeil, stress, séances, poids, mensurations…), puis J, S, M ou A pour le jour, la semaine, le mois ou l'année. Les flèches remontent aux périodes précédentes.",
+          "Tendances, page « Mon évolution » : choisis une donnée (pas, calories, protéines, sommeil, stress, séances, poids, mensurations…), puis J, S, M ou A pour le jour, la semaine, le mois ou l'année. Les flèches remontent aux périodes précédentes.",
           "Touche une barre ou un point pour voir sa valeur. En dessous, les « Points clés » comparent avec la période d'avant et comptent tes jours à l'objectif.",
-          "Un jour sans saisie reste vide : la moyenne ne compte que les jours notés. Dans Mesures, la même carte montre ton poids et tes mensurations."
+          "Un jour sans saisie reste vide : la moyenne ne compte que les jours notés. Dans Mesures, la page « Depuis le début » montre ton poids et tes mensurations."
         ],
         libelles: ["Mon évolution", "Points clés"]
       },
@@ -228,7 +228,7 @@ export const AIDE = [
         id: "resume-semaine",
         question: "Où voir le résumé de ma semaine ?",
         reponse: [
-          "Tendances, carte « Ma nutrition — 7 derniers jours » : jours notés, jours dans ta cible, moyennes par jour, ton meilleur jour et le point à travailler.",
+          "Tendances, page « Mon alimentation » : jours notés, jours dans ta cible, moyennes par jour, ton meilleur jour et le point à travailler.",
           "Les moyennes ne comptent que les jours où tu as noté tes repas : note au moins 4 jours sur 7."
         ],
         libelles: ["Ma nutrition — 7 derniers jours"]
@@ -245,7 +245,7 @@ export const AIDE = [
         id: "partager",
         question: "Comment partager mes progrès ?",
         reponse: [
-          "Tendances → « Partager mes progrès » : une image prête pour ta story Instagram ou WhatsApp, avec tes semaines de suivi et tes séances. Ton poids n'y apparaît que si tu le choisis."
+          "Tendances → « Ma carte de progrès » : une image prête pour ta story Instagram ou WhatsApp, avec tes semaines de suivi et tes séances. Ton poids n'y apparaît que si tu le choisis."
         ],
         libelles: ["Partager mes progrès"]
       }
@@ -259,16 +259,16 @@ export const AIDE = [
         id: "bilan",
         question: "Comment envoyer mon bilan de la semaine ?",
         reponse: [
-          "Le dimanche, dans Tendances, carte « Bilan de la semaine » : ajoute tes photos si tu veux (et génère le bilan IA si tu le souhaites), puis touche « Envoyer à mon coach » : le bilan part directement sur la plateforme Coach Neiram, après avoir collé une seule fois ton « Code plateforme Coach Neiram » (reçu dans ton invitation) dans les Réglages.",
+          "Le dimanche, dans Tendances : ajoute tes photos dans « Mes photos » si tu veux (et génère le bilan IA dans « Ma semaine »), puis touche « Envoyer à mon coach » : le bilan part directement sur la plateforme Coach Neiram, après avoir collé une seule fois ton « Code plateforme Coach Neiram » (reçu dans ton invitation) dans les Réglages.",
           "Tu peux aussi « Partager le fichier du bilan » par WhatsApp ou par mail."
         ],
-        libelles: ["Bilan de la semaine", "Envoyer à mon coach", "Code plateforme Coach Neiram", "Partager le fichier du bilan"]
+        libelles: ["Ma semaine", "Envoyer à mon coach", "Code plateforme Coach Neiram", "Partager le fichier du bilan"]
       },
       {
         id: "parrainage",
         question: "Comment fonctionne le parrainage ?",
         reponse: [
-          `Tendances → Parrainage → « Inviter un ami ». ${PARRAINAGE.condition} Tu gagnes alors, ${PARRAINAGE.precision} : ${PARRAINAGE.paliers
+          `Tendances → « Ma carte de progrès » → « Inviter un ami ». ${PARRAINAGE.condition} Tu gagnes alors, ${PARRAINAGE.precision} : ${PARRAINAGE.paliers
             .map((p) => `${p.formule.toLowerCase()} : ${p.gain.toLowerCase()}`)
             .join(" ; ")}.`
         ],

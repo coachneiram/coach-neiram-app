@@ -21,6 +21,7 @@ import { inscrireFenetre } from "./pile-fenetres.js";
 export function Card({ children, style, onClick, ...attributs }) {
   return (
     <div
+      className="carte"
       {...attributs}
       onClick={onClick}
       style={{

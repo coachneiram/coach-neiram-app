@@ -81,3 +81,50 @@ export const Lightbulb = mkIcon(
 );
 
 export const Flag = mkIcon(<path d={'M5 22V3h13l-2.5 4.5L18 12H5'} />);
+
+export const ChefHat = mkIcon(
+  <>
+    <path d={'M6 13.9A4.5 4.5 0 1 1 7.5 5.4a5 5 0 0 1 9 0A4.5 4.5 0 1 1 18 13.9V21H6Z'} />
+    <path d={'M6 17h12'} />
+  </>
+);
+
+export const Mic = mkIcon(
+  <>
+    <rect x="9" y="2.5" width="6" height="12" rx="3" />
+    <path d={'M5 11a7 7 0 0 0 14 0M12 18v4'} />
+  </>
+);
+
+export const BarChart = mkIcon(<path d={'M5 20V11M12 20V4M19 20v-6M3 20h18'} />);
+
+export const Trophy = mkIcon(
+  <>
+    <path d={'M7 4h10v5a5 5 0 0 1-10 0ZM12 14v4M8 21h8M9.5 21c0-2 .8-3 2.5-3s2.5 1 2.5 3'} />
+    <path d={'M7 5.5H4v1.5a3 3 0 0 0 3 3M17 5.5h3v1.5a3 3 0 0 1-3 3'} />
+  </>
+);
+
+export const AlertTriangle = mkIcon(<path d={'M12 4 2.8 20h18.4ZM12 10v4M12 17h.01'} />);
+
+export const Target = mkIcon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <circle cx="12" cy="12" r="5" />
+    <circle cx="12" cy="12" r="1" />
+  </>
+);
+
+export const Smile = mkIcon(
+  <>
+    <circle cx="12" cy="12" r="9" />
+    <path d={'M8 14.5a5 5 0 0 0 8 0M9 9.5h.01M15 9.5h.01'} />
+  </>
+);
+
+export const Pill = mkIcon(
+  <>
+    <rect x="2.5" y="8" width="19" height="8" rx="4" transform="rotate(-45 12 12)" />
+    <path d={'M9.2 9.2l5.6 5.6'} />
+  </>
+);

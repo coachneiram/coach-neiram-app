@@ -29,7 +29,11 @@ import { analyserDescriptionRepas, analyserPhotoRepas, lireCodeBarres } from "..
 import { useDictee } from "../ui/Dictee.jsx";
 import { messageErreur } from "../lib/ia.js";
 import { Btn, Field, LienTuto, NumberInput, TextArea, TextInput } from "../ui/primitives.jsx";
-import { Barcode, Camera, Loader2, Search, Sparkles, Star } from "../ui/icones.jsx";
+import { Repli } from "../ui/SousPage.jsx";
+import { fmtNombre } from "../lib/explorateur.js";
+import { paliersGrammes } from "../lib/portions.js";
+import { TEXTES_AJOUT as TA } from "../lib/textes-ecrans.js";
+import { Barcode, Camera, ChevronLeft, Loader2, Search, Sparkles, Star } from "../ui/icones.jsx";
 
 /** Tuto de chaque mode d'ajout (bouton « ? » a droite des modes). */
 const TUTO_DU_MODE = { search: "ajouter-aliment", photo: "photo-ia", scan: "code-barres", texte: "decrire" };
@@ -155,7 +159,7 @@ function DescriptionRepas({ onEstimation }) {
         </Btn>
       </div>
       {ecoute && (
-        <p style={{ fontSize: 12, color: COLORS.gold, margin: "8px 0 0" }}>
+        <p style={{ fontSize: 13, color: COLORS.text, margin: "8px 0 0" }}>
           Je t'écoute… décris ton repas, puis touche « Arrêter ».
         </p>
       )}
@@ -222,48 +226,38 @@ function EtoileFavori({ actif, onBasculer }) {
         background: "none",
         border: "none",
         cursor: "pointer",
-        padding: "6px 4px",
+        width: 44,
+        height: 44,
         display: "flex",
         alignItems: "center",
+        justifyContent: "center",
         flexShrink: 0
       }}
     >
-      <Star size={15} fill={actif ? COLORS.gold : "none"} color={actif ? COLORS.gold : COLORS.textFaint} />
+      <Star size={18} fill={actif ? COLORS.gold : "none"} color={actif ? COLORS.gold : COLORS.textFaint} />
     </button>
   );
 }
 
-function LigneAliment({ p, choisi, onChoisir, estFavori, onBasculerFavori }) {
+function LigneAliment({ p, onChoisir, estFavori, onBasculerFavori }) {
   return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 2,
-        background: choisi ? `${COLORS.gold}14` : COLORS.bgAlt,
-        border: `1px solid ${choisi ? COLORS.gold : COLORS.border}`,
-        borderRadius: 8,
-        paddingRight: 6
-      }}
-    >
+    <div style={{ display: "flex", alignItems: "center", marginRight: -10 }}>
       <button
         onClick={onChoisir}
         style={{
           flex: 1,
           minWidth: 0,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          gap: 8,
+          display: "block",
           background: "none",
           border: "none",
-          borderRadius: 8,
-          padding: "9px 11px",
+          color: "inherit",
+          minHeight: 56,
+          padding: "10px 0",
           cursor: "pointer",
           textAlign: "left"
         }}
       >
-        <span style={{ fontSize: 12.5, color: COLORS.text, minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: 14, color: COLORS.text, lineHeight: 1.35 }}>
           {p.name}
           {p.brand ? <span style={{ color: COLORS.textFaint }}> — {p.brand}</span> : null}
           {/* TEXTE-NOUVEAU
@@ -273,7 +267,7 @@ function LigneAliment({ p, choisi, onChoisir, estFavori, onBasculerFavori }) {
               quatre, et rien ne le signale.
           */}
           {mentionEtat(p.etat) ? (
-            <span style={{ color: COLORS.gold, fontSize: 12 }}> · {mentionEtat(p.etat)}</span>
+            <span style={{ color: COLORS.textMuted, fontSize: 13 }}> · {mentionEtat(p.etat)}</span>
           ) : null}
           {/* FIN-TEXTE-NOUVEAU */}
           {(p.nutriscore || p.nova) && (
@@ -283,9 +277,9 @@ function LigneAliment({ p, choisi, onChoisir, estFavori, onBasculerFavori }) {
           )}
         </span>
         <span
-          style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}
+          style={{ display: "block", fontSize: 12.5, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums", marginTop: 3 }}
         >
-          {p.kcal100} kcal · P{p.p100} G{p.c100} L{p.f100}
+          {fmtNombre(p.kcal100)} kcal · P {fmtNombre(p.p100, 1)} · G {fmtNombre(p.c100, 1)} · L {fmtNombre(p.f100, 1)}
         </span>
       </button>
       <EtoileFavori actif={estFavori} onBasculer={onBasculerFavori} />
@@ -344,12 +338,12 @@ function QuantiteProduit({ produit, onChoisir, estFavori, onBasculerFavori }) {
         background: COLORS.bgAlt,
         border: `1px solid ${COLORS.borderLight}`,
         borderRadius: 10,
-        padding: 12,
-        marginTop: 10
+        padding: 16,
+        marginTop: 12
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 8 }}>
-        <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
+        <div style={{ fontSize: 16, fontWeight: 600, color: COLORS.text, lineHeight: 1.35 }}>
           {produit.name}
           {produit.brand ? (
             <span style={{ color: COLORS.textMuted, fontWeight: 400 }}> — {produit.brand}</span>
@@ -358,28 +352,26 @@ function QuantiteProduit({ produit, onChoisir, estFavori, onBasculerFavori }) {
         {onBasculerFavori && <EtoileFavori actif={estFavori} onBasculer={onBasculerFavori} />}
       </div>
       <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
-        {produit.kcal100} kcal · P{produit.p100} G{produit.c100} L{produit.f100} / 100 g
+        {fmtNombre(produit.kcal100)} kcal · P {fmtNombre(produit.p100, 1)} · G {fmtNombre(produit.c100, 1)} · L {fmtNombre(produit.f100, 1)} / 100 g
       </div>
       <BadgesQualite produit={produit} detaille />
       <AlerteAllergenes produit={produit} />
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 10, marginTop: 10 }}>
-        <div style={{ width: 110 }}>
-          <Field label="Quantité (g)">
-            <NumberInput value={grammes} onChange={(e) => setGrammes(e.target.value)} />
-          </Field>
-        </div>
-        <div
-          style={{
-            flex: 1,
-            paddingBottom: 14,
-            fontSize: 12,
-            color: COLORS.textMuted,
-            fontVariantNumeric: "tabular-nums"
-          }}
-        >
-          {kcal} kcal · P{pr} G{ca} L{fa}
-        </div>
+      <div style={{ marginTop: 16 }}>
+        <Field label="Quantité (g)">
+          <NumberInput value={grammes} onChange={(e) => setGrammes(e.target.value)} />
+        </Field>
       </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+        {paliersGrammes(produit.serving).map((n) => (
+          <button key={n} type="button" className={g === n ? "puce active" : "puce"} aria-pressed={g === n} onClick={() => setGrammes(n)}>
+            {n} g
+          </button>
+        ))}
+      </div>
+      <p style={{ fontSize: 14, color: COLORS.textMuted, fontVariantNumeric: "tabular-nums", margin: "0 0 16px" }}>
+        <strong style={{ color: COLORS.text, fontSize: 18 }}>{fmtNombre(kcal)} kcal</strong> · P {fmtNombre(pr, 1)} · G{" "}
+        {fmtNombre(ca, 1)} · L {fmtNombre(fa, 1)}
+      </p>
       <Btn
         onClick={() =>
           onChoisir({
@@ -539,7 +531,7 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
           onChange={(e) => setResultatPhoto({ ...resultatPhoto, name: e.target.value })}
         />
       </Field>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
         <Field label="Kcal">
           <NumberInput
             value={resultatPhoto.calories}
@@ -590,29 +582,37 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
   const puce = (id, libelle, Icone) => (
     <button
       key={id}
+      type="button"
       onClick={() => changerMode(id)}
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 6,
-        padding: "7px 11px",
-        borderRadius: 9,
-        border: `1px solid ${mode === id ? COLORS.gold : COLORS.border}`,
-        background: mode === id ? `${COLORS.gold}1A` : COLORS.bgAlt,
-        color: mode === id ? COLORS.gold : COLORS.textMuted,
-        fontSize: 12,
-        fontWeight: 600,
-        cursor: "pointer"
-      }}
+      className={mode === id ? "puce active" : "puce"}
+      aria-pressed={mode === id}
     >
-      <Icone size={14} />
+      <Icone size={15} />
       {libelle}
     </button>
   );
 
+  // Etape 2 : l'aliment est choisi, il ne reste que la quantite. La liste
+  // s'efface pour laisser une seule question a l'ecran.
+  if (choisi) {
+    return (
+      <div data-etape-quantite>
+        <Btn variant="ghost" icon={ChevronLeft} onClick={() => setChoisi(null)} style={{ paddingLeft: 10 }}>
+          {TA.autreAliment}
+        </Btn>
+        <QuantiteProduit
+          produit={choisi}
+          onChoisir={onChoisir}
+          estFavori={favApi.estFavori(choisi.code)}
+          onBasculerFavori={() => favApi.basculer(choisi)}
+        />
+      </div>
+    );
+  }
+
   return (
     <div>
-      <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginBottom: 12 }}>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
         {puce("search", "Recherche", Search)}
         {puce("photo", "Photo IA", Camera)}
         {puce("scan", "Code-barres", Barcode)}
@@ -643,21 +643,11 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
           </div>
 
           {resultats && resultats.length > 0 && (
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                gap: 6,
-                maxHeight: 260,
-                overflowY: "auto",
-                marginTop: 10
-              }}
-            >
+            <div className="lignes-nues" style={{ marginTop: 12 }}>
               {resultats.map((p) => (
                 <LigneAliment
                   key={p.code}
                   p={p}
-                  choisi={choisi?.code === p.code}
                   onChoisir={() => setChoisi(p)}
                   estFavori={favApi.estFavori(p.code)}
                   onBasculerFavori={() => favApi.basculer(p)}
@@ -682,15 +672,12 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
                 <Star size={12} fill={COLORS.gold} color={COLORS.gold} />
                 Mes aliments favoris
               </div>
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 240, overflowY: "auto" }}
-              >
+              <div className="lignes-nues">
                 {favApi.favoris.map((p) => (
                   <LigneAliment
                     key={p.code}
                     p={p}
-                    choisi={choisi?.code === p.code}
-                    onChoisir={() => setChoisi(p)}
+                      onChoisir={() => setChoisi(p)}
                     estFavori
                     onBasculerFavori={() => favApi.basculer(p)}
                   />
@@ -699,7 +686,6 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
             </div>
           )}
 
-          {choisi && <QuantiteProduit produit={choisi} onChoisir={onChoisir} />}
 
           {/* TEXTE-NOUVEAU
               Reponse a une question posee par une cliente : « ce qui est
@@ -708,16 +694,16 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
               jusqu'a un facteur quatre sur le boulgour. La reponse doit
               etre la, au moment ou elle pese, pas dans un message a part.
           */}
-          <p style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 12, marginBottom: 0, lineHeight: 1.5 }}>
-            <strong style={{ color: COLORS.gold }}>Cru ou cuit ?</strong> Ce n'est pas cru pour tout : chaque
-            aliment le précise. Fie-toi à la mention affichée, et pèse dans cet état-là. Sur le riz ou les
-            pâtes, se tromper fausse le calcul d'un facteur trois.
-          </p>
+          <Repli titre="Cru ou cuit ?" detail="Fie-toi à la mention affichée à côté de l'aliment" attribut="cru-cuit">
+            <p style={{ fontSize: 13, color: COLORS.textMuted, margin: 0, lineHeight: 1.55 }}>
+              Ce n'est pas cru pour tout : chaque aliment le précise. Pèse dans cet état-là : sur le riz ou les
+              pâtes, se tromper fausse le calcul d'un facteur trois.
+            </p>
+          </Repli>
           {/* FIN-TEXTE-NOUVEAU */}
 
           <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
-            Base ouverte Open Food Facts — valeurs déclarées par les fabricants, très bonne couverture des
-            produits français.
+            Produits reconnus via la base ouverte Open Food Facts.
           </p>
         </div>
       )}
@@ -800,14 +786,6 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
               OK
             </Btn>
           </div>
-          {choisi && (
-            <QuantiteProduit
-              produit={choisi}
-              onChoisir={onChoisir}
-              estFavori={favApi.estFavori(choisi.code)}
-              onBasculerFavori={() => favApi.basculer(choisi)}
-            />
-          )}
           <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
             Produits reconnus via la base ouverte Open Food Facts.
           </p>

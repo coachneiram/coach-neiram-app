@@ -110,8 +110,8 @@ export function CoachIA({ profile, targets, logEntries }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-      <Card style={{ padding: 14, display: "flex", flexDirection: "column", gap: 10, minHeight: 280 }}>
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <Card style={{ display: "flex", flexDirection: "column", gap: 12, minHeight: 240 }}>
         <div style={styleLienAssistant}>
           <LienTuto id="assistant" />
         </div>
@@ -122,11 +122,11 @@ export function CoachIA({ profile, targets, logEntries }) {
         )}
         {messages.length === 0 && (
           <div style={{ textAlign: "center", color: COLORS.textMuted, padding: "18px 8px" }}>
-            <Sparkles size={22} color={COLORS.gold} />
-            <p style={{ fontSize: 13, margin: "10px 0 4px", color: COLORS.text, fontWeight: 600 }}>
+            <Sparkles size={22} color={COLORS.textMuted} />
+            <p style={{ fontSize: 16, margin: "12px 0 6px", color: COLORS.text, fontWeight: 600 }}>
               Coach nutrition IA
             </p>
-            <p style={{ fontSize: 12, margin: 0, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13.5, margin: 0, lineHeight: 1.55 }}>
               Pose ta question : il conseille aliments et repas selon ton objectif, tes macros restantes du jour
               et les recommandations du Coach Neiram — en respectant ton régime et tes allergies.
             </p>
@@ -143,8 +143,8 @@ export function CoachIA({ profile, targets, logEntries }) {
                 // Le coin plat designe l'auteur : a droite pour le client,
                 // a gauche pour le coach.
                 borderRadius: m.role === "user" ? "12px 12px 3px 12px" : "12px 12px 12px 3px",
-                padding: "9px 12px",
-                fontSize: 13,
+                padding: "11px 14px",
+                fontSize: 14,
                 color: COLORS.text,
                 lineHeight: 1.5,
                 whiteSpace: "pre-wrap"
@@ -168,20 +168,12 @@ export function CoachIA({ profile, targets, logEntries }) {
       </Card>
 
       {messages.length === 0 && (
-        <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {AMORCES.map((amorce) => (
             <button
               key={amorce}
               onClick={() => envoyer(amorce)}
-              style={{
-                padding: "7px 11px",
-                borderRadius: 9,
-                border: `1px solid ${COLORS.border}`,
-                background: COLORS.bgAlt,
-                color: COLORS.textMuted,
-                fontSize: 12,
-                cursor: "pointer"
-              }}
+              className="puce"
             >
               {amorce}
             </button>
@@ -210,11 +202,12 @@ export function CoachIA({ profile, targets, logEntries }) {
           style={{
             background: "none",
             border: "none",
-            color: COLORS.textFaint,
-            fontSize: 12,
+            color: COLORS.textMuted,
+            fontSize: 13,
             cursor: "pointer",
             alignSelf: "center",
-            padding: 4
+            minHeight: 44,
+            padding: "0 12px"
           }}
         >
           Effacer la conversation

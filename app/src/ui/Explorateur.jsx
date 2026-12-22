@@ -16,7 +16,7 @@ import { LienTuto, STYLE_ENTETE_TUTO } from "./primitives.jsx";
 
 const W = 340;
 const H = 170;
-const PAD = { g: 6, d: 40, h: 10, b: 22 };
+const PAD = { g: 6, d: 44, h: 10, b: 22 };
 
 /** Graduation ronde au-dessus du maximum : 10 000 plutot que 9 137. */
 function plafondRond(v) {
@@ -39,7 +39,7 @@ function Barres({ barres, cible, choisi, onChoisir }) {
       {[0, max / 2, max].map((t, i) => (
         <g key={i}>
           <line x1={PAD.g} x2={W - PAD.d} y1={y(t)} y2={y(t)} stroke={COLORS.border} strokeDasharray={i ? "3 3" : ""} />
-          <text x={W - PAD.d + 5} y={y(t) + 3.5} fontSize="9.5" fill={COLORS.textFaint} fontFamily="Inter">
+          <text x={W - PAD.d + 5} y={y(t) + 3.5} fontSize="12" fill={COLORS.textFaint} fontFamily="Inter">
             {fmtNombre(t, t < 10 ? 1 : 0)}
           </text>
         </g>
@@ -70,7 +70,7 @@ function Barres({ barres, cible, choisi, onChoisir }) {
                 x={PAD.g + pas * i + pas / 2}
                 y={H - 6}
                 textAnchor="middle"
-                fontSize="9.5"
+                fontSize="12"
                 fill={actif ? COLORS.gold : COLORS.textFaint}
                 fontFamily="Inter"
               >
@@ -99,7 +99,7 @@ function Points({ points, bornes, choisi, onChoisir }) {
       {[mn, (mn + mx) / 2, mx].map((t, i) => (
         <g key={i}>
           <line x1={PAD.g} x2={W - PAD.d} y1={y(t)} y2={y(t)} stroke={COLORS.border} strokeDasharray="3 3" />
-          <text x={W - PAD.d + 5} y={y(t) + 3.5} fontSize="9.5" fill={COLORS.textFaint} fontFamily="Inter">
+          <text x={W - PAD.d + 5} y={y(t) + 3.5} fontSize="12" fill={COLORS.textFaint} fontFamily="Inter">
             {fmtNombre(t, 1)}
           </text>
         </g>
@@ -214,12 +214,13 @@ export function MonEvolution({
     padding: "10px 12px",
     color: COLORS.text,
     fontFamily: POLICES.texte,
-    fontSize: 14,
-    outline: "none"
+    minHeight: 44,
+    fontSize: 16
   };
 
   return (
     <div
+      className="carte"
       data-mon-evolution
       style={{
         background: COLORS.surface,
@@ -232,9 +233,9 @@ export function MonEvolution({
         <h3
           style={{
             fontFamily: POLICES.titre,
-            fontSize: 13.5,
+            fontSize: 16,
             fontWeight: 600,
-            color: COLORS.gold,
+            color: COLORS.text,
             margin: 0
           }}
         >
@@ -284,13 +285,14 @@ export function MonEvolution({
               style={{
                 border: "none",
                 borderRadius: 8,
-                padding: "7px 0",
+                minHeight: 44,
+                padding: 0,
                 fontFamily: POLICES.texte,
                 fontSize: 13,
                 fontWeight: 600,
                 cursor: "pointer",
-                background: actif ? COLORS.gold : "transparent",
-                color: actif ? COLORS.bg : COLORS.textMuted
+                background: actif ? COLORS.border : "transparent",
+                color: actif ? COLORS.gold : COLORS.textMuted
               }}
             >
               {p.label}
@@ -308,11 +310,16 @@ export function MonEvolution({
             border: `1px solid ${COLORS.border}`,
             borderRadius: 8,
             color: COLORS.text,
-            padding: "5px 7px",
+            width: 44,
+            height: 44,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             cursor: "pointer"
           }}
         >
-          <ChevronLeft size={16} />
+          <ChevronLeft size={18} />
         </button>
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div
@@ -341,11 +348,16 @@ export function MonEvolution({
             border: `1px solid ${COLORS.border}`,
             borderRadius: 8,
             color: vue.peutAvancer ? COLORS.text : COLORS.border,
-            padding: "5px 7px",
+            width: 44,
+            height: 44,
+            flexShrink: 0,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
             cursor: vue.peutAvancer ? "pointer" : "default"
           }}
         >
-          <ChevronRight size={16} />
+          <ChevronRight size={18} />
         </button>
       </div>
 

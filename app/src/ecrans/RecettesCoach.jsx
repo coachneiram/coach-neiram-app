@@ -18,21 +18,13 @@ import {
   versRecetteClient
 } from "../lib/recettes-coach.js";
 import { enregistrerRecette, lireRepasTypes } from "../lib/repas-types.js";
+import { fmtNombre } from "../lib/explorateur.js";
 import { filtrerContraintes } from "../lib/plan-repas.js";
-import { Btn, Card, Modal, SectionTitle } from "../ui/primitives.jsx";
+import { Btn, LienTuto, Modal, STYLE_ENTETE_TUTO } from "../ui/primitives.jsx";
+import { LigneAction } from "../ui/SousPage.jsx";
 import { Plus, X } from "../ui/icones.jsx";
 
-const puce = (actif) => ({
-  padding: "6px 11px",
-  borderRadius: 20,
-  border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
-  background: actif ? `${COLORS.gold}22` : "transparent",
-  color: actif ? COLORS.gold : COLORS.textMuted,
-  fontSize: 12,
-  fontWeight: 600,
-  cursor: "pointer",
-  whiteSpace: "nowrap"
-});
+const classePuce = (actif) => (actif ? "puce active" : "puce");
 
 // Pas d'etiquette de regime (« Vegan », « Sans porc »...) sur les fiches,
 // choix du coach du 2 octobre 2026 : une recette se presente pour tout le
@@ -68,12 +60,14 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
   };
 
   return (
-    <Card style={{ marginBottom: 16 }}>
+    <div>
       <div data-recettes-coach="">
-        <SectionTitle tuto="idees-recettes">Recettes du coach</SectionTitle>
-        <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "8px 0 12px", lineHeight: 1.5 }}>
-          De nouvelles recettes chaque semaine, triées pour ton objectif et ton régime.
-        </p>
+        <div style={{ ...STYLE_ENTETE_TUTO, marginBottom: 16 }}>
+          <p style={{ fontSize: 13.5, color: COLORS.textMuted, margin: 0, lineHeight: 1.5 }}>
+            De nouvelles recettes chaque semaine, triées pour ton objectif et ton régime.
+          </p>
+          <LienTuto id="idees-recettes" />
+        </div>
 
         {!compatibles.length ? (
           <p style={{ fontSize: 12.5, color: COLORS.textFaint, margin: 0 }}>
@@ -81,46 +75,32 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
           </p>
         ) : (
           <>
-            <div style={{ display: "flex", gap: 6, overflowX: "auto", paddingBottom: 6, marginBottom: 8 }}>
+            <div className="rangee-puces" style={{ marginBottom: 16 }}>
               {pourToi.length > 0 && (
-                <button data-filtre="pour-toi" onClick={() => setFiltre("pour-toi")} style={puce(filtre === "pour-toi")}>
+                <button data-filtre="pour-toi" onClick={() => setFiltre("pour-toi")} className={classePuce(filtre === "pour-toi")}>
                   Pour toi
                 </button>
               )}
-              <button data-filtre="toutes" onClick={() => setFiltre(null)} style={puce(filtreEffectif === null)}>
+              <button data-filtre="toutes" onClick={() => setFiltre(null)} className={classePuce(filtreEffectif === null)}>
                 Toutes
               </button>
               {profilsPresents.map((p) => (
-                <button key={p.id} data-filtre={p.id} onClick={() => setFiltre(p.id)} style={puce(filtre === p.id)}>
+                <button key={p.id} data-filtre={p.id} onClick={() => setFiltre(p.id)} className={classePuce(filtre === p.id)}>
                   {p.label}
                 </button>
               ))}
             </div>
 
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {liste.map((r) => {
-                return (
-                  <button
-                    key={r.id}
-                    data-recette-coach={r.id}
-                    onClick={() => setOuverte(r)}
-                    style={{
-                      textAlign: "left",
-                      background: COLORS.bgAlt,
-                      border: `1px solid ${COLORS.border}`,
-                      borderRadius: 10,
-                      padding: "10px 12px",
-                      cursor: "pointer"
-                    }}
-                  >
-                    <div style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{r.nom}</div>
-                    <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 3 }}>
-                      {CATEGORIES_RECETTE[r.categorie]} · {r.preparationMin + r.cuissonMin} min · {r.parPortion.kcal} kcal ·
-                      P{r.parPortion.p} G{r.parPortion.c} L{r.parPortion.f} par portion
-                    </div>
-                  </button>
-                );
-              })}
+            <div className="liste-lignes">
+              {liste.map((r) => (
+                <LigneAction
+                  key={r.id}
+                  data-recette-coach={r.id}
+                  onClick={() => setOuverte(r)}
+                  titre={r.nom}
+                  detail={`${CATEGORIES_RECETTE[r.categorie]} · ${r.preparationMin + r.cuissonMin} min · ${r.parPortion.kcal} kcal`}
+                />
+              ))}
             </div>
           </>
         )}
@@ -128,7 +108,7 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
 
       <Modal open={!!ouverte} onClose={() => setOuverte(null)} title={ouverte?.nom || ""} iconeFermer={X}>
         {ouverte && (
-          <div data-recette-detail={ouverte.id} style={{ fontSize: 13, color: COLORS.text, lineHeight: 1.5 }}>
+          <div data-recette-detail={ouverte.id} style={{ fontSize: 14, color: COLORS.text, lineHeight: 1.55 }}>
             <p style={{ margin: "0 0 10px", color: COLORS.textMuted }}>{ouverte.description}</p>
             <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 12 }}>
               {MOMENTS_RECETTE[ouverte.moment]} · {ouverte.portions} portion{ouverte.portions > 1 ? "s" : ""} ·
@@ -156,8 +136,8 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
                 ["Fibres", ouverte.parPortion.fibres, " g"]
               ].map(([l, v, u]) => (
                 <div key={l}>
-                  <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.gold }}>
-                    {v}
+                  <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.text }}>
+                    {fmtNombre(v, 1)}
                     {u}
                   </div>
                   <div style={{ fontSize: 12, color: COLORS.textFaint }}>{l}</div>
@@ -205,7 +185,7 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
           </div>
         )}
       </Modal>
-    </Card>
+    </div>
   );
 }
 /* FIN-TEXTE-NOUVEAU */

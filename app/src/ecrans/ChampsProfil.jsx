@@ -460,8 +460,9 @@ export function ChampsProfil({ value, onChange, sections = SECTIONS_PROFIL }) {
                       gap: 8,
                       background: COLORS.bgAlt,
                       border: `1px solid ${coche ? COLORS.gold : COLORS.border}`,
-                      borderRadius: 9,
-                      padding: "8px 10px",
+                      borderRadius: 10,
+                      minHeight: 46,
+                      padding: "6px 10px",
                       cursor: "pointer"
                     }}
                   >

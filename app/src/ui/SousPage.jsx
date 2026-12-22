@@ -120,7 +120,7 @@ export function SousPage({ open, onClose, titre, children }) {
 /**
  * Tuiles ou lignes qui ouvrent chacune une sous-page.
  * `tuiles` : [{ id, icone (element ou emoji), titre, detail, contenu }] —
- * `contenu` est rendu dans la sous-page. Une tuile sans contenu (null,
+ * `contenu` est rendu dans la sous-page (ou `({ fermer }) => …`). Une tuile sans contenu (null,
  * false) n'est pas affichee.
  *
  * `disposition` : « grille » (deux colonnes, par defaut) ou « lignes » (une
@@ -161,9 +161,27 @@ export function TuilesSousPages({ titre, tuiles, disposition = "grille", demande
         ))}
       </div>
       <SousPage open={!!active} onClose={() => setOuverte(null)} titre={affichee ? affichee.titre : ""}>
-        {affichee ? affichee.contenu : null}
+        {affichee ? (typeof affichee.contenu === "function" ? affichee.contenu({ fermer: () => setOuverte(null) }) : affichee.contenu) : null}
       </SousPage>
     </section>
+  );
+}
+
+/** Une ligne a toucher dans une `.liste-lignes` : icone, titre, precision. */
+export function LigneAction({ icone, titre, detail, onClick, chevron = true, ...attributs }) {
+  return (
+    <button type="button" className="ligne-tuile" onClick={onClick} {...attributs}>
+      {icone && (
+        <span aria-hidden="true" className="tuile-icone">
+          {icone}
+        </span>
+      )}
+      <span className="tuile-textes">
+        <span className="tuile-titre">{titre}</span>
+        {detail && <span className="tuile-detail">{detail}</span>}
+      </span>
+      {chevron && <ChevronRight className="tuile-chevron" size={16} />}
+    </button>
   );
 }
 

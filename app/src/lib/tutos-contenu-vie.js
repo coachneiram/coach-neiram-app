@@ -118,22 +118,22 @@ export const TUTOS_VIE = [
     etapes: [
       {
         titre: "Souffle 5 minutes",
-        texte: "Onglet Sommeil, carte « 5 minutes pour souffler » : touche « Commencer (5 min) » et suis le rythme affiché. Deux inspirations par le nez, une longue expiration par la bouche."
+        texte: "Onglet Sommeil, page « Stress », « 5 minutes pour souffler » : touche « Commencer (5 min) » et suis le rythme affiché. Deux inspirations par le nez, une longue expiration par la bouche."
       },
       {
         titre: "Les signaux d'alerte",
-        texte: "La carte « Quand en parler à un médecin » s'allume après plusieurs semaines de nuits difficiles ou de stress très élevé. En coaching en ligne, ton coach est prévenu. Le 3114 y reste toujours visible."
+        texte: "« Quand en parler à un médecin » remonte en haut de l'écran après plusieurs semaines de nuits difficiles ou de stress très élevé. En coaching en ligne, ton coach est prévenu. Le 3114 y reste toujours visible."
       },
       {
         titre: "Ta régularité",
-        texte: "« Régularité de ton sommeil » mesure de combien ton heure de lever varie sur 14 jours. Note ton lever dans le Journal au moins 5 fois pour la voir."
+        texte: "« Régularité de ton sommeil » mesure de combien ton heure de lever varie sur 14 jours. Note ton lever au moins 5 fois pour la voir."
       },
       {
         titre: "Les conseils et leurs preuves",
-        texte: "« Ce que disent les études » : choisis un thème (« Mieux dormir », « Réduire le stress »…) puis touche un conseil. Tu vois pourquoi il marche, l'effet mesuré, le niveau de preuve et les sources."
+        texte: "« Ce que dit la science » : choisis un thème (« Mieux dormir », « Réduire le stress »…) puis touche un conseil. Tu vois pourquoi il marche, l'effet mesuré, le niveau de preuve et les sources."
       }
     ],
-    libelles: ["5 minutes pour souffler", "Commencer (5 min)", "Quand en parler à un médecin", "Régularité de ton sommeil", "Ce que disent les études", "Mieux dormir", "Réduire le stress"]
+    libelles: ["5 minutes pour souffler", "Commencer (5 min)", "Quand en parler à un médecin", "Régularité de ton sommeil", "Ce que dit la science", "Mieux dormir", "Réduire le stress"]
   },
 
   /* ---------------------------------------------------------------- */
@@ -147,9 +147,9 @@ export const TUTOS_VIE = [
     resume: "Ton poids et tes mensurations depuis ta première mesure, en un coup d'œil.",
     etapes: [
       { titre: "Prends une mesure", texte: "Onglet Mesures, « Nouvelle prise » : tour de taille, hanches, bras… et ton poids. Une prise toutes les 2 à 4 semaines suffit." },
-      { titre: "Lis ta progression", texte: "La carte « Ma progression » compare chaque mesure à ta toute première, avec une phrase qui résume le chemin parcouru." },
-      { titre: "Vois la courbe", texte: "Dans Mesures, touche une tuile de « Ma progression » : la courbe de cette mesure s'affiche en dessous." },
-      { titre: "Aussi dans Tendances", texte: "La même carte apparaît dans Tendances, à côté de ton bilan de la semaine." }
+      { titre: "Lis ta progression", texte: "Page « Depuis le début » : « Ma progression » compare chaque mesure à ta toute première, avec une phrase qui résume le chemin parcouru." },
+      { titre: "Vois la courbe", texte: "Touche une tuile de « Ma progression » : la courbe de cette mesure s'affiche en dessous." },
+      { titre: "Aussi dans Tendances", texte: "La même vue est dans Tendances, page « Mon corps »." }
     ],
     libelles: ["Nouvelle prise", "Ma progression"]
   },
@@ -160,7 +160,7 @@ export const TUTOS_VIE = [
     titre: "Ma transformation",
     resume: "Le gras perdu et le muscle pris, calculés sur tes pesées, et le mur de la Team Neiram.",
     etapes: [
-      { titre: "Ta transformation", texte: "Onglet Mesures, carte « Ma transformation » : gras perdu et muscle pris sur les « 90 jours » écoulés ou « Cette année », d'après tes pesées et ta masse grasse." },
+      { titre: "Ta transformation", texte: "Onglet Mesures, page « Ma transformation » : gras perdu et muscle pris sur les « 90 jours » écoulés ou « Cette année », d'après tes pesées et ta masse grasse." },
       { titre: "Des garde-fous", texte: "La perte comptée est plafonnée à 1 % du poids par semaine, le muscle à 0,25 kg par semaine : au-delà, c'est surtout de l'eau ou l'imprécision de la balance." },
       { titre: "Pèse-toi pareil", texte: "Le matin, à jeun, après être allé aux toilettes : ce sont les mêmes conditions qui rendent la comparaison juste." },
       {
@@ -185,12 +185,12 @@ export const TUTOS_VIE = [
     titre: "Comparateur avant / après",
     resume: "Deux photos de la même pose, un curseur pour passer de l'une à l'autre.",
     etapes: [
-      { titre: "Prends tes photos", texte: "Tendances → « Bilan de la semaine » → « Photos de progression » : une photo par pose, chaque semaine." },
+      { titre: "Prends tes photos", texte: "Tendances → « Mes photos » : une photo par pose, chaque semaine." },
       { titre: "Ouvre le comparateur", texte: "Dès que tu as 2 semaines de photos d'une même pose, « Avant / après » apparaît sous tes photos." },
       { titre: "Choisis", texte: "Sélectionne la pose, puis la semaine « Avant » et la semaine « Après »." },
       { titre: "Glisse", texte: "Fais glisser le curseur sur la photo : tu passes de l'avant à l'après. Les photos ne quittent jamais ton téléphone." }
     ],
-    libelles: ["Bilan de la semaine", "Photos de progression", "Avant / après", "Avant", "Après"]
+    libelles: ["Mes photos", "Photos de progression", "Avant / après", "Avant", "Après"]
   },
   {
     id: "evolution",
@@ -199,10 +199,10 @@ export const TUTOS_VIE = [
     titre: "Mon évolution et les courbes",
     resume: "Chaque donnée que tu notes, au jour, à la semaine, au mois et à l'année.",
     etapes: [
-      { titre: "Choisis une donnée", texte: "En haut de Tendances (et dans Mesures), carte « Mon évolution » : choisis dans la liste ce que tu veux suivre (poids, calories, protéines, pas, sommeil, séances…)." },
+      { titre: "Choisis une donnée", texte: "Dans Tendances, page « Mon évolution » : choisis dans la liste ce que tu veux suivre (poids, calories, protéines, pas, sommeil, séances…)." },
       { titre: "Change d'échelle", texte: "Les boutons J, S, M et A affichent la donnée au jour, à la semaine, au mois ou à l'année. Les flèches passent à la période précédente ou suivante." },
       { titre: "Lis le détail", texte: "Touche une barre ou un point : sa valeur s'affiche en grand, avec sa date. Touche à nouveau pour revenir au résumé de la période." },
-      { titre: "Les courbes de la durée", texte: "Plus bas dans Tendances, « Calories moyennes / semaine », sommeil, eau, pas, poids et « Muscle (masse maigre) » montrent la tendance semaine après semaine." }
+      { titre: "Les courbes de la durée", texte: "Page « Toutes les courbes » : « Calories moyennes / semaine », sommeil, eau, pas, poids et « Muscle (masse maigre) » montrent la tendance semaine après semaine." }
     ],
     libelles: ["Mon évolution", "Calories moyennes / semaine", "Muscle (masse maigre)"]
   },
@@ -213,7 +213,7 @@ export const TUTOS_VIE = [
     titre: "Historique des bilans",
     resume: "Relis tes bilans des semaines passées.",
     etapes: [
-      { titre: "Ouvre l'historique", texte: "Tendances, sous ton bilan de la semaine : touche « Historique des bilans » pour le déplier." },
+      { titre: "Ouvre l'historique", texte: "Tendances → « Ma semaine », sous ton bilan : touche « Historique des bilans » pour le déplier." },
       { titre: "Relis une semaine", texte: "Chaque bilan garde ses chiffres et son analyse, avec ses dates. Compare ce que tu faisais il y a un mois." },
       { titre: "Tout ton historique", texte: "Tous tes bilans restent consultables, sans limite de durée. Les bilans du mois sont dans « Bilans mensuels précédents »." }
     ],
@@ -226,7 +226,7 @@ export const TUTOS_VIE = [
     titre: "Bilan du mois",
     resume: "Ton poids, tes mesures et tes 3 photos, mois après mois, et un bilan rédigé.",
     etapes: [
-      { titre: "Trouve-le", texte: "Tendances, carte « Bilan mensuel » : le nom du mois en cours et ton nombre de séances." },
+      { titre: "Trouve-le", texte: "Tendances → « Mon mois », « Bilan mensuel » : le nom du mois en cours et ton nombre de séances." },
       { titre: "Ton évolution du mois", texte: "Poids et mensurations du début à la fin du mois. Pense à une « Nouvelle prise » dans Mesures chaque mois pour le nourrir." },
       { titre: "Tes 3 photos du mois", texte: "« Photos du mois » : face, profil et dos, à côté de celles du mois d'avant. Elles sont obligatoires pour générer le bilan. Même lumière, même tenue, même endroit." },
       { titre: "Un bilan rédigé", texte: "« Générer le bilan mensuel » analyse ton mois et propose des actions concrètes." },

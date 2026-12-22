@@ -24,8 +24,8 @@ import { TEXTES_NUTRITION_PERSO as T } from "../lib/textes-nutrition-perso.js";
 import { Btn, Card, Field, LienTuto, NumberInput, STYLE_ENTETE_TUTO, SectionTitle, SelectInput, TextInput } from "./primitives.jsx";
 
 const styleCase = {
-  width: 17,
-  height: 17,
+  width: 20,
+  height: 20,
   accentColor: COLORS.gold,
   flexShrink: 0
 };
@@ -36,7 +36,7 @@ const styleEntete = {
   gap: 8
 };
 const styleIntro = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textMuted,
   margin: "6px 0 0",
   lineHeight: 1.5
@@ -45,67 +45,68 @@ const styleRepere = {
   marginTop: 10,
   padding: "10px 12px",
   borderRadius: 10,
-  border: `1px dashed ${COLORS.border}`,
-  background: COLORS.bgAlt
+    background: COLORS.bgAlt
 };
 const styleRepereChiffres = {
   fontVariantNumeric: "tabular-nums",
-  fontSize: 13,
+  fontSize: 15,
+  fontWeight: 600,
   color: COLORS.text
 };
 const styleRepereDetail = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textMuted,
   marginTop: 4,
   lineHeight: 1.45
 };
 const styleAlerte = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.warn,
   margin: "4px 0",
   lineHeight: 1.45
 };
 const styleLigneCase = {
   display: "flex",
-  gap: 8,
-  alignItems: "flex-start",
-  marginBottom: 8,
+  gap: 12,
+  alignItems: "center",
+  minHeight: 44,
+  marginBottom: 4,
   cursor: "pointer"
 };
 const styleLibelleCase = {
-  fontSize: 12.5,
+  fontSize: 14,
   color: COLORS.text
 };
 const styleDetailCase = {
   display: "block",
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textFaint
 };
 const styleIntertitre = {
-  fontSize: 12,
+  fontSize: 15,
   fontWeight: 600,
-  color: COLORS.textMuted,
+  color: COLORS.text,
   margin: "4px 0 6px"
 };
 const styleNote = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textFaint,
   margin: "0 0 12px",
   lineHeight: 1.45
 };
 const styleDeuxColonnes = {
   display: "grid",
-  gridTemplateColumns: "1fr 1fr",
+  gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
   gap: 10
 };
 const styleTroisColonnes = {
   display: "grid",
-  gridTemplateColumns: "1fr 1fr 1fr",
+  gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
   gap: 8
 };
 const styleResume = {
-  fontSize: 12,
-  color: COLORS.gold,
+  fontSize: 13,
+  color: COLORS.text,
   cursor: "pointer"
 };
 const styleListe = {
@@ -113,12 +114,12 @@ const styleListe = {
   paddingLeft: 18
 };
 const styleLigneListe = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textMuted,
   lineHeight: 1.5
 };
 const stylePied = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textFaint,
   margin: "6px 0 0",
   lineHeight: 1.45

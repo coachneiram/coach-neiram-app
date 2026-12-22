@@ -7,12 +7,11 @@
  */
 
 import { useEffect, useState } from "react";
-import { COLORS } from "../tokens.js";
 import { CLE_DERNIERE_SAUVEGARDE } from "../lib/rappel-sauvegarde.js";
 import { etatSauvegarde } from "../lib/etat-reglages.js";
 import { TEXTES_MENU_APP as T } from "../lib/textes-ecrans.js";
-import { SousPage } from "./SousPage.jsx";
-import { BookOpen, ChevronRight, Download, HelpCircle, Settings, Sparkles } from "./icones.jsx";
+import { LigneAction, SousPage } from "./SousPage.jsx";
+import { BookOpen, Download, HelpCircle, Settings, Sparkles } from "./icones.jsx";
 import { Users } from "./icones-refonte.jsx";
 
 function lireDerniereSauvegarde() {
@@ -42,10 +41,11 @@ export function PageMenu({ open, onClose, actions = {} }) {
     <SousPage open={open} onClose={onClose} titre={T.titre}>
       <nav className="liste-lignes" data-page-menu>
         {lignes.map((l) => (
-          <button
+          <LigneAction
             key={l.id}
-            type="button"
-            className="ligne-tuile"
+            icone={<l.icone size={20} />}
+            titre={l.titre}
+            detail={l.detail}
             aria-label={l.nom}
             data-menu={l.id}
             {...(l.id === "reglages" ? { "data-bouton-reglages": "" } : {})}
@@ -53,14 +53,7 @@ export function PageMenu({ open, onClose, actions = {} }) {
               onClose();
               l.action();
             }}
-          >
-            <l.icone size={20} color={COLORS.textMuted} style={{ flexShrink: 0 }} />
-            <span className="tuile-textes">
-              <span className="tuile-titre">{l.titre}</span>
-              <span className="tuile-detail">{l.detail}</span>
-            </span>
-            <ChevronRight className="tuile-chevron" size={16} />
-          </button>
+          />
         ))}
       </nav>
     </SousPage>
