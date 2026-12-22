@@ -13,7 +13,7 @@ export function completer(brut) {
   const src = {}, o = {};
   for (const k in brut) if (brut[k] !== undefined) src[k] = brut[k];
   for (const k of ["b", "o", "d", "r", "i", "t"]) o[k] = src[k] ?? DEBOUT[k];
-  for (const k of ["plaque", "yp"]) if (src[k] !== undefined) o[k] = src[k];
+  for (const k of ["plaque", "yp", "avantPied"]) if (src[k] !== undefined) o[k] = src[k];
   for (const c of COTES) {
     const v = (k) => src[k + c] ?? src[k];
     const angles = src["c" + c] !== undefined && src["p" + c] === undefined ? true : v("p") === undefined && v("c") !== undefined;
@@ -40,7 +40,7 @@ function combiner(poses, poids) {
   return o;
 }
 
-const N = 72;
+const N = 40;
 
 /** Prepare un mouvement pour un corps : duree, poses completes, equilibre, points de cadrage. */
 export function preparer(S, id) {
@@ -55,7 +55,7 @@ export function preparer(S, id) {
     A.cles.forEach((c, i) => { if (i) t += c.d; c.t0 = t; t += c.h; c.t1 = t; });
   }
   A.dec = null;
-  if (M.eq || M.tendu !== undefined) {
+  if (M.eq || M.tendu !== undefined || M.droit !== undefined) {
     const dec = [];
     let z = 0, y = 0;
     for (let i = 0; i < N; i++) { [y, z] = equilibrer(A, poseBrute(A, (i / N) * A.duree), y, z); dec.push([y, z]); }
@@ -85,6 +85,15 @@ function recul(S, p, v) {
 function equilibrer(A, p, y, z) {
   const { M, S } = A, essai = (dy, dz) => poser(S, { ...p, b: [p.b[0], p.b[1] + dy, p.b[2] + dz] });
   if (M.eq) { for (let k = 0; k < 6; k++) { const e = M.eq(essai(y, z)); z -= e; if (Math.abs(e) < 2e-4) break; } return [y, z]; }
+  if (M.droit !== undefined) {
+    // Jambes gardees presque tendues (angle du genou impose) : la hauteur du bassin suit la cheville.
+    const { cuisse: a, tibia: b } = S.L, l2 = a * a + b * b + 2 * a * b * Math.cos(M.droit * D);
+    for (let k = 0; k < 6; k++) {
+      const J = essai(y, z), c = J.pied.G.cheville, h = J.p.Thigh_L, e = c[1] + Math.sqrt(Math.max(0, l2 - (h[0] - c[0]) ** 2 - (h[2] - c[2]) ** 2)) - h[1] - (J.manque.piedG || 0);
+      y += e; if (Math.abs(e) < 2e-4) break;
+    }
+    return [y, z];
+  }
   // Bras tendus : epaules a l'aplomb de la charge, a longueur de bras exacte.
   const portee = (S.L.bras + S.L.avbras) * 0.998;
   for (let k = 0; k < 14; k++) {

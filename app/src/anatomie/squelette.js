@@ -106,7 +106,7 @@ export function poser(S, pose0) {
       const a = cle(o, "a", c) || 0, yaw = (cle(o, "y", c) || 0) * s, sol = cote(pp, s);
       qPied = qMul(qAxe(Y, yaw + (o.yp || 0)), qAxe(X, a));
       // Talon leve : le pied pivote sur l'avant-pied ; pointe levee : sur le talon ; sinon semelle fixe.
-      const piv = o.plaque ? [0, 0, 0] : a > 0 ? [0, 0, r.pivot[2]] : [0, 0, -0.045];
+      const piv = o.plaque ? [0, 0, 0] : a > 0 || o.avantPied ? [0, 0, r.pivot[2]] : [0, 0, -0.045];
       const ch = add(sol, qRot(qAxe(Y, yaw + (o.yp || 0)), add(piv, qRot(qAxe(X, a), sub([0, L.cheville, 0], piv)))));
       const avant = qRot(qPied, Z), haut = qRot(qPied, Y), w = (cle(o, "w", c) || 0) * s;
       let pole = add(avant, mul(haut, o.plaque ? 0.35 : 0.6));
