@@ -23,7 +23,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -89,14 +89,14 @@ await page.addInitScript(() => {
 
 const panneau = () => page.locator(".modal-panel").last();
 const onglet = async (nom) => {
-  await page.getByRole("button", { name: nom }).last().click();
+  await ouvrirEcran(page, nom);
   await page.waitForTimeout(700);
 };
 
 try {
   await page.goto("http://localhost:4725/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
-  await onglet(/^Journal$/);
+  await onglet("Journal");
 
   // 1. Habitudes.
   const carte = page.locator("[data-habitudes]");
@@ -137,7 +137,7 @@ try {
   );
 
   // 3. Déclics.
-  await onglet(/^Tendances$/);
+  await onglet("Tendances");
   const declics = page.locator("[data-declics]");
   const nb = Number(await declics.getAttribute("data-declics").catch(() => "0"));
   const texteDeclics = net(await declics.innerText().catch(() => ""));
@@ -149,7 +149,7 @@ try {
   );
 
   // 4. Mon année Neiram.
-  await onglet(/^(Séances|Entraînements)$/);
+  await onglet("Séances");
   const bilan = page.locator("[data-bilan-annee]");
   const titreBilan = net(await bilan.innerText().catch(() => ""));
   const ordre = await page.evaluate(() => {
@@ -212,7 +212,7 @@ try {
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
-  await onglet(/^(Séances|Entraînements)$/);
+  await onglet("Séances");
   const fete = net(await page.locator("[data-nouveau-trophee]").innerText().catch(() => ""));
   console.log(
     "6. PALIER SUIVANT FÊTÉ  :",

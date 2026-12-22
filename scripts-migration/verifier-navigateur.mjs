@@ -37,9 +37,19 @@ const ICI = dirname(fileURLToPath(import.meta.url));
 /** Au-dela, un script est considere bloque plutot que lent. */
 const DELAI_MAX_MS = 240000;
 
+/**
+ * FRAGMENT=1/3 : ne lance que le premier tiers, pour repartir la chaine en
+ * lots paralleles (chaque script a son port). Sans la variable, tout passe.
+ */
+const [lot, lots] = (process.env.FRAGMENT || "1/1").split("/").map(Number);
+if (!(lot >= 1 && lot <= lots)) {
+  console.error("FRAGMENT invalide : attendu « 1/3 », reçu « " + process.env.FRAGMENT + " ».");
+  process.exit(1);
+}
 const scripts = readdirSync(ICI)
   .filter((f) => f.startsWith("fumee-") || f === "etat-des-lieux.mjs")
-  .sort();
+  .sort()
+  .filter((_, i) => i % lots === lot - 1);
 
 if (!scripts.length) {
   console.error("Aucun script de fumée trouvé : la chaîne ne vérifierait rien.");

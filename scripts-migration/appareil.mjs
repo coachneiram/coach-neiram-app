@@ -81,6 +81,11 @@ export function sansAides() {
 export async function ouvrirEcran(page, nom) {
   const groupe = { Nutrition: "Repas", Tendances: "Suivi", Mesures: "Suivi", Sommeil: "Suivi" }[nom];
   const barre = page.locator(".bottom-nav");
+  // Grand ecran : tous les ecrans sont dans le menu lateral.
+  if (!(await barre.isVisible().catch(() => false)) && (await page.locator(".sidebar").isVisible().catch(() => false))) {
+    const long = { "Séances": "Entraînements", Mesures: "Mensurations" }[nom] || nom;
+    return page.locator(".sidebar").getByRole("button", { name: long, exact: true }).click();
+  }
   const direct = barre.getByRole("button", { name: nom, exact: true });
   // Carte DÉCLIC : « Nutrition » est directement dans la barre.
   if (!groupe || (await direct.count())) return direct.click();
