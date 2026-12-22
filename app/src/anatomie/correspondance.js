@@ -31,7 +31,7 @@ ph da|pe tr:dev-incline-barre dev-incline-halteres dev-incline-smith presse-incl
 pe|ph da:ecarte-poulie-haute
 ph|pe da:ecarte-poulie-basse
 gd pe|ph tr:pullover-haltere
-ab|ob da:planche planche-dynamique
+ab ob|da:planche planche-dynamique
 ab ob|da ph:planche-touches
 ab|qu ob da:montees-genoux-sol
 ob|ab mf:gainage-lateral gainage-lateral-court
@@ -382,7 +382,7 @@ for (const l of NOMS.trim().split("\n")) { const i = l.indexOf(": "); for (const
 const R = [
   // Epaules
   ["arnold", "", "dev-arnold"], ["landmine (press|developpe)|(press|developpe) .*landmine", "", "landmine-press"],
-  ["(developpe|press|presse) .*(epaule|militaire)|(shoulder|overhead|military) press|developpe nuque", "nuque|un bras|unilateral|kettlebell", { smith: "dev-epaules-smith", elastique: "dev-epaules-elastique", convergent: "dev-epaules-convergent", machine: "dev-epaules-machine", debout_haltere: "dev-epaules-halteres-debout", debout: "dev-epaules-debout", haltere: "dev-epaules-halteres", barre: "dev-epaules-barre", "": "dev-epaules-halteres", poulie: null }],
+  ["(developpe|press|presse) .*(epaules?|militaire)|(shoulder|overhead|military) press|developpe nuque", "nuque|un bras|unilateral|kettlebell", { smith: "dev-epaules-smith", elastique: "dev-epaules-elastique", convergent: "dev-epaules-convergent", machine: "dev-epaules-machine", debout_haltere: "dev-epaules-halteres-debout", debout: "dev-epaules-debout", haltere: "dev-epaules-halteres", barre: "dev-epaules-barre", "": "dev-epaules-halteres", poulie: null }],
   ["(elevation|elevations|lateral) .*(laterale|laterales|raise|raises)", "penche|buste", { bouteille: "elevations-laterales-bouteilles", machine: "elevations-laterales-machine", poulie: "elevation-laterale-poulie", haltere: "elevations-laterales", "": "elevations-laterales", barre: null, elastique: null }],
   ["elevations? frontales?|front raises?", "", { haltere: "elevations-frontales", "": "elevations-frontales" }],
   ["oiseau|reverse fly|rear delt|butterfly inverse|reverse pec deck", "", { machine: "oiseau-machine", haltere: "oiseau-halteres", "": "oiseau-halteres" }],
@@ -417,7 +417,7 @@ const R = [
   // Dos
   ["bucheron", "poulie|haltere", "tirage-bucheron"], ["tirage nuque", "", "tirage-nuque"],
   ["(tirage vertical|tirage poitrine|lat pull ?down|pull ?down)", "nuque|elastique|triceps", { unilateral_neutre: "tirage-vertical-unilateral-neutre", unilateral: "tirage-vertical-unilateral", convergent: "tirage-vertical-convergent", supination: "tirage-vertical-supination", neutre: "tirage-vertical-neutre", serree: "tirage-vertical-serre", large: "tirage-vertical-large", poulie: "tirage-vertical", machine: "tirage-vertical", "": "tirage-vertical" }],
-  ["tractions?.*(assistee?s?|machine)", "elastique", "tractions-assistees"], ["tractions?|pull ?ups?", "supination|neutre|lestees?|australiennes?|anneaux|trx|chin|elastique|horizontales?|inversees?|un bras|negatives?|excentriques?|serrees?", "tractions"],
+  ["tractions?.*(assistee?s?|machine)", "elastique", "tractions-assistees"], ["tractions?|pull ?ups?", "supination|neutre|australiennes?|anneaux|trx|chin|elastique|horizontales?|inversees?|un bras|negatives?|excentriques?|serrees?", "tractions"],
   ["(rowing|row).*(landmine)|landmine row", "", "rowing-landmine"], ["t ?bar( row)?|rowing t ?bar", "", "rowing-t-bar"], ["(rowing )?yates", "", "rowing-yates"], ["rowing inverse|rowing .*table", "", "rowing-table"], ["(rowing|seal row|row).*(appui poitrine|chest supported)", "machine|unilateral|barre", "rowing-appui"],
   ["(rowing|tirage horizontal|seated row|cable row)", "menton|inverse|debout|penche.*poulie|kettlebell|sol", { elastique_unilateral: "rowing-elastique-unilateral", elastique_supination: "rowing-elastique-supination", elastique: "rowing-elastique-pronation", smith: "rowing-smith", convergent_unilateral: "rowing-convergent-unilateral", convergent: "rowing-convergent", machine: "rowing-machine", poulie_unilateral: "rowing-poulie-unilateral", poulie_large: "rowing-poulie-large", poulie: "rowing-poulie", barre_supination: "rowing-barre-supination", barre: "rowing-barre", haltere: "rowing-haltere" }],
   // Charniere de hanche

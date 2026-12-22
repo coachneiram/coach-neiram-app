@@ -150,7 +150,7 @@ export function dessiner(corps, membresBras) {
 }
 
 /** Short (0) et brassiere (1) : memes bords nets que les muscles. */
-export function vetements(corps, K) {
+export function vetements(corps, K, bras) {
   const { P } = corps, n = P.length / 3, V = new Uint8Array(2 * n), l = 0.434;
   const a = (d) => Math.max(0, Math.min(1, 0.5 + d / (2 * FONDU)));
   for (let i = 0; i < n; i++) {
@@ -163,7 +163,7 @@ export function vetements(corps, K) {
       const haut = u < 90 ? 0.752 + 0.020 * doux(12, 60, u) : 0.772 - 0.028 * doux(90, 150, u);
       const bande = Math.min((v - 0.686) * TAILLE, (haut - v) * TAILLE);
       const bretelle = v > 0.74 ? Math.min(0.013 - Math.abs(x - (0.108 - 0.018 * doux(100, 170, u))), 0.02) : -1;
-      V[2 * i + 1] = Math.round(255 * a(Math.max(bande, bretelle)));
+      V[2 * i + 1] = Math.round(255 * a(Math.min(Math.max(bande, bretelle), (0.30 - bras[i]) * 0.09)));
     }
   }
   return V;

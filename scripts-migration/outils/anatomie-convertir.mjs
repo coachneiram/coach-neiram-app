@@ -189,6 +189,23 @@ function poids(corps, V) {
     const l = d[0] ** 2 + d[1] ** 2 + d[2] ** 2;
     return Math.max(0, Math.min(1, ((P[3 * i] - a[0]) * d[0] + (P[3 * i + 1] - a[1]) * d[1] + (P[3 * i + 2] - a[2]) * d[2]) / l));
   };
+  // Aisselle : sous l'articulation, la peau des flancs et du grand dorsal reste au tronc.
+  // Sinon, bras leves, elle suit le bras et se tend en voile du flanc jusqu'au coude.
+  const doux = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  let G = Float32Array.from({ length: n }, () => 1);
+  for (const [c, s] of [["L", 1], ["R", -1]]) {
+    const A = pos["UpperArm_" + c];
+    for (let i = 0; i < n; i++) {
+      const x = s * (P[3 * i] - A[0]), y = P[3 * i + 1] - A[1]; if (s * P[3 * i] <= 0) continue;
+      const d = x - 0.006 - 0.10 * Math.max(0, -y - 0.07), bas = doux(0.005, -0.065, y); // le pli de l'aisselle, vertical au repos
+      G[i] = 1 - bas * (1 - doux(-0.034, 0.024, d));
+    }
+  }
+  G = diffuser(G, V, conductances(P, V), 4, 1);
+  for (let i = 0; i < n; i++) for (const c of ["L", "R"]) {
+    const f = i * nb, u = idx["UpperArm_" + c], w = F[f + u] * (1 - G[i]); if (w <= 0) continue;
+    F[f + u] -= w; F[f + idx.Spine_Upper] += w;
+  }
   const Jo = new Uint8Array(4 * n), Wo = new Uint8Array(4 * n);
   for (let i = 0; i < n; i++) {
     const f = F.subarray(i * nb, i * nb + nb);
@@ -346,7 +363,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // Trois pas de diffusion : gomment l'effet des aretes longues (genou, cheville) sans deplacer le bord.
   const F = diffuser(F0, V, conductances(H.P, V), 3, GROUPES.length);
   const champs = Uint8Array.from(F, (v) => (v < 0.012 ? 0 : Math.round(v * 255)));
-  const vet = vetements(H, K);
+  const vet = vetements(H, K, partBras(H, n, V, H.P));
   const lisse = diffuser(h, V, conductances(H.P, V), 1, 1);
   sculpter(H, lisse, n, force, 1);
   sculpter(Fe, lisse, n, force, 0.45);

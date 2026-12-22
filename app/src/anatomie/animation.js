@@ -159,7 +159,7 @@ function cadrer(A) {
   const lo = [9, 9, 9], hi = [-9, -9, -9], corps = [];
   for (let i = 0; i < 12; i++) {
     const t = (i / 12) * A.duree, J = etat(A, t);
-    for (const n in J.p) { const r = n === "Head" ? 0.20 : /Hand|Finger|Foot/.test(n) ? 0.13 : 0.12; corps.push([...J.p[n], r]); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], J.p[n][k] - r); hi[k] = Math.max(hi[k], J.p[n][k] + r); } }
+    for (const n in J.p) { const r = n === "Head" ? 0.20 : /Foot/.test(n) ? 0.20 : 0.13; corps.push([...J.p[n], r]); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], J.p[n][k] - r); hi[k] = Math.max(hi[k], J.p[n][k] + r); } }
     if (i % 3 === 0) for (const o of objets(A, J, t)) { const m = o.m; const rond = o.cle === "cyl" || o.cle === "disque" || o.cle === "sph"; for (const k of [0, 4, 8]) for (const s of rond && k !== 4 ? [-1, 1] : [-0.5, 0.5]) pts.push([m[12] + m[k] * s, m[13] + m[k + 1] * s, m[14] + m[k + 2] * s, 0.03]); }
   }
   // Le materiel compte, sans que les montants et les colonnes ne rapetissent le corps.

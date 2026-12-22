@@ -91,10 +91,14 @@ void main(){
   // Liseré de profondeur : le muscle s'assombrit legerement juste avant son bord.
   float bord = smoothstep(0.5, 0.80, t);
   cible *= mix(0.74, 1.0, bord);
-  alb = mix(alb, cible, dansZone); force = mix(force, 0.10, dansZone); bril = mix(bril, 30.0, dansZone);
+  // Sous un vetement, le muscle teinte le tissu sans l'effacer : rouge sombre et mat, ourlet et bretelles lisibles.
+  vec3 teint = cible * mix(0.27, 0.31, prin) + vec3(0.012); teint = mix(teint, vec3(0.045,0.040,0.046), ourlet * 0.85);
+  cible = mix(cible, teint, tissu);
+  alb = mix(alb, cible, dansZone); force = mix(force, mix(0.10, 0.028, tissu), dansZone); bril = mix(bril, mix(30.0, 9.0, tissu), dansZone);
   float om = ombreDouce(vL);
   vec3 c = eclairer(n, v, alb, creux, om, bril, force, 1.0);
-  c += dansZone * prin * uRouge * 0.12 * mix(0.6, 1.0, bord) * creux;
+  c += dansZone * prin * (1.0 - 0.82*tissu) * uRouge * 0.17 * mix(0.6, 1.0, bord) * creux;
+  if (uDebug > 1.5) { o = dansZone > 0.5 ? (prin > 0.5 ? vec4(1.0,0.0,0.0,1.0) : vec4(0.0,1.0,0.0,1.0)) : vec4(1.0,0.0,1.0,1.0); return; } // mesure de visibilite
   if (uDebug > 0.5) c = mix(vec3(0.5), alb, 1.0) * (0.35 + 0.65*max(dot(n,v),0.0));
   o = vec4(ton(c), 1.0);
 }`;
@@ -227,9 +231,9 @@ export function creerMoteur(canvas, { conserver = false } = {}) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, TO, TO); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 2);
       gl.useProgram(OC.p); gl.uniform4fv(OC.u.uOs, os); gl.uniformMatrix4fv(OC.u.uLum, false, LUM);
-      gl.bindVertexArray(corps.vao); gl.drawElements(gl.TRIANGLES, corps.nb, gl.UNSIGNED_INT, 0);
+      gl.bindVertexArray(corps.vao); if (debug < 2) gl.drawElements(gl.TRIANGLES, corps.nb, gl.UNSIGNED_INT, 0);
       gl.useProgram(OO.p); gl.uniformMatrix4fv(OO.u.uLum, false, LUM);
-      for (const o of objets) { if (o.sansOmbre) continue; const g = geos.get(o.cle); gl.bindVertexArray(g.vao); gl.uniformMatrix4fv(OO.u.uM, false, o.m); gl.drawElements(gl.TRIANGLES, g.nb, gl.UNSIGNED_SHORT, 0); }
+      if (debug < 2) for (const o of objets) { if (o.sansOmbre) continue; const g = geos.get(o.cle); gl.bindVertexArray(g.vao); gl.uniformMatrix4fv(OO.u.uM, false, o.m); gl.drawElements(gl.TRIANGLES, g.nb, gl.UNSIGNED_SHORT, 0); }
       gl.disable(gl.POLYGON_OFFSET_FILL);
       // 2. Image
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, taille[0], taille[1]);

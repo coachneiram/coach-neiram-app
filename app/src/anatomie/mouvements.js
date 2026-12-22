@@ -277,7 +277,7 @@ const PAUME = { h: [0.05, 0, 1], u: [-1, 0, 0.05], s: 0.02, monde: true };
   const po = P(DEB, { b: [0, 0.915, -0.10], p: [0.12, 0, -0.06], o: [22, 0, 0], d: [2, 0], t: [-8, 0], s: 1, n: 16, u: [-1, 0, 0] });
   M["pullover-poulie"] = { ...tirer(P(po, { e: [142, 6], f: [0, 1, -0.2] }), P(po, { e: [14, 6], o: [14, 0, 0], f: [0, 0, 1], l: [-6, -4] }), "Tire vers les cuisses, bras longs", "Remonte en 2 secondes"), vue: [128, 10], mat: (J) => { const b = barreCable(J, 0.26), q = [0, 2.08, 0.92]; return [...b.pieces, ...tirantPoulie(b.s, q, 2.25)]; } };
   const pm = (charge) => ({ ...tirer(P(ass, { o: [-6, 0, 0], e: [158, 6], n: 72, f: [-0.1, 0.4, -1], pr: 60 }), P(ass, { o: [-6, 0, 0], e: [20, 8], n: 74, f: [-0.1, 0.1, 1], pr: 60, l: [-6, -4] }), "Descends les coudes", "Remonte en 2 secondes"), vue: [122, 10],
-    mat: (J, S) => { const pv = [0, J.buste.o[1] + 0.02, J.buste.o[2]], cc = mid(J.p.ForeArm_L, J.p.ForeArm_R), v = norm([0, cc[1] - pv[1], cc[2] - pv[2]]), k = 0.30, bar = aller(cc, v, 0.055); return [...siege(J), dossier(J, S, { bas: -0.42, haut: 0.0 }), ...[1, -1].flatMap((s) => [...tube([[s * 0.42, pv[1], pv[2]], [s * 0.42, bar[1], bar[2]]], 0.022, C.cadre), ...montant([s * 0.42, 0, pv[2] - 0.05], pv[1] + 0.02), ...(charge ? [disque([s * 0.50, pv[1] - v[1] * k, pv[2] - v[2] * k], [1, 0, 0], 0.16, 0.05), cyl([s * 0.44, pv[1], pv[2]], [s * 0.44, pv[1] - v[1] * k, pv[2] - v[2] * k], 0.018, C.cadre)] : [])]), ...rouleau(bar, 0.40, 0.038)]; } });
+    mat: (J, S) => { const pv = [0, J.buste.o[1] + 0.02, J.buste.o[2]], cc = mid(J.p.ForeArm_L, J.p.ForeArm_R), v = norm([0, cc[1] - pv[1], cc[2] - pv[2]]), k = 0.30, bar = aller(cc, v, 0.055); return [...siege(J), dossier(J, S, { bas: -0.42, haut: 0.0 }), ...[1, -1].flatMap((s) => [...tube([[s * 0.42, pv[1], pv[2]], [s * 0.42, bar[1], bar[2]]], 0.022, C.cadre), ...tube([[s * 0.42, pv[1], pv[2]], [s * 0.42, pv[1], pv[2] - 0.42]], 0.024, C.cadre), ...montant([s * 0.42, 0, pv[2] - 0.42], pv[1] + 0.03), ...(charge ? [disque([s * 0.50, pv[1] - v[1] * k, pv[2] - v[2] * k], [1, 0, 0], 0.16, 0.05), cyl([s * 0.44, pv[1], pv[2]], [s * 0.44, pv[1] - v[1] * k, pv[2] - v[2] * k], 0.018, C.cadre)] : [])]), ...rouleau(bar, 0.40, 0.038)]; } });
   M["pullover-machine"] = pm(false); M["pullover-charge"] = pm(true);
   // Tirage dos au sol
   { const b = P({ b: [0, 0.105, 0], o: [-90, 0, 0], p: [0.13, 0, 0.44], y: 6, d: [0, 0], t: [4, 0], s: 1 }), q = [0, 0.36, -1.75];
@@ -455,7 +455,7 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
     M["kettlebell-swing"] = { cles: [{ p: kb({ b: [0, 0.80, -0.26], o: [58, 0, 0], t: [-18, 0], e: [28, -12] }), d: 0.72, h: 0.02, l: "Laisse redescendre entre les jambes" }, { p: kb({ b: [0, 0.915, -0.045], o: [0, 0, 0], t: [0, 0], e: [84, -13] }), d: 0.60, h: 0.10, l: "Pousse les hanches vers l'avant" }], mat: (J) => kettlebell(J), vue: [114, 10] }; }
   // Lombaires
   { const m = { b: [0, 0.86, 0], p: [0.12, 0.10, -0.47], a: 0, y: 6, k: [1, -0.6, 0.4], m: [0.10, -0.12, 0.155], u: [0, 1, 0], h: [-1, 0.35, 0.1], s: 0.1 };
-    const ban = (J) => { const h = J.p.Pelvis; return [boite([0, 0.80, 0.075], qAxe([1, 0, 0], 32), [0.40, 0.26, 0.07], C.mousse, 0.025), ...rouleau([0, 0.20, -0.56], 0.18, 0.045), boite([0, 0.085, -0.42], null, [0.46, 0.03, 0.34], C.cadre), cyl([0, 0.72, 0.10], [0, 0.04, 0.02], 0.035, C.cadre), cyl([0, 0.06, -0.62], [0, 0.06, 0.45], 0.035, C.cadre), cyl([0.18, 0.2, -0.56], [0.18, 0.07, -0.50], 0.012, C.cadre), cyl([-0.18, 0.2, -0.56], [-0.18, 0.07, -0.50], 0.012, C.cadre)]; };
+    const ban = (J) => { const h = J.p.Pelvis; return [boite([0, 0.672, 0.025], qAxe([1, 0, 0], 32), [0.40, 0.21, 0.07], C.mousse, 0.025), ...rouleau([0, 0.20, -0.56], 0.18, 0.045), boite([0, 0.085, -0.42], null, [0.46, 0.03, 0.34], C.cadre), cyl([0, 0.64, 0.05], [0, 0.04, 0.02], 0.035, C.cadre), cyl([0, 0.06, -0.62], [0, 0.06, 0.45], 0.035, C.cadre), cyl([0.18, 0.2, -0.56], [0.18, 0.07, -0.50], 0.012, C.cadre), cyl([-0.18, 0.2, -0.56], [-0.18, 0.07, -0.50], 0.012, C.cadre)]; };
     M["extension-lombaires"] = { ...tirer(P(m, { o: [98, 0, 0], d: [8, 6], t: [0, 0] }), P(m, { o: [32, 0, 0], d: [-2, 0], t: [-6, 0] }), "Remonte jusqu'à l'alignement", "Descends en 2 secondes"), mat: ban, vue: [122, 10] };
     const as = { b: [0, 0.54, 0], p: [0.16, 0.06, 0.40], y: 6, k: [1, -0.6, 0.4], m: [0.10, -0.14, 0.15], u: [0, 1, 0], h: [-1, 0.35, 0.1], s: 0.1 };
     M["extension-lombaires-machine"] = { ...tirer(P(as, { o: [36, 0, 0], d: [10, 6], t: [-4, 0] }), P(as, { o: [-12, 0, 0], d: [-6, -2], t: [4, 0] }), "Pousse le dossier vers l'arrière", "Reviens en 2 secondes"), vue: [116, 10], mat: (J, S) => { const p = J.versBuste([0, -0.06, S.m.dosHaut - 0.022 - 0.055]); return [...siege(J), ...rouleau(p, 0.2, 0.052, [1, 0, 0]), ...[1, -1].flatMap((s) => [...tube([aller(p, [s, 0, 0], 0.22), [s * 0.26, 0.60, -0.02]], 0.02, C.cadre), ...montant([s * 0.26, 0, -0.02], 0.62)]), boite([0, 0.03, 0.42], null, [0.44, 0.06, 0.34], C.cadre)]; } }; }
@@ -568,16 +568,16 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
     const a = th * D, ep = [0, YB + 0.125, -0.46], Lt = 0.32; // appui sous les omoplates, a 0,32 des hanches
     return { b: [0, ep[1] - Lt * Math.cos(a), ep[2] + Lt * Math.sin(a) + 0.0], o: [-th, 0, 0], d: [0, 0], t: [th > 80 ? 26 : 12, 0], p: [0.17, 0, 0.345], y: 12, w: 4, ...bras }; };
   const mainsBarre = { k: [1, 0, -0.5], u: [-1, 0, 0], s: 1 };
-  const bancT = () => [boite([0, YB - 0.035, -0.60], null, [1.0, 0.07, 0.28], C.mousse, 0.022), ...[1, -1].map((s) => boite([s * 0.36, YB / 2 - 0.04, -0.60], null, [0.06, YB - 0.08, 0.22], C.cadre))];
+  const bancT = () => [boite([0, YB - 0.035, -0.60], null, [0.66, 0.07, 0.28], C.mousse, 0.022), ...[1, -1].map((s) => boite([s * 0.22, YB / 2 - 0.04, -0.60], null, [0.06, YB - 0.08, 0.22], C.cadre))];
   const surHanche = (J) => add(J.p.Pelvis, qRot(J.q.Pelvis, [0, 0.0, 0.135]));
   const LH = "Pousse les hanches, serre les fessiers", LR = "Redescends en 2 secondes", vue = [104, 10];
   // La barre est posee dans le pli des hanches ; les mains la tiennent de chaque cote.
   const tenue = (th, b1) => { const q = ht(th, b1); return b1 === mainsBarre ? P(q, { monde: true, m: [0.33, q.b[1] + 0.135 * Math.sin(th * D), q.b[2] + 0.135 * Math.cos(th * D)] }) : q; };
   const hip = (b1, mat) => ({ ...tirer(tenue(38, b1), tenue(88, b1), LH, LR, { pause: 0.9 }), mat, vue });
   // Les mains tiennent la barre posee sur les hanches.
-  M["hip-thrust-barre"] = hip(mainsBarre, (J) => { const h = surHanche(J); return [...bancT(), ...barre(add(h, [0.3, 0, 0]), add(h, [-0.3, 0, 0])), cyl(add(h, [0.17, 0, 0]), add(h, [-0.17, 0, 0]), 0.036, C.mousse)]; });
-  M["hip-thrust-smith"] = { ...M["hip-thrust-barre"], mat: (J) => { const h = surHanche(J); return [...bancT(), ...barre(add(h, [0.3, 0, 0]), add(h, [-0.3, 0, 0]), { demi: 0.74 }), cyl(add(h, [0.17, 0, 0]), add(h, [-0.17, 0, 0]), 0.036, C.mousse), ...rails(h[2], 0.70, 1.5)]; } };
-  M["hip-thrust-machine"] = { ...M["hip-thrust-barre"], mat: (J) => { const h = surHanche(J); return [boite([0, YB - 0.045, -0.60], null, [0.62, 0.09, 0.28], C.mousse, 0.03), boite([0, YB / 2 - 0.05, -0.60], null, [0.12, YB - 0.1, 0.16], C.cadre), ...rouleau(add(h, [0, 0.02, 0]), 0.27, 0.055), ...[1, -1].flatMap((s) => [...tube([add(h, [s * 0.41, 0.02, 0]), [s * 0.41, 0.24, -0.72]], 0.024, C.cadre), cyl(add(h, [s * 0.27, 0.02, 0]), add(h, [s * 0.41, 0.02, 0]), 0.0165, C.acier), disque(add(h, [s * 0.47, 0.02, 0.02]), [1, 0, 0], 0.16, 0.05), ...montant([s * 0.41, 0, -0.72], 0.28)]), boite([0, 0.02, 0.36], null, [0.7, 0.04, 0.34], C.cadre)]; } };
+  M["hip-thrust-barre"] = hip(mainsBarre, (J) => { const h = surHanche(J); return [...bancT(), ...barre(add(h, [0.3, 0, 0]), add(h, [-0.3, 0, 0]), { rayon: 0.13 }), cyl(add(h, [0.17, 0, 0]), add(h, [-0.17, 0, 0]), 0.036, C.mousse)]; });
+  M["hip-thrust-smith"] = { ...M["hip-thrust-barre"], mat: (J) => { const h = surHanche(J); return [...bancT(), ...barre(add(h, [0.3, 0, 0]), add(h, [-0.3, 0, 0]), { demi: 0.74, rayon: 0.13 }), cyl(add(h, [0.17, 0, 0]), add(h, [-0.17, 0, 0]), 0.036, C.mousse), ...rails(h[2], 0.70, 1.5)]; } };
+  M["hip-thrust-machine"] = { ...M["hip-thrust-barre"], mat: (J) => { const h = surHanche(J); return [boite([0, YB - 0.045, -0.60], null, [0.62, 0.09, 0.28], C.mousse, 0.03), boite([0, YB / 2 - 0.05, -0.60], null, [0.12, YB - 0.1, 0.16], C.cadre), ...rouleau(add(h, [0, 0.02, 0]), 0.27, 0.055), ...[1, -1].flatMap((s) => [...tube([add(h, [s * 0.41, 0.02, 0]), [s * 0.41, 0.24, -0.72]], 0.024, C.cadre), cyl(add(h, [s * 0.27, 0.02, 0]), add(h, [s * 0.41, 0.02, 0]), 0.0165, C.acier), disque(add(h, [s * 0.47, 0.02, 0.02]), [1, 0, 0], 0.12, 0.05), ...montant([s * 0.41, 0, -0.72], 0.28)]), boite([0, 0.02, 0.36], null, [0.7, 0.04, 0.34], C.cadre)]; } };
   { const br = { m: [0.215, -0.40, 0.06], k: [1, 0, -0.35], h: [-0.5, -0.6, 0.6], u: [0.2, 0.3, -1], s: 0.15 }; M["hip-thrust-pdc"] = hip(br, bancT); }
   // Au sol
   const sol = (h, o = {}) => { const lt = 0.47, a = Math.asin(Math.max(-1, Math.min(1, (h - 0.105) / lt))); return { b: [0, h, -0.0 - 0.0 + (lt - lt * Math.cos(a)) * -1], o: [-90 - a / D, 0, 0], d: [0, 0], t: [14 + a / D, 0], p: [0.13, 0, 0.43], y: 8, ...BRAS_SOL, ...o }; };
@@ -704,7 +704,9 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
     const S1 = P(deb(mains.m, { b: [0, 0.47, z0 - 0.13], o: [72, 0, 0], d: [10, 10], t: [-20, 0], a: 34, w: 8 }), mains, { p: [0.17, 0, z0] });
     const J1 = deb([0.17, 2.05, z0 + 0.02], { b: [0, 1.10, z0 + 0.03], o: [0, 0, 0], p: [0.12, 0.14, z0], a: 46, h: [0, 1, 0], u: [0, 0, -1], k: [1, 0, 0.4] });
     const PJ = deb([0.23, 1.26, z0 + 0.60], { b: [0, 0.86, z0 - 0.02], o: [14, 0, 0], a: 20, h: [0, 0.1, 1], u: [0, 1, 0], k: [0.6, -1, -0.2] });
-    M["burpees"] = { cles: [{ p: H, d: 0.4, h: 0.25, l: "Reviens debout" }, { p: S1, d: 0.6, h: 0.05, l: "Pose les mains au sol" }, { p: P(pl, mains), d: 0.4, h: 0.08, l: "Jambes en arrière" }, { p: P(pb, mains), d: 0.55, h: 0.05, l: "Descends la poitrine" }, { p: P(pl, mains), d: 0.4, h: 0.03, l: "Pousse le sol" }, { p: S1, d: 0.42, h: 0.05, l: "Ramène les pieds" }, { p: PJ, d: 0.32, h: 0, l: "Saute bras en l'air" }, { p: J1, d: 0.24, h: 0.03, l: "Saute bras en l'air" }], mat: () => [], vue: [64, 10] }; }
+    // Les bras redescendent par les cotes, comme apres un saut, sans repasser contre les epaules.
+    const R1 = deb([0.60, 1.42, z0 + 0.10], { b: [0, 0.95, z0 + 0.02], o: [0, 0, 0], a: 14, p: [0.125, 0.02, z0], h: [1, 0.05, 0.1], u: [0, 0, 1], k: [0.3, -0.4, -1] });
+    M["burpees"] = { cles: [{ p: H, d: 0.28, h: 0.25, l: "Reviens debout" }, { p: S1, d: 0.6, h: 0.05, l: "Pose les mains au sol" }, { p: P(pl, mains), d: 0.4, h: 0.08, l: "Jambes en arrière" }, { p: P(pb, mains), d: 0.55, h: 0.05, l: "Descends la poitrine" }, { p: P(pl, mains), d: 0.4, h: 0.03, l: "Pousse le sol" }, { p: S1, d: 0.42, h: 0.05, l: "Ramène les pieds" }, { p: PJ, d: 0.32, h: 0, l: "Saute bras en l'air" }, { p: J1, d: 0.24, h: 0.03, l: "Saute bras en l'air" }, { p: R1, d: 0.26, h: 0, l: "Reviens debout" }], mat: () => [], vue: [64, 10] }; }
   // Traineau
   M["traineau"] = { periode: 1.2, label: "Pousse fort, dos plat, petits pas", vue: [70, 8], dyn: (t) => { const f = foulee(t, { pas: 0.58, leve: 0.10, hb: 0.80, oscille: 0.01, lean: 0, talon: 52, appui: 0.58 }); return P({ b: [0, 0.76, -0.12], o: [58, 0, 0], d: [0, 0], t: [-22, 0], pG: [0.09, f.pG[1], f.pG[2] - 0.42], aG: Math.max(18, f.aG + 22), pD: [0.09, f.pD[1], f.pD[2] - 0.42], aD: Math.max(18, f.aD + 22), y: 2, monde: true, m: [0.22, 0.88, 0.80], u: [-0.1, 1, -0.2], k: [0.8, -1, -0.3], s: 1 }); },
     mat: () => [...[1, -1].flatMap((s) => [cyl([s * 0.22, 0.10, 0.92], [s * 0.22, 1.06, 0.76], 0.021), boite([s * 0.24, 0.045, 1.22], null, [0.07, 0.05, 1.0], C.acier, 0.015)]), boite([0, 0.085, 1.22], null, [0.52, 0.035, 0.50], C.cadre), cyl([0, 0.1, 1.22], [0, 0.42, 1.22], 0.024), ...[0, 1, 2].map((i) => disque([0, 0.135 + i * 0.052, 1.22], [0, 1, 0], 0.2, 0.045)), cyl([0.22, 0.55, 0.845], [-0.22, 0.55, 0.845], 0.016)] };
@@ -743,3 +745,76 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
 }
 
 delete M._landmine;
+
+/* ═════════ VUES DE DEPART ═════════ */
+// Lacet et tangage choisis par mesure (scripts-migration/outils/anatomie-visibilite.mjs) :
+// le muscle principal se voit a chaque phase, sans montant ni disque devant.
+for (const l of `dev-couche dev-couche-pause dev-couche-spoto dev-couche-smith dev-couche-halteres presse-pec-couche-machine:166 38
+dev-couche-serre:172 40
+dev-couche-planche:30 12
+dev-incline-barre dev-incline-halteres dev-incline-smith:160 40
+dev-decline-halteres:160 36
+presse-pec-machine presse-pec-convergente presse-pec-unilaterale:14 16
+presse-incline-machine presse-incline-convergente:14 28
+pompes pompes-genoux pompes-large pompes-serrees:30 8
+pompes-mur:36 12
+planche planche-dynamique:52 6
+montees-genoux-sol:24 8
+dev-epaules-halteres dev-epaules-halteres-debout:10 14
+dev-epaules-barre dev-epaules-smith:12 10
+dev-epaules-debout:24 40
+dev-arnold:54 10
+dev-epaules-machine dev-epaules-convergent:16 24
+landmine-press:35 30
+elevations-laterales elevations-laterales-bouteilles elevations-laterales-machine elevation-laterale-poulie:20 32
+elevations-frontales:36 32
+tirage-menton tirage-menton-elastique:40 36
+shrug-machine:158 28
+tirage-dos-au-sol:48 12
+rowing-table:72 8
+pullover-machine pullover-charge:104 14
+curl-barre curl-ez:26 20
+curl-machine curl-machine-charge:104 28
+triceps-corde triceps-barre triceps-elastique-unilateral:150 10
+triceps-nuque:84 12
+triceps-machine triceps-machine-charge:98 8
+kickback-poulie:138 26
+kickback-halteres:138 32
+dips dips-machine:30 10
+dips-leste:126 34
+dips-assistes:140 34
+presse-inclinee:96 12
+mollets-presse:84 28
+rack-pull:160 12
+souleve-trap-bar:150 10
+good-morning:145 10
+extension-lombaires:138 40
+extension-lombaires-machine:150 24
+step-up-halteres:30 12
+leg-curl-assis:78 2
+leg-curl-allonge:72 28
+abducteurs-machine:86 8
+abduction-poulie:112 8
+clamshell:172 24
+adducteurs-machine:14 44
+kickback-fessier-machine:148 12
+hip-thrust-barre hip-thrust-pdc:111 2
+hip-thrust-smith hip-thrust-machine:116 2
+pont-fessier:62 8
+crunch:14 40
+crunch-inverse:172 38
+crunch-poulie:72 10
+crunch-machine:12 8
+russian-twist:104 10
+dead-bug:128 36
+bird-dog:140 20
+chat-vache:70 28
+superman:150 38
+marche-inclinee:140 10
+escalier:146 12
+corde-a-sauter:128 10
+skater:150 10
+hanches-90-90 hanches-90-90-dynamique:150 14
+cercles-bras:35 30
+rotations-epaules:155 10
+respiration:64 34`.split("\n")) { const [ids, v] = l.split(":"); for (const id of ids.split(" ")) M[id].vue = v.split(" ").map(Number); }
