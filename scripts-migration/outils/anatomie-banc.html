@@ -14,7 +14,7 @@ import { mouvementPour, musclesDe } from "/src/anatomie/correspondance.js";
 let S;
 window.planche = (ids, w, h, { vues = null, temps = null, sexe = "homme", zoom = 1, suivre = "" } = {}) => {
   S = creerSquelette(corpsCourant);
-  const out = document.createElement("canvas"), n = temps ? temps.length : 3; out.width = w * n * 2; out.height = h * ids.length; const g = out.getContext("2d"); g.font = "14px sans-serif"; g.fillStyle = "#fff";
+  const out = document.createElement("canvas"), n = temps ? temps.length : 3; out.width = w * n * (vues ? vues.length : 2); out.height = h * ids.length; const g = out.getContext("2d"); g.font = "14px sans-serif"; g.fillStyle = "#fff";
   M.redimensionner(w, h, 1);
   ids.forEach((id, l) => {
     const A = preparer(S, id), mu = musclesDe(id); M.cibler(mu[0], mu[1], sexe === "femme");

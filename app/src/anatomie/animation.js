@@ -63,7 +63,7 @@ export function preparer(S, id) {
   }
   else {
     // Mains posees au sol ou au mur : un corps aux bras plus courts s'en rapproche d'autant.
-    const T = M.dyn ? 24 : 0, essais = M.dyn ? Array.from({ length: T }, (_, i) => poseBrute(A, (i / T) * A.duree)) : A.cles.map((c) => c.p);
+    const mondes = M.dyn ? [completer(M.dyn(0))] : A.cles.map((c) => c.p), essais = mondes.some((p) => p.mondeG || p.mondeD) ? Array.from({ length: 24 }, (_, i) => poseBrute(A, (i / 24) * A.duree)) : [];
     if (essais.some((p) => (p.mondeG || p.mondeD) && recul(S, p, [0, 0]).e > 0.003)) A.dec = Array.from({ length: N }, (_, i) => { const p = poseBrute(A, (i / N) * A.duree); let v = [0, 0]; for (let k = 0; k < 5; k++) { const x = recul(S, p, v); if (x.e < 5e-4) break; v = x.v; } return v; });
   }
   cadrer(A);
