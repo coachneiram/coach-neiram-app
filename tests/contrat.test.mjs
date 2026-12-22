@@ -9,7 +9,7 @@ import { test, describe } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
-  FORMULES_CONTRAT,
+  formulesProposees,
   PREAVIS_JOURS,
   ajouterMois,
   contratDuProfil,
@@ -21,6 +21,7 @@ import {
 } from "../app/src/lib/contrat.js";
 import { trophees, tropheesAffiches } from "../app/src/lib/trophees.js";
 import { bilanHebdomadaire } from "../app/src/lib/bilan.js";
+import { FORMULES_CLIENT } from "../app/src/lib/espace-coach.js";
 import { construireBilanHTML } from "../app/src/lib/bilan-html.js";
 import { promptBilanHebdo } from "../app/src/lib/bilan-ia.js";
 
@@ -29,12 +30,24 @@ const profil = (formule, debut) => ({ contrat: { formule, debut } });
 const S = (...dates) => dates.map((date, i) => ({ id: "s" + i, date }));
 
 describe("Formules", () => {
-  test("grille de memory/offres.md : hebdo 3, 6, 12 mois, en ligne 6 mois, mensuels sans fin", () => {
-    assert.deepEqual(
-      FORMULES_CONTRAT.map((f) => [f.id, f.mois]),
-      [["hebdo-3", 3], ["hebdo-6", 6], ["hebdo-12", 12], ["enligne-6", 6], ["mensuel", null], ["distance", null]]
-    );
+  test("les formules proposees sont exactement celles qui ouvrent l'application", () => {
+    const code = (id) => id.replace("-", "");
+    const proxy = readFileSync(new URL("../worker/coach-neiram-proxy.js", import.meta.url), "utf8");
+    const serveur = JSON.parse(proxy.match(/const FORMULES_APPLI = (\[[^\]]+\])/)[1]).sort();
+    assert.deepEqual(formulesProposees("").map((f) => code(f.id)).sort(), serveur, "Mon contrat / proxy");
+    assert.deepEqual(FORMULES_CLIENT.filter((f) => f.id && f.appli).map((f) => f.id).sort(), serveur, "Espace coach / proxy");
     assert.equal(PREAVIS_JOURS, 28);
+  });
+  test("une ancienne formule deja choisie reste lisible, avec son decompte", () => {
+    assert.ok(formulesProposees("enligne-6").some((f) => f.id === "enligne-6"));
+    assert.ok(!formulesProposees("hebdo-6").some((f) => f.ancienne));
+    assert.equal(etatContrat({ profil: profil("enligne-6", "2026-09-01"), seances: [], date: AUJ }).fin, "2027-02-28");
+  });
+  test("12 semaines, CAP 90 et CAP 365 se comptent en jours, premier et dernier inclus", () => {
+    const fin = (f) => etatContrat({ profil: profil(f, "2026-10-01"), seances: [], date: AUJ }).fin;
+    assert.equal(fin("autonome90"), "2026-12-23");
+    assert.equal(fin("cap90"), "2026-12-29");
+    assert.equal(fin("cap365"), "2027-09-30");
   });
 });
 

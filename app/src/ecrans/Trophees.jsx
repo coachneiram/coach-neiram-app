@@ -29,7 +29,7 @@ import { messageSemaine, nouveauxTrophees, tropheesAffiches } from "../lib/troph
 import { CLE_TROPHEES_VUS, etatTrophees, lireTropheesVus } from "../lib/trophees-vus.js";
 import { debutSaisi, seancesAvant } from "../lib/carte-progres.js";
 import { DebutCoaching, LIBELLE_CHAMP, ListesDate, SeancesTotales } from "./CarteProgres.jsx";
-import { FORMULES_CONTRAT, contratDuProfil, dateCourte, echeanceContrat, etatContrat, messageFinContrat } from "../lib/contrat.js";
+import { contratDuProfil, dateCourte, echeanceContrat, etatContrat, formulesProposees, messageFinContrat } from "../lib/contrat.js";
 import { SelectInput } from "../ui/primitives.jsx";
 import { contexteDuJour } from "../lib/mot-du-coach.js";
 import { messageInvitation } from "../lib/carte-progres.js";
@@ -237,7 +237,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                     onChange={(e) =>
                       onContrat(e.target.value ? { formule: e.target.value, debut: contrat ? contrat.debut : date } : null)
                     }
-                    options={[{ id: "", label: "Choisis ta formule" }, ...FORMULES_CONTRAT]}
+                    options={[{ id: "", label: "Choisis ta formule" }, ...formulesProposees(contrat ? contrat.formule.id : "")]}
                   />
                   {contrat && (
                     <div style={{ marginTop: 8 }}>
