@@ -13,7 +13,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -100,7 +100,7 @@ try {
   );
 
   // 3. Transformation.
-  await page.getByRole("button", { name: /^(Mesures|Mensurations)$/ }).last().click();
+  await ouvrirEcran(page, "Mesures");
   await page.waitForTimeout(600);
   const t3 = net(await page.locator("[data-carte-transformation]").innerText().catch(() => ""));
   console.log(
@@ -109,7 +109,7 @@ try {
   );
 
   // 4. Comparateur.
-  await page.getByRole("button", { name: "Tendances", exact: true }).last().click();
+  await ouvrirEcran(page, "Tendances");
   await page.waitForTimeout(700);
   const comp = page.locator("[data-comparateur]");
   const avant = await comp.locator("[data-choix-avant] option").count();

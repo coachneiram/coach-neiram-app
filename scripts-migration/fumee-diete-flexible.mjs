@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -51,7 +51,7 @@ await page.addInitScript(() => {
 });
 
 const ouvrirNutrition = async () => {
-  await page.getByRole("button", { name: /^Nutrition$/ }).last().click();
+  await ouvrirEcran(page, "Nutrition");
   await page.waitForTimeout(700);
 };
 const carte = () => page.locator("[data-diete-flexible]").locator("xpath=ancestor::div[contains(@style,'border-radius')][1]");

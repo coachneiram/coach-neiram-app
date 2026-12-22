@@ -27,7 +27,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -109,7 +109,7 @@ async function ouvrir(profil, onglet) {
   await page.goto("http://localhost:4684/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
   if (onglet) {
-    await page.getByRole("button", { name: onglet, exact: true }).first().click();
+    await ouvrirEcran(page, onglet);
     await page.waitForTimeout(700);
   }
   return page;

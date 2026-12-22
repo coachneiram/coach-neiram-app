@@ -17,7 +17,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -188,7 +188,7 @@ try {
     });
     await page.goto("http://localhost:4710/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: "Tendances", exact: true }).last().click();
+    await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(500);
     await page.getByRole("button", { name: /Bilan IA/ }).click();
     await page.waitForTimeout(900);

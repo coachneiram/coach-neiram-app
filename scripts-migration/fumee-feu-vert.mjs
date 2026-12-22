@@ -558,7 +558,7 @@ try {
   // 13. Contournement : profil individuel, puis code Feu Vert dans les Réglages.
   const individuel = { name: "Marc", sex: "homme", age: 33, heightCm: 180, startWeightKg: 84, activityLevel: "leger", goal: "maintien", trainingMode: "app", coachingMode: "presentiel", dietType: "aucun", allergies: [] };
   const t1 = await telephone(individuel);
-  verifier("contournement : profil individuel, application complète au départ", (await t1.pg.locator(".bottom-nav button").count()) === 7);
+  verifier("contournement : profil individuel, application complète au départ", (await t1.pg.locator(".bottom-nav button").count()) === 4);
   await t1.pg.locator(".mobile-header button[aria-label='Réglages']").click();
   await t1.pg.waitForTimeout(500);
   await t1.pg.locator("[data-carte-acces] input").fill(marc.code);
@@ -596,7 +596,7 @@ try {
   const pSam = await profilStocke(t2.pg);
   verifier(
     "retour au coaching individuel : application complète, rien d'effacé",
-    (await t2.pg.locator(".bottom-nav button").count()) === 7 && pSam.formule === "" && pSam.feuVert.cohorte === "1" && pSam.startWeightKg === 84,
+    (await t2.pg.locator(".bottom-nav button").count()) === 4 && pSam.formule === "" && pSam.feuVert.cohorte === "1" && pSam.startWeightKg === 84,
     JSON.stringify(pSam)
   );
   await capture(t2.pg, "retour-individuel");

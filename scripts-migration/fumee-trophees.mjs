@@ -42,7 +42,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -340,7 +340,7 @@ try {
     await bloc.getByRole("button", { name: "Fermer" }).click();
     await page.waitForTimeout(300);
     const resume = (await bloc.innerText()).replace(/\s+/g, " ");
-    await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+    await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(1200);
     const anneeCarte = await page.locator("[data-debut-coaching]").first().getByRole("combobox", { name: "Année de début" }).inputValue();
     const totalCarte = await page.getByRole("textbox", { name: "Séances faites au total" }).inputValue();

@@ -57,12 +57,18 @@ function geometrieOrigine(nom) {
 
 const migrees = geometrieMigree(ICONES);
 
+/**
+ * Icones ajoutees apres la bascule : elles n'ont pas d'original dans
+ * index.html. La liste est nominative pour qu'un ajout reste un choix.
+ */
+const NOUVELLES = ["HelpCircle"];
+
 describe("chaque icone migree est le dessin exact de l'originale", () => {
   test("au moins une icone est migree", () => {
     assert.ok(Object.keys(migrees).length > 0, "aucune icône détectée dans icones.jsx");
   });
 
-  for (const [nom, geometrie] of Object.entries(migrees)) {
+  for (const [nom, geometrie] of Object.entries(migrees).filter(([n]) => !NOUVELLES.includes(n))) {
     test(nom, () => {
       const origine = geometrieOrigine(nom);
       assert.notEqual(origine, null, `icône « ${nom} » absente de index.html`);

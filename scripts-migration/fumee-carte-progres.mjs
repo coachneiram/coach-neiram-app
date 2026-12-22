@@ -27,7 +27,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -89,7 +89,7 @@ async function ouvrir({ partage }) {
   }, partage);
   await page.goto("http://localhost:4646/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
-  await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+  await ouvrirEcran(page, "Tendances");
   await page.waitForTimeout(1500);
   return { ctx, page };
 }
@@ -190,7 +190,7 @@ try {
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+    await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(1200);
     const apresRechargement = await lire();
     // Date future : signalee, rien d'enregistre.
@@ -227,7 +227,7 @@ try {
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+    await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(1200);
     const garde = await total.inputValue();
     await total.fill("abc");

@@ -18,7 +18,7 @@ test("selecteurs de date et d'heure en theme sombre", () => {
 });
 
 test("couleur des textes d'exemple", () => {
-  assert.match(css, /input::placeholder,\s*textarea::placeholder\s*\{\s*color: #63635c;/i);
+  assert.match(css, /input::placeholder,\s*textarea::placeholder\s*\{\s*color: #86867e;/i);
 });
 
 test("boutons et champs heritent de la police, definie sur body", () => {

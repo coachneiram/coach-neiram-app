@@ -11,12 +11,13 @@
  * c'est un bug de portage ou un choix assume.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { afficherDecimal, brouillonDecimal, memeValeur, pasDecimal, saisieDecimale } from "../lib/saisie-decimale.js";
-import { COLORS, POLICES } from "../tokens.js";
+import { CIBLE, COLORS, ESPACE, POLICES } from "../tokens.js";
 import { addDays, clamp, fmtDateLong, todayISO } from "../lib/dates.js";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 import { ouvrirTuto } from "./ouvrir-tuto.js";
+import { inscrireFenetre } from "./pile-fenetres.js";
 
 export function Card({ children, style, onClick, ...attributs }) {
   return (
@@ -26,8 +27,8 @@ export function Card({ children, style, onClick, ...attributs }) {
       style={{
         background: COLORS.surface,
         border: `1px solid ${COLORS.border}`,
-        borderRadius: 14,
-        padding: 18,
+        borderRadius: 16,
+        padding: ESPACE.carte,
         ...style
       }}
     >
@@ -110,6 +111,7 @@ export function LienTuto({ id, style }) {
     <button
       type="button"
       data-lien-tuto-carte={id}
+      className="cible-elargie"
       aria-label={TEXTES_TUTOS.lienCarte}
       title={TEXTES_TUTOS.lienCarte}
       onClick={(e) => {
@@ -134,6 +136,8 @@ export function Btn({ children, onClick, variant = "primary", icon: Icone, style
     fontSize: 14,
     borderRadius: 10,
     padding: "10px 16px",
+    // Cible tactile d'au moins 44 px (2e passe 1.3.2).
+    minHeight: CIBLE,
     border: "1px solid transparent",
     cursor: disabled ? "default" : "pointer",
     opacity: disabled ? 0.5 : 1
@@ -176,7 +180,13 @@ export function IconBtn({ children, onClick, danger, title, libelle }) {
         color: danger ? COLORS.bad : COLORS.textMuted,
         cursor: "pointer",
         padding: 6,
-        borderRadius: 8
+        borderRadius: 8,
+        // Cible tactile de 44 px, icone centree (2e passe 1.3.2).
+        minWidth: CIBLE,
+        minHeight: CIBLE,
+        display: "inline-flex",
+        alignItems: "center",
+        justifyContent: "center"
       }}
     >
       {children}
@@ -365,6 +375,10 @@ export function StatChip({ icon: Icone, label, value, sub }) {
 }
 
 export function Modal({ open, onClose, title, children, width = 480, iconeFermer: IconeFermer }) {
+  // Echap et le geste retour d'Android ferment la fenetre du dessus.
+  const fermerRef = useRef(onClose);
+  fermerRef.current = onClose;
+  useEffect(() => (open ? inscrireFenetre(() => fermerRef.current && fermerRef.current()) : undefined), [open]);
   if (!open) return null;
   return (
     <div className="modal-overlay" onClick={onClose}>
@@ -402,7 +416,10 @@ export function Modal({ open, onClose, title, children, width = 480, iconeFermer
               border: "none",
               color: COLORS.textMuted,
               cursor: "pointer",
-              padding: 4
+              padding: 4,
+              minWidth: CIBLE,
+              minHeight: CIBLE,
+              marginRight: -10
             }}
           >
             {IconeFermer ? <IconeFermer size={21} /> : "×"}
@@ -449,14 +466,14 @@ export function MacroTarget({ label, value, unit }) {
  */
 export function MiniBar({ label, pct, valueLabel, color }) {
   return (
-    <div style={{ marginBottom: 10 }}>
+    <div style={{ marginBottom: 14 }}>
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
-          fontSize: 12,
+          fontSize: 12.5,
           color: COLORS.textMuted,
-          marginBottom: 4
+          marginBottom: 6
         }}
       >
         <span>{label}</span>
@@ -608,7 +625,7 @@ export function ProgressRing({ value, size = 110, stroke = 10, label }) {
 export function DateNav({ date, onChange, iconePrecedent: Precedent, iconeSuivant: Suivant }) {
   const cEstAujourdhui = date === todayISO();
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 16, flexWrap: "wrap" }}>
+    <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 20, flexWrap: "wrap" }}>
       <IconBtn onClick={() => onChange(addDays(date, -1))}>
         {Precedent ? <Precedent size={18} /> : "‹"}
       </IconBtn>
@@ -731,8 +748,8 @@ export function MotivationCard({ text, icone: Icone }) {
         background: `${COLORS.gold}0E`,
         border: `1px solid ${COLORS.gold}44`,
         borderRadius: 12,
-        padding: "11px 13px",
-        marginBottom: 16
+        padding: "12px 14px",
+        marginBottom: ESPACE.entreCartes
       }}
     >
       {Icone && <Icone size={17} color={COLORS.gold} style={{ flexShrink: 0 }} />}

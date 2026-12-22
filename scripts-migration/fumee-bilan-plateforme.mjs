@@ -19,7 +19,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -76,7 +76,7 @@ const aller = async (chemin = "/") => {
   await page.waitForTimeout(900);
 };
 const versTendances = async () => {
-  await page.getByRole("button", { name: "Tendances", exact: true }).last().click();
+  await ouvrirEcran(page, "Tendances");
   await page.waitForTimeout(500);
 };
 const envoyer = () => page.locator("[data-envoyer-plateforme]");

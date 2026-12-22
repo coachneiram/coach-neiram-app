@@ -11,8 +11,8 @@
  */
 
 import { COLORS, POLICES } from "../tokens.js";
-import { ONGLETS as LISTE_ONGLETS } from "../lib/onglets.js";
-import { Apple, BookOpen, Dumbbell, Moon, Ruler, Settings, TrendingUp, UtensilsCrossed, X } from "./icones.jsx";
+import { groupesPour, ONGLETS as LISTE_ONGLETS } from "../lib/onglets.js";
+import { Apple, BookOpen, Dumbbell, HelpCircle, Moon, Ruler, Settings, TrendingUp, UtensilsCrossed, X } from "./icones.jsx";
 import { FeuTricolore } from "./icones-feu-vert.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 
@@ -87,7 +87,7 @@ export function Toast({ message, onClose, icone: Icone }) {
 const styleBoutonEntete = {
   background: "none",
   border: `1px solid ${COLORS.border}`,
-  borderRadius: 10,
+  borderRadius: 12,
   padding: 8,
   color: COLORS.textMuted,
   cursor: "pointer",
@@ -101,6 +101,9 @@ export function Coque({ ongletActif, onChangerOnglet, onOuvrirReglages, onOuvrir
   // Un seul onglet (Feu Vert, 25/11/2026) : ni barre du bas ni menu d'onglets,
   // il n'y aurait rien a choisir. L'en-tete et les Reglages restent.
   const plusieurs = onglets.length > 1;
+  const groupes = groupesPour(onglets);
+  // Rubriques du groupe affiche : Repas | Nutrition, Tendances | Mesures | Sommeil.
+  const rubriques = (groupes.find((g) => g.ecrans.some((o) => o.id === ongletActif)) || { ecrans: [] }).ecrans;
   const classeCoque = plusieurs ? "app-shell" : "app-shell " + CLASSE_ONGLET_UNIQUE;
   return (
     <div style={{ minHeight: "100vh", background: COLORS.bg, fontFamily: POLICES.texte, color: COLORS.text }}>
@@ -136,45 +139,61 @@ export function Coque({ ongletActif, onChangerOnglet, onOuvrirReglages, onOuvrir
             <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
               <Marque taille={19} tailleTitre={13} tailleSurtitre={6.5} />
             </div>
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 10 }}>
             {onOuvrirTuto && (
-              <button onClick={onOuvrirTuto} aria-label={TEXTES_TUTOS.aria} data-bouton-tuto style={styleBoutonEntete}>
-                <BookOpen size={17} />
+              <button onClick={onOuvrirTuto} aria-label={TEXTES_TUTOS.aria} data-bouton-tuto className="entete-bouton" style={styleBoutonEntete}>
+                <HelpCircle size={19} />
               </button>
             )}
             <button
               onClick={onOuvrirReglages}
               aria-label="Réglages"
-              style={{
-                background: "none",
-                border: `1px solid ${COLORS.border}`,
-                borderRadius: 10,
-                padding: 8,
-                color: COLORS.textMuted,
-                cursor: "pointer",
-                display: "flex"
-              }}
+              className="entete-bouton"
+              style={styleBoutonEntete}
             >
-              <Settings size={17} />
+              <Settings size={19} />
             </button>
             </div>
           </header>
 
-          <main className="main-content">{children}</main>
+          <main className="main-content">
+            {rubriques.length > 1 && (
+              <div className="rubriques" data-rubriques>
+                {rubriques.map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => onChangerOnglet(o.id)}
+                    className={ongletActif === o.id ? "active" : ""}
+                    aria-current={ongletActif === o.id ? "page" : undefined}
+                  >
+                    {o.short}
+                  </button>
+                ))}
+              </div>
+            )}
+            {children}
+          </main>
         </div>
 
         {plusieurs && (
           <nav className="bottom-nav">
-            {onglets.map((o) => (
-              <button
-                key={o.id}
-                onClick={() => onChangerOnglet(o.id)}
-                className={ongletActif === o.id ? "active" : ""}
-              >
-                <o.icon size={19} />
-                <span>{o.short}</span>
-              </button>
-            ))}
+            {groupes.map((g) => {
+              const Icone = g.ecrans[0].icon;
+              const actif = g.ecrans.some((o) => o.id === ongletActif);
+              return (
+                <button
+                  key={g.id}
+                  onClick={() => onChangerOnglet(g.ecrans[0].id)}
+                  className={actif ? "active" : ""}
+                  aria-current={actif ? "page" : undefined}
+                  data-groupe={g.id}
+                >
+                  <Icone size={22} />
+                  <span>{g.libelle}</span>
+                </button>
+              );
+            })}
           </nav>
         )}
       </div>

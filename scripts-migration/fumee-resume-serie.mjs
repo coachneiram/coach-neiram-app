@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -92,7 +92,7 @@ try {
     );
 
     // ── 3. Tendances : resume des 7 derniers jours ────────────────
-    await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+    await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(700);
     const t = (await page.locator("body").innerText()).replace(/\s+/g, " ");
     const checks = {

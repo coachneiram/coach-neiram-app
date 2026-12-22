@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil } from "./appareil.mjs";
+import { appareil, nomAppareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -99,7 +99,7 @@ try {
   await page.waitForTimeout(900);
 
   // ── L'ecran Nutrition affiche-t-il quelque chose ? ───────────────
-  await page.getByRole("button", { name: "Nutrition", exact: true }).first().click();
+  await ouvrirEcran(page, "Nutrition");
   await page.waitForTimeout(700);
   const texte = await page.locator("body").innerText();
   const ligne = texte.match(/Fibres aujourd'hui[^\n]*\n?[^\n]*/);

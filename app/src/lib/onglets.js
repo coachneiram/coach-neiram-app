@@ -52,6 +52,33 @@ export function ongletsPour(profil) {
 }
 
 /**
+ * Regroupement de la barre du bas (refonte du 22 decembre 2026) : sept
+ * boutons de 8,8 px se touchaient mal et ne se lisaient pas. Quatre
+ * groupes, onze pixels et demi ; chaque ecran garde son identifiant, donc
+ * les raccourcis, notifications, tutos et liens continuent de fonctionner.
+ *
+ * Toucher un groupe ouvre TOUJOURS son premier ecran : le meme geste mene
+ * au meme endroit. Le selecteur en haut de l'ecran mene aux autres.
+ */
+export const GROUPES = [
+  { id: "journal", libelle: "Journal", ecrans: ["journal"] },
+  { id: "seances", libelle: "Séances", ecrans: ["entrainements"] },
+  { id: "repas", libelle: "Repas", ecrans: ["repas", "nutrition"] },
+  { id: "suivi", libelle: "Suivi", ecrans: ["tendances", "mensurations", "sommeil"] }
+];
+
+/**
+ * Groupes d'une liste d'onglets permis. Un groupe a un seul ecran permis
+ * porte le nom de cet ecran (carte DÉCLIC : « Nutrition », et non « Repas »).
+ */
+export function groupesPour(onglets) {
+  return GROUPES.map((g) => {
+    const ecrans = g.ecrans.map((id) => onglets.find((o) => o.id === id)).filter(Boolean);
+    return { id: g.id, libelle: ecrans.length === 1 ? ecrans[0].short : g.libelle, ecrans };
+  }).filter((g) => g.ecrans.length);
+}
+
+/**
  * Garde-fou central : l'onglet a afficher pour ce profil. Un onglet hors de
  * la liste (raccourci, notification, lien, « Quoi de neuf », ecran en
  * erreur, ancien etat) renvoie sur le premier onglet permis — pour un

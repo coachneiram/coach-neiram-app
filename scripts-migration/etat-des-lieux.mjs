@@ -12,7 +12,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -56,7 +56,7 @@ await page.addInitScript((auj) => {
 const resultats = [];
 const lire = (k) => page.evaluate((c) => JSON.parse(localStorage.getItem(c) || "null"), k);
 const onglet = async (nom) => {
-  await page.getByRole("button", { name: nom, exact: true }).first().click();
+  await ouvrirEcran(page, { Mensurations: "Mesures", "Entraînements": "Séances" }[nom] || nom);
   await page.waitForTimeout(450);
 };
 const fermerModale = async () => {

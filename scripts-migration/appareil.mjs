@@ -72,3 +72,18 @@ export function sansAides() {
     // Page sans stockage : rien a preparer.
   }
 }
+
+/**
+ * Ouvre un ecran depuis la barre du bas (refonte du 22 decembre 2026 : quatre
+ * groupes). `nom` est le libelle court de l'ecran : Séances, Repas,
+ * Nutrition, Sommeil, Mesures, Journal, Tendances.
+ */
+export async function ouvrirEcran(page, nom) {
+  const groupe = { Nutrition: "Repas", Tendances: "Suivi", Mesures: "Suivi", Sommeil: "Suivi" }[nom];
+  const barre = page.locator(".bottom-nav");
+  const direct = barre.getByRole("button", { name: nom, exact: true });
+  // Carte DÉCLIC : « Nutrition » est directement dans la barre.
+  if (!groupe || (await direct.count())) return direct.click();
+  await barre.getByRole("button", { name: groupe, exact: true }).click();
+  await page.locator("[data-rubriques]").getByRole("button", { name: nom, exact: true }).click();
+}

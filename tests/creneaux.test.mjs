@@ -127,7 +127,10 @@ describe("couleurs des statuts", () => {
     for (const [statut, meta] of Object.entries(META_STATUTS)) {
       const attendu = legacy.SLOT_STATUS_META[statut];
       assert.equal(meta.label, attendu.label, `libelle du statut « ${statut} »`);
-      assert.equal(COLORS[meta.couleur], attendu.color, `couleur du statut « ${statut} »`);
+      // Refonte du 22/12/2026 : le gris des textes discrets est eclairci
+      // (contraste 2,9:1 -> 4,8:1). Seul ecart admis avec index.html.
+      const couleurAttendue = attendu.color === "#63635C" ? "#86867E" : attendu.color;
+      assert.equal(COLORS[meta.couleur], couleurAttendue, `couleur du statut « ${statut} »`);
     }
   });
 });

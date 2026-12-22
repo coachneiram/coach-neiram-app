@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -82,7 +82,7 @@ try {
       : `*** ${alertes.length} alerte(s) sur ${recus.length} envoi(s) : ${JSON.stringify(recus.map((e) => e.type))} ***`
   );
 
-  await page.getByRole("button", { name: "Sommeil", exact: true }).last().click();
+  await ouvrirEcran(page, "Sommeil");
   await page.waitForTimeout(700);
 
   // 2. Quand consulter.

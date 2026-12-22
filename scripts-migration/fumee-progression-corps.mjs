@@ -18,7 +18,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -79,7 +79,7 @@ async function ouvrir(avecMesures) {
 }
 
 const onglet = async (page, nom) => {
-  await page.getByRole("button", { name: nom, exact: true }).first().click();
+  await ouvrirEcran(page, nom);
   await page.waitForTimeout(800);
 };
 

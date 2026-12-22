@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { sansAides } from "./appareil.mjs";
+import { sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -94,7 +94,7 @@ await page.addInitScript((auj) => {
 }, AUJ);
 
 await page.goto("http://localhost:4604/", { waitUntil: "networkidle" });
-await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+await ouvrirEcran(page, "Tendances");
 await page.waitForTimeout(400);
 
 console.log("BOUTON IA", (await page.locator("body").innerText()).includes("Bilan IA") ? "present" : "ABSENT");

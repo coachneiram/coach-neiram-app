@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -127,7 +127,7 @@ async function verifierLargeur(contexte) {
 }
 
 const onglet = async (nom) => {
-  await page.getByRole("button", { name: nom, exact: true }).last().click();
+  await ouvrirEcran(page, nom);
   await page.waitForTimeout(600);
 };
 

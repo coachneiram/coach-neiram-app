@@ -25,7 +25,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -300,14 +300,11 @@ try {
   const vus = [];
   let visites = 0;
   for (const nom of ["Journal", "Repas", "Nutrition", "Sommeil", "Mesures", "Tendances", "Séances"]) {
-    const b = client.getByRole("button", { name: nom, exact: true }).last();
-    if (await b.count()) {
-      await b.click();
-      visites++;
-      await client.waitForTimeout(400);
-      const h = await client.content();
-      if (/espace-coach|Espace coach|\/admin\//i.test(h)) vus.push(nom);
-    }
+    await ouvrirEcran(client, nom);
+    visites++;
+    await client.waitForTimeout(400);
+    const h = await client.content();
+    if (/espace-coach|Espace coach|\/admin\//i.test(h)) vus.push(nom);
   }
   await client.locator('button[aria-label="Réglages"]').first().click();
   await client.waitForTimeout(600);
