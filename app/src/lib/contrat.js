@@ -20,7 +20,7 @@ import { addDays, todayISO } from "./dates.js";
 export const FORMULES_CONTRAT = [
   /* TEXTE-NOUVEAU : formules du site au 22 decembre 2026, posterieures a index.html. */
   { id: "autonome90", label: "12 semaines pour être autonome", jours: 84 },
-  { id: "hebdo-3", label: "Suivi hebdo · 3 mois", mois: 3 },
+  { id: "hebdo-3", label: "Suivi hebdo · 3 mois", mois: 3, ancienne: true },
   { id: "hebdo-6", label: "Suivi hebdo · 6 mois", mois: 6 },
   { id: "hebdo-12", label: "Suivi hebdo · 12 mois", mois: 12 },
   { id: "cap90", label: "Carte CAP 90 · 3 mois", jours: 90 },

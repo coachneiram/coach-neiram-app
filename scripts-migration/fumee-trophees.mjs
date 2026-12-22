@@ -367,14 +367,14 @@ try {
   // ── Contrat en cours : compte a rebours ─────────────────────────
   {
     const auj = new Date().toISOString().slice(0, 10);
-    const debut = ajouterMois(addDays(auj, 21), -3);
-    const attendu = messageFinContrat(etatContrat({ profil: { contrat: { formule: "hebdo-3", debut } }, seances: [], date: auj }));
+    const debut = ajouterMois(addDays(auj, 21), -6);
+    const attendu = messageFinContrat(etatContrat({ profil: { contrat: { formule: "hebdo-6", debut } }, seances: [], date: auj }));
     const [a, m, j] = debut.split("-").map(Number);
     const { ctx, page } = await ouvrir({ semaines: { "-1": 3, 0: 1 } });
     const bloc = page.locator("[data-suivi-coach]");
     await bloc.getByRole("button", { name: "Ajouter" }).click();
     await page.waitForTimeout(300);
-    await bloc.getByRole("combobox", { name: "Formule du contrat" }).selectOption("hebdo-3");
+    await bloc.getByRole("combobox", { name: "Formule du contrat" }).selectOption("hebdo-6");
     await page.waitForTimeout(300);
     await bloc.getByRole("combobox", { name: "Année de début du contrat" }).selectOption(String(a));
     await bloc.getByRole("combobox", { name: "Mois de début du contrat" }).selectOption(String(m));
@@ -389,8 +389,8 @@ try {
     const tuilesOk = JSON.stringify(tuilesContrat) === JSON.stringify(["lance:oui", "mi-parcours:oui", "boucle:non"]);
     if (process.env.CONTRAT_PNG) await bloc.screenshot({ path: process.env.CONTRAT_PNG });
     // Derniere semaine : l'echeance passe en jours (fin demain).
-    const debutProche = ajouterMois(addDays(auj, 2), -3);
-    const attenduProche = messageFinContrat(etatContrat({ profil: { contrat: { formule: "hebdo-3", debut: debutProche } }, seances: [], date: auj }));
+    const debutProche = ajouterMois(addDays(auj, 2), -6);
+    const attenduProche = messageFinContrat(etatContrat({ profil: { contrat: { formule: "hebdo-6", debut: debutProche } }, seances: [], date: auj }));
     const [a2, m2, j2] = debutProche.split("-").map(Number);
     await bloc.getByRole("combobox", { name: "Année de début du contrat" }).selectOption(String(a2));
     await bloc.getByRole("combobox", { name: "Mois de début du contrat" }).selectOption(String(m2));
@@ -400,20 +400,20 @@ try {
     const resumeProche = (await page.locator("[data-contrat]").innerText().catch(() => "")).replace(/\s+/g, " ");
     const enJours =
       /se termine (demain|aujourd'hui|dans \d jours) :/.test(messageProche) && messageProche === attenduProche && /fin (demain|aujourd'hui|dans \d jours)/.test(resumeProche);
-    await bloc.getByRole("combobox", { name: "Formule du contrat" }).selectOption("mensuel");
-    await page.waitForTimeout(400);
-    const mensuelSansMessage = (await page.locator("[data-fin-contrat]").count()) === 0 && /sans engagement/.test(await page.locator("[data-contrat]").innerText());
+    // Formules plus vendues ou sans application : jamais proposées à un nouveau client.
+    const choix = await bloc.getByRole("combobox", { name: "Formule du contrat" }).locator("option").evaluateAll((o) => o.map((x) => x.value));
+    const anciennesAbsentes = choix.includes("autonome90") && !["hebdo-3", "enligne-6", "mensuel", "distance"].some((f) => choix.includes(f));
     await bloc.getByRole("combobox", { name: "Formule du contrat" }).selectOption("");
     await page.waitForTimeout(400);
     const retire = await page.evaluate(() => !("contrat" in JSON.parse(localStorage.getItem("coach_profile"))));
     console.log(
       "10. CONTRAT             :",
-      contrat && contrat.formule === "hebdo-3" && contrat.debut === debut &&
-        /Suivi hebdo · 3 mois · jusqu'au \d{2}\/\d{2}\/\d{4} · fin dans 3 semaines/.test(resume) &&
+      contrat && contrat.formule === "hebdo-6" && contrat.debut === debut &&
+        /Suivi hebdo · 6 mois · jusqu'au \d{2}\/\d{2}\/\d{4} · fin dans 3 semaines/.test(resume) &&
         attendu && message === attendu &&
-        tuilesOk && enJours && mensuelSansMessage && retire
-        ? `fin dans 3 semaines : « ${message} » ; trophées lancé + mi-parcours obtenus, bouclé à venir ; dernière semaine en jours : « ${messageProche} » ; mensuel sans message ; formule retirée → contrat effacé`
-        : `*** contrat ${JSON.stringify(contrat)} (attendu ${debut}), résumé « ${resume} », message « ${message} » (attendu « ${attendu} »), tuiles ${JSON.stringify(tuilesContrat)}, proche « ${messageProche} » / « ${resumeProche} » (attendu « ${attenduProche} »), mensuel ${mensuelSansMessage}, retiré ${retire} ***`
+        tuilesOk && enJours && anciennesAbsentes && retire
+        ? `fin dans 3 semaines : « ${message} » ; trophées lancé + mi-parcours obtenus, bouclé à venir ; dernière semaine en jours : « ${messageProche} » ; hebdo 3 mois et formules sans appli absents du choix ; formule retirée → contrat effacé`
+        : `*** contrat ${JSON.stringify(contrat)} (attendu ${debut}), résumé « ${resume} », message « ${message} » (attendu « ${attendu} »), tuiles ${JSON.stringify(tuilesContrat)}, proche « ${messageProche} » / « ${resumeProche} » (attendu « ${attenduProche} »), anciennes absentes ${anciennesAbsentes}, retiré ${retire} ***`
     );
     await ctx.close();
   }

@@ -21,7 +21,7 @@ import {
 } from "../app/src/lib/contrat.js";
 import { trophees, tropheesAffiches } from "../app/src/lib/trophees.js";
 import { bilanHebdomadaire } from "../app/src/lib/bilan.js";
-import { FORMULES_CLIENT } from "../app/src/lib/espace-coach.js";
+import { FORMULES_CLIENT, formulesPourClient } from "../app/src/lib/espace-coach.js";
 import { construireBilanHTML } from "../app/src/lib/bilan-html.js";
 import { promptBilanHebdo } from "../app/src/lib/bilan-ia.js";
 
@@ -30,11 +30,14 @@ const profil = (formule, debut) => ({ contrat: { formule, debut } });
 const S = (...dates) => dates.map((date, i) => ({ id: "s" + i, date }));
 
 describe("Formules", () => {
-  test("les formules proposees sont exactement celles qui ouvrent l'application", () => {
+  test("les formules proposees sont celles qui ouvrent l'application et sont encore vendues", () => {
     const code = (id) => id.replace("-", "");
     const proxy = readFileSync(new URL("../worker/coach-neiram-proxy.js", import.meta.url), "utf8");
     const serveur = JSON.parse(proxy.match(/const FORMULES_APPLI = (\[[^\]]+\])/)[1]).sort();
-    assert.deepEqual(formulesProposees("").map((f) => code(f.id)).sort(), serveur, "Mon contrat / proxy");
+    // Hebdo 3 mois : plus vendu depuis le 22/12/2026, toujours reconnu par le serveur.
+    const vendues = serveur.filter((f) => f !== "hebdo3");
+    assert.deepEqual(formulesProposees("").map((f) => code(f.id)).sort(), vendues, "Mon contrat / proxy");
+    assert.deepEqual(formulesPourClient("").filter((f) => f.id && f.appli).map((f) => f.id).sort(), vendues, "choix de l'Espace coach");
     assert.deepEqual(FORMULES_CLIENT.filter((f) => f.id && f.appli).map((f) => f.id).sort(), serveur, "Espace coach / proxy");
     assert.equal(PREAVIS_JOURS, 28);
   });
@@ -42,6 +45,12 @@ describe("Formules", () => {
     assert.ok(formulesProposees("enligne-6").some((f) => f.id === "enligne-6"));
     assert.ok(!formulesProposees("hebdo-6").some((f) => f.ancienne));
     assert.equal(etatContrat({ profil: profil("enligne-6", "2026-09-01"), seances: [], date: AUJ }).fin, "2027-02-28");
+  });
+  test("hebdo 3 mois : absent pour un nouveau client, conserve chez un client qui l'a", () => {
+    assert.ok(!formulesProposees("").some((f) => f.id === "hebdo-3"));
+    assert.ok(formulesProposees("hebdo-3").some((f) => f.id === "hebdo-3"));
+    assert.ok(!formulesPourClient("hebdo6").some((f) => f.id === "hebdo3"));
+    assert.ok(formulesPourClient("hebdo3").some((f) => f.id === "hebdo3"));
   });
   test("12 semaines, CAP 90 et CAP 365 se comptent en jours, premier et dernier inclus", () => {
     const fin = (f) => etatContrat({ profil: profil(f, "2026-10-01"), seances: [], date: AUJ }).fin;
