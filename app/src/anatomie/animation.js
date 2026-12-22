@@ -138,6 +138,7 @@ export function instants(A) {
   if (A.M.dyn) return [0, 0.25, 0.5].map((x) => x * A.duree);
   const K = A.cles;
   if (K.length === 2) return [K[0].t0 + 0.001, (K[0].t1 + K[1].t0) / 2, K[1].t0 + 0.001];
+  if (K.length === 4 || K.length === 8) return [0, 1, 2].map((i) => K[i].t0 + 0.001);
   return [0, 1, 2].map((i) => K[Math.round((i * (K.length - 1)) / 2.6) % K.length].t0 + 0.001);
 }
 /** Pose qui raconte le mouvement a l'arret (animations reduites). */
@@ -150,10 +151,10 @@ function cadrer(A) {
   for (let i = 0; i < 12; i++) {
     const t = (i / 12) * A.duree, J = etat(A, t);
     for (const n in J.p) { const r = n === "Head" ? 0.20 : /Hand|Finger|Foot/.test(n) ? 0.13 : 0.12; corps.push([...J.p[n], r]); for (let k = 0; k < 3; k++) { lo[k] = Math.min(lo[k], J.p[n][k] - r); hi[k] = Math.max(hi[k], J.p[n][k] + r); } }
-    if (i % 3 === 0) for (const o of objets(A, J, t)) { const m = o.m; for (const s of [-0.5, 0.5]) pts.push([m[12] + m[4] * s, m[13] + m[5] * s, m[14] + m[6] * s, 0.04]); }
+    if (i % 3 === 0) for (const o of objets(A, J, t)) { const m = o.m; const rond = o.cle === "cyl" || o.cle === "disque" || o.cle === "sph"; for (const k of [0, 4, 8]) for (const s of rond && k !== 4 ? [-1, 1] : [-0.5, 0.5]) pts.push([m[12] + m[k] * s, m[13] + m[k + 1] * s, m[14] + m[k + 2] * s, 0.03]); }
   }
   // Le materiel compte, sans que les montants et les colonnes ne rapetissent le corps.
-  const marge = [0.30, 0.16, 0.20];
+  const marge = [0.30, 0.24, 0.20];
   A.pts = corps.concat(pts.map((p) => [0, 1, 2].map((k) => clamp(p[k], lo[k] - marge[k], hi[k] + marge[k])).concat(p[3])));
   A.pts.forEach((p) => { if (p[1] < 0) p[1] = 0; });
   A.lacet = A.M.vue[0]; A.tangage = A.M.vue[1];
