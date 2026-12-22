@@ -54,7 +54,7 @@ describe("Formules", () => {
   });
   test("12 semaines, CAP 90 et CAP 365 se comptent en jours, premier et dernier inclus", () => {
     const fin = (f) => etatContrat({ profil: profil(f, "2026-10-01"), seances: [], date: AUJ }).fin;
-    assert.equal(fin("autonome90"), "2026-12-23");
+    assert.equal(fin("autonome90"), "2027-01-06", "14 semaines, comme la plateforme");
     assert.equal(fin("cap90"), "2026-12-29");
     assert.equal(fin("cap365"), "2027-09-30");
   });
