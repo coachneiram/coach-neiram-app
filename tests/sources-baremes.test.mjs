@@ -91,9 +91,9 @@ describe("calendrier", () => {
   });
   test("IPF : la revue annuelle suit la date du relevé", () => {
     const ipf = R.sourceParId("ipf-categories-gl");
-    assert.equal(R.echeanceDe(ipf), "2027-12-21");
+    assert.equal(R.echeanceDe(ipf), "2027-12-08");
     assert.equal(R.etatSource(ipf, "2027-01-05").etat, "ok");
-    assert.equal(R.etatSource(ipf, "2027-12-22").etat, "perimee");
+    assert.equal(R.etatSource(ipf, "2027-12-09").etat, "perimee");
   });
   test("à l'approche de 2027, les sources de l'année glissent dans la liste, la plus en retard d'abord", () => {
     const ids = R.sourcesATraiter("2027-01-05").map((x) => x.source.id);

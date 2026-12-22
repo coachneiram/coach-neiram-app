@@ -99,11 +99,14 @@ export const SOURCES_BAREMES = [
     organisme: "IPF",
     libelle: "Catégories de poids IPF et coefficients GL",
     saison: "IPF Technical Rulebook 2026 ; coefficients GL 2020",
-    releveLe: "2026-12-21",
+    releveLe: RELEVE_08_12,
     verifierTousLesJours: 365,
     echeanceNote: "Le cycle officiel du règlement IPF court du 01/03/2026 au 01/03/2030. Une revue annuelle permet de contrôler les amendements possibles et les coefficients GL.",
     pages: ["https://www.powerlifting.sport/rules/codes/info/ipf-formula"],
-    references: ["https://www.powerlifting.sport/rules/codes/info/technical-rules"],
+    references: [
+      "https://www.powerlifting.sport/rules/codes/info/technical-rules",
+      "https://www.powerlifting.sport/about-ipf/news/news-for-epf/news-detail/ipf-streamlines-technical-rule-book-feedback-process-as-part-of-2026-technical-rule-book-consultation"
+    ],
     documentsConnus: [IPF_COEFFICIENTS_GL, IPF_ANNONCE_GL],
     motsCles: ["gl", "coefficient", "technical", "rulebook"],
     sondes: []
