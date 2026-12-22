@@ -41,6 +41,14 @@
  * individuel ou un inconnu ne puisse pas se mettre en Feu Vert lui-meme.
  *
  * ─────────────────────────────────────────────────────────────────────
+ * UN CODE AVANT TOUT NOUVEAU SUIVI (22 decembre 2026)
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ * « Creer mon suivi » et « J'ai deja une sauvegarde » demandent d'abord un
+ * code (lib/entree.js), sauf si ce telephone en a deja un. Sans cela, le
+ * lien seul ouvrait l'application a tout le monde.
+ *
+ * ─────────────────────────────────────────────────────────────────────
  * PAR ETAPES (22 decembre 2026)
  * ─────────────────────────────────────────────────────────────────────
  *
@@ -51,7 +59,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { accesActuel } from "../lib/acces.js";
-import { MSG_REJOINDRE, profilFeuVert, rejoindreFeuVert } from "../lib/feu-vert.js";
+import { MSG_ENTREE, accesConnu, ouvrirAcces } from "../lib/entree.js";
+import { MSG_REJOINDRE, profilFeuVert, reglagesDuServeur, rejoindreFeuVert } from "../lib/feu-vert.js";
 import { TEXTES_ACCUEIL_FEU_VERT as TA } from "../lib/textes-feu-vert.js";
 import { COLORS } from "../tokens.js";
 import { PROFIL_PAR_DEFAUT } from "../lib/profil.js";
@@ -100,6 +109,48 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   const [enCours, setEnCours] = useState(false);
   const [erreurCode, setErreurCode] = useState(null);
 
+  // Porte d'entree : ce que la personne voulait faire (« creer » ou « sauvegarde »).
+  const [porte, setPorte] = useState(null);
+  const [accesOk, setAccesOk] = useState(false);
+
+  const demander = (suite) => {
+    if (accesConnu()) return suite === "creer" ? setEtape(1) : champFichier.current?.click();
+    setCode("");
+    setErreurCode(null);
+    setAccesOk(false);
+    setPorte(suite);
+  };
+
+  const entrer = async (evenement) => {
+    evenement.preventDefault();
+    if (enCours) return;
+    setEnCours(true);
+    setErreurCode(null);
+    const r = await ouvrirAcces(code);
+    setEnCours(false);
+    if (!r.ok) {
+      // Code d'une carte DÉCLIC : son propre formulaire, qui ouvre la carte.
+      if (r.erreur === "carte-non-convertie") {
+        setPorte(null);
+        setEtapeDeclic("code");
+        return;
+      }
+      setErreurCode(r.message || MSG_ENTREE[r.erreur] || MSG_ENTREE.indisponible);
+      return;
+    }
+    if (porte === "sauvegarde") {
+      setAccesOk(true); // le choix du fichier demande un nouveau geste
+      return;
+    }
+    const feuVert = r.feuVert ? reglagesDuServeur(r) : null;
+    if (feuVert) {
+      onSave(profilFeuVert({ ...PROFIL_PAR_DEFAUT }, feuVert));
+      return;
+    }
+    setPorte(null);
+    setEtape(1);
+  };
+
   const rejoindre = async (avecCode) => {
     setEnCours(true);
     setErreurCode(null);
@@ -119,6 +170,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     // fichier ne declenche aucun evenement et l'ecran semble bloque.
     evenement.target.value = "";
     if (!fichier) return;
+    if (!accesConnu()) return demander("sauvegarde");
     setErreur(null);
     try {
       await restaurerDepuisFichier(fichier);
@@ -171,6 +223,69 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     );
   }
 
+  const champSauvegarde = (
+    <input
+      type="file"
+      accept="application/json,.json"
+      ref={champFichier}
+      style={{ display: "none" }}
+      onChange={restaurer}
+    />
+  );
+
+  if (porte) {
+    return (
+      <div className="accueil porte" data-etape-accueil="code">
+        <div className="accueil-haut">
+          {retour(() => {
+            setPorte(null);
+            setErreurCode(null);
+          })}
+        </div>
+        <div className="accueil-marque">
+          <Dumbbell size={34} color={COLORS.gold} style={{ transform: "rotate(-20deg)" }} />
+          <h1>{accesOk ? T.codeReconnu : T.codeTitre}</h1>
+          <p className="accueil-aide">{accesOk ? T.codeReconnuAide : T.codeAide}</p>
+        </div>
+        {accesOk ? (
+          <>
+            {champSauvegarde}
+            <Btn icon={Upload} onClick={() => champFichier.current?.click()} style={{ width: "100%" }}>
+              {T.choisirSauvegarde}
+            </Btn>
+            {erreur && (
+              <p role="alert" className="accueil-erreur">
+                {erreur}
+              </p>
+            )}
+          </>
+        ) : (
+          <form data-porte-code onSubmit={entrer}>
+            <Field label={T.codeChamp}>
+              <TextInput
+                data-code-entree
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                placeholder={T.codeExemple}
+                autoCapitalize="characters"
+                autoComplete="one-time-code"
+              />
+            </Field>
+            <Btn disabled={enCours || code.replace(/[\s-]/g, "").length < 8} style={{ width: "100%" }}>
+              {enCours ? T.codeEnCours : T.continuer}
+            </Btn>
+            {erreurCode && (
+              <p data-erreur-code-entree role="alert" className="accueil-erreur">
+                {erreurCode}
+              </p>
+            )}
+            <p className="accueil-note">{T.codeSans}</p>
+          </form>
+        )}
+      </div>
+    );
+  }
+
   // Un code en cours de saisie occupe tout l'ecran : une question a la fois.
   const saisieCode = codeOuvert || etapeDeclic !== null;
   return (
@@ -192,7 +307,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
 
       {!saisieCode && (
         <>
-          <Btn onClick={() => setEtape(1)} style={{ width: "100%", minHeight: 52 }}>
+          <Btn onClick={() => demander("creer")} style={{ width: "100%", minHeight: 52 }}>
             {T.creer}
           </Btn>
           <div className="accueil-deja">{T.dejaCode}</div>
@@ -272,14 +387,8 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
               correctif lui-meme, il ne peut donc pas exister dans l'original.
               « J'ai déjà une sauvegarde » est formule du point de vue de la
               cliente qui revient, pas du mecanisme. */}
-          <input
-            type="file"
-            accept="application/json,.json"
-            ref={champFichier}
-            style={{ display: "none" }}
-            onChange={restaurer}
-          />
-          <Btn variant="ghost" icon={Upload} onClick={() => champFichier.current?.click()} style={{ width: "100%" }}>
+          {champSauvegarde}
+          <Btn variant="ghost" icon={Upload} onClick={() => demander("sauvegarde")} style={{ width: "100%" }}>
             J'ai déjà une sauvegarde
           </Btn>
           <p className="accueil-note">

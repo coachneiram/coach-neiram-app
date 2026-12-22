@@ -57,7 +57,7 @@ export const AIDE = [
         question: "Je change de téléphone : comment garder mes données ?",
         reponse: [
           "Tes données sont enregistrées uniquement sur ton téléphone. Avant de changer : Réglages → Sauvegarde des données → « Exporter mes données », et garde le fichier (Drive, mail…).",
-          "Sur le nouveau téléphone : installe l'appli, puis Réglages → « Restaurer » et choisis ce fichier. Pense à exporter régulièrement, c'est ton seul filet."
+          "Sur le nouveau téléphone : installe l'appli, touche « J'ai déjà une sauvegarde », entre ton code plateforme (NEIRAM-…), puis choisis ce fichier. Pense à exporter régulièrement, c'est ton seul filet."
         ],
         libelles: ["Sauvegarde des données", "Exporter mes données", "Restaurer"]
       }
