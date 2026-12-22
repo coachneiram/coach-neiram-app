@@ -189,6 +189,18 @@ try {
     /Déjà 5 envois aujourd'hui, réessaie demain\./.test(m429) && /Envoi impossible, réessaie\./.test(mReseau) && reste ? "message du serveur affiché tel quel, « Envoi impossible, réessaie », bouton de nouveau utilisable" : `*** « ${m429} » « ${mReseau} » ***`
   );
 
+  // 6 bis. Refus de formule : la raison de la plateforme et le lien vers le formulaire.
+  reponse = { status: 403, corps: { error: "Ta formule se suit sur la plateforme Coach Neiram : l'appli est réservée au suivi hebdomadaire." }, delai: 0 };
+  await envoyer().click();
+  await page.waitForTimeout(400);
+  const m403 = await message();
+  const lien = await page.locator("[data-plateforme-ouvrir]").getAttribute("href", { timeout: 2000 }).catch(() => null);
+  if (process.env.BILAN_PNG) await page.screenshot({ path: process.env.BILAN_PNG });
+  console.log(
+    "6b. REFUS DE FORMULE    :",
+    /Ta formule se suit sur la plateforme/.test(m403) && !/réessaie/.test(m403) && /\/#bilan$/.test(lien || "") ? "raison affichée, lien vers le bilan de la plateforme" : `*** « ${m403} », lien ${lien} ***`
+  );
+
   // 7. Le rappel du dimanche amène au bouton.
   await aller("/?raccourci=bilan");
   await page.waitForTimeout(600);

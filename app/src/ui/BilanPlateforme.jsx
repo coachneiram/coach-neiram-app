@@ -14,6 +14,7 @@ import { useEffect, useRef, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { EVENEMENT_INTENTION, prendreIntention } from "../lib/reception-raccourcis.js";
 import {
+  LIEN_BILAN_PLATEFORME,
   TEXTES_PLATEFORME as T,
   dateEnvoi,
   envoiDeLaSemaine,
@@ -21,6 +22,7 @@ import {
   lireCodePlateforme,
   noterEnvoi
 } from "../lib/plateforme.js";
+import { REL_LIEN_EXTERNE } from "../lib/passeport-plateforme.js";
 import { Btn } from "./primitives.jsx";
 
 const styleMessage = (couleur) => ({
@@ -131,6 +133,19 @@ export function BilanPlateforme({ cleSemaine, construire, onEnvoye, onReglages }
                 {T.ouvrirReglages}
               </Btn>
             </div>
+          )}
+          {resultat.plateforme && (
+            <p style={{ margin: "8px 0 0" }}>
+              <a
+                href={LIEN_BILAN_PLATEFORME}
+                target="_blank"
+                rel={REL_LIEN_EXTERNE}
+                data-plateforme-ouvrir
+                style={{ display: "inline-block", padding: "12px 8px", color: COLORS.gold, fontWeight: 700 }}
+              >
+                {T.ouvrirPlateforme}
+              </a>
+            </p>
           )}
         </div>
       )}
