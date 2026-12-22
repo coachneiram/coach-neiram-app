@@ -128,10 +128,11 @@ test("résumé : chiffres clés lisibles, bilan IA joint, 6000 caractères au pl
   assert.ok(enorme.length <= P.RESUME_MAX && enorme.endsWith("…"));
 });
 
-test("corps : data et resume, pas de week, pas de pdf (l'appli n'en génère pas)", () => {
+test("corps : la semaine, data et resume, pas de pdf (l'appli n'en génère pas)", () => {
   const c = P.construirePayloadPlateforme({ weekStats: semaine(), profil: {}, mesures: [] });
-  assert.deepEqual(Object.keys(c).sort(), ["data", "resume"]);
-  assert.ok(!("week" in c) && !("week" in c.data));
+  assert.deepEqual(Object.keys(c).sort(), ["data", "resume", "week"]);
+  assert.equal(c.week, "2026-S46", "la plateforme range le bilan dans la bonne semaine");
+  assert.ok(!("week" in c.data));
 });
 
 /* ------------------------------ l'envoi ------------------------------ */
@@ -160,7 +161,7 @@ test("la requête : bonne adresse, POST, les deux en-têtes, un JSON valide", as
   assert.equal(appels[0].options.method, "POST");
   assert.deepEqual(appels[0].options.headers, { "Content-Type": "application/json", "X-Neiram-Code": CODE });
   const corps = JSON.parse(appels[0].options.body);
-  assert.deepEqual(Object.keys(corps).sort(), ["data", "resume"]);
+  assert.deepEqual(Object.keys(corps).sort(), ["data", "resume", "week"]);
   assert.equal(corps.data.seances_faites, 3);
 });
 
@@ -255,8 +256,9 @@ test("le rappel du dimanche ouvre le bilan : lien interne, absent du manifeste, 
 
 test("câblage : bouton dans Tendances, code dans Réglages, envoi marqué côté App, fichier gardé", () => {
   const tend = lire("app/src/ecrans/Tendances.jsx");
-  assert.match(tend, /<BilanPlateforme[\s\S]*?construire=\{onConstruirePlateforme\}/);
-  assert.match(tend, /onClick=\{onPartager\}/, "le partage du fichier existe toujours");
+  assert.match(tend, /<CarteBilanSemaine[\s\S]*?onConstruire=\{onConstruirePlateforme\}[\s\S]*?onPartager=\{onPartager\}/);
+  assert.ok(tend.indexOf("<CarteBilanSemaine") < tend.indexOf("<TuilesSousPages"), "sur l'écran, avant les sous-pages");
+  assert.match(lire("app/src/ui/CarteBilanSemaine.jsx"), /onClick=\{\(\) => onPartager\(s\)\}/, "le partage du fichier existe toujours");
   assert.match(lire("app/src/ecrans/Reglages.jsx"), /<CartePlateforme \/>/);
   const app = lire("app/src/App.jsx");
   assert.match(app, /onConstruirePlateforme=\{construirePlateforme\}/);
@@ -272,4 +274,29 @@ test("aucun code ni clé en dur dans les sources de l'envoi", () => {
     const t = lire(f);
     assert.ok(!/NEIRAM-[A-Z0-9]{6}/.test(t.replace(/NEIRAM-XXXXXX/g, "").replace(/NEIRAM-AB12CD/g, "")), f);
   }
+});
+
+test("semaine au format de la plateforme, changement d'année compris", () => {
+  assert.equal(P.semainePlateforme("2026-12-14"), "2026-S51");
+  assert.equal(P.semainePlateforme("2026-12-28"), "2026-S53");
+  assert.equal(P.semainePlateforme("2027-01-04"), "2027-S01");
+  assert.equal(P.semainePlateforme("2025-12-29"), "2026-S01");
+});
+
+test("semaines envoyables : la passée le lundi et le mardi, puis celle en cours", () => {
+  const passee = { weekKey: "2026-12-14", hasAnyData: true };
+  const vide = { weekKey: "2026-12-21", hasAnyData: false };
+  const pleine = { weekKey: "2026-12-21", hasAnyData: true };
+  const cles = (o) => P.semainesDuBilan(o).map((s) => s.weekKey);
+  // Le cas signalé le 22 décembre : mardi, rien de noté depuis lundi.
+  assert.deepEqual(cles({ date: "2026-12-22", courante: vide, precedente: passee }), ["2026-12-14"]);
+  assert.deepEqual(cles({ date: "2026-12-21", courante: pleine, precedente: passee }), ["2026-12-14"]);
+  assert.deepEqual(cles({ date: "2026-12-22", courante: pleine, precedente: { ...passee, hasAnyData: false } }), ["2026-12-21"]);
+  assert.deepEqual(cles({ date: "2026-12-23", courante: pleine, precedente: passee }), ["2026-12-21", "2026-12-14"]);
+  assert.deepEqual(cles({ date: "2026-12-27", courante: vide, precedente: passee }), ["2026-12-14"]);
+  assert.deepEqual(cles({ date: "2026-12-27", courante: vide, precedente: null }), []);
+  P.noterEnvoi("2026-12-14");
+  assert.deepEqual(cles({ date: "2026-12-23", courante: pleine, precedente: passee }), ["2026-12-21"]);
+  assert.deepEqual(cles({ date: "2026-12-23", courante: pleine, precedente: passee, gardee: "2026-12-14" }), ["2026-12-21", "2026-12-14"]);
+  assert.deepEqual(cles({ date: "2026-12-22", courante: vide, precedente: passee }), ["2026-12-14"], "renvoi possible");
 });

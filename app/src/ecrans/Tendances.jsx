@@ -12,7 +12,7 @@
  * mais pas si elle va dans le bon sens.
  */
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { COLORS } from "../tokens.js";
 import { addDays, fmtDateShort, todayISO } from "../lib/dates.js";
 import { moisLong } from "../lib/bilan-ia.js";
@@ -28,20 +28,18 @@ import { HistoriqueBilans } from "../ui/HistoriqueBilans.jsx";
 import { EvolutionDuMois, ProgressionCorps } from "../ui/ProgressionCorps.jsx";
 import { progressionCorps } from "../lib/progression-corps.js";
 import { MonEvolution } from "../ui/Explorateur.jsx";
-import { Camera, Flame, Loader2, Scale, Send, Share, Sparkles, TrendingUp } from "../ui/icones.jsx";
+import { Camera, Flame, Loader2, Scale, Sparkles, TrendingUp } from "../ui/icones.jsx";
 import { BarChart, Calendar, Flag, Lightbulb, Trophy } from "../ui/icones-refonte.jsx";
 import { ChiffresCles } from "../ui/ChiffresCles.jsx";
-import { SousPage, TuilesSousPages } from "../ui/SousPage.jsx";
+import { TuilesSousPages } from "../ui/SousPage.jsx";
 import { chiffresTendances, ecartSigne } from "../lib/chiffres-cles.js";
 import { fmtNombre } from "../lib/explorateur.js";
-import { EVENEMENT_INTENTION, intentionEnAttente } from "../lib/reception-raccourcis.js";
 import { TEXTES_TENDANCES as T } from "../lib/textes-ecrans.js";
 import { ComparateurPhotos } from "../ui/ComparateurPhotos.jsx";
 import { PhotosDuMois } from "../ui/PhotosDuMois.jsx";
 import { etatPhotosMois, semainesPhotographiees } from "../lib/photos-mensuelles.js";
 import { CarteDeclics } from "../ui/CarteDeclics.jsx";
-import { BilanPlateforme } from "../ui/BilanPlateforme.jsx";
-import { TEXTES_PLATEFORME, envoiDeLaSemaine } from "../lib/plateforme.js";
+import { CarteBilanSemaine } from "../ui/CarteBilanSemaine.jsx";
 
 /** Attente et erreur de generation, communes aux deux bilans. */
 const styleAttente = {
@@ -182,6 +180,7 @@ export function Tendances({
   profile,
   targets,
   weekStats,
+  semainePrecedente,
   monthStats,
   photos,
   onUploadPhoto,
@@ -239,17 +238,6 @@ export function Tendances({
   // enregistres mais n'etaient plus affiches. Tout l'historique est visible.
   const historique = historiqueHebdo(bilans, { aujourdhui: todayISO() });
   const historiqueDuMois = historiqueMensuel(bilansMensuels, { aujourdhui: todayISO() });
-
-  // Le rappel du dimanche demande le bilan : la page « Envoyer à mon
-  // coach » s'ouvre d'elle-meme, BilanPlateforme prend ensuite l'intention.
-  const [envoiOuvert, setEnvoiOuvert] = useState(() => intentionEnAttente("bilan"));
-  useEffect(() => {
-    const ecoute = (e) => {
-      if (e.detail === "bilan") setEnvoiOuvert(true);
-    };
-    window.addEventListener(EVENEMENT_INTENTION, ecoute);
-    return () => window.removeEventListener(EVENEMENT_INTENTION, ecoute);
-  }, []);
 
   const nbPhotos = POSES.filter((p) => photos?.[p.id]).length;
   const periode = `${fmtDateShort(weekStats.start)} — ${fmtDateShort(weekStats.end)}`;
@@ -327,27 +315,6 @@ export function Tendances({
     </>
   );
 
-  const pageCoach = weekStats.hasAnyData ? (
-    <>
-      <BilanPlateforme
-        cleSemaine={weekStats.weekKey}
-        construire={onConstruirePlateforme}
-        onEnvoye={onEnvoyePlateforme}
-        onReglages={onOuvrirReglages}
-      />
-      <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 24 }}>
-        <Btn variant="ghost" icon={Share} onClick={onPartager} style={{ width: "100%" }}>
-          {TEXTES_PLATEFORME.partagerFichier}
-        </Btn>
-        <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: "10px 0 0", lineHeight: 1.5 }}>
-          {TEXTES_PLATEFORME.aideFichier}
-        </p>
-      </div>
-    </>
-  ) : (
-    sansDonnees
-  );
-
   const pageMois = monthStats ? (
     <Card>
       <div
@@ -420,6 +387,16 @@ export function Tendances({
         <ChiffresCles chiffres={chiffres} />
       </section>
 
+      <CarteBilanSemaine
+        date={todayISO()}
+        courante={weekStats}
+        precedente={semainePrecedente}
+        onConstruire={onConstruirePlateforme}
+        onEnvoye={onEnvoyePlateforme}
+        onReglages={onOuvrirReglages}
+        onPartager={onPartager}
+      />
+
       <Card data-courbe-principale>
         <SectionTitle>{courbePoids ? T.poids : T.calories}</SectionTitle>
         <div style={{ marginTop: 12 }}>
@@ -430,16 +407,6 @@ export function Tendances({
           )}
         </div>
       </Card>
-
-      <div data-ouvrir-envoi>
-        <Btn icon={Send} onClick={() => setEnvoiOuvert(true)} style={{ width: "100%" }}>
-          {T.coach}
-        </Btn>
-      </div>
-      {envoiDeLaSemaine(weekStats.weekKey) && <p style={{ ...styleDates, textAlign: "center", marginTop: -12 }}>{T.coachFait}</p>}
-      <SousPage open={envoiOuvert} onClose={() => setEnvoiOuvert(false)} titre={T.coach}>
-        {pageCoach}
-      </SousPage>
 
       <TuilesSousPages
         titre={T.mon}

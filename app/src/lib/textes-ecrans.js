@@ -125,8 +125,6 @@ export const TEXTES_TENDANCES = {
   sansPesee: "aucune pesée",
   seances: (n) => `séance${n > 1 ? "s" : ""} cette semaine`,
   adherence: "de tes objectifs tenus",
-  coach: "Envoyer à mon coach",
-  coachFait: "Déjà envoyé cette semaine",
   mon: "Regarder de plus près",
   semaine: "Ma semaine",
   mois: "Mon mois",

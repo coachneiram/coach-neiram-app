@@ -283,26 +283,31 @@ export default function App() {
    * Envoi du bilan a la plateforme Coach Neiram (16 novembre 2026,
    * lib/plateforme.js) : en plus du fichier, jamais a sa place.
    */
-  const construirePlateforme = () =>
+  const construirePlateforme = (semaine) =>
     construirePayloadPlateforme({
-      weekStats,
+      weekStats: semaine,
       profil: profile,
       mesures: measurements,
-      bilan: bilanCourant,
+      bilan: bilanDeLaSemaine(semaine),
       performances: lignesPerformances()
     });
-  const bilanEnvoyePlateforme = () => {
-    marquerBilanEnvoye(weekStats.weekKey);
-    synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: weekStats.weekKey });
+  const bilanDeLaSemaine = (semaine) => reports.find((r) => r.weekKey === semaine.weekKey) || null;
+  const bilanEnvoyePlateforme = (semaine) => {
+    // Envoyer la semaine passee ne doit pas relancer le rappel de la semaine en cours.
+    const derniere = charger(CLE_BILAN_ENVOYE, null);
+    if (derniere && derniere > semaine.weekKey) return;
+    marquerBilanEnvoye(semaine.weekKey);
+    synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: semaine.weekKey });
   };
 
-  const envoyerBilan = async () => {
-    if (!profile || !weekStats) return;
+  const envoyerBilan = async (semaine) => {
+    if (!profile || !semaine) return;
+    const enCours = semaine.weekKey === cleSemaineCourante;
     const resultat = await partagerBilan({
       profile,
-      weekStats,
-      report: bilanCourant,
-      photos,
+      weekStats: semaine,
+      report: bilanDeLaSemaine(semaine),
+      photos: enCours ? photos : charger("coach_photos_" + semaine.weekKey, {}) || {},
       targets,
       // Performances, niveau et transformation (24 octobre 2026).
       performances: lignesPerformances(),
@@ -311,13 +316,10 @@ export default function App() {
         habitudes: charger(CLE_HABITUDES, null),
         journal: dailyForm,
         seances: sessions,
-        date: todayISO()
+        date: enCours ? todayISO() : semaine.end
       })
     });
-    if (resultat === "shared" || resultat === "downloaded") {
-      marquerBilanEnvoye(weekStats.weekKey);
-      synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: weekStats.weekKey });
-    }
+    if (resultat === "shared" || resultat === "downloaded") bilanEnvoyePlateforme(semaine);
     if (resultat === "downloaded") {
       afficherToast("Rapport téléchargé — envoie le fichier à ton coach (WhatsApp, mail...).");
     }
@@ -832,6 +834,12 @@ export default function App() {
     [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
   );
 
+  // La semaine passee reste envoyable (lib/plateforme.js, semainesDuBilan).
+  const semainePrecedente = useMemo(
+    () => (profile && targets ? bilanHebdomadaire(addDays(getWeekKey(todayISO()), -7), donneesCompletes, profile, targets) : null),
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+  );
+
   const monthStats = useMemo(
     () => (profile && targets ? bilanMensuel(getMonthKey(todayISO()), donneesCompletes, profile, targets) : null),
     // planSemaine, routines et semainesDifficiles entrent dans le bilan
@@ -1063,6 +1071,7 @@ export default function App() {
         profile={profil}
         targets={targets}
         weekStats={weekStats}
+        semainePrecedente={semainePrecedente}
         monthStats={monthStats}
         photos={photos}
         onUploadPhoto={setPoseAPhotographier}

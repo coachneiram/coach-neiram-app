@@ -22,7 +22,7 @@
  * répond 413).
  */
 
-import { clamp, round } from "./dates.js";
+import { clamp, parseISO, round } from "./dates.js";
 import { charger, enregistrer } from "./stockage.js";
 import { texteCreneaux, texteProgramme } from "./resumes-bilan.js";
 
@@ -243,9 +243,36 @@ function coupe(texte, max) {
   return (finDeLigne > max * 0.6 ? garde.slice(0, finDeLigne) : garde).trimEnd() + "…";
 }
 
-/** Le corps JSON complet : { data, resume } (+ pdf s'il existe un jour). */
+/** Semaine au format de la plateforme (« 2026-S51 »), depuis la date de son lundi. */
+export function semainePlateforme(cleSemaine) {
+  const [a, m, j] = cleSemaine.split("-").map(Number);
+  // Semaine ISO : celle de son jeudi.
+  const jeudi = new Date(Date.UTC(a, m - 1, j + 3));
+  const an = jeudi.getUTCFullYear();
+  const numero = Math.ceil(((jeudi - Date.UTC(an, 0, 1)) / 864e5 + 1) / 7);
+  return `${an}-S${String(numero).padStart(2, "0")}`;
+}
+
+/**
+ * Semaines que le client peut envoyer aujourd'hui, la proposee en premier.
+ *
+ * Lundi et mardi, la plateforme attend encore la semaine passee (bilanWeek,
+ * coach-neiram-os) : on propose celle-la seule, sinon la semaine qui commence
+ * prendrait sa place. Ensuite la semaine en cours, et la passee tant qu'elle
+ * n'est pas partie. `gardee` : semaine a garder a l'ecran apres son envoi.
+ */
+export function semainesDuBilan({ date, courante, precedente, gardee = null }) {
+  const pleine = (s) => !!(s && s.hasAnyData);
+  const debutDeSemaine = [1, 2].includes(parseISO(date).getDay());
+  if (debutDeSemaine && pleine(precedente)) return [precedente];
+  const liste = pleine(courante) ? [courante] : [];
+  if (pleine(precedente) && (precedente.weekKey === gardee || !envoiDeLaSemaine(precedente.weekKey))) liste.push(precedente);
+  return liste;
+}
+
+/** Le corps JSON complet : { week, data, resume } (+ pdf s'il existe un jour). */
 export function construirePayloadPlateforme({ weekStats, profil, mesures, bilan, performances, pdf = null }) {
-  const corps = { data: donneesPlateforme({ weekStats, profil, mesures }), resume: resumePlateforme({ weekStats, bilan, performances }) };
+  const corps = { week: semainePlateforme(weekStats.weekKey), data: donneesPlateforme({ weekStats, profil, mesures }), resume: resumePlateforme({ weekStats, bilan, performances }) };
   if (pdf && pdf.name && pdf.base64) corps.pdf = { name: pdf.name, base64: pdf.base64 };
   return corps;
 }
@@ -265,6 +292,12 @@ export const TEXTES_PLATEFORME = {
   confirmationRetrait: "Retirer le code ? Tu ne pourras plus envoyer ton bilan à la plateforme avant d'avoir recollé un code.",
   codeActif: (code) => `Code enregistré : ${code}`,
 
+  titreCarte: "Mon bilan de la semaine",
+  choixSemaine: "Semaine à envoyer",
+  cetteSemaine: "Cette semaine",
+  semaineDerniere: "Semaine dernière",
+  periode: (nom, du, au) => `${nom} : ${du} — ${au}`,
+  sansDonnees: "Note un repas, une séance ou ton poids : tu pourras ensuite envoyer ton bilan ici.",
   bouton: "Envoyer à mon coach",
   envoiEnCours: "Envoi en cours…",
   aide: "Envoie ton bilan de la semaine à la plateforme Coach Neiram : ton coach le reçoit tout de suite.",
