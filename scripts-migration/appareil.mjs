@@ -116,8 +116,9 @@ export async function ouvrirReglages(page, sections = "toutes") {
     await page.locator('button[aria-label="Réglages"]:visible, .sidebar button:visible:has-text("Mon profil")').first().click();
   }
   await page.waitForTimeout(400);
-  const ids = sections === "toutes" ? await page.locator("[data-repli]").evaluateAll((l) => l.map((x) => x.dataset.repli)) : sections;
-  for (const id of ids) await ouvrirRepli(page, id);
+  const ids = sections === "toutes" ? await page.locator(".modal-panel [data-repli]").evaluateAll((l) => l.map((x) => x.dataset.repli)) : sections;
+  // Seulement ceux de la fenetre : l'ecran d'en dessous a aussi ses replis.
+  for (const id of ids) await ouvrirRepli(page.locator(".modal-panel").last(), id);
 }
 
 /** Deplie une section repliee (sans effet si elle l'est deja). */

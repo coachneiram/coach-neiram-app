@@ -79,7 +79,7 @@ export function remplirDemo(jour) {
   const repasTypes = [
     { meal: "petit-dejeuner", name: "Flocons d'avoine, banane, skyr", calories: 455, protein: 28, carbs: 66, fat: 8, fiber: 7 },
     { meal: "dejeuner", name: "Poulet, riz basmati, brocolis", calories: 640, protein: 52, carbs: 72, fat: 14, fiber: 6 },
-    { meal: "collation", name: "Pomme et amandes", calories: 210, protein: 6, carbs: 22, fat: 12, fiber: 5 },
+    { meal: "gouter", name: "Pomme et amandes", calories: 210, protein: 6, carbs: 22, fat: 12, fiber: 5 },
     { meal: "diner", name: "Saumon, patate douce, haricots verts", calories: 590, protein: 40, carbs: 48, fat: 24, fiber: 8 }
   ];
   const entrees = [];
