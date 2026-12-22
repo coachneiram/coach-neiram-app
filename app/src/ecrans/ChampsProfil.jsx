@@ -9,6 +9,7 @@
  * un conseil qui ne correspond plus a personne.
  */
 
+import { useState } from "react";
 import { COLORS } from "../tokens.js";
 import { todayISO } from "../lib/dates.js";
 import { JOURS_SEMAINE, uid } from "../lib/semaine.js";
@@ -70,6 +71,10 @@ export const SECTIONS_PROFIL = ["moi", "objectif", "seances", "quotidien", "alim
 /** Champs propres au coaching en ligne : creneaux et lien de synchro. */
 function ChampsCoaching({ value, set }) {
   const enLigne = value.coachingMode === "enligne";
+  // Le coaching en ligne se suit sur la plateforme, sans l'appli (Marien,
+  // 22/12/2026) : le choix n'apparait que pour un client deja en ligne, et
+  // reste visible tant que l'ecran est ouvert pour pouvoir y revenir.
+  const [dejaEnLigne] = useState(enLigne);
   const creneaux = value.slots || [];
 
   const majCreneau = (id, modif) =>
@@ -83,6 +88,7 @@ function ChampsCoaching({ value, set }) {
 
   const supprimerCreneau = (id) => set({ slots: creneaux.filter((s) => s.id !== id) });
 
+  if (!dejaEnLigne) return null;
   return (
     <>
       <Field label="Type de coaching">

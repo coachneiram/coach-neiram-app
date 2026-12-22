@@ -98,9 +98,6 @@ export function CarteDeclicCoach({ secret, tour = 0, agir, onErreur }) {
                       {T.terminer}
                     </Btn>
                   )}
-                  <Btn variant="ghost" onClick={() => action(() => declicConvertir(c.client, "en_ligne", secret), T.confirmerConversion(c.libelle, "en ligne"))}>
-                    {T.enLigne}
-                  </Btn>
                   <Btn variant="ghost" onClick={() => action(() => declicConvertir(c.client, "presentiel", secret), T.confirmerConversion(c.libelle, "présentiel"))}>
                     {T.presentiel}
                   </Btn>

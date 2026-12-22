@@ -142,7 +142,6 @@ export const TEXTES_DECLIC_COACH = {
   statut: { "non-active": "pas encore activée", actif: "active", expire: "terminée", converti: "convertie" },
   ligne: (c) => c.libelle + " · " + (TEXTES_DECLIC_COACH.statut[c.statut] || c.statut) + (c.statut === "actif" ? " · " + c.jours_restants + " j" : "") + " · " + (Number(c.seances) || 0) + "/8",
   terminer: "Terminer",
-  enLigne: "Convertir : en ligne",
   presentiel: "Convertir : présentiel",
   confirmerFin: (l) => "Terminer maintenant la carte DÉCLIC de " + l + " ? Son application passera à l'écran de fin.",
   confirmerConversion: (l, t) => "Convertir la carte de " + l + " en suivi " + t + " ? Son application redevient complète, historique gardé.",
