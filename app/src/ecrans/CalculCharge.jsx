@@ -10,7 +10,7 @@
  */
 
 import { ChampDecimal } from "../ui/primitives.jsx";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { AIDE_MAXI_MANQUANT, appliquerProposition, propositionsCharge } from "../lib/calcul-charge.js";
 
 const styleBouton = {
@@ -18,8 +18,8 @@ const styleBouton = {
   borderRadius: 8,
   padding: "6px 9px",
   color: COLORS.gold,
-  fontSize: 11,
-  fontFamily: "IBM Plex Mono",
+  fontSize: 12,
+  fontFamily: POLICES.chiffres,
   cursor: "pointer",
   width: "100%",
   textAlign: "left"
@@ -82,7 +82,7 @@ export function CalculCharge({ ex, maxis, onModifier, champ, etiquette }) {
         </button>
       )}
       {p.maxiManquant && (
-        <p data-maxi-manquant="" style={{ fontSize: 10, color: COLORS.textFaint, margin: "6px 0 0" }}>
+        <p data-maxi-manquant="" style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0" }}>
           {AIDE_MAXI_MANQUANT}
         </p>
       )}

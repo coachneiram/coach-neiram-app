@@ -10,6 +10,7 @@
  * dans lequel un client pressé essaie.
  */
 
+import { fmtNombre } from "../lib/explorateur.js";
 import { useMemo, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { num, round } from "../lib/dates.js";
@@ -38,11 +39,11 @@ const champCompact = {
   background: COLORS.bgAlt,
   border: `1px solid ${COLORS.border}`,
   borderRadius: 10,
+  minHeight: 44,
   padding: "8px 8px",
   color: COLORS.text,
   fontFamily: "Inter",
-  fontSize: 13,
-  outline: "none"
+  fontSize: 16
 };
 
 /**
@@ -118,11 +119,9 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
   const etiquette = (t) => (
     <div
       style={{
-        fontSize: 9,
+        fontSize: 12,
         color: COLORS.textFaint,
-        marginBottom: 3,
-        textTransform: "uppercase",
-        letterSpacing: 0.4
+        marginBottom: 3
       }}
     >
       {t}
@@ -133,14 +132,13 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
     <div
       style={{
         background: COLORS.bgAlt,
-        border: `1px solid ${COLORS.gold}66`,
-        borderRadius: 10,
-        padding: 12,
-        marginTop: 10
+        border: `1px solid ${COLORS.border}`,
+        borderRadius: 14,
+        padding: 16
       }}
     >
       <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>{titre}</div>
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 10px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 10px" }}>
         Ajuste la quantité de chaque aliment : les macros suivent.
       </p>
 
@@ -154,7 +152,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
             marginBottom: 10
           }}
         >
-          <div style={{ fontSize: 11, color: COLORS.textMuted, marginBottom: 7 }}>
+          <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 7 }}>
             Recette pour {parts} portions — tu en manges combien ?
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -164,7 +162,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
                 min="0"
                 value={mangees}
                 onChange={(e) => appliquerPortions(e.target.value)}
-                style={{ padding: "8px 10px" }}
+               
               />
             </div>
           </div>
@@ -188,17 +186,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
           <button
             key={s}
             onClick={() => multiplierTout(s)}
-            style={{
-              padding: "6px 10px",
-              borderRadius: 8,
-              border: `1px solid ${COLORS.border}`,
-              background: "none",
-              color: COLORS.textMuted,
-              fontSize: 11.5,
-              fontWeight: 600,
-              cursor: "pointer",
-              fontFamily: "IBM Plex Mono"
-            }}
+            className="puce"
           >
             tout × {fmtPortion(s)}
           </button>
@@ -222,13 +210,13 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
               <div style={{ fontSize: 12.5, color: COLORS.text }}>{b.label}</div>
               <div
                 style={{
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: COLORS.textFaint,
-                  fontFamily: "IBM Plex Mono",
+                  fontVariantNumeric: "tabular-nums",
                   marginTop: 2
                 }}
               >
-                {parLigne[i].kcal} kcal · P{parLigne[i].p} G{parLigne[i].c} L{parLigne[i].f}
+                {fmtNombre(parLigne[i].kcal)} kcal · P {fmtNombre(parLigne[i].p, 1)} · G {fmtNombre(parLigne[i].c, 1)} · L {fmtNombre(parLigne[i].f, 1)}
               </div>
             </div>
 
@@ -269,7 +257,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
               <div style={{ gridColumn: "1 / -1", marginTop: 4 }}>
                 {enConversion[i] ? (
                   <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                    <span style={{ fontSize: 10, color: COLORS.textFaint, flex: 1, lineHeight: 1.4 }}>
+                    <span style={{ fontSize: 12, color: COLORS.textFaint, flex: 1, lineHeight: 1.4 }}>
                       Indique combien pèse la portion enregistrée. La ligne passera en grammes et l'app s'en
                       souviendra.
                     </span>
@@ -279,9 +267,10 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
                         background: "none",
                         border: "none",
                         color: COLORS.textFaint,
-                        fontSize: 11,
+                        fontSize: 12,
                         cursor: "pointer",
-                        padding: 2,
+                        minHeight: 44,
+                        padding: "0 6px",
                         flexShrink: 0
                       }}
                     >
@@ -295,11 +284,12 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
                       background: "none",
                       border: "none",
                       padding: 0,
-                      color: COLORS.gold,
-                      fontSize: 11,
+                      minHeight: 44,
+                      color: COLORS.text,
+                      fontSize: 13,
                       fontWeight: 600,
                       cursor: "pointer",
-                      borderBottom: `1px dotted ${COLORS.gold}66`
+                      textDecoration: "underline"
                     }}
                   >
                     Compter en grammes
@@ -315,7 +305,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
               <p
                 style={{
                   gridColumn: "1 / -1",
-                  fontSize: 10.5,
+                  fontSize: 12,
                   color: COLORS.warn,
                   margin: "6px 0 0",
                   lineHeight: 1.4
@@ -341,24 +331,22 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
       >
         <span
           style={{
-            fontSize: 11,
+            fontSize: 12,
             color: COLORS.textMuted,
-            textTransform: "uppercase",
-            letterSpacing: 0.5,
             fontWeight: 600
           }}
         >
           Total
         </span>
         <span
-          style={{ fontSize: 12.5, color: COLORS.gold, fontFamily: "IBM Plex Mono", fontWeight: 700 }}
+          style={{ fontSize: 14, color: COLORS.text, fontVariantNumeric: "tabular-nums", fontWeight: 700 }}
         >
-          {total.kcal} kcal · P{total.p} G{total.c} L{total.f}
+          {fmtNombre(total.kcal)} kcal · P {fmtNombre(total.p, 1)} · G {fmtNombre(total.c, 1)} · L {fmtNombre(total.f, 1)}
         </span>
       </div>
 
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <Btn variant="ghost" onClick={onAnnuler} style={{ flex: 1, padding: "9px 12px", fontSize: 12.5 }}>
+        <Btn variant="ghost" onClick={onAnnuler} style={{ flex: 1 }}>
           Annuler
         </Btn>
         <Btn
@@ -368,7 +356,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
             )
           }
           disabled={total.kcal <= 0}
-          style={{ flex: 1, padding: "9px 12px", fontSize: 12.5 }}
+          style={{ flex: 1 }}
         >
           Ajouter
         </Btn>
@@ -393,26 +381,23 @@ function ChoixPortion({ titre, sousTitre, base, onAjouter, onAnnuler }) {
     <div
       style={{
         background: COLORS.bgAlt,
-        border: `1px solid ${COLORS.gold}66`,
-        borderRadius: 10,
-        padding: 12,
-        marginTop: 10
+        border: `1px solid ${COLORS.border}`,
+        borderRadius: 14,
+        padding: 16
       }}
     >
       <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{titre}</div>
       {sousTitre && (
-        <div style={{ fontSize: 10.5, color: COLORS.textFaint, fontFamily: "IBM Plex Mono", marginTop: 3 }}>
+        <div style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums", marginTop: 3 }}>
           {sousTitre}
         </div>
       )}
 
       <div
         style={{
-          fontSize: 10.5,
+          fontSize: 12,
           fontWeight: 600,
           color: COLORS.textMuted,
-          textTransform: "uppercase",
-          letterSpacing: 0.5,
           margin: "12px 0 6px"
         }}
       >
@@ -424,17 +409,8 @@ function ChoixPortion({ titre, sousTitre, base, onAjouter, onAnnuler }) {
           <button
             key={palier}
             onClick={() => setSaisie(String(palier))}
-            style={{
-              padding: "7px 11px",
-              borderRadius: 8,
-              border: `1px solid ${facteur === palier ? COLORS.gold : COLORS.border}`,
-              background: facteur === palier ? `${COLORS.gold}1A` : "none",
-              color: facteur === palier ? COLORS.gold : COLORS.textMuted,
-              fontSize: 12,
-              fontWeight: 600,
-              cursor: "pointer",
-              fontFamily: "IBM Plex Mono"
-            }}
+            className={facteur === palier ? "puce active" : "puce"}
+            aria-pressed={facteur === palier}
           >
             ×{fmtPortion(palier)}
           </button>
@@ -448,31 +424,31 @@ function ChoixPortion({ titre, sousTitre, base, onAjouter, onAnnuler }) {
             min="0"
             value={saisie}
             onChange={(e) => setSaisie(e.target.value)}
-            style={{ padding: "9px 10px" }}
+           
           />
         </div>
         <div
           style={{
             flex: 1,
             fontSize: 12.5,
-            color: facteur ? COLORS.gold : COLORS.textFaint,
-            fontFamily: "IBM Plex Mono",
+            color: facteur ? COLORS.text : COLORS.textFaint,
+            fontVariantNumeric: "tabular-nums",
             fontWeight: 600
           }}
         >
-          {total.kcal} kcal · P{total.p} G{total.c} L{total.f}
+          {fmtNombre(total.kcal)} kcal · P {fmtNombre(total.p, 1)} · G {fmtNombre(total.c, 1)} · L {fmtNombre(total.f, 1)}
         </div>
       </div>
 
       <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
-        <Btn variant="ghost" onClick={onAnnuler} style={{ flex: 1, padding: "9px 12px", fontSize: 12.5 }}>
+        <Btn variant="ghost" onClick={onAnnuler} style={{ flex: 1 }}>
           Annuler
         </Btn>
         {/* Une saisie invalide desactive l'ajout plutot que d'enregistrer zero. */}
         <Btn
           onClick={() => onAjouter(facteur)}
           disabled={!facteur}
-          style={{ flex: 1, padding: "9px 12px", fontSize: 12.5 }}
+          style={{ flex: 1 }}
         >
           Ajouter
         </Btn>
@@ -524,7 +500,7 @@ export function AjoutAliment({
   return (
     <Modal open={open} onClose={onClose} title={titreRepas ? `Ajouter — ${titreRepas}` : ""} iconeFermer={X}>
       <div>
-        <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
+        <div className="sous-onglets" style={{ marginBottom: 16 }}>
           {ONGLETS.map((o) => (
             <button
               key={o.id}
@@ -532,17 +508,8 @@ export function AjoutAliment({
                 setPortionPour(null);
                 setOnglet(o.id);
               }}
-              style={{
-                flex: 1,
-                padding: 8,
-                borderRadius: 8,
-                border: "none",
-                cursor: "pointer",
-                background: onglet === o.id ? COLORS.gold : COLORS.bgAlt,
-                color: onglet === o.id ? "#1A1503" : COLORS.textMuted,
-                fontWeight: 600,
-                fontSize: 12.5
-              }}
+              className={onglet === o.id ? "active" : ""}
+              aria-pressed={onglet === o.id}
             >
               {o.label}
             </button>
@@ -551,13 +518,13 @@ export function AjoutAliment({
 
         {onglet === "presets" && (
           <div>
-            {repasTypes.length === 0 ? (
+            {portionPour?.genre === "repas" ? null : repasTypes.length === 0 ? (
               <p style={{ fontSize: 12.5, color: COLORS.textMuted, lineHeight: 1.5, margin: 0 }}>
                 Aucun repas enregistré. Compose un repas dans le Journal, puis appuie sur « Enregistrer ce repas »
                 pour le réutiliser en un clic.
               </p>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 340, overflowY: "auto" }}>
+              <div className="lignes-nues">
                 {repasTypes.map((p) => {
                   const t = totauxRepasType(p);
                   return (
@@ -566,11 +533,7 @@ export function AjoutAliment({
                       style={{
                         display: "flex",
                         alignItems: "center",
-                        gap: 2,
-                        background: COLORS.bgAlt,
-                        border: `1px solid ${COLORS.border}`,
-                        borderRadius: 8,
-                        paddingRight: 6
+                        marginRight: -10
                       }}
                     >
                       <button
@@ -581,17 +544,18 @@ export function AjoutAliment({
                           background: "none",
                           border: "none",
                           borderRadius: 8,
-                          padding: "10px 12px",
+                          minHeight: 60,
+                          padding: "10px 0",
                           cursor: "pointer",
                           textAlign: "left"
                         }}
                       >
-                        <div style={{ fontSize: 13, color: COLORS.text, fontWeight: 600 }}>{p.name}</div>
+                        <div style={{ fontSize: 14.5, color: COLORS.text, fontWeight: 600 }}>{p.name}</div>
                         <div
                           style={{
-                            fontSize: 10.5,
+                            fontSize: 12,
                             color: COLORS.textFaint,
-                            fontFamily: "IBM Plex Mono",
+                            fontVariantNumeric: "tabular-nums",
                             marginTop: 2
                           }}
                         >
@@ -608,12 +572,15 @@ export function AjoutAliment({
                           border: "none",
                           color: COLORS.textFaint,
                           cursor: "pointer",
-                          padding: 6,
+                          width: 44,
+                          height: 44,
+                          alignItems: "center",
+                          justifyContent: "center",
                           display: "flex",
                           flexShrink: 0
                         }}
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={17} />
                       </button>
                     </div>
                   );
@@ -641,13 +608,15 @@ export function AjoutAliment({
 
         {onglet === "library" && (
           <div>
+            {portionPour?.genre !== "plat" && (
+              <>
             <TextInput
               placeholder="Rechercher un plat..."
               value={recherche}
               onChange={(e) => setRecherche(e.target.value)}
               style={{ marginBottom: 10 }}
             />
-            <div style={{ display: "flex", flexDirection: "column", gap: 6, maxHeight: 320, overflowY: "auto" }}>
+            <div className="lignes-nues">
               {platsFiltres.length === 0 && (
                 <p style={{ fontSize: 13, color: COLORS.textMuted }}>Aucun plat. Ajoute-en dans l'onglet Repas.</p>
               )}
@@ -659,22 +628,25 @@ export function AjoutAliment({
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
-                    background: COLORS.bgAlt,
-                    border: `1px solid ${COLORS.border}`,
-                    borderRadius: 8,
-                    padding: "10px 12px",
+                    gap: 12,
+                    background: "none",
+                    border: "none",
+                    minHeight: 52,
+                    padding: "8px 0",
                     cursor: "pointer",
                     textAlign: "left",
                     width: "100%"
                   }}
                 >
-                  <span style={{ fontSize: 13, color: COLORS.text }}>{d.name}</span>
-                  <span style={{ fontSize: 11, color: COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
-                    {d.calories} kcal
+                  <span style={{ fontSize: 14.5, color: COLORS.text }}>{d.name}</span>
+                  <span style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums" }}>
+                    {fmtNombre(d.calories)} kcal
                   </span>
                 </button>
               ))}
             </div>
+              </>
+            )}
 
             {portionPour?.genre === "plat" && (
               <ChoixPortion
@@ -714,7 +686,7 @@ export function AjoutAliment({
                 onChange={(e) => setSaisie({ ...saisie, grams: e.target.value })}
               />
             </Field>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
               <Field label="Kcal">
                 <NumberInput
                   value={saisie.calories}

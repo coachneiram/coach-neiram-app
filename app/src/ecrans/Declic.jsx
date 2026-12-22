@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { MSG_ACTIVATION } from "../lib/acces.js";
 import { todayISO } from "../lib/dates.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
@@ -39,6 +39,7 @@ import { Btn, Card, Field, Modal, NumberInput, SectionTitle, TextArea, TextInput
 import { Dumbbell, Loader2, Send, X } from "../ui/icones.jsx";
 import { LienAide, RappelsAppFermee } from "../ui/Annonces.jsx";
 import { PortionsDuJour } from "./Journal.jsx";
+import { BoutonMouvement, FicheExercice } from "../ui/FicheExercice.jsx";
 
 const VERSION_APP = typeof __VERSION_APP__ === "string" ? __VERSION_APP__ : "développement";
 
@@ -65,7 +66,7 @@ function Titre({ children }) {
   return (
     <div style={{ textAlign: "center", marginBottom: 16 }}>
       <Dumbbell size={28} color={COLORS.gold} style={{ transform: "rotate(-20deg)" }} />
-      <h1 style={{ fontFamily: "Poppins", fontSize: 22, fontWeight: 800, color: COLORS.text, textTransform: "uppercase", margin: "6px 0 0", letterSpacing: 0.5 }}>
+      <h1 style={{ fontFamily: POLICES.titre, fontSize: 22, fontWeight: 800, color: COLORS.text, textTransform: "uppercase", margin: "6px 0 0", letterSpacing: 0.5 }}>
         {children}
       </h1>
     </div>
@@ -262,6 +263,7 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
   const [rpe, setRpe] = useState("");
   const [note, setNote] = useState("");
   const [enCours, setEnCours] = useState(false);
+  const [fiche, setFiche] = useState(null);
 
   const pointer = async () => {
     if (enCours || dejaPointee || termine) return;
@@ -283,11 +285,12 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
   const historique = seancesDeclic(seances, depuis).slice().reverse();
 
   return (
-    <div data-programme-declic>
+    <div data-programme-declic className="zone-seances">
+      <FicheExercice nom={fiche} onFermer={() => setFiche(null)} />
       <Card style={{ marginBottom: 16 }}>
         <SectionTitle>{T.titreProgramme}</SectionTitle>
         <p style={styleAide}>{T.sousTitre}</p>
-        <div data-compteur-declic style={{ fontSize: 20, fontWeight: 800, color: COLORS.gold, fontFamily: "Poppins" }}>
+        <div data-compteur-declic style={{ fontSize: 20, fontWeight: 800, color: COLORS.gold, fontFamily: POLICES.titre }}>
           {T.compteur(faites)}
         </div>
       </Card>
@@ -310,8 +313,9 @@ export function ProgrammeDeclic({ profile, sessionsApi, etat, onToast }) {
                   <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.text }}>{e.nom}</span>
                   <span style={{ fontSize: 12.5, color: COLORS.gold, textAlign: "right" }}>{e.prescription}</span>
                 </div>
+                <BoutonMouvement nom={e.video || e.nom} onVoir={setFiche} style={{ margin: "10px 12px 0 0" }} />
                 {e.lienVideo && (
-                  <a href={e.lienVideo} target="_blank" rel="noreferrer" style={{ fontSize: 12, color: COLORS.blue }}>
+                  <a href={e.lienVideo} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", minHeight: 44, fontSize: 13, color: COLORS.blue }}>
                     {T.video}
                   </a>
                 )}
@@ -425,7 +429,7 @@ export function ReglagesDeclic({ open, onClose, profile, onSave, etat, seances, 
         >
           {T.enregistrer}
         </Btn>
-        <p style={{ fontSize: 10.5, color: COLORS.textFaint, textAlign: "center", fontFamily: "IBM Plex Mono", margin: "14px 0 0" }}>{VERSION_APP}</p>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", fontFamily: POLICES.chiffres, margin: "14px 0 0" }}>{VERSION_APP}</p>
       </div>
     </Modal>
   );

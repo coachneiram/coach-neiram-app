@@ -13,7 +13,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -65,6 +66,7 @@ try {
   await page.waitForTimeout(600);
 
   // 1. Force.
+  await ouvrirTuile(page, "progres", "performances");
   const carte = page.locator("[data-carte-performances]");
   for (const [id, v] of [["squat", "180"], ["bench", "120"], ["deadlift", "220"]]) await carte.locator(`[data-perf="pl_${id}"]`).fill(v);
   await page.waitForTimeout(300);
@@ -100,7 +102,7 @@ try {
   );
 
   // 3. Transformation.
-  await page.getByRole("button", { name: /^(Mesures|Mensurations)$/ }).last().click();
+  await ouvrirEcran(page, "Mesures", "transformation");
   await page.waitForTimeout(600);
   const t3 = net(await page.locator("[data-carte-transformation]").innerText().catch(() => ""));
   console.log(
@@ -109,7 +111,7 @@ try {
   );
 
   // 4. Comparateur.
-  await page.getByRole("button", { name: "Tendances", exact: true }).last().click();
+  await ouvrirEcran(page, "Tendances", "photos");
   await page.waitForTimeout(700);
   const comp = page.locator("[data-comparateur]");
   const avant = await comp.locator("[data-choix-avant] option").count();

@@ -17,6 +17,7 @@
  */
 
 import { chromium } from "playwright";
+import { ouvrirReglages, sansAides } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -32,6 +33,7 @@ const nav = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const page = await nav.newPage({ acceptDownloads: true });
 const err=[]; page.on("pageerror",e=>err.push(e.message));
 
+await page.addInitScript(sansAides);
 // Un client avec TOUT : profil, journal, seances, repas types, favoris,
 // exercices perso, plan de semaine, maxis de force.
 await page.addInitScript(() => {
@@ -51,7 +53,7 @@ await page.waitForTimeout(500);
 const avant = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).filter(k=>k.startsWith("coach_")||k.startsWith("cn_")).map(k=>[k, localStorage.getItem(k)])));
 console.log("AVANT :", Object.keys(avant).length, "cles");
 
-await page.getByRole("button", { name: /Mon profil/ }).first().click();
+await ouvrirReglages(page);
 await page.waitForTimeout(400);
 const dl = page.waitForEvent("download", { timeout: 8000 }).catch(()=>null);
 await page.getByRole("button", { name: /Exporter mes données/ }).click();
@@ -66,6 +68,7 @@ console.log("  MANQUANTES :", manquantes.length ? manquantes.join(", ") : "aucun
 
 // Nouveau telephone : tout est vide.
 const page2 = await nav.newPage();
+await page2.addInitScript(sansAides);
 page2.on("pageerror", e => err.push(e.message));
 await page2.goto("http://localhost:4608/", { waitUntil: "networkidle" });
 await page2.evaluate(() => localStorage.clear());
@@ -79,15 +82,21 @@ page2.on("dialog", (d) => d.accept());
 const boutons = (await page2.locator("button").allInnerTexts()).filter(Boolean);
 console.log("ONBOARDING — boutons :", JSON.stringify(boutons.slice(0, 8)));
 console.log("  reprise de sauvegarde proposee ?", boutons.some((b) => /sauvegarde|restaur/i.test(b)) ? "OUI" : "NON");
+// Accueil par etapes depuis le 22 decembre 2026.
+await page2.getByRole("button", { name: "Créer mon suivi" }).click();
 // Age, taille et poids sont obligatoires pour debloquer le bouton.
 const champs = page2.locator('input[type="number"], input[data-decimal]');
 for (const [i, v] of [[0, "42"], [1, "165"], [2, "72"]]) {
   if (await champs.nth(i).count()) await champs.nth(i).fill(v);
 }
 await page2.waitForTimeout(300);
+for (let i = 0; i < 4; i++) await page2.getByRole("button", { name: "Continuer" }).click();
 await page2.getByRole("button", { name: "Commencer le suivi" }).click();
 await page2.waitForTimeout(600);
-await page2.getByRole("button", { name: /Mon profil/ }).first().click();
+// Le tuto du Journal s'ouvre tout seul au premier lancement, plus ou moins
+// vite selon la machine : on l'attend et on le ferme, comme un client.
+await page2.locator(".modal-panel").getByRole("button", { name: "Fermer" }).click({ timeout: 5000 }).catch(() => {});
+await ouvrirReglages(page2);
 await page2.waitForTimeout(400);
 await page2.locator('input[type="file"][accept*="json"]').setInputFiles(await fichier.path());
 await page2.waitForTimeout(2000);

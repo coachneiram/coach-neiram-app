@@ -21,11 +21,9 @@ const GROUPES = [
 ];
 
 const styleTitre = (couleur) => ({
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 600,
   color: couleur,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   marginBottom: 6
 });
 
@@ -55,7 +53,7 @@ export function BilanSections({ sections }) {
               <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
                 {sections[g.cle].map((ligne, i) => (
                   <div key={i} style={{ display: "flex", gap: 8 }}>
-                    <span style={{ color: g.couleur, marginTop: 5, fontSize: 8 }}>●</span>
+                    <span style={{ color: g.couleur, marginTop: 5, fontSize: 12 }}>●</span>
                     <span style={{ fontSize: 13, lineHeight: 1.5, color: COLORS.text }}>{ligne}</span>
                   </div>
                 ))}
@@ -71,7 +69,7 @@ export function BilanSections({ sections }) {
             {sections.actions.map((ligne, i) => (
               <div key={i} style={{ display: "flex", gap: 8 }}>
                 <span
-                  style={{ color: COLORS.gold, fontFamily: "IBM Plex Mono", fontSize: 12, fontWeight: 600 }}
+                  style={{ color: COLORS.gold, fontVariantNumeric: "tabular-nums", fontSize: 12, fontWeight: 600 }}
                 >
                   {i + 1}.
                 </span>

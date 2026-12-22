@@ -12,7 +12,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran, ouvrirReglages } from "./appareil.mjs";
+import { fermerTuiles, ouvrirBibliotheque, ouvrirRepas, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -32,6 +33,7 @@ const nav = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 const contexte = await nav.newContext(appareil());
 await contexte.addInitScript(sansAides);
 const page = await contexte.newPage();
+page.setDefaultTimeout(8000);
 const erreurs = [];
 page.on("pageerror", (e) => erreurs.push("pageerror: " + e.message));
 
@@ -56,7 +58,7 @@ await page.addInitScript((auj) => {
 const resultats = [];
 const lire = (k) => page.evaluate((c) => JSON.parse(localStorage.getItem(c) || "null"), k);
 const onglet = async (nom) => {
-  await page.getByRole("button", { name: nom, exact: true }).first().click();
+  await ouvrirEcran(page, { Mensurations: "Mesures", "Entraînements": "Séances" }[nom] || nom);
   await page.waitForTimeout(450);
 };
 const fermerModale = async () => {
@@ -75,6 +77,7 @@ async function exercer(zone, fonction, action) {
     resultats.push({ zone, fonction, ok: false, note: e.message.split("\n")[0].slice(0, 60) });
   }
   await fermerModale();
+  await fermerTuiles(page);
 }
 
 await page.goto("http://localhost:4630/", { waitUntil: "domcontentloaded" });
@@ -91,7 +94,7 @@ await exercer("Journal", "Ajouter de l'eau", async () => {
 });
 await exercer("Journal", "Retirer de l'eau", async () => {
   const avant = (await lire("coach_daily_form")).find((f) => f.date === AUJ).waterMl;
-  await page.getByRole("button", { name: "−250 ml", exact: true }).first().tap();
+  await page.getByRole("button", { name: /^Retirer 250 ml/ }).first().tap();
   await page.waitForTimeout(500);
   const apres = (await lire("coach_daily_form")).find((f) => f.date === AUJ).waterMl;
   return apres === avant - 250 ? `${avant} → ${apres} ml` : false;
@@ -124,6 +127,7 @@ await exercer("Journal", "Ajouter un aliment (saisie libre)", async () => {
   return e.length ? `${e[0].calories} kcal enregistrées` : false;
 });
 await exercer("Journal", "Enregistrer le repas comme modèle", async () => {
+  await ouvrirRepas(page, "gouter");
   await page.getByRole("button", { name: /Enregistrer ce repas/ }).first().click();
   await page.waitForTimeout(500);
   const d = page.locator(".modal-panel").last();
@@ -134,6 +138,7 @@ await exercer("Journal", "Enregistrer le repas comme modèle", async () => {
   return r && r.length ? `« ${r[0].name} »` : false;
 });
 await exercer("Journal", "Score du jour", async () => {
+  await ouvrirTuile(page, "score");
   const t = await page.locator("body").innerText();
   const m = t.match(/(\d+)\s*%/);
   return m ? `${m[1]} %` : false;
@@ -146,7 +151,8 @@ await exercer("Journal", "Score du jour", async () => {
 // mauvais endroit.
 await onglet("Journal");
 await exercer("Sommeil", "Coucher / lever → durée calculée", async () => {
-  const heures = page.locator('input[type="time"]');
+  await ouvrirTuile(page, "sommeil");
+  const heures = page.locator('[data-sous-page] input[type="time"]');
   if ((await heures.count()) < 2) return false;
   await heures.nth(0).fill("23:00");
   await page.waitForTimeout(300);
@@ -158,7 +164,7 @@ await exercer("Sommeil", "Coucher / lever → durée calculée", async () => {
 await onglet("Sommeil");
 await exercer("Sommeil", "Moyennes et conseils", async () => {
   const t = await page.locator("body").innerText();
-  return /MIEUX DORMIR/.test(t) ? "moyenne 7 j + conseils" : false;
+  return /mieux dormir/i.test(t) ? "moyenne 7 j + conseils" : false;
 });
 
 // ── MESURES ──────────────────────────────────────────────────────────
@@ -185,6 +191,7 @@ await exercer("Mesures", "Enregistrer des mensurations", async () => {
 // ── REPAS ────────────────────────────────────────────────────────────
 await onglet("Repas");
 await exercer("Repas", "Créer un plat", async () => {
+  await page.getByRole("button", { name: "Ajouter un plat", exact: true }).first().click();
   await page.getByRole("button", { name: /Nouveau plat/ }).first().click();
   await page.waitForTimeout(500);
   const m = page.locator(".modal-panel").last();
@@ -200,6 +207,7 @@ await exercer("Repas", "Créer un plat", async () => {
   return d && d.length ? `« ${d[0].name} »` : false;
 });
 await exercer("Repas", "Importer un aliment", async () => {
+  await page.getByRole("button", { name: "Ajouter un plat", exact: true }).first().click();
   await page.getByRole("button", { name: /Importer un aliment/ }).first().click();
   await page.waitForTimeout(500);
   const ouvert = await page.locator(".modal-panel").count();
@@ -238,12 +246,10 @@ await exercer("Séances", "Ouvrir une séance type", async () => {
 await exercer("Séances", "Bibliothèque d'exercices", async () => {
   await page.locator("[data-seance-type]").filter({ hasText: "Haut du corps" }).first().click();
   await page.waitForTimeout(500);
-  const b = page.getByRole("button", { name: /Bibliothèque|Ajouter un exercice/ }).first();
-  if (!(await b.count())) return false;
-  await b.click();
+  await ouvrirBibliotheque(page);
   await page.waitForTimeout(700);
   const t = await page.locator("body").innerText();
-  return /MACHINES GUIDÉES|ÉLASTIQUES/.test(t) ? "catalogue affiché" : false;
+  return /machines guidées|élastiques/i.test(t) ? "catalogue affiché" : false;
 });
 await exercer("Séances", "Charge proposée depuis le RPE", async () => {
   const t = await page.locator("body").innerText();
@@ -262,27 +268,29 @@ await exercer("Tendances", "Bouton d'envoi au coach", async () => {
   return (await b.count()) ? await b.innerText() : false;
 });
 await exercer("Tendances", "Photos de progression", async () => {
+  await ouvrirTuile(page, "photos");
   const t = await page.locator("body").innerText();
   return /Photos de progression/i.test(t) ? "3 emplacements" : false;
 });
 await exercer("Tendances", "Bilan IA", async () => {
+  await ouvrirTuile(page, "semaine");
   const b = page.getByRole("button", { name: /Bilan IA/ }).first();
   return (await b.count()) ? "bouton présent" : false;
 });
 
 // ── REGLAGES ─────────────────────────────────────────────────────────
 await exercer("Réglages", "Ouvrir les réglages", async () => {
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(700);
   return (await page.locator(".modal-panel").count()) ? "ouverts" : false;
 });
-await page.locator('button[aria-label="Réglages"]').first().tap().catch(() => {});
+await ouvrirReglages(page).catch(() => {});
 await page.waitForTimeout(600);
 for (const [nom, motif] of [
   ["Rappels d'hydratation", /Rappels d'hydratation/],
   ["Rappels nutrition", /Rappels nutrition/],
   ["Rappel du dimanche", /Rappel du dimanche/],
-  ["Sauvegarde / restauration", /Sauvegarde des données/],
+  ["Sauvegarde / restauration", /Sauvegarde et données/],
   ["Version affichée", /Version \d{4}-\d{2}-\d{2}/]
 ]) {
   await exercer("Réglages", nom, async () => {
@@ -291,7 +299,7 @@ for (const [nom, motif] of [
     return m ? (nom === "Version affichée" ? m[0] : "présent") : false;
   });
   if (!(await page.locator(".modal-panel").count())) {
-    await page.locator('button[aria-label="Réglages"]').first().tap().catch(() => {});
+    await ouvrirReglages(page).catch(() => {});
     await page.waitForTimeout(500);
   }
 }
@@ -313,3 +321,5 @@ console.log("ERREURS JS :", erreurs.length ? JSON.stringify(erreurs.slice(0, 4))
 
 await nav.close();
 serveur.close();
+// Une liste d'echecs avec un code 0 passait inapercue dans la chaine.
+if (casses.length) process.exitCode = 1;

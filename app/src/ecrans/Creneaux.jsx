@@ -16,7 +16,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
 import { getWeekKey, minutesOf, normaliserCreneaux, slotDayLabel } from "../lib/semaine.js";
 import {
@@ -90,7 +90,7 @@ function LigneCreneau({ ligne, onPointer, pointable, action }) {
           {slotDayLabel(ligne.slot.day)}
           {ligne.slot.time ? " · " + ligne.slot.time : ""}
         </div>
-        <div style={{ fontSize: 11.5, color: COLORS.textFaint, marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>
           {[ligne.slot.place || null, fmtDateShort(ligne.date), ligne.detail].filter(Boolean).join(" · ")}
         </div>
       </div>
@@ -106,7 +106,7 @@ function LigneCreneau({ ligne, onPointer, pointable, action }) {
         ) : (
           <span
             style={{
-              fontSize: 11.5,
+              fontSize: 12,
               fontWeight: 600,
               color: couleur,
               whiteSpace: "nowrap",
@@ -247,7 +247,7 @@ export function Creneaux({ profile, sessionsApi, raisons, onDefinirRaison }) {
         <SectionTitle>Mes créneaux cette semaine</SectionTitle>
         <span
           style={{
-            fontFamily: "IBM Plex Mono",
+            fontFamily: POLICES.chiffres,
             fontSize: 12.5,
             color: bilan.manques ? COLORS.warn : COLORS.textMuted
           }}
@@ -336,7 +336,7 @@ export function Creneaux({ profile, sessionsApi, raisons, onDefinirRaison }) {
       )}
 
       {semaine.bonus > 0 && (
-        <p style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "10px 0 0" }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0" }}>
           {semaine.bonus} séance{semaine.bonus > 1 ? "s" : ""} en plus des créneaux cette semaine.
         </p>
       )}
@@ -357,14 +357,14 @@ export function Creneaux({ profile, sessionsApi, raisons, onDefinirRaison }) {
                   : COLORS.bad
             }
           />
-          <p style={{ fontSize: 11, color: COLORS.textFaint, margin: 0 }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, margin: 0 }}>
             {quatreSemaines.honores} créneau{quatreSemaines.honores > 1 ? "x" : ""} honoré
             {quatreSemaines.honores > 1 ? "s" : ""} sur {quatreSemaines.tranches} arrivé
             {quatreSemaines.tranches > 1 ? "s" : ""} à terme
             {quatreSemaines.decales ? ", dont " + quatreSemaines.decales + " hors du créneau prévu" : ""}.
           </p>
           {quatreSemaines.decales >= SEUIL_DECALAGES ? (
-            <p style={{ fontSize: 11.5, color: COLORS.warn, margin: "6px 0 0", lineHeight: 1.5 }}>
+            <p style={{ fontSize: 12, color: COLORS.warn, margin: "6px 0 0", lineHeight: 1.5 }}>
               Les séances se font, mais rarement à l'heure prévue. C'est le créneau qu'il faut revoir avec ton
               coach, pas ta régularité.
             </p>

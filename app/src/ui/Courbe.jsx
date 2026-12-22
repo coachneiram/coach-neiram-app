@@ -11,7 +11,8 @@
  */
 
 import { COLORS } from "../tokens.js";
-import { chartScale, fmtTick } from "../lib/mensurations.js";
+import { chartScale } from "../lib/mensurations.js";
+import { fmtNombre } from "../lib/explorateur.js";
 
 function Axes({ W, padL, padR, yAt, ticks, refY }) {
   return (
@@ -23,11 +24,11 @@ function Axes({ W, padL, padR, yAt, ticks, refY }) {
             x={padL - 6}
             y={yAt(t) + 3.5}
             textAnchor="end"
-            fontSize="10.5"
+            fontSize="12"
             fill={COLORS.textFaint}
             fontFamily="Inter"
           >
-            {fmtTick(t)}
+            {fmtNombre(t, Math.abs(t) < 100 ? 1 : 0)}
           </text>
         </g>
       ))}
@@ -39,12 +40,12 @@ function Axes({ W, padL, padR, yAt, ticks, refY }) {
 }
 
 export function Courbe({ data, color, refY, height = 190 }) {
-  const W = 620;
+  const W = 340;
   const H = height;
-  const padL = 46;
-  const padR = 12;
+  const padL = 40;
+  const padR = 14;
   const padT = 12;
-  const padB = 26;
+  const padB = 28;
 
   const vals = data.map((d) => d.value).filter((v) => v != null);
   if (vals.length < 2) {
@@ -72,10 +73,10 @@ export function Courbe({ data, color, refY, height = 190 }) {
   });
   if (courant.length > 1) segments.push(courant);
 
-  const pasLibelle = Math.max(1, Math.ceil(data.length / 6));
+  const pasLibelle = Math.max(1, Math.ceil(data.length / 4));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 520, height: "auto", display: "block", margin: "0 auto" }} role="img">
       <Axes W={W} padL={padL} padR={padR} yAt={yAt} ticks={ticks} refY={refY} />
       {segments.map((s, si) => (
         <polyline
@@ -83,21 +84,21 @@ export function Courbe({ data, color, refY, height = 190 }) {
           points={s.map((p) => p.join(",")).join(" ")}
           fill="none"
           stroke={color}
-          strokeWidth="2.2"
+          strokeWidth="2"
           strokeLinejoin="round"
           strokeLinecap="round"
         />
       ))}
-      {data.map((d, i) => d.value != null && <circle key={i} cx={xAt(i)} cy={yAt(d.value)} r="3" fill={color} />)}
+      {data.map((d, i) => d.value != null && <circle key={i} cx={xAt(i)} cy={yAt(d.value)} r={data.length > 14 ? 1.8 : 3} fill={color} />)}
       {data.map(
         (d, i) =>
-          (i % pasLibelle === 0 || i === data.length - 1) && (
+          ((i % pasLibelle === 0 && (i === 0 || data.length - 1 - i >= pasLibelle * 0.6)) || i === data.length - 1) && (
             <text
               key={"l" + i}
               x={xAt(i)}
               y={H - 8}
-              textAnchor="middle"
-              fontSize="9.5"
+              textAnchor={i === data.length - 1 ? "end" : i === 0 ? "start" : "middle"}
+              fontSize="12"
               fill={COLORS.textFaint}
               fontFamily="Inter"
             >
@@ -125,12 +126,12 @@ export function Courbe({ data, color, refY, height = 190 }) {
  * points.
  */
 export function Histogramme({ data, color, refY, height = 190 }) {
-  const W = 620;
+  const W = 340;
   const H = height;
-  const padL = 46;
-  const padR = 12;
+  const padL = 40;
+  const padR = 14;
   const padT = 12;
-  const padB = 26;
+  const padB = 28;
 
   const vals = data.map((d) => d.value).filter((v) => v != null);
   if (!vals.length) {
@@ -149,7 +150,7 @@ export function Histogramme({ data, color, refY, height = 190 }) {
   const ticks = [(mn + mx) / 2, mx - (mx - mn) * 0.1];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 520, height: "auto", display: "block", margin: "0 auto" }} role="img">
       <Axes W={W} padL={padL} padR={padR} yAt={yAt} ticks={ticks} refY={refY} />
       {data.map(
         (d, i) =>
@@ -165,19 +166,20 @@ export function Histogramme({ data, color, refY, height = 190 }) {
             />
           )
       )}
-      {data.map((d, i) => (
+      {/* Une etiquette sur deux au-dela de six barres : a 12 px, elles se toucheraient. */}
+      {data.map((d, i) => (data.length > 6 && (data.length - 1 - i) % 2 ? null : (
         <text
           key={"l" + i}
           x={padL + i * emplacement + emplacement / 2}
           y={H - 8}
           textAnchor="middle"
-          fontSize="9.5"
+          fontSize="12"
           fill={COLORS.textFaint}
           fontFamily="Inter"
         >
           {d.label}
         </text>
-      ))}
+      )))}
     </svg>
   );
 }

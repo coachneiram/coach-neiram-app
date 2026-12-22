@@ -15,7 +15,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -104,8 +104,10 @@ try {
   );
 
   // 2. Disques et echauffement.
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).click();
   await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "Options", exact: true }).first().click();
+  await page.waitForTimeout(200);
   const outil = page.locator("[data-outils-barre]").first();
   // Le bouton lui-meme : le « ? » du tuto (24/10/2026) est a cote.
   const libelle = net(await outil.locator("button").first().innerText().catch(() => ""));
@@ -121,8 +123,6 @@ try {
   );
 
   // 3. Technique etendue.
-  await page.getByRole("button", { name: "Options", exact: true }).first().click();
-  await page.waitForTimeout(200);
   await page.locator("select").filter({ hasText: "Série classique" }).first().selectOption("rest-pause");
   await page.waitForTimeout(300);
   const reglage = await page.locator('[data-param-technique="miniSeries"]').count();
@@ -176,7 +176,7 @@ try {
   await page.getByRole("button", { name: "J'accepte" }).click();
   await page.waitForTimeout(800);
   const reponse = /poignée d'amandes/.test(await corps()) && requetes.length === 1;
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const bloc = page.locator("[data-bloc-accord-ia]");
   const blocVu = (await bloc.count()) === 1;

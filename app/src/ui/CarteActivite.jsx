@@ -6,7 +6,7 @@
  */
 
 import { Plus } from "./icones.jsx";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { addDays, todayISO } from "../lib/dates.js";
 import { conseilSedentarite, pasMoyens, REPERE_PAS, REPERES_OMS, semaineActive } from "../lib/activites.js";
 import { TEXTES_SPORTS as T } from "../lib/textes-sports.js";
@@ -35,7 +35,7 @@ export function CarteActivite({ seances, journal, onAjouter }) {
           </Btn>
         </div>
         <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 6 }}>
-          <span style={{ fontFamily: "Poppins", fontWeight: 800, fontSize: 26, color: bilan.equivalent >= REPERES_OMS.minutes ? COLORS.good : COLORS.text }}>
+          <span style={{ fontFamily: POLICES.titre, fontWeight: 800, fontSize: 26, color: bilan.equivalent >= REPERES_OMS.minutes ? COLORS.good : COLORS.text }}>
             {bilan.equivalent}
           </span>
           <span style={{ fontSize: 12.5, color: COLORS.textMuted }}>{T.surSeptJours(REPERES_OMS.minutes)}</span>
@@ -53,7 +53,7 @@ export function CarteActivite({ seances, journal, onAjouter }) {
                   title={`${v} min`}
                   style={{ width: "100%", height: Math.max(3, Math.round((v / maxJour) * 30)), borderRadius: 3, background: v ? (i === 6 ? COLORS.gold : `${COLORS.gold}99`) : COLORS.border }}
                 />
-                <span style={{ fontSize: 9.5, color: COLORS.textFaint }}>{jour}</span>
+                <span style={{ fontSize: 12, color: COLORS.textFaint }}>{jour}</span>
               </div>
             );
           })}
@@ -65,7 +65,7 @@ export function CarteActivite({ seances, journal, onAjouter }) {
           {pas != null && <span style={{ color: pas >= REPERE_PAS ? COLORS.good : COLORS.textMuted }}>{T.pas(pas)}</span>}
         </div>
         {conseil && <p style={{ fontSize: 12.5, color: COLORS.text, margin: "10px 0 0", lineHeight: 1.5 }}>{conseil}</p>}
-        <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "8px 0 0" }}>{T.reperesOms}</p>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>{T.reperesOms}</p>
       </div>
     </Card>
   );

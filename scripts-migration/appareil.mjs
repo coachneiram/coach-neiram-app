@@ -72,3 +72,75 @@ export function sansAides() {
     // Page sans stockage : rien a preparer.
   }
 }
+
+/**
+ * Ouvre un ecran depuis la barre du bas (refonte du 22 decembre 2026 : quatre
+ * groupes). `nom` est le libelle court de l'ecran : Séances, Repas,
+ * Nutrition, Sommeil, Mesures, Journal, Tendances. `tuile` ouvre ensuite une
+ * de ses sous-pages.
+ */
+export async function ouvrirEcran(page, nom, tuile) {
+  // Une sous-page couvre la barre du bas : on en revient d'abord.
+  while (await page.locator("[data-sous-page]").count()) await fermerPage(page);
+  await allerEcran(page, nom);
+  if (tuile) await ouvrirTuile(page, tuile);
+}
+
+async function allerEcran(page, nom) {
+  const groupe = { Nutrition: "Repas", Tendances: "Suivi", Mesures: "Suivi", Sommeil: "Suivi" }[nom];
+  const barre = page.locator(".bottom-nav");
+  // Grand ecran : tous les ecrans sont dans le menu lateral.
+  if (!(await barre.isVisible().catch(() => false)) && (await page.locator(".sidebar").isVisible().catch(() => false))) {
+    const long = { "Séances": "Entraînements", Mesures: "Mensurations" }[nom] || nom;
+    return page.locator(".sidebar").getByRole("button", { name: long, exact: true }).click();
+  }
+  const direct = barre.getByRole("button", { name: nom, exact: true });
+  // Carte DÉCLIC : « Nutrition » est directement dans la barre.
+  if (!groupe || (await direct.count())) return direct.click();
+  await barre.getByRole("button", { name: groupe, exact: true }).click();
+  await page.locator("[data-rubriques]").getByRole("button", { name: nom, exact: true }).click();
+}
+
+/**
+ * Ouvre les Réglages : depuis la page Menu de l'en-tete, ou par l'engrenage
+ * direct des profils qui le gardent (Feu Vert, DÉCLIC) et du grand ecran.
+ * Les sections sont repliees : `sections` en deplie certaines, « toutes »
+ * (par defaut) les deplie toutes, [] n'en deplie aucune.
+ */
+export async function ouvrirReglages(page, sections = "toutes") {
+  const menu = page.locator("[data-bouton-menu]");
+  if (await menu.isVisible().catch(() => false)) {
+    await menu.click();
+    await page.locator('[data-menu="reglages"]').click();
+  } else {
+    await page.locator('button[aria-label="Réglages"]:visible, .sidebar button:visible:has-text("Mon profil")').first().click();
+  }
+  await page.waitForTimeout(400);
+  const ids = sections === "toutes" ? await page.locator(".modal-panel [data-repli]").evaluateAll((l) => l.map((x) => x.dataset.repli)) : sections;
+  // Seulement ceux de la fenetre : l'ecran d'en dessous a aussi ses replis.
+  for (const id of ids) await ouvrirRepli(page.locator(".modal-panel").last(), id);
+}
+
+/** Deplie une section repliee (sans effet si elle l'est deja). */
+export async function ouvrirRepli(page, id) {
+  const tete = page.locator(`[data-repli="${id}"] [aria-expanded]`).first();
+  if ((await tete.getAttribute("aria-expanded")) === "false") await tete.click();
+}
+
+/** Ouvre la sous-page d'une tuile, ou en revient. */
+export const ouvrirTuile = async (page, id) => {
+  while (await page.locator("[data-sous-page]").count()) await fermerPage(page);
+  await page.locator(`[data-tuile="${id}"]`).click();
+  await page.waitForTimeout(350);
+};
+export const fermerPage = async (page) => {
+  await page.locator("[data-sous-page-retour]").last().click();
+  await page.waitForTimeout(350);
+};
+
+/** Tendances : page « Envoyer à mon coach » (bilan de la semaine). */
+export const ouvrirEnvoiCoach = async (page) => {
+  while (await page.locator("[data-sous-page]").count()) await fermerPage(page);
+  await page.locator("[data-ouvrir-envoi] button").click();
+  await page.waitForTimeout(350);
+};

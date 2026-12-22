@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import { COLORS } from "../tokens.js";
+import { TEXTES_SEANCES } from "../lib/textes-seances.js";
 import { Btn, Card, SectionTitle } from "../ui/primitives.jsx";
 import { Plus } from "../ui/icones.jsx";
 
@@ -29,7 +30,7 @@ export function SeancesCoach({ routinesApi, modeles }) {
     setMessage(
       manquantes.length +
         (manquantes.length > 1 ? " séances ajoutées" : " séance ajoutée") +
-        " à tes séances types, plus bas."
+        TEXTES_SEANCES.coach.ajoutees
     );
     window.setTimeout(() => setMessage(null), DUREE_MESSAGE);
   };
@@ -48,13 +49,13 @@ export function SeancesCoach({ routinesApi, modeles }) {
         </Btn>
       ) : (
         <p style={{ fontSize: 12.5, color: COLORS.good, margin: 0 }}>
-          Les 7 séances du coach sont dans tes séances types, dans l'onglet ci-dessous.
+          {TEXTES_SEANCES.coach.toutes}
         </p>
       )}
 
       {message && <p style={{ fontSize: 12, color: COLORS.good, margin: "10px 0 0" }}>{message}</p>}
 
-      <p style={{ fontSize: 11, color: COLORS.textFaint, lineHeight: 1.5, margin: "12px 0 0" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, lineHeight: 1.5, margin: "12px 0 0" }}>
         L'échauffement (5 min) est inclus au début de chaque séance. RPE 7 maximum les 4 premières semaines. Une
         douleur qui persiste ou s'aggrave : note-la dans Douleurs pendant la séance, et consulte un professionnel de
         santé.

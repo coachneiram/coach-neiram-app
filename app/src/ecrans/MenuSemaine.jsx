@@ -57,28 +57,16 @@ import { adresseImage, chercherPhoto, photoConnue } from "../lib/photos-recettes
 import { JOURS_COURTS, TEXTES_MENU as T, fmtEuros } from "../lib/textes-menu.js";
 import { charger, enregistrer } from "../lib/stockage.js";
 import { Btn, Card, Modal, SectionTitle } from "../ui/primitives.jsx";
-import { X } from "../ui/icones.jsx";
+import { Settings, X } from "../ui/icones.jsx";
+import { TuilesSousPages } from "../ui/SousPage.jsx";
+import { TEXTES_REPAS } from "../lib/textes-ecrans.js";
 
-function puce(actif) {
-  return {
-    padding: "7px 10px",
-    borderRadius: 10,
-    border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
-    background: actif ? `${COLORS.gold}22` : "transparent",
-    color: actif ? COLORS.gold : COLORS.text,
-    fontSize: 12,
-    fontWeight: 600,
-    cursor: "pointer",
-    fontFamily: "inherit",
-    flex: "0 0 auto",
-    textAlign: "center"
-  };
-}
+const classePuce = (actif) => (actif ? "puce active" : "puce");
 
 const colonne = {
   display: "flex",
   flexDirection: "column",
-  gap: 14
+  gap: 24
 };
 const texteDoux = {
   fontSize: 12.5,
@@ -88,79 +76,73 @@ const texteDoux = {
 };
 const texteOr = {
   fontSize: 12.5,
-  color: COLORS.gold,
+  color: COLORS.text,
   margin: "0 0 10px"
 };
 const caseACocher = {
   display: "flex",
   alignItems: "center",
-  fontSize: 12.5,
+  fontSize: 14,
   color: COLORS.text,
   marginBottom: 12,
-  gap: 8
+  gap: 12,
+  minHeight: 44
 };
 const caseACocherBas = {
   display: "flex",
   alignItems: "center",
-  fontSize: 12,
+  fontSize: 14,
   color: COLORS.textMuted,
   marginTop: 10,
-  gap: 8
+  gap: 12,
+  minHeight: 44
 };
 const accent = {
+  width: 20,
+  height: 20,
+  flexShrink: 0,
   accentColor: COLORS.gold
 };
 const bandeJours = {
-  display: "flex",
-  overflowX: "auto",
-  paddingBottom: 6,
-  gap: 6
+  marginTop: 4
 };
 const dateJour = {
-  fontSize: 10.5,
+  fontSize: 12,
   fontWeight: 500,
   opacity: 0.8
 };
 const listeRepas = {
-  display: "flex",
-  flexDirection: "column",
-  marginTop: 8,
-  gap: 8
+  marginTop: 4
 };
 const carteRepas = {
-  background: COLORS.bgAlt,
-  borderRadius: 10,
-  padding: "10px 12px"
+  padding: "16px 0"
 };
 const enteteRepas = {
   display: "flex",
   justifyContent: "space-between",
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   gap: 8
 };
 const etiquetteRestes = {
-  color: COLORS.gold,
-  textTransform: "none",
-  letterSpacing: 0
+  color: COLORS.text,
+  textTransform: "none"
 };
 const nomRepas = {
-  fontSize: 13.5,
-  fontWeight: 700,
+  fontSize: 15,
+  fontWeight: 600,
   color: COLORS.text,
   marginTop: 3
 };
 const detailRepas = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 2
 };
 const boutonsRepas = {
   display: "flex",
-  marginTop: 8,
-  gap: 6
+  marginTop: 12,
+  gap: 8
 };
 const repasLibre = {
   fontSize: 12.5,
@@ -170,13 +152,16 @@ const repasLibre = {
 const totalJour = {
   fontSize: 12,
   color: COLORS.textMuted,
-  marginTop: 8,
+  margin: "4px 0 16px",
   textAlign: "right"
 };
 const deuxBoutons = {
   display: "flex",
   marginTop: 12,
   gap: 8
+};
+const deuxBoutonsEmpiles = {
+  marginTop: 16
 };
 const moitie = {
   flex: 1
@@ -185,7 +170,7 @@ const pleineLargeur = {
   width: "100%"
 };
 const reperes = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "10px 0 0",
   lineHeight: 1.45
@@ -228,12 +213,13 @@ const intro = {
 const ligneArticle = {
   display: "flex",
   justifyContent: "space-between",
-  padding: "4px 0",
+  fontSize: 14,
+  padding: "10px 0",
   borderBottom: `1px solid ${COLORS.border}`,
   gap: 10
 };
 const quantiteArticle = {
-  color: COLORS.gold,
+  color: COLORS.text,
   whiteSpace: "nowrap"
 };
 const placard = {
@@ -267,7 +253,7 @@ const imagePhoto = {
   background: COLORS.bg
 };
 const creditPhoto = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   marginTop: 4
 };
@@ -282,18 +268,18 @@ const introFormulaire = {
   lineHeight: 1.5
 };
 const titreChamp = {
-  fontSize: 12,
-  fontWeight: 700,
+  fontSize: 14,
+  fontWeight: 600,
   color: COLORS.text,
-  margin: "12px 0 6px"
+  margin: "20px 0 10px"
 };
 const lignePuces = {
   display: "flex",
   flexWrap: "wrap",
-  gap: 6
+  gap: 8
 };
 const aideChamp = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 4
 };
@@ -303,24 +289,26 @@ const ligneBudget = {
   gap: 8
 };
 const champBudget = {
-  width: 90,
-  padding: "8px 10px",
+  width: 110,
+  minHeight: 44,
+  padding: "8px 12px",
   borderRadius: 10,
   border: `1px solid ${COLORS.border}`,
   background: COLORS.bgAlt,
   color: COLORS.text,
-  fontSize: 14,
+  fontSize: 16,
   fontFamily: "inherit"
 };
 const champTexte = {
   width: "100%",
   boxSizing: "border-box",
-  padding: "9px 10px",
+  minHeight: 44,
+  padding: "9px 12px",
   borderRadius: 10,
   border: `1px solid ${COLORS.border}`,
   background: COLORS.bgAlt,
   color: COLORS.text,
-  fontSize: 13.5,
+  fontSize: 16,
   fontFamily: "inherit"
 };
 const erreurFormulaire = {
@@ -333,7 +321,7 @@ const boutonCreerSurMesure = {
   marginTop: 14
 };
 const noteFormulaire = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "8px 0 0",
   lineHeight: 1.45
@@ -354,7 +342,7 @@ const montantBudget = (depasse) => ({
   color: depasse ? COLORS.warn : COLORS.good
 });
 const notePrix = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 
@@ -393,7 +381,7 @@ function FormulaireSurMesure({ initial, enCours, erreur, onValider }) {
       <div style={titreChamp}>{T.repasAPrevoir}</div>
       <div style={lignePuces}>
         {REPAS_DU_JOUR.map((t) => (
-          <button key={t.id} type="button" data-sm-repas={t.id} aria-pressed={p.repas.includes(t.id)} onClick={() => basculer("repas", t.id)} style={puce(p.repas.includes(t.id))}>
+          <button key={t.id} type="button" data-sm-repas={t.id} aria-pressed={p.repas.includes(t.id)} onClick={() => basculer("repas", t.id)} className={classePuce(p.repas.includes(t.id))}>
             {t.label}
           </button>
         ))}
@@ -416,7 +404,7 @@ function FormulaireSurMesure({ initial, enCours, erreur, onValider }) {
       <div style={titreChamp}>{T.styleCuisine}</div>
       <div style={lignePuces}>
         {CUISINES.map((c) => (
-          <button key={c.id} type="button" data-sm-cuisine={c.id} aria-pressed={p.cuisine === c.id} onClick={() => setP((x) => ({ ...x, cuisine: c.id }))} style={puce(p.cuisine === c.id)}>
+          <button key={c.id} type="button" data-sm-cuisine={c.id} aria-pressed={p.cuisine === c.id} onClick={() => setP((x) => ({ ...x, cuisine: c.id }))} className={classePuce(p.cuisine === c.id)}>
             {c.libelle}
           </button>
         ))}
@@ -434,7 +422,7 @@ function FormulaireSurMesure({ initial, enCours, erreur, onValider }) {
       <div style={titreChamp}>{T.tempsCuisine}</div>
       <div style={lignePuces}>
         {TEMPS_CUISINE.map((t) => (
-          <button key={t} type="button" data-sm-temps={t} aria-pressed={p.tempsMax === t} onClick={() => setP((x) => ({ ...x, tempsMax: t }))} style={puce(p.tempsMax === t)}>
+          <button key={t} type="button" data-sm-temps={t} aria-pressed={p.tempsMax === t} onClick={() => setP((x) => ({ ...x, tempsMax: t }))} className={classePuce(p.tempsMax === t)}>
             {T.minutes(t)}
           </button>
         ))}
@@ -442,7 +430,7 @@ function FormulaireSurMesure({ initial, enCours, erreur, onValider }) {
       <div style={titreChamp}>{T.materiel}</div>
       <div style={lignePuces}>
         {MATERIELS_CUISINE.map((m) => (
-          <button key={m.id} type="button" data-sm-materiel={m.id} aria-pressed={p.materiel.includes(m.id)} onClick={() => basculer("materiel", m.id)} style={puce(p.materiel.includes(m.id))}>
+          <button key={m.id} type="button" data-sm-materiel={m.id} aria-pressed={p.materiel.includes(m.id)} onClick={() => basculer("materiel", m.id)} className={classePuce(p.materiel.includes(m.id))}>
             {m.libelle}
           </button>
         ))}
@@ -690,16 +678,16 @@ export function MenuSemaine({ profile, targets, catalogue = RECETTES_COACH }) {
             </p>
           )}
 
-          <div style={bandeJours}>
+          <div className="rangee-puces" style={bandeJours}>
             {plan.jours.map((j, k) => (
-              <button key={j.date} type="button" data-jour-menu={k} aria-pressed={k === jour} onClick={() => setJour(k)} style={puce(k === jour)}>
+              <button key={j.date} type="button" data-jour-menu={k} aria-pressed={k === jour} onClick={() => setJour(k)} className={classePuce(k === jour)}>
                 {JOURS_COURTS[new Date(j.date + "T12:00:00").getDay()]}
-                <div style={dateJour}>{fmtDateShort(j.date)}</div>
+                <div style={dateJour}>{Number(j.date.slice(8, 10))}</div>
               </button>
             ))}
           </div>
 
-          <div style={listeRepas}>
+          <div className="lignes-nues" style={listeRepas}>
             {REPAS_DU_JOUR.map((c) => {
               const x = leJour.repas.find((r) => r.typeRepas === c.id);
               if (!x) return null;
@@ -711,7 +699,7 @@ export function MenuSemaine({ profile, targets, catalogue = RECETTES_COACH }) {
                   </div>
                   {x.recetteId ? (
                     <>
-                      <PhotoRecette recette={parId.get(x.recetteId)} />
+                      <PhotoRecette recette={parId.get(x.recetteId)} hauteur={140} />
                       <div style={nomRepas}>{x.nom}</div>
                       <div style={detailRepas}>
                         {T.ligneRepas(x)}
@@ -720,11 +708,11 @@ export function MenuSemaine({ profile, targets, catalogue = RECETTES_COACH }) {
                           : ""}
                       </div>
                       <div style={boutonsRepas}>
-                        <button type="button" data-voir-recette={c.id} onClick={() => setOuverte(x)} style={puce(true)}>
+                        <button type="button" data-voir-recette={c.id} onClick={() => setOuverte(x)} className="puce puce-claire">
                           {T.voirRecette}
                         </button>
                         {!x.restes && (
-                          <button type="button" data-changer-repas={c.id} onClick={() => changer(c.id)} style={puce(false)}>
+                          <button type="button" data-changer-repas={c.id} onClick={() => changer(c.id)} className={classePuce(false)}>
                             {T.changer}
                           </button>
                         )}
@@ -741,30 +729,52 @@ export function MenuSemaine({ profile, targets, catalogue = RECETTES_COACH }) {
           </div>
           <div style={totalJour}>{T.totalJour(leJour.total)}</div>
 
-          <div style={deuxBoutons}>
-            <Btn variant="ghost" onClick={() => creer()} style={moitie}>
-              {T.nouveauMenu}
-            </Btn>
-            <Btn onClick={() => setVoirCourses(true)} style={moitie}>
-              {T.mesCourses}
-            </Btn>
-          </div>
-          {boutonSurMesure(plan.surMesure ? T.nouvellesRecettesSurMesure : T.ouvrirSurMesure)}
-          <label style={caseACocherBas}>
-            <input
-              type="checkbox"
-              checked={restes}
-              onChange={(e) => {
-                setRestes(e.target.checked);
-                creer(e.target.checked);
-              }}
-              style={accent}
-            />
-            {T.restesCourt}
-          </label>
-          <p style={reperes}>{T.reperes}</p>
+          <Btn onClick={() => setVoirCourses(true)} style={pleineLargeur}>
+            {T.mesCourses}
+          </Btn>
         </div>
       </Card>
+
+      <TuilesSousPages
+        disposition="lignes"
+        tuiles={[
+          {
+            id: "options-menu",
+            icone: <Settings size={20} />,
+            titre: TEXTES_REPAS.optionsMenu,
+            detail: TEXTES_REPAS.optionsMenuDetail,
+            contenu: ({ fermer }) => (
+              <div data-options-menu>
+                <label style={caseACocherBas}>
+                  <input
+                    type="checkbox"
+                    checked={restes}
+                    onChange={(e) => {
+                      setRestes(e.target.checked);
+                      creer(e.target.checked);
+                    }}
+                    style={accent}
+                  />
+                  {T.restesCourt}
+                </label>
+                <div style={deuxBoutonsEmpiles}>
+                  <Btn
+                    onClick={() => {
+                      creer();
+                      fermer();
+                    }}
+                    style={pleineLargeur}
+                  >
+                    {T.nouveauMenu}
+                  </Btn>
+                  {boutonSurMesure(plan.surMesure ? T.nouvellesRecettesSurMesure : T.ouvrirSurMesure)}
+                </div>
+                <p style={reperes}>{T.reperes}</p>
+              </div>
+            )
+          }
+        ]}
+      />
 
       <Modal open={!!ouverte} onClose={() => setOuverte(null)} title={ouverte ? ouverte.nom : ""} iconeFermer={X}>
         {ouverte && parId.get(ouverte.recetteId) && (

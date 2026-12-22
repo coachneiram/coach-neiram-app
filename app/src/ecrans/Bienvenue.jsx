@@ -39,24 +39,38 @@
  * est cree pre-regle. C'est desormais la SEULE facon de creer un profil
  * Feu Vert : le choix manuel de la formule a disparu, pour qu'un client
  * individuel ou un inconnu ne puisse pas se mettre en Feu Vert lui-meme.
+ *
+ * ─────────────────────────────────────────────────────────────────────
+ * PAR ETAPES (22 decembre 2026)
+ * ─────────────────────────────────────────────────────────────────────
+ *
+ * Le formulaire faisait 2 500 px d'un bloc. Une question par ecran : la
+ * porte d'entree, puis les cinq groupes du profil. Memes champs, memes
+ * valeurs enregistrees, memes trois champs obligatoires (etape 1).
  */
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { accesActuel } from "../lib/acces.js";
 import { MSG_REJOINDRE, profilFeuVert, rejoindreFeuVert } from "../lib/feu-vert.js";
 import { TEXTES_ACCUEIL_FEU_VERT as TA } from "../lib/textes-feu-vert.js";
 import { COLORS } from "../tokens.js";
 import { PROFIL_PAR_DEFAUT } from "../lib/profil.js";
-import { ChampsProfil } from "./ChampsProfil.jsx";
-import { Btn, Card, Field, TextInput } from "../ui/primitives.jsx";
-import { Dumbbell, Upload } from "../ui/icones.jsx";
+import { ChampsProfil, SECTIONS_PROFIL } from "./ChampsProfil.jsx";
+import { Btn, Field, TextInput } from "../ui/primitives.jsx";
+import { ChevronLeft, Dumbbell, Upload } from "../ui/icones.jsx";
 import { FeuTricolore } from "../ui/icones-feu-vert.jsx";
 import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
 import { TEXTES_DECLIC as TD, profilConverti, profilDeclic } from "../lib/carte-declic.js";
+import { TEXTES_ACCUEIL as T } from "../lib/textes-ecrans.js";
 import { FormulaireCodeDeclic } from "./Declic.jsx";
 
 export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   const [valeur, setValeur] = useState(PROFIL_PAR_DEFAUT);
+  // 0 : la porte d'entree ; 1 a 5 : les groupes du profil.
+  const [etape, setEtape] = useState(0);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [etape]);
   // Carte DÉCLIC (4/12/2026) : le code, puis le prénom ; rien d'autre (programme
   // en autonomie et repères de base : ni calories ni objectifs à calculer).
   // Carte déjà activée sur ce téléphone sans profil : directement l'étape profil.
@@ -70,6 +84,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
       // Carte déjà convertie par Marien : profil complet, coaching choisi par lui.
       setEtapeDeclic(null);
       setValeur(profilConverti(valeur, r.type));
+      setEtape(1);
     }
   };
   const [erreur, setErreur] = useState(null);
@@ -115,75 +130,79 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     }
   };
 
-  return (
-    <div
-      style={{
-        minHeight: "100vh",
-        background: COLORS.bg,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 20
-      }}
-    >
-      <Card style={{ maxWidth: 480, width: "100%" }}>
-        <div style={{ textAlign: "center", marginBottom: 20 }}>
-          <Dumbbell size={30} color={COLORS.gold} style={{ transform: "rotate(-20deg)" }} />
-          <h1
-            style={{
-              fontFamily: "Poppins",
-              fontSize: 24,
-              fontWeight: 800,
-              color: COLORS.text,
-              textTransform: "uppercase",
-              margin: "6px 0 0",
-              letterSpacing: 0.5
-            }}
-          >
-            Coach Neiram
-          </h1>
-          <div
-            style={{
-              fontFamily: "Poppins",
-              fontSize: 10,
-              letterSpacing: 3.5,
-              color: COLORS.textMuted,
-              textTransform: "uppercase",
-              fontWeight: 600,
-              marginTop: 4
-            }}
-          >
-            Coaching Sportif
-          </div>
-        </div>
+  const retour = (action) => (
+    <button type="button" className="accueil-retour" onClick={action}>
+      <ChevronLeft size={18} /> {T.retour}
+    </button>
+  );
 
-        <div data-accueil-declic style={{ marginBottom: 14 }}>
-          {etapeDeclic === null && (
-            <Btn variant="ghost" onClick={() => setEtapeDeclic("code")} style={{ width: "100%" }}>
-              {TD.boutonAccueil}
+  if (etape > 0) {
+    const section = SECTIONS_PROFIL[etape - 1];
+    const derniere = etape === SECTIONS_PROFIL.length;
+    return (
+      <div className="accueil" data-etape-accueil={section}>
+        <div className="accueil-haut">
+          {retour(() => setEtape(etape - 1))}
+          <span>{T.etape(etape, SECTIONS_PROFIL.length)}</span>
+        </div>
+        <div className="accueil-progression" aria-hidden="true">
+          {SECTIONS_PROFIL.map((id, i) => (
+            <span key={id} className={i < etape ? "fait" : undefined} />
+          ))}
+        </div>
+        <div className="accueil-corps">
+          <h1>{T.etapes[section].titre}</h1>
+          <p className="accueil-aide">{T.etapes[section].aide}</p>
+          <ChampsProfil key={section} value={valeur} onChange={setValeur} sections={[section]} />
+        </div>
+        <div className="accueil-bas">
+          {!peutEnregistrer && <p>{T.manque}</p>}
+          {derniere ? (
+            <Btn onClick={() => onSave(valeur)} disabled={!peutEnregistrer} style={{ width: "100%" }}>
+              Commencer le suivi
+            </Btn>
+          ) : (
+            <Btn onClick={() => setEtape(etape + 1)} disabled={!peutEnregistrer} style={{ width: "100%" }}>
+              {T.continuer}
             </Btn>
           )}
-          {etapeDeclic === "code" && <FormulaireCodeDeclic avecPrenom onPrenom={(n) => setProfilD((p) => ({ ...p, name: n }))} onResultat={resultatDeclic} />}
-          {etapeDeclic === "profil" && (
-            <div data-profil-declic>
-              <div style={{ fontSize: 14, fontWeight: 700, color: COLORS.text, marginBottom: 4 }}>{TD.profilTitre}</div>
-              <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "0 0 10px", lineHeight: 1.5 }}>{TD.profilAide}</p>
-              <Field label={TD.prenom}>
-                <TextInput data-prenom-profil-declic value={profilD.name || ""} maxLength={40} onChange={(e) => setProfilD({ ...profilD, name: e.target.value })} />
-              </Field>
-              <div data-commencer-declic>
-                <Btn onClick={() => onSave(profilDeclic(profilD))} style={{ width: "100%" }}>
-                  {TD.commencer}
-                </Btn>
-              </div>
-            </div>
-          )}
         </div>
-        {etapeDeclic === "profil" ? null : (
+      </div>
+    );
+  }
+
+  // Un code en cours de saisie occupe tout l'ecran : une question a la fois.
+  const saisieCode = codeOuvert || etapeDeclic !== null;
+  return (
+    <div className="accueil porte" data-etape-accueil="entree">
+      {(codeOuvert || etapeDeclic === "code") && (
+        <div className="accueil-haut">
+          {retour(() => {
+            setCodeOuvert(false);
+            setErreurCode(null);
+            setEtapeDeclic(null);
+          })}
+        </div>
+      )}
+      <div className="accueil-marque">
+        <Dumbbell size={34} color={COLORS.gold} style={{ transform: "rotate(-20deg)" }} />
+        <h1>Coach Neiram</h1>
+        {!saisieCode && <p className="accueil-aide">{T.accroche}</p>}
+      </div>
+
+      {!saisieCode && (
         <>
-        <div data-accueil-feu-vert style={{ marginBottom: 18 }}>
+          <Btn onClick={() => setEtape(1)} style={{ width: "100%", minHeight: 52 }}>
+            {T.creer}
+          </Btn>
+          <div className="accueil-deja">{T.dejaCode}</div>
+        </>
+      )}
+
+      {etapeDeclic === null && (
+        <div data-accueil-feu-vert>
           {!codeOuvert ? (
-            <Btn icon={FeuTricolore} onClick={() => setCodeOuvert(true)} style={{ width: "100%" }}>
+            <Btn variant="ghost" icon={FeuTricolore} onClick={() => setCodeOuvert(true)} style={{ width: "100%" }}>
               {TA.bouton}
             </Btn>
           ) : (
@@ -205,78 +224,75 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
                 {enCours ? TA.enCours : TA.activer}
               </Btn>
               {erreurCode === "non-inscrit" && accesActuel() && (
-                <Btn variant="ghost" onClick={() => rejoindre(false)} disabled={enCours} style={{ width: "100%", marginTop: 8 }}>
+                <Btn variant="ghost" onClick={() => rejoindre(false)} disabled={enCours} style={{ width: "100%", marginTop: 12 }}>
                   {TA.reessayer}
                 </Btn>
               )}
               {erreurCode && (
-                <p data-erreur-code-feu-vert style={{ fontSize: 12, color: COLORS.bad, margin: "8px 0 0", lineHeight: 1.5 }}>
+                <p data-erreur-code-feu-vert role="alert" className="accueil-erreur">
                   {MSG_REJOINDRE[erreurCode] || MSG_REJOINDRE.indisponible}
                 </p>
               )}
+              <p className="accueil-note">{TA.aide}</p>
             </div>
           )}
-          <p style={{ fontSize: 11.5, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>{TA.aide}</p>
         </div>
+      )}
 
-        <div
-          style={{
-            fontSize: 11,
-            fontWeight: 700,
-            letterSpacing: 0.6,
-            textTransform: "uppercase",
-            color: COLORS.textFaint,
-            borderTop: `1px solid ${COLORS.border}`,
-            paddingTop: 14,
-            marginBottom: 12
-          }}
-        >
-          {TA.separateur}
+      {!codeOuvert && (
+        <div data-accueil-declic>
+          {etapeDeclic === null && (
+            <Btn variant="ghost" onClick={() => setEtapeDeclic("code")} style={{ width: "100%" }}>
+              {TD.boutonAccueil}
+            </Btn>
+          )}
+          {etapeDeclic === "code" && <FormulaireCodeDeclic avecPrenom onPrenom={(n) => setProfilD((p) => ({ ...p, name: n }))} onResultat={resultatDeclic} />}
+          {etapeDeclic === "profil" && (
+            <div data-profil-declic>
+              <h2>{TD.profilTitre}</h2>
+              <p className="accueil-aide">{TD.profilAide}</p>
+              <Field label={TD.prenom}>
+                <TextInput data-prenom-profil-declic value={profilD.name || ""} maxLength={40} onChange={(e) => setProfilD({ ...profilD, name: e.target.value })} />
+              </Field>
+              <div data-commencer-declic>
+                <Btn onClick={() => onSave(profilDeclic(profilD))} style={{ width: "100%" }}>
+                  {TD.commencer}
+                </Btn>
+              </div>
+            </div>
+          )}
         </div>
-        {/* Sous le separateur : ces infos ne concernent que le coaching individuel. */}
-        <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "0 0 14px", textAlign: "center" }}>
-          Configure ton suivi : ces infos calculent tes objectifs caloriques et macros. Modifiable à tout
-          moment.
-        </p>
+      )}
 
-        <ChampsProfil value={valeur} onChange={setValeur} />
-
-        <Btn onClick={() => onSave(valeur)} disabled={!peutEnregistrer} style={{ width: "100%", marginTop: 8 }}>
-          Commencer le suivi
-        </Btn>
-
-        {/* TEXTE-NOUVEAU
-            Tout ce bloc est nouveau : l'application d'origine n'offrait
-            aucune restauration avant la creation d'un profil. C'est le
-            correctif lui-meme, il ne peut donc pas exister dans l'original.
-            « J'ai déjà une sauvegarde » est formule du point de vue de la
-            cliente qui revient, pas du mecanisme. */}
-        <input
-          type="file"
-          accept="application/json,.json"
-          ref={champFichier}
-          style={{ display: "none" }}
-          onChange={restaurer}
-        />
-        <Btn
-          variant="ghost"
-          icon={Upload}
-          onClick={() => champFichier.current?.click()}
-          style={{ width: "100%", marginTop: 10 }}
-        >
-          J'ai déjà une sauvegarde
-        </Btn>
-        <p style={{ fontSize: 11.5, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>
-          Tu changes de téléphone ? Reprends ton fichier de sauvegarde, rien ne sera perdu.
-        </p>
-        {erreur ? (
-          <p style={{ fontSize: 12, color: COLORS.bad, textAlign: "center", margin: "8px 0 0" }}>{erreur}</p>
-        ) : null}
-        {/* FIN-TEXTE-NOUVEAU */}
+      {!saisieCode && (
+        <>
+          {/* TEXTE-NOUVEAU
+              Tout ce bloc est nouveau : l'application d'origine n'offrait
+              aucune restauration avant la creation d'un profil. C'est le
+              correctif lui-meme, il ne peut donc pas exister dans l'original.
+              « J'ai déjà une sauvegarde » est formule du point de vue de la
+              cliente qui revient, pas du mecanisme. */}
+          <input
+            type="file"
+            accept="application/json,.json"
+            ref={champFichier}
+            style={{ display: "none" }}
+            onChange={restaurer}
+          />
+          <Btn variant="ghost" icon={Upload} onClick={() => champFichier.current?.click()} style={{ width: "100%" }}>
+            J'ai déjà une sauvegarde
+          </Btn>
+          <p className="accueil-note">
+            Tu changes de téléphone ? Reprends ton fichier de sauvegarde, rien ne sera perdu.
+          </p>
+          {erreur ? (
+            <p role="alert" className="accueil-erreur">
+              {erreur}
+            </p>
+          ) : null}
+          {/* FIN-TEXTE-NOUVEAU */}
         </>
-        )}
-      </Card>
+      )}
     </div>
   );
 }
-

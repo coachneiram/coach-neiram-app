@@ -15,7 +15,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -43,7 +43,7 @@ await page.addInitScript(() => {
 await page.goto("http://localhost:4677/", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(1000);
 for (const onglet of ["Séances", "Repas", "Nutrition", "Sommeil", "Mesures", "Journal", "Tendances"]) {
-  await page.evaluate((o) => [...document.querySelectorAll("button")].find((b) => b.innerText.trim() === o)?.click(), onglet);
+  await ouvrirEcran(page, onglet);
   await page.waitForTimeout(500);
   const r = await page.evaluate(() => {
     const vw = document.documentElement.clientWidth;

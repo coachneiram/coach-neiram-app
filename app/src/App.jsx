@@ -84,6 +84,7 @@ import { CLE_SPORTS_PERSO, definirSportsPerso } from "./lib/activites.js";
 import { messageEau } from "./lib/raccourcis.js";
 import { brancherMessagesSW, brancherRaccourcis, ecouterRaccourcis, poserIntention } from "./lib/reception-raccourcis.js";
 import { brancherInvitationDefi } from "./lib/defis-amis.js";
+import { EcranCommunaute } from "./ui/EcranCommunaute.jsx";
 import { publierSiBesoin, statsCommunaute } from "./lib/communaute.js";
 import { PopupEngagement } from "./ui/PopupEngagement.jsx";
 
@@ -114,6 +115,10 @@ export default function App() {
   const [profile, setProfile] = useState(null);
   const [ongletChoisi, setOngletActif] = useState("journal");
   const [reglagesOuverts, setReglagesOuverts] = useState(false);
+  // Section des Réglages a deplier a l'ouverture (« donnees » depuis le menu).
+  const [sectionReglages, setSectionReglages] = useState(null);
+  const [menuOuvert, setMenuOuvert] = useState(false);
+  const [communauteOuverte, setCommunauteOuverte] = useState(false);
   // Onglets selon la formule (lib/onglets.js). Garde-fou central (Feu Vert,
   // 25/11/2026) : un onglet hors de la liste — raccourci, notification,
   // « Quoi de neuf », ecran en erreur, ancien etat — affiche le premier
@@ -713,13 +718,16 @@ export default function App() {
     initialiserTutos(localStorage, { dejaInstalle: !!profile });
   }, [pret, profile]);
   const autreFenetre =
-    nouveautes.length > 0 || reglagesOuverts || aideOuverte || !!invitationInstall || !!poseAPhotographier || !!vueTutos;
+    nouveautes.length > 0 || menuOuvert || communauteOuverte || reglagesOuverts || aideOuverte || !!invitationInstall || !!poseAPhotographier || !!vueTutos;
   useEffect(() => {
     if (declicActif(profile)) return undefined; // carte DÉCLIC : pas de tuto de fonctions masquées
     if (!pret || !profile || autreFenetre) return undefined;
     const id = tutoAProposer({ onglet: ongletActif, stockage: localStorage });
     if (!id) return undefined;
     const minuteur = setTimeout(() => {
+      // Jamais par-dessus une séance ou une fenêtre déjà ouverte : le tuto
+      // reste à voir et reviendra à la prochaine visite de l'onglet.
+      if (document.querySelector(".modal-panel")) return;
       marquerTutoVu(localStorage, id);
       setVueTutos({ tuto: id });
     }, DELAI_TUTO_MS);
@@ -966,6 +974,11 @@ export default function App() {
     enregistrerProfil(n > 0 ? { ...reste, seancesAvantApp: n } : reste);
   };
 
+  const ouvrirReglages = (section = null) => {
+    setSectionReglages(section);
+    setReglagesOuverts(true);
+  };
+
   const onglets = avecIcones(listeOnglets);
 
   const ecrans = {
@@ -1058,7 +1071,7 @@ export default function App() {
         onPartager={envoyerBilan}
         onConstruirePlateforme={construirePlateforme}
         onEnvoyePlateforme={bilanEnvoyePlateforme}
-        onOuvrirReglages={() => setReglagesOuverts(true)}
+        onOuvrirReglages={() => ouvrirReglages("codes")}
         onGenerate={genererBilan}
         onGenerateMonthly={genererBilanDuMois}
         bilanCourant={bilanCourant}
@@ -1110,11 +1123,28 @@ export default function App() {
         onglets={onglets}
         ongletActif={ongletActif}
         onChangerOnglet={setOngletActif}
-        onOuvrirReglages={() => setReglagesOuverts(true)}
+        onOuvrirReglages={() => ouvrirReglages()}
         onOuvrirTuto={declic ? undefined : ouvrirTutoOnglet}
         toast={toast}
         onFermerToast={() => setToast(null)}
         iconeToast={Droplet}
+        menu={
+          declic || feuVert
+            ? undefined
+            : {
+                ouvert: menuOuvert,
+                onOuvrir: () => setMenuOuvert(true),
+                onFermer: () => setMenuOuvert(false),
+                actions: {
+                  reglages: () => ouvrirReglages(),
+                  sauvegarde: () => ouvrirReglages("donnees"),
+                  guide: () => setVueTutos({ guide: true }),
+                  aide: () => setAideOuverte(true),
+                  nouveautes: () => setNouveautes(nouveautesPour(profil).slice(0, NOUVEAUTES_MAX)),
+                  communaute: () => setCommunauteOuverte(true)
+                }
+              }
+        }
       >
         {bandeauInstallationVisible({ plateforme, masqueJusqua: installMasqueeJusqua, aujourdhui: todayISO() }) && (
           <BandeauInstallation
@@ -1130,6 +1160,16 @@ export default function App() {
           {ecrans[ongletActif]}
         </FiletEcran>
       </Coque>
+
+      {/* Communauté ouverte depuis le menu : la même fenêtre que dans Séances. */}
+      {!declic && !feuVert && (
+        <EcranCommunaute
+          open={communauteOuverte}
+          onClose={() => setCommunauteOuverte(false)}
+          onToast={afficherToast}
+          donnees={{ seances: sessions, repas: logEntries, journal: dailyForm, corps: bodyLogs, profil, maxis: maxisForce }}
+        />
+      )}
 
       {/* Fin d'engagement (J-30, J-7) : sur le Journal seulement, jamais pendant une séance. */}
       <PopupEngagement actif={ongletActif === "journal"} />
@@ -1197,6 +1237,7 @@ export default function App() {
         />
       ) : (
         <Reglages
+          section={sectionReglages}
           open={reglagesOuverts && !declic}
           onClose={() => setReglagesOuverts(false)}
           profile={profil}

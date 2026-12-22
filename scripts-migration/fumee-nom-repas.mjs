@@ -20,6 +20,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ouvrirRepas } from "./parcours.mjs";
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "app", "dist");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json" };
 const serveur = createServer((req, res) => {
@@ -45,6 +46,7 @@ await page.addInitScript((auj) => {
 await page.goto("http://localhost:4602/", { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Journal", exact: true }).first().click();
 await page.waitForTimeout(400);
+await ouvrirRepas(page, "petit-dejeuner");
 await page.getByRole("button", { name: /Enregistrer ce repas/ }).first().click();
 await page.waitForTimeout(400);
 const corps = await page.locator("body").innerText();

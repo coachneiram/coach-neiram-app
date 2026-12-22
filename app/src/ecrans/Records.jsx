@@ -9,9 +9,10 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtWeekShort } from "../lib/dates.js";
 import { construireRecords, estRecordRecent } from "../lib/records.js";
+import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { Card, SectionTitle } from "../ui/primitives.jsx";
 
 /** Records affiches avant de devoir deplier. */
@@ -46,13 +47,13 @@ export function Records({ sessions }) {
       >
         <SectionTitle tuto="progression-records">Records</SectionTitle>
         {recents.length > 0 && (
-          <span style={{ fontSize: 11, fontWeight: 700, color: COLORS.good }}>
+          <span style={{ fontSize: 12, fontWeight: 700, color: COLORS.good }}>
             {recents.length} nouveau{recents.length > 1 ? "x" : ""} record{recents.length > 1 ? "s" : ""}
           </span>
         )}
       </div>
 
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 12px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 12px" }}>
         {records.length} exercice{records.length > 1 ? "s" : ""} suivi{records.length > 1 ? "s" : ""} · charge
         maximale, volume et 1RM estimé.
       </p>
@@ -85,7 +86,7 @@ export function Records({ sessions }) {
               {estRecordRecent(r) && (
                 <span
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 12,
                     fontWeight: 700,
                     background: `${COLORS.good}22`,
                     color: COLORS.good,
@@ -103,16 +104,16 @@ export function Records({ sessions }) {
 
             <div
               style={{
-                fontSize: 10.5,
+                fontSize: 12,
                 color: COLORS.textFaint,
-                fontFamily: "IBM Plex Mono",
+                fontFamily: POLICES.chiffres,
                 marginTop: 4,
                 lineHeight: 1.5
               }}
             >
-              {r.weight ? `Charge max ${r.weight.value} kg × ${r.weight.reps} (${fmtWeekShort(r.weight.date)})` : ""}
-              {r.oneRM ? ` · 1RM estimé ${r.oneRM.value} kg` : ""}
-              {r.volume ? ` · volume max ${r.volume.value} kg` : ""}
+              {r.weight ? `Charge max ${afficherDecimal(r.weight.value)} kg × ${r.weight.reps} (${fmtWeekShort(r.weight.date)})` : ""}
+              {r.oneRM ? ` · 1RM estimé ${afficherDecimal(r.oneRM.value)} kg` : ""}
+              {r.volume ? ` · volume max ${afficherDecimal(r.volume.value)} kg` : ""}
             </div>
           </div>
         ))}
@@ -124,9 +125,10 @@ export function Records({ sessions }) {
           style={{
             background: "none",
             border: "none",
+            minHeight: 44,
             padding: "10px 0 0",
             color: COLORS.gold,
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 600,
             cursor: "pointer"
           }}

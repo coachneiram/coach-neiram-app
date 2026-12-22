@@ -86,6 +86,9 @@ function phrasesAffichees(source) {
    */
   source = source.replace(/\/\* TEXTE-NOUVEAU[\s\S]*?\/\* FIN-TEXTE-NOUVEAU \*\//g, "");
 
+  // Les classes CSS et les styles en ligne ne sont pas du texte affiche.
+  source = source.replace(/className=\{[^{}]*\}/g, "").replace(/style=\{\{[^{}]*\}\}/g, "");
+
   /**
    * Un fragment n'est du texte que s'il ne contient aucune trace de code.
    * Sans ce filtre, le `>` d'une fleche ou d'une comparaison ouvrirait un
@@ -206,7 +209,9 @@ describe("les ajouts posterieurs a la bascule restent visibles", () => {
     // libelle pour lecteur d'ecran. Puis a 41 pour l'import du programme
     // depuis une photo, un PDF ou la voix (ImporterProgramme.jsx, 29 octobre
     // 2026), absent d'index.html.
-    assert.ok(blocs < 41, `${blocs} blocs de texte nouveau : la couverture se dilue`);
+    // Puis a 70 pour la refonte du 22 decembre 2026 (ecrans aeres, sous-pages,
+    // fiches d'exercice en 3D) : titres de tuiles et lignes d'etat nouveaux.
+    assert.ok(blocs < 71, `${blocs} blocs de texte nouveau : la couverture se dilue`);
   });
 });
 

@@ -18,7 +18,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirReglages, ouvrirTuile, fermerPage } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -61,7 +61,8 @@ async function ouvrir(profil) {
   await page.goto("http://localhost:4651/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
   await page.getByRole("button", { name: "Repas", exact: true }).first().click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(400);
+  await ouvrirTuile(page, "recettes-coach");
   return { ctx, page };
 }
 const visibles = (page) => page.$$eval("[data-recette-coach]", (els) => els.map((e) => e.dataset.recetteCoach));
@@ -126,6 +127,7 @@ try {
     const r = stock.find((x) => x.origine === "2026-10-01-bowl-poulet-haricots-rouges");
     await page.getByRole("button", { name: "Fermer" }).first().click();
     await page.waitForTimeout(300);
+    await ouvrirTuile(page, "mes-recettes");
     const texte = await page.locator("body").innerText();
     console.log(
       "4. AJOUT                 :",
@@ -139,7 +141,8 @@ try {
     const { ctx, page } = await ouvrir({ goal: "maintien", dietType: "aucun" });
     const options = await page.$$eval("option", (os) => os.map((o) => o.textContent));
     // Le profil est dans les reglages : on verifie l'option dans la page des reglages.
-    await page.locator('button[aria-label="Réglages"]').first().click().catch(() => {});
+    await fermerPage(page);
+    await ouvrirReglages(page).catch(() => {});
     await page.waitForTimeout(800);
     const options2 = await page.$$eval("option", (os) => os.map((o) => o.textContent));
     const ok = [...options, ...options2].includes("Sans porc");

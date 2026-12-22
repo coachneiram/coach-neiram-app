@@ -22,7 +22,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirReglages } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -104,7 +105,7 @@ try {
       : `*** ${JSON.stringify(recus)} ***`
   );
 
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(600);
   const info = page.locator("[data-synchro-coach]");
   const texte = (await info.count()) ? (await info.first().innerText()).replace(/\s+/g, " ") : "";
@@ -171,6 +172,7 @@ try {
   await page2.waitForTimeout(1200);
   await page2.getByRole("button", { name: "Séances", exact: true }).first().click();
   await page2.waitForTimeout(600);
+  await ouvrirTuile(page2, "organiser");
   const bouton = page2.getByRole("button", { name: /Prévenir mon coach/ });
   const visible = (await bouton.count()) === 1;
   if (visible) await bouton.click();

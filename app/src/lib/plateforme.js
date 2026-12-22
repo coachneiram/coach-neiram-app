@@ -28,6 +28,8 @@ import { texteCreneaux, texteProgramme } from "./resumes-bilan.js";
 
 export const URL_PLATEFORME = "https://coach-neiram-os.pelissier-marien.workers.dev";
 export const ROUTE_BILAN_PLATEFORME = "/api/app/bilan";
+/** Formulaire du bilan sur la plateforme elle-même. */
+export const LIEN_BILAN_PLATEFORME = URL_PLATEFORME + "/#bilan";
 
 export const CLE_CODE_PLATEFORME = "acces_plateforme";
 /** { "2026-11-09": "2026-11-15T17:42:00.000Z" } : dernier envoi réussi de chaque semaine. */
@@ -276,7 +278,13 @@ export const TEXTES_PLATEFORME = {
   codeIncorrect: "Code plateforme incorrect : vérifie-le dans les réglages.",
   tropLourd: "Le bilan est trop lourd pour la plateforme.",
   limite: "Trop d'envois pour le moment. Réessaie plus tard.",
-  echec: "Envoi impossible, réessaie. Ton bilan est conservé."
+  echec: "Envoi impossible, réessaie. Ton bilan est conservé.",
+  // La raison suit toujours « Envoi impossible » : une photo de l'écran suffit au coach pour savoir quoi faire.
+  raisonReseau: "Raison : plateforme injoignable. Vérifie ta connexion internet.",
+  raisonDelai: "Raison : la plateforme n'a pas répondu à temps.",
+  raisonServeur: (statut) => `Raison : erreur ${statut} de la plateforme. Si ça continue, préviens Marien.`,
+  refus: "La plateforme a refusé ce bilan. Écris à Marien pour vérifier ton accès.",
+  ouvrirPlateforme: "Ouvrir la plateforme"
 };
 
 /** « 15/11 à 17 h 42 », à l'heure du téléphone. */
@@ -290,7 +298,13 @@ export function dateEnvoi(iso) {
 /**
  * POST vers la plateforme. Rend { ok: true, semaine } ou
  * { ok: false, erreur, message } ; erreur parmi « sans-code », « code »
- * (401), « trop-lourd » (413), « limite » (429), « reseau » (le reste).
+ * (401), « formule » (403), « refus » (400), « trop-lourd » (413),
+ * « limite » (429), « reseau » (injoignable ou trop lent), « serveur » (le
+ * reste).
+ *
+ * 22 décembre 2026 : un refus de la plateforme (formule sans l'appli, suivi
+ * terminé) s'affichait « Envoi impossible, réessaie » : le client réessayait
+ * pour rien. Le message de la plateforme s'affiche maintenant tel quel.
  *
  * Un 413 avec un PDF est retenté une fois sans le PDF.
  */
@@ -299,9 +313,11 @@ export async function envoyerBilanPlateforme({ payload, code, fetchImpl = global
   const lu = normaliserCode(code);
   if (!lu) return { ok: false, erreur: "sans-code", message: T.sansCode };
 
+  let delaiDepasse = false;
+  const messageServeur = (d, defaut) => (d && typeof d.error === "string" && d.error ? d.error.slice(0, 300) : defaut);
   const poster = async (corps) => {
     const controleur = typeof AbortController === "function" ? new AbortController() : null;
-    const minuteur = controleur ? setTimeout(() => controleur.abort(), delaiMs) : null;
+    const minuteur = controleur ? setTimeout(() => { delaiDepasse = true; controleur.abort(); }, delaiMs) : null;
     try {
       return await fetchImpl(URL_PLATEFORME + ROUTE_BILAN_PLATEFORME, {
         method: "POST",
@@ -320,7 +336,7 @@ export async function envoyerBilanPlateforme({ payload, code, fetchImpl = global
     try {
       reponse = await poster(corps);
     } catch (e) {
-      return { ok: false, erreur: "reseau", message: T.echec };
+      return { ok: false, erreur: "reseau", message: `${T.echec} ${delaiDepasse ? T.raisonDelai : T.raisonReseau}` };
     }
     const d = await reponse.json().catch(() => ({}));
     if (reponse.ok && d && d.ok) return { ok: true, semaine: typeof d.week === "string" ? d.week : null };
@@ -332,8 +348,14 @@ export async function envoyerBilanPlateforme({ payload, code, fetchImpl = global
       }
       return { ok: false, erreur: "trop-lourd", message: T.tropLourd };
     }
-    if (reponse.status === 429) return { ok: false, erreur: "limite", message: typeof d.error === "string" && d.error ? d.error : T.limite };
-    return { ok: false, erreur: "reseau", message: T.echec };
+    if (reponse.status === 429) return { ok: false, erreur: "limite", message: messageServeur(d, T.limite) };
+    if (reponse.status === 403) {
+      const message = messageServeur(d, T.refus);
+      // Le lien n'aide que si la formule se suit sur la plateforme, pas pour un suivi terminé ou un compte suspendu.
+      return { ok: false, erreur: "formule", message, plateforme: /^Ta formule se suit sur la plateforme/.test(message) };
+    }
+    if (reponse.status === 400) return { ok: false, erreur: "refus", message: messageServeur(d, T.refus) };
+    return { ok: false, erreur: "serveur", message: `${T.echec} ${T.raisonServeur(reponse.status)}` };
   }
   return { ok: false, erreur: "trop-lourd", message: T.tropLourd };
 }

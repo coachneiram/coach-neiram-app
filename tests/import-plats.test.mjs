@@ -31,7 +31,8 @@ const legacy = lire("index.html");
 describe("le bouton ouvre enfin quelque chose", () => {
   test("il n'est plus branche sur une prop que personne ne fournit", () => {
     assert.ok(!/onClick=\{onImporter\}/.test(plats), "onImporter n'etait jamais fourni");
-    assert.match(plats, /onClick=\{\(\) => setImportOuvert\(true\)\}/);
+    // Depuis la refonte, la voie se choisit dans « Ajouter un plat ».
+    assert.match(plats, /onClick=\{choisir\(\(\) => setImportOuvert\(true\)\)\}/);
   });
 
   test("le libelle est celui de l'application d'origine", () => {

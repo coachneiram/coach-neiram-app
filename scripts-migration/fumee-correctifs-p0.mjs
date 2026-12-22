@@ -17,7 +17,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran, ouvrirReglages, ouvrirEnvoiCoach } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdtempSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -64,7 +64,7 @@ async function contexte(profil, extra = () => {}) {
 }
 
 const ouvrirCoachIA = async (page) => {
-  await page.getByRole("button", { name: /^Repas$/ }).last().click();
+  await ouvrirEcran(page, "Repas");
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Coach IA", exact: true }).click();
   await page.waitForTimeout(400);
@@ -104,7 +104,7 @@ try {
         : `*** ${requetes.length} requete(s) : ${t1.slice(0, 200)} ***`
     );
 
-    await page.locator('button[aria-label="Réglages"]').first().click();
+    await ouvrirReglages(page);
     await page.waitForTimeout(500);
     const carte = page.locator("[data-carte-acces]");
     await carte.locator("input").fill("k7pm-q4xt");
@@ -188,10 +188,11 @@ try {
     });
     await page.goto("http://localhost:4710/", { waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await page.getByRole("button", { name: "Tendances", exact: true }).last().click();
+    await ouvrirEcran(page, "Tendances", "semaine");
     await page.waitForTimeout(500);
     await page.getByRole("button", { name: /Bilan IA/ }).click();
     await page.waitForTimeout(900);
+    await ouvrirEnvoiCoach(page);
     const [telechargement] = await Promise.all([
       page.waitForEvent("download", { timeout: 8000 }),
       page.getByRole("button", { name: /Partager le fichier du bilan/ }).click()

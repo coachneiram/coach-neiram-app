@@ -200,17 +200,35 @@ test("429 : le message du serveur s'affiche tel quel ; sans message, un texte pa
   assert.equal(b.message, P.TEXTES_PLATEFORME.limite);
 });
 
-test("réseau coupé, erreur serveur, réponse illisible : « Envoi impossible », rien n'est perdu", async () => {
-  for (const r of [new Error("Failed to fetch"), reponse(500, {}), { ok: true, status: 200, json: async () => { throw new Error("pas du json"); } }]) {
+test("réseau coupé ou erreur serveur : « Envoi impossible », la raison est dite, rien n'est perdu", async () => {
+  const T = P.TEXTES_PLATEFORME;
+  const illisible = { ok: true, status: 200, json: async () => { throw new Error("pas du json"); } };
+  for (const [r, erreur, raison] of [
+    [new Error("Failed to fetch"), "reseau", T.raisonReseau],
+    [reponse(500, { error: "Erreur serveur" }), "serveur", T.raisonServeur(500)],
+    [illisible, "serveur", T.raisonServeur(200)]
+  ]) {
     const sortie = await P.envoyerBilanPlateforme({ payload: payload(), code: CODE, fetchImpl: faussePlateforme([r]).f });
-    assert.deepEqual([sortie.ok, sortie.erreur, sortie.message], [false, "reseau", "Envoi impossible, réessaie. Ton bilan est conservé."]);
+    assert.deepEqual([sortie.ok, sortie.erreur, sortie.message], [false, erreur, `Envoi impossible, réessaie. Ton bilan est conservé. ${raison}`]);
   }
 });
 
-test("un envoi qui traîne est abandonné au délai", async () => {
+test("403 et 400 : la raison de la plateforme s'affiche, sans inviter à réessayer", async () => {
+  const envoi = (r) => P.envoyerBilanPlateforme({ payload: payload(), code: CODE, fetchImpl: faussePlateforme([r]).f });
+  const formule = "Ta formule se suit sur la plateforme Coach Neiram : l'appli est réservée au suivi hebdomadaire.";
+  assert.deepEqual(await envoi(reponse(403, { error: formule })), { ok: false, erreur: "formule", message: formule, plateforme: true });
+  assert.equal((await envoi(reponse(403, { error: "Ton suivi est terminé." }))).plateforme, false);
+  assert.deepEqual(await envoi(reponse(400, { error: "Bilan vide" })), { ok: false, erreur: "refus", message: "Bilan vide" });
+  const muet = await envoi(reponse(403, {}));
+  assert.equal(muet.message, P.TEXTES_PLATEFORME.refus);
+  assert.doesNotMatch(muet.message, /réessaie/);
+});
+
+test("un envoi qui traîne est abandonné au délai, et le dit", async () => {
   const lent = (url, options) => new Promise((_, rejeter) => options.signal.addEventListener("abort", () => rejeter(new Error("abort"))));
   const r = await P.envoyerBilanPlateforme({ payload: payload(), code: CODE, fetchImpl: lent, delaiMs: 20 });
   assert.deepEqual([r.ok, r.erreur], [false, "reseau"]);
+  assert.ok(r.message.includes(P.TEXTES_PLATEFORME.raisonDelai));
 });
 
 /* ------------------------- date d'envoi, rappel ------------------------- */

@@ -41,7 +41,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil } from "./appareil.mjs";
+import { appareil, nomAppareil, ouvrirReglages, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -87,6 +88,8 @@ const LUNDI_SUIVANT = new Date(LUNDI_COURANT);
 LUNDI_SUIVANT.setDate(LUNDI_COURANT.getDate() + 7);
 const CREATION_FORCEE = ISO(LUNDI_SUIVANT);
 
+// La visite guidée couvrirait la tuile « M'organiser ».
+await page.addInitScript(sansAides);
 await page.addInitScript(() => {
   if (localStorage.getItem("coach_profile")) return;
   localStorage.setItem("coach_profile", JSON.stringify({
@@ -106,7 +109,7 @@ try {
   await page.waitForTimeout(900);
 
   // ── 1. Créer un créneau depuis les réglages ──────────────────────
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(800);
   const modale = page.locator(".modal-panel").last();
 
@@ -163,6 +166,7 @@ try {
   // creneau enregistre mais jamais compare au pointage ne servirait a rien.
   await page.getByRole("button", { name: "Séances", exact: true }).first().click();
   await page.waitForTimeout(900);
+  await ouvrirTuile(page, "organiser");
   const t = await corps();
   const i = t.toUpperCase().indexOf("MES CRÉNEAUX CETTE SEMAINE");
   const bloc = i < 0 ? "" : t.slice(i, i + 320).replace(/\n+/g, " | ");

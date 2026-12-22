@@ -68,7 +68,8 @@ try {
 
   // 1. Carte en tête.
   const yCarte = await haut("Ta séance du jour");
-  const yTrophees = await haut("Mes trophées");
+  // Refonte : les trophées sont dans la tuile « Mes progrès », sous la carte.
+  const yTrophees = await haut("Mes progrès");
   const creer = page.getByRole("button", { name: "Créer ma propre séance" });
   console.log(
     "1. SÉANCE DU JOUR       :",
@@ -118,22 +119,23 @@ try {
   );
 
   // 4. Démarrer.
-  await page.getByRole("button", { name: "Démarrer" }).click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).click();
   await page.waitForTimeout(500);
   const panneau = page.locator(".modal-panel").last();
   const titre = net(await panneau.locator("h3").first().innerText());
   const lignes = await panneau.locator('[data-exercice="0"] [aria-label="Série faite"]').count();
   const modesVisibles = await panneau.locator("select").filter({ has: page.locator("option[value='warmup']") }).count();
+  // Refonte : un exercice ouvert à la fois, donc un seul « Options » à l'écran.
   const options = await panneau.getByRole("button", { name: "Options", exact: true }).count();
   const ordre = await page.evaluate(() => {
     const p = [...document.querySelectorAll(".modal-panel")].pop();
     const ex = p.querySelector('[data-exercice="0"]').getBoundingClientRect().top;
-    const date = p.querySelector('input[type="date"]').getBoundingClientRect().top;
+    const date = p.querySelector('[data-repli="fin-seance"]').getBoundingClientRect().top;
     return date > ex;
   });
   console.log(
     "4. SÉANCE OUVERTE       :",
-    /full body a/i.test(titre) && lignes === 4 && modesVisibles === 0 && options === 2 && ordre
+    /full body a/i.test(titre) && lignes === 4 && modesVisibles === 0 && options === 1 && ordre
       ? "titre de la séance type, 4 séries prêtes, type replié dans « Options », date sous les exercices"
       : `*** titre « ${titre} », ${lignes} séries, ${modesVisibles} menu(s) de type, ${options} « Options », date après : ${ordre} ***`
   );
@@ -149,12 +151,7 @@ try {
   );
 
   // 6. Supprimer la séance type.
-  await page.evaluate(() => {
-    const titre = [...document.querySelectorAll("div")].find((d) => d.childElementCount === 0 && d.textContent.trim() === "Full body A" && d.style.fontSize === "15px");
-    const carte = titre && titre.parentElement;
-    const crayon = carte && carte.querySelector("button");
-    if (crayon) crayon.click();
-  });
+  await page.getByRole("button", { name: "Modifier : Full body A" }).click();
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Supprimer cette séance type" }).click();
   await page.waitForTimeout(500);
@@ -186,7 +183,7 @@ try {
   await p2.waitForTimeout(500);
   const t7 = net(await p2.locator("body").innerText());
   const r7 = await p2.evaluate(() => JSON.parse(localStorage.getItem("coach_routines") || "[]"));
-  await p2.getByRole("button", { name: "Démarrer" }).click();
+  await p2.getByRole("button", { name: "Commencer", exact: true }).click();
   await p2.waitForTimeout(500);
   const exos = await p2.locator(".modal-panel [data-exercice]").count();
   console.log(

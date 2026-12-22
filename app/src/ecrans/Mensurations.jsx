@@ -19,7 +19,76 @@ import { Btn, Card, EmptyState, Field, IconBtn, Modal, NumberInput, SectionTitle
 import { MonEvolution } from "../ui/Explorateur.jsx";
 import { ProgressionCorps } from "../ui/ProgressionCorps.jsx";
 import { CarteTransformation } from "../ui/CarteTransformation.jsx";
-import { Pencil, Plus, Ruler, Trash2, X } from "../ui/icones.jsx";
+import { Camera, Pencil, Plus, Ruler, Trash2, TrendingUp, X } from "../ui/icones.jsx";
+import { TuilesSousPages } from "../ui/SousPage.jsx";
+import { dernierPoids, ecartSigne, lirePoids } from "../lib/chiffres-cles.js";
+import { fmtNombre } from "../lib/explorateur.js";
+import { TEXTES_MESURES as T } from "../lib/textes-ecrans.js";
+
+/** « Mon poids » : la derniere pesee, et celle du jour en deux gestes. */
+function PoidsDuJour({ bodyApi }) {
+  const dernier = dernierPoids(bodyApi.items);
+  const [saisie, setSaisie] = useState("");
+  const [message, setMessage] = useState(null);
+  const enregistrer = async (e) => {
+    e.preventDefault();
+    const kg = lirePoids(saisie);
+    if (kg == null) {
+      setMessage({ ok: false, texte: T.invalide });
+      return;
+    }
+    await bodyApi.upsert(todayISO(), { weightKg: kg });
+    setSaisie("");
+    setMessage({ ok: true, texte: T.enregistre });
+  };
+  return (
+    <section data-poids-du-jour>
+      <h2 className="titre-groupe" style={{ marginBottom: 10 }}>
+        {T.dernier}
+      </h2>
+      {dernier ? (
+        <>
+          <div data-dernier-poids style={{ fontSize: 40, fontWeight: 700, lineHeight: 1.1, color: COLORS.text }}>
+            {fmtNombre(dernier.kg, 1)}
+            <span style={{ fontSize: 16, fontWeight: 500, color: COLORS.textMuted }}> kg</span>
+          </div>
+          <p style={{ fontSize: 14, color: COLORS.textMuted, margin: "6px 0 0" }}>
+            {T.leJour(fmtDateShort(dernier.date))}
+            {dernier.ecart != null ? ` · ${T.semaine(ecartSigne(dernier.ecart))}` : ""}
+            {dernier.avant ? ` · ${T.depuis(ecartSigne(dernier.avant.ecart), fmtDateShort(dernier.avant.date))}` : ""}
+          </p>
+        </>
+      ) : (
+        <p style={{ fontSize: 14, color: COLORS.textMuted, margin: 0 }}>{T.aucun}</p>
+      )}
+      <form onSubmit={enregistrer} noValidate style={{ marginTop: 20 }}>
+        <Field label={T.saisie} pour="poids-du-jour">
+          <div style={{ display: "flex", gap: 8 }}>
+            <TextInput
+              inputMode="decimal"
+              enterKeyHint="done"
+              id="poids-du-jour"
+              data-saisie-poids
+              placeholder={dernier ? fmtNombre(dernier.kg, 1) : "Ex : 72,5"}
+              value={saisie}
+              onChange={(e) => {
+                setSaisie(e.target.value);
+                setMessage(null);
+              }}
+              style={{ flex: 1 }}
+            />
+            <Btn disabled={!saisie.trim()}>{T.enregistrer}</Btn>
+          </div>
+        </Field>
+        {message && (
+          <p role="status" style={{ fontSize: 14, margin: 0, color: message.ok ? COLORS.good : COLORS.warn }}>
+            {message.texte}
+          </p>
+        )}
+      </form>
+    </section>
+  );
+}
 
 export function Mensurations({ api, bodyApi, objectif, profil }) {
   const [modalOuverte, setModalOuverte] = useState(false);
@@ -82,16 +151,8 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
     serieDuChamp(champCourbe).length > 1 ? champCourbe : progression.lignes[0]?.id || champCourbe;
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-        <SectionTitle>Mensurations</SectionTitle>
-        <Btn icon={Plus} onClick={nouvelleP}>
-          Nouvelle prise
-        </Btn>
-      </div>
-
-      {/* Ma transformation (reprise de l'app Neiram, 24/10/2026) : d'apres les pesees. */}
-      <CarteTransformation bodyLogs={bodyApi.items} profil={profil} date={todayISO()} />
+    <div className="pile" data-mesures>
+      <PoidsDuJour bodyApi={bodyApi} />
 
       {!derniere ? (
         <EmptyState
@@ -102,114 +163,116 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
           iconeCta={Plus}
         />
       ) : (
-        <>
-          <ProgressionCorps progression={progression} choisie={champAffiche} onChoisir={setChampCourbe} />
+        <Card>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, marginBottom: 6 }}>
+            <SectionTitle>Mensurations</SectionTitle>
+            <Btn variant="ghost" icon={Plus} onClick={nouvelleP}>
+              Nouvelle prise
+            </Btn>
+          </div>
+          <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "0 0 6px" }}>
+            Dernière prise · {fmtDateShort(derniere.date)}
+          </p>
+          <div className="lignes-nues">
+            {GRANDEURS_SUIVIES.filter((f) => f.id !== "poids").map((f) => {
+              const v = valeurDe(derniere, f.id);
+              if (v == null) return null;
+              const delta = ecart(v, valeurDe(precedente, f.id));
+              return (
+                <div key={f.id} style={{ display: "flex", justifyContent: "space-between", gap: 12, padding: "12px 0", fontSize: 14 }}>
+                  <span style={{ color: COLORS.textMuted }}>{f.label}</span>
+                  <span style={{ color: COLORS.text, fontWeight: 600 }}>
+                    {fmtNombre(v, 1)} {f.unite}
+                    {delta != null && delta !== 0 && (
+                      <span style={{ color: COLORS.textMuted, fontWeight: 400 }}> ({ecartSigne(delta)})</span>
+                    )}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </Card>
+      )}
 
-          <Card>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
-              <span style={{ fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>
-                Dernière prise · {fmtDateShort(derniere.date)}
-              </span>
-              {precedente && (
-                <span style={{ fontSize: 11, color: COLORS.textFaint }}>vs {fmtDateShort(precedente.date)}</span>
-              )}
-            </div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px,1fr))", gap: 8 }}>
-              {GRANDEURS_SUIVIES.map((f) => {
-                const v = valeurDe(derniere, f.id);
-                if (v == null) return null;
-                const delta = ecart(v, valeurDe(precedente, f.id));
-                return (
-                  <div
-                    key={f.id}
-                    style={{
-                      background: COLORS.bgAlt,
-                      border: `1px solid ${COLORS.border}`,
-                      borderRadius: 10,
-                      padding: "10px 12px"
-                    }}
-                  >
-                    <div style={{ fontSize: 10.5, color: COLORS.textMuted }}>{f.label}</div>
-                    <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 3 }}>
-                      <span style={{ fontFamily: "Poppins", fontSize: 17, fontWeight: 700, color: COLORS.text }}>
-                        {v}
-                        <span style={{ fontSize: 10, color: COLORS.textMuted, marginLeft: 2 }}>{f.unite}</span>
-                      </span>
-                      {delta != null && (
-                        <span
-                          style={{
-                            fontSize: 11,
-                            fontWeight: 600,
-                            color: delta === 0 ? COLORS.textFaint : COLORS.gold,
-                            fontFamily: "IBM Plex Mono"
-                          }}
-                        >
-                          {delta > 0 ? "+" : ""}
-                          {delta}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-
-          {/* Ajout du 14 octobre 2026 : chaque mesure a la semaine, au mois,
-              a l'annee, synchronisee avec les tuiles ci-dessus. */}
-          <MonEvolution
-            donnees={{ measurements: api.items, bodyLogs: bodyApi.items }}
-            profil={{ goal: objectif }}
-            aujourdhui={todayISO()}
-            groupes={["Corps", "Mensurations"]}
-            initial={{ id: champAffiche, periode: "A" }}
-            cleStockage="cn_explorateur_corps"
-            idChoisi={champCourbe}
-            onChoisirId={setChampCourbe}
-          />
-
-          <Card>
-            <SectionTitle>Historique</SectionTitle>
-            <div style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-              {[...triees].reverse().map((m) => {
-                const remplis = MEASUREMENT_FIELDS.filter((f) => m[f.id] != null);
-                return (
-                  <div
-                    key={m.id}
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      background: COLORS.bgAlt,
-                      borderRadius: 10,
-                      padding: "10px 12px"
-                    }}
-                  >
-                    <div>
-                      <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.text }}>{fmtDateShort(m.date)}</div>
-                      <div style={{ fontSize: 10.5, color: COLORS.textFaint, marginTop: 2 }}>
-                        {remplis.length} mesure{remplis.length > 1 ? "s" : ""}
-                        {remplis.length
-                          ? " · " + remplis.slice(0, 3).map((f) => `${f.label.split(" ")[0]} ${m[f.id]}`).join(" · ")
-                          : ""}
-                        {remplis.length > 3 ? " …" : ""}
+      <TuilesSousPages
+        titre={T.loin}
+        disposition="lignes"
+        tuiles={[
+          derniere && progression && progression.lignes.length > 0 && {
+            id: "progression",
+            icone: <TrendingUp size={20} />,
+            titre: T.progression,
+            detail: T.progressionDetail,
+            // Toucher une mesure montre sa courbe, juste en dessous.
+            contenu: (
+              <>
+                <ProgressionCorps progression={progression} choisie={champAffiche} onChoisir={setChampCourbe} />
+                <MonEvolution
+                  donnees={{ measurements: api.items, bodyLogs: bodyApi.items }}
+                  profil={{ goal: objectif }}
+                  aujourdhui={todayISO()}
+                  groupes={["Corps", "Mensurations"]}
+                  initial={{ id: champAffiche, periode: "A" }}
+                  cleStockage="cn_explorateur_corps"
+                  idChoisi={champCourbe}
+                  onChoisirId={setChampCourbe}
+                />
+              </>
+            )
+          },
+          {
+            id: "transformation",
+            icone: <Camera size={20} />,
+            titre: T.transformation,
+            detail: T.transformationDetail,
+            // Ma transformation (reprise de l'app Neiram, 24/10/2026) : d'apres les pesees.
+            contenu: <CarteTransformation bodyLogs={bodyApi.items} profil={profil} date={todayISO()} />
+          },
+          derniere && {
+            id: "historique",
+            icone: <Ruler size={20} />,
+            titre: T.historique,
+            detail: T.historiqueDetail(triees.length),
+            contenu: (
+              <div className="lignes-nues">
+                {[...triees].reverse().map((m) => {
+                  const remplis = MEASUREMENT_FIELDS.filter((f) => m[f.id] != null);
+                  return (
+                    <div
+                      key={m.id}
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        padding: "10px 0"
+                      }}
+                    >
+                      <div>
+                        <div style={{ fontSize: 14.5, fontWeight: 600, color: COLORS.text }}>{fmtDateShort(m.date)}</div>
+                        <div style={{ fontSize: 13, color: COLORS.textMuted, marginTop: 3 }}>
+                          {remplis.length} mesure{remplis.length > 1 ? "s" : ""}
+                          {remplis.length
+                            ? " · " + remplis.slice(0, 3).map((f) => `${f.label.split(" ")[0]} ${fmtNombre(m[f.id], 1)}`).join(" · ")
+                            : ""}
+                          {remplis.length > 3 ? " …" : ""}
+                        </div>
+                      </div>
+                      <div style={{ display: "flex", marginRight: -12 }}>
+                        <IconBtn libelle="Modifier" onClick={() => modifier(m)}>
+                          <Pencil size={17} />
+                        </IconBtn>
+                        <IconBtn danger libelle="Supprimer" onClick={() => api.remove(m.id)}>
+                          <Trash2 size={17} />
+                        </IconBtn>
                       </div>
                     </div>
-                    <div style={{ display: "flex", gap: 4 }}>
-                      <IconBtn onClick={() => modifier(m)}>
-                        <Pencil size={14} />
-                      </IconBtn>
-                      <IconBtn danger onClick={() => api.remove(m.id)}>
-                        <Trash2 size={14} />
-                      </IconBtn>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </Card>
-        </>
-      )}
+                  );
+                })}
+              </div>
+            )
+          }
+        ]}
+      />
 
       <Modal
         open={modalOuverte}
@@ -244,7 +307,7 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
                 />
               </Field>
             </div>
-            <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 10px" }}>
+            <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "0 0 14px", lineHeight: 1.5 }}>
               Les champs vides sont ignorés. Le poids est synchronisé avec le Journal (Corps & composition).
             </p>
             <Btn onClick={enregistrer} style={{ width: "100%" }}>

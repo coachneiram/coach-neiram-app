@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, writeFileSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -58,7 +58,7 @@ try {
 
   // Export par le vrai bouton des reglages.
   const attenteFichier = page.waitForEvent("download");
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(600);
   await page.getByRole("button", { name: /Exporter mes données/ }).first().click();
   const telechargement = await attenteFichier;
@@ -71,7 +71,7 @@ try {
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(800);
   const accueil = await page.locator("body").innerText();
-  console.log("2. ECRAN DE BIENVENUE  :", /Commencer le suivi/.test(accueil) ? "affiché" : "*** ABSENT ***");
+  console.log("2. ECRAN DE BIENVENUE  :", /Créer mon suivi/.test(accueil) ? "affiché" : "*** ABSENT ***");
   console.log("   BOUTON RESTAURER    :", /J'ai déjà une sauvegarde/.test(accueil) ? "présent" : "*** ABSENT ***");
 
   // ── 3. Un mauvais fichier doit etre refuse, avec une phrase ──────
@@ -80,7 +80,7 @@ try {
   await page.waitForTimeout(700);
   const apresErreur = await page.locator("body").innerText();
   console.log("3. MAUVAIS FICHIER     :", /invalide|aucune donnée/i.test(apresErreur) ? "refusé avec un message" : "*** AVALÉ EN SILENCE ***");
-  console.log("   ECRAN TOUJOURS LA   :", /Commencer le suivi/.test(apresErreur) ? "oui" : "*** ÉCRAN PERDU ***");
+  console.log("   ECRAN TOUJOURS LA   :", /Créer mon suivi/.test(apresErreur) ? "oui" : "*** ÉCRAN PERDU ***");
 
   // ── 4. La vraie sauvegarde ───────────────────────────────────────
   await page.setInputFiles('input[type="file"]', CHEMIN);
@@ -92,7 +92,7 @@ try {
   console.log("4. APRES RESTAURATION  :", donnees.profil ? `« ${donnees.profil.firstName} », ${donnees.profil.age} ans, ${donnees.repas} repas` : "*** RIEN ***");
 
   const final = await page.locator("body").innerText();
-  console.log("   APPLICATION OUVERTE :", /Commencer le suivi/.test(final) ? "*** ENCORE SUR L'ACCUEIL ***" : "oui, sans ressaisie");
+  console.log("   APPLICATION OUVERTE :", /Créer mon suivi/.test(final) ? "*** ENCORE SUR L'ACCUEIL ***" : "oui, sans ressaisie");
 } catch (e) {
   console.log("ECHEC :", e.message.split("\n")[0]);
 }

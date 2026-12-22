@@ -77,7 +77,9 @@ describe("outillage du depot", () => {
   test("l'outillage de migration est en JavaScript, comme le reste du projet", () => {
     // Un seul langage : les outils peuvent alors charger les memes modules
     // que l'application et etre couverts par la meme suite de tests.
-    const outils = readdirSync(join(RACINE, "scripts-migration"));
+    const outils = readdirSync(join(RACINE, "scripts-migration"), { withFileTypes: true, recursive: true })
+      .filter((f) => f.isFile())
+      .map((f) => f.name);
     for (const outil of outils) {
       assert.ok(/\.(mjs|js|md)$/.test(outil), `outil dans un autre langage : ${outil}`);
     }

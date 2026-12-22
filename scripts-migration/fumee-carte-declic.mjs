@@ -25,7 +25,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -150,7 +150,7 @@ try {
   );
 
   // 1 bis. Nutrition : repères et portions, rien d'autre.
-  await page.getByRole("button", { name: /Nutrition/ }).first().click();
+  await ouvrirEcran(page, "Nutrition");
   await page.locator("[data-reperes-declic]").waitFor({ timeout: 5000 });
   const reperes = net(await page.locator("[data-reperes-declic]").innerText());
   await page.locator('[data-reperes-declic] button[aria-label="Ajouter une portion"]').first().click();

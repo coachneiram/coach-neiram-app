@@ -233,14 +233,18 @@ describe("2. Exercice absent de la bibliotheque", () => {
 
   test("branchement : formulaire dans la bibliotheque, retenu tout de suite et ajoute a la seance", () => {
     const ecran = lire("../app/src/ecrans/ConstructeurSeances.jsx");
-    assert.match(ecran, /data-exercice-tape/);
+    // Le formulaire vit dans ui/BibliothequeExercices.jsx depuis le 22 décembre 2026.
+    const biblio = lire("../app/src/ui/BibliothequeExercices.jsx");
+    assert.match(biblio, /data-exercice-tape/);
+    assert.match(ecran, /onCreer=\{ajouterExerciceTape\}/);
     assert.match(ecran, /const item = exerciceTape\(exerciceLibre, exercicesPerso\.items\);/);
     assert.match(ecran, /exercicesPerso\.retenir\(\[\{ name: item\.name, mode: item\.mode \|\| "muscu" \}\]\);/);
     assert.match(ecran, /ajouterDeLaBibliotheque\(item\);/);
     // Un seul declencheur : le bouton est le bouton d'envoi du formulaire.
     // Un onClick en plus ajouterait l'exercice deux fois.
     assert.doesNotMatch(ecran, /onClick=\{ajouterExerciceTape\}/);
-    assert.match(ecran, /onSubmit=\{\(e\) => \{\s*e\.preventDefault\(\);\s*ajouterExerciceTape\(\);/);
+    assert.doesNotMatch(biblio, /onClick=\{(\(\) => )?onCreer/);
+    assert.match(biblio, /onSubmit=\{\(e\) => \{\s*e\.preventDefault\(\);\s*onCreer\(\);/);
   });
 });
 

@@ -17,8 +17,19 @@
  * constructeur de seances (type de serie, %1RM, semaine de deload).
  */
 
-import { enLigne } from "../lib/semaine.js";
+import { enLigne, getWeekKey, normaliserCreneaux } from "../lib/semaine.js";
 import { SEANCE_TEMPLATES } from "../lib/catalogues.js";
+import { CONSEILS_FORME, scoreForme } from "../lib/forme.js";
+import { ligneActivites, ligneCreneaux, ligneProgres, ligneTrophees, TEXTES_SEANCES } from "../lib/textes-seances.js";
+import { lireCodePlateforme } from "../lib/plateforme.js";
+import { cleJustification, semaineCreneaux } from "../lib/creneaux.js";
+import { etatTrophees, nombreAFeter } from "../lib/trophees-vus.js";
+import { construireRecords } from "../lib/records.js";
+import { ESPACE } from "../tokens.js";
+import { ForceAthletique } from "./ForceAthletique.jsx";
+import { Batterie, Calendrier, Coupe, Groupe, ListeCochee, Velo } from "../ui/icones-seances.jsx";
+import { Dumbbell, Star, TrendingUp } from "../ui/icones.jsx";
+import { TuilesSousPages } from "../ui/SousPage.jsx";
 import { ConstructeurSeances } from "./ConstructeurSeances.jsx";
 import { ImportSeancesSheets } from "./ImportSeancesSheets.jsx";
 import { CarteImporterProgramme } from "./ImporterProgramme.jsx";
@@ -81,6 +92,7 @@ export function Entrainements({
   // Autres sports, programmes guides et « Mon annee » (repris de l'app
   // Neiram, 24/10/2026). Une activite est une seance avec un champ
   // `activite` ; elle part au Journal du coach (coaching en ligne).
+  const [, rafraichir] = useState(0);
   const [activite, setActivite] = useState({ ouverte: false, seance: null });
   const ouvrirActivite = (seance = null) => setActivite({ ouverte: true, seance });
   const [programme, setProgramme] = useState(() => normaliserEtat(charger(CLE_PROGRAMME_SPORT, null)));
@@ -114,61 +126,10 @@ export function Entrainements({
     const pointage = pointageDepuisSeance(profile, seance, { aujourdhui: todayISO() });
     if (pointage) envoyerEvenement(profile, pointage);
   };
-  // Passeport 4 Gestes et AUTONOME 90 (12/12/2026) : lu sur la plateforme, rien
-  // n'est copié dans l'appli (lib/passeport-plateforme.js). Rien sans code plateforme.
-  const passeport = <CartePasseport style={{ marginBottom: 20 }} />;
-  const sports = (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 20 }}>
-      <ModaleActivite
-        open={activite.ouverte}
-        seance={activite.seance}
-        seances={sessionsApi.items}
-        poidsKg={poidsKg}
-        onClose={() => setActivite({ ouverte: false, seance: null })}
-        onEnregistrer={enregistrerActivite}
-      />
-      <CarteCalendrier
-        seances={sessionsApi.items}
-        objectifParSemaine={Number(profile?.sessionsPerWeek) || 0}
-        onAjouter={cocherJour}
-        onRetirer={(ids) => sessionsApi.removeMany(ids)}
-      />
-      {/* « Mon année Neiram » (repris de l'app Neiram, 24/10/2026) : le
-          bilan de l'année en quelques écrans, à côté du calendrier. */}
-      <CarteBilanAnnee seances={sessionsApi.items} journal={journal} corps={corps} profil={profile} maxis={maxisForce} />
-      <CarteActivite seances={sessionsApi.items} journal={journal} onAjouter={() => ouvrirActivite()} />
-      <CarteProgrammes
-        etat={programme}
-        onDemarrer={(id) => changerProgramme(demarrer(id))}
-        onArreter={() => changerProgramme(null)}
-        onNoter={(s) => {
-          const p = programmeParId(programme.id);
-          ouvrirActivite({ date: todayISO(), activite: activiteDeSeance(p, s), notes: TEXTES_SPORTS.noteProgramme(p.titre, s), programmeCle: s.cle });
-        }}
-      />
-      {sessionsApi.items.some((s) => s.activite) && <CarteMesSports seances={sessionsApi.items} />}
-    </div>
-  );
   const actionsActivite = {
     onModifierActivite: (s) => ouvrirActivite(s),
     onRefaireActivite: (s) => ouvrirActivite({ date: todayISO(), activite: s.activite, notes: s.notes })
   };
-  // Mes performances et niveau officiel (repris de l'app Neiram, 24/10/2026).
-  // Communaute Team Neiram (24/10/2026, accord du coach) : juste sous
-  // « Mes performances », qui nourrissent ses classements par discipline.
-  const communaute = (
-    <CarteCommunaute seances={sessionsApi.items} repas={repas || []} journal={journal || []} corps={corps || []} profil={profile} maxis={maxisForce} />
-  );
-  const performances = (
-    <>
-      <CartePerformances profil={profile} poidsKg={poidsKg} maxisForce={maxisForce} onDefinirMaxiForce={onDefinirMaxiForce} seances={sessionsApi.items} />
-      <div style={{ marginTop: 20 }}>{communaute}</div>
-    </>
-  );
-  // Forme du jour (reprise de l'app Neiram, 24 octobre 2026) : sous « Ta
-  // séance du jour », seulement si le client a note sa forme aujourd'hui.
-  const forme = <CarteForme form={formDuJour} seances={sessionsApi.items} date={todayISO()} />;
-
   // Trophees et serie de semaines : ajout posterieur a la bascule, affiche
   // dans les deux modes. En ligne, juste apres les creneaux ; sinon, en tete.
   const trophees = (
@@ -182,111 +143,198 @@ export function Entrainements({
       onContrat={onContrat}
       maxisForce={maxisForce}
       poidsKg={poidsKg}
+      onVus={() => rafraichir((n) => n + 1)}
     />
   );
 
-  const enTete = enLigne(profile) ? (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20, marginBottom: 20 }}>
-      <Creneaux
-        profile={profile}
-        sessionsApi={sessionsApi}
-        raisons={raisonsCreneaux}
-        onDefinirRaison={onDefinirRaisonCreneau}
-      />
-      {trophees}
-      <SemaineDifficile
-        profile={profile}
-        sessionsApi={sessionsApi}
-        semainesDifficiles={semainesDifficiles}
-        onDefinirSemaineDifficile={onDefinirSemaineDifficile}
-        routines={routinesApi.items}
-        planSemaine={planSemaine}
-      />
-      <SeancesCoach routinesApi={routinesApi} modeles={SEANCE_TEMPLATES} />
-    </div>
-  ) : (
-    <div style={{ marginBottom: 20 }}>{trophees}</div>
+  const plOn = profile?.goal === "performance";
+  const seances = sessionsApi.items;
+  const sheets = profile?.trainingMode === "sheets";
+  const T = TEXTES_SEANCES.tuiles;
+  const forme = scoreForme({ form: formDuJour || {}, seances, date: todayISO() });
+  const suiviProgramme = avancement(programme);
+  const records = construireRecords(seances);
+  const aFeter = nombreAFeter(etatTrophees({ seances, profile, semainesDifficiles, maxisForce, poidsKg, date: todayISO() }).liste);
+  const aJustifier = enLigne(profile)
+    ? semaineCreneaux(normaliserCreneaux(profile), seances, getWeekKey(todayISO()), todayISO()).lignes.filter(
+        (l) => l.status === "manque" && !(raisonsCreneaux || {})[cleJustification(l)]
+      ).length
+    : 0;
+
+  // Refonte du 22 decembre 2026 : l'onglet s'arrete a l'essentiel (seance
+  // du jour, semaine, mes seances, dernieres seances). Tout le reste vit
+  // derriere ces tuiles, six au plus ; une tuile sans contenu n'existe pas.
+  const tuiles = [
+    {
+      id: "progres",
+      icone: <TrendingUp size={22} />,
+      titre: T.progres.titre,
+      detail: ligneTrophees(aFeter) || ligneProgres(seances, todayISO()),
+      contenu: (
+        <>
+          <ProgressionCharges sessions={seances} />
+          {/* Un niveau de plus plutot qu'une page de quatre ecrans. */}
+          <TuilesSousPages
+            tuiles={[
+              { id: "records", icone: <TrendingUp size={22} />, titre: T.records.titre, detail: T.records.detail(records.length), contenu: records.length > 0 && <Records sessions={seances} /> },
+              { id: "trophees", icone: <Coupe />, titre: T.trophees.titre, detail: ligneTrophees(aFeter) || T.trophees.detail, contenu: trophees },
+              {
+                id: "force",
+                icone: <Dumbbell size={22} />,
+                titre: T.force.titre,
+                detail: T.force.detail,
+                contenu: plOn && <ForceAthletique maxis={maxisForce} onDefinirMaxi={onDefinirMaxiForce} sessions={seances} profil={profile} poidsKg={poidsKg} />
+              },
+              {
+                id: "performances",
+                icone: <Star size={22} />,
+                titre: T.performances.titre,
+                detail: T.performances.detail,
+                contenu: <CartePerformances profil={profile} poidsKg={poidsKg} maxisForce={maxisForce} onDefinirMaxiForce={onDefinirMaxiForce} seances={seances} />
+              },
+              {
+                // « Mon année Neiram » (repris de l'app Neiram, 24/10/2026).
+                id: "annee",
+                icone: <Calendrier />,
+                titre: T.annee.titre,
+                detail: T.annee.detail,
+                contenu: <CarteBilanAnnee seances={seances} journal={journal} corps={corps} profil={profile} maxis={maxisForce} />
+              },
+              {
+                // Passeport 4 Gestes et AUTONOME 90 (12/12/2026) : lu sur la
+                // plateforme, rien n'est copié dans l'appli. Rien sans code.
+                id: "passeport",
+                icone: <ListeCochee />,
+                titre: T.passeport.titre,
+                detail: T.passeport.detail,
+                contenu: lireCodePlateforme() && <CartePasseport />
+              }
+            ]}
+          />
+        </>
+      )
+    },
+    {
+      id: "programmes",
+      icone: <ListeCochee />,
+      titre: T.programmes.titre,
+      detail: suiviProgramme && !suiviProgramme.termine ? `${suiviProgramme.programme.titre} : ${suiviProgramme.faites}/${suiviProgramme.total}` : T.programmes.detail,
+      contenu: (
+        <>
+          {sheets && <ImportSeancesSheets routinesApi={routinesApi} profile={profile} onEnregistrerLien={onEnregistrerLienSheets} />}
+          <CarteProgrammes
+            etat={programme}
+            onDemarrer={(id) => changerProgramme(demarrer(id))}
+            onArreter={() => changerProgramme(null)}
+            onNoter={(s) => {
+              const p = programmeParId(programme.id);
+              ouvrirActivite({ date: todayISO(), activite: activiteDeSeance(p, s), notes: TEXTES_SPORTS.noteProgramme(p.titre, s), programmeCle: s.cle });
+            }}
+          />
+          {enLigne(profile) && <SeancesCoach routinesApi={routinesApi} modeles={SEANCE_TEMPLATES} />}
+          <CarteImporterProgramme routinesApi={routinesApi} />
+        </>
+      )
+    },
+    {
+      id: "bouger",
+      icone: <Velo />,
+      titre: T.bouger.titre,
+      detail: ligneActivites(seances),
+      contenu: (
+        <>
+          <CarteActivite seances={seances} journal={journal} onAjouter={() => ouvrirActivite()} />
+          <CarteCalendrier
+            seances={seances}
+            objectifParSemaine={Number(profile?.sessionsPerWeek) || 0}
+            onAjouter={cocherJour}
+            onRetirer={(ids) => sessionsApi.removeMany(ids)}
+          />
+          {seances.some((s) => s.activite) && <CarteMesSports seances={seances} />}
+        </>
+      )
+    },
+    {
+      id: "organiser",
+      icone: <Calendrier />,
+      titre: T.organiser.titre,
+      detail: ligneCreneaux(aJustifier),
+      contenu: enLigne(profile) && (
+        <>
+          <Creneaux profile={profile} sessionsApi={sessionsApi} raisons={raisonsCreneaux} onDefinirRaison={onDefinirRaisonCreneau} />
+          <SemaineDifficile
+            profile={profile}
+            sessionsApi={sessionsApi}
+            semainesDifficiles={semainesDifficiles}
+            onDefinirSemaineDifficile={onDefinirSemaineDifficile}
+            routines={routinesApi.items}
+            planSemaine={planSemaine}
+          />
+        </>
+      )
+    },
+    {
+      // Seulement si le client a note sa forme aujourd'hui (Journal).
+      id: "forme",
+      icone: <Batterie />,
+      titre: T.forme.titre,
+      detail: forme ? `${CONSEILS_FORME[forme.niveau].titre} (${forme.score}/100)` : "",
+      contenu: forme && <CarteForme form={formDuJour} seances={seances} date={todayISO()} />
+    },
+    {
+      id: "communaute",
+      icone: <Groupe />,
+      titre: T.communaute.titre,
+      detail: T.communaute.detail,
+      contenu: <CarteCommunaute seances={sessionsApi.items} repas={repas || []} journal={journal || []} corps={corps || []} profil={profile} maxis={maxisForce} />
+    }
+  ];
+
+  // Hors des tuiles : elle s'ouvre aussi depuis l'historique.
+  const modaleActivite = (
+    <ModaleActivite
+      open={activite.ouverte}
+      seance={activite.seance}
+      seances={seances}
+      poidsKg={poidsKg}
+      onClose={() => setActivite({ ouverte: false, seance: null })}
+      onEnregistrer={enregistrerActivite}
+    />
   );
 
-  // Mode « Google Sheets » : le programme vit ailleurs, l'application ne
-  // garde que le pointage.
-  //
-  // AJOUT POSTERIEUR A LA MIGRATION : le client peut desormais IMPORTER ce
-  // programme depuis son tableau, au lieu de le recopier exercice par
-  // exercice. Le pointage reste ce qu'il etait, et reste affiche en
-  // premier : c'est le geste quotidien. Le constructeur n'apparait qu'une
-  // fois des seances importees — sans import, l'ecran est identique a
-  // celui d'avant, a la carte d'import pres.
-  if (profile?.trainingMode === "sheets") {
-    const importees = routinesApi.items.some((r) => r.source === "sheets");
+  // Mode « Google Sheets » : le programme vit ailleurs, le pointage est le
+  // geste quotidien et reste affiche en premier. Le constructeur n'apparait
+  // qu'une fois des seances importees depuis le tableau du coach ; avant,
+  // l'import attend dans « Programmes et idées ».
+  const importees = routinesApi.items.some((r) => r.source === "sheets");
+  if (sheets && !importees) {
     return (
-      <>
-        {forme}
-        {enTete}
-        {passeport}
+      <div className="zone-seances">
         <Seances sessionsApi={sessionsApi} profile={profile} />
-        <div style={{ marginTop: 20 }}>
-          <ImportSeancesSheets
-            routinesApi={routinesApi}
-            profile={profile}
-            onEnregistrerLien={onEnregistrerLienSheets}
-          />
+        <div style={{ marginTop: ESPACE.entreCartes }}>
+          <TuilesSousPages titre={TEXTES_SEANCES.explorer} tuiles={tuiles} />
         </div>
-        <div style={{ marginTop: 20 }}>
-          <CarteImporterProgramme routinesApi={routinesApi} />
-        </div>
-        {!importees && <div style={{ marginTop: 20 }}>{communaute}</div>}
-        {importees && (
-          <div style={{ marginTop: 20 }}>
-            <ProgressionCharges sessions={sessionsApi.items} />
-            <Records sessions={sessionsApi.items} />
-            {performances}
-            {sports}
-            <ConstructeurSeances
-              {...actionsActivite}
-              routinesApi={routinesApi}
-              sessionsApi={sessionsApi}
-              profile={profile}
-              plOn={profile?.goal === "performance"}
-              planSemaine={planSemaine}
-              onAssignerJour={onAssignerJour}
-              maxisForce={maxisForce}
-              onDefinirMaxiForce={onDefinirMaxiForce}
-              avecSeanceDuJour={false}
-              poidsKg={poidsKg}
-            />
-          </div>
-        )}
-      </>
+        {modaleActivite}
+      </div>
     );
   }
 
-  // « Ta séance du jour » en tete (demande du coach, 22 octobre 2026) : le
-  // constructeur l'affiche d'abord, puis ce qui etait avant lui (creneaux,
-  // trophees, progression, records), puis le reste de l'ecran.
   return (
-    <ConstructeurSeances
-      routinesApi={routinesApi}
-      sessionsApi={sessionsApi}
-      profile={profile}
-      plOn={profile?.goal === "performance"}
-      planSemaine={planSemaine}
-      onAssignerJour={onAssignerJour}
-      maxisForce={maxisForce}
-      onDefinirMaxiForce={onDefinirMaxiForce}
-      poidsKg={poidsKg}
-      {...actionsActivite}
-    >
-      {forme}
-      {enTete}
-      {passeport}
-      {sports}
-      <div style={{ marginBottom: 20 }}>
-        <CarteImporterProgramme routinesApi={routinesApi} />
-      </div>
-      <ProgressionCharges sessions={sessionsApi.items} />
-      <Records sessions={sessionsApi.items} />
-      {performances}
-    </ConstructeurSeances>
+    <>
+      <ConstructeurSeances
+        routinesApi={routinesApi}
+        sessionsApi={sessionsApi}
+        profile={profile}
+        plOn={plOn}
+        planSemaine={planSemaine}
+        onAssignerJour={onAssignerJour}
+        maxisForce={maxisForce}
+        avecSeanceDuJour={!sheets}
+        avant={sheets && <Seances sessionsApi={sessionsApi} profile={profile} />}
+        tuiles={tuiles}
+        {...actionsActivite}
+      />
+      {modaleActivite}
+    </>
   );
 }

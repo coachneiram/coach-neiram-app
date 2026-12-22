@@ -12,30 +12,20 @@ import { periodes, transformation } from "../lib/transformation.js";
 import { TEXTES_TRANSFORMATION as T } from "../lib/textes-performances.js";
 import { Card, SectionTitle } from "./primitives.jsx";
 
-const stylePeriodes = { display: "flex", margin: "8px 0", gap: 6 };
-const styleLigne = { fontSize: 13, color: COLORS.text, lineHeight: 1.5, marginTop: 4 };
-const styleNote = { fontSize: 11, color: COLORS.textFaint, lineHeight: 1.45, margin: "8px 0 0" };
-const puce = (actif) => ({
-  padding: "6px 10px",
-  borderRadius: 999,
-  border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
-  background: actif ? `${COLORS.gold}22` : "transparent",
-  color: actif ? COLORS.gold : COLORS.text,
-  fontSize: 12,
-  cursor: "pointer",
-  fontFamily: "inherit"
-});
+const stylePeriodes = { display: "flex", margin: "14px 0", gap: 8, flexWrap: "wrap" };
+const styleLigne = { fontSize: 15, color: COLORS.text, lineHeight: 1.5, marginTop: 8 };
+const styleNote = { fontSize: 12, color: COLORS.textFaint, lineHeight: 1.45, margin: "8px 0 0" };
 
 export function CarteTransformation({ bodyLogs, profil, date }) {
   const [cle, setCle] = useState("j90");
   const t = transformation({ bodyLogs: bodyLogs || [], profil: profil || {}, ...periodes(date)[cle] });
   return (
-    <Card style={{ padding: 14 }}>
+    <Card>
       <div data-carte-transformation>
         <SectionTitle tuto="transformations">{T.titre}</SectionTitle>
         <div style={stylePeriodes}>
           {Object.entries(T.periodes).map(([id, label]) => (
-            <button key={id} type="button" data-periode-transformation={id} aria-pressed={cle === id} onClick={() => setCle(id)} style={puce(cle === id)}>
+            <button key={id} type="button" data-periode-transformation={id} aria-pressed={cle === id} onClick={() => setCle(id)} className={cle === id ? "puce active" : "puce"}>
               {label}
             </button>
           ))}

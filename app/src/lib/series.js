@@ -65,6 +65,8 @@ export const TEXTES_SERIES = {
   plus: "+15 s",
   passer: "Passer",
   quitter: "Quitter la séance sans l'enregistrer ? Les séries cochées seront perdues.",
+  quitterNotes: "Quitter la séance sans l'enregistrer ? Ce que tu as noté sera perdu.",
+  quitterModifs: "Fermer sans enregistrer ? Tes changements seront perdus.",
   ariaFait: "Série faite",
   ariaRepos: "Temps de repos entre les séries",
   autreDuree: "Autre durée",

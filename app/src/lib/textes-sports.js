@@ -96,7 +96,7 @@ export const TEXTES_SPORTS = {
   pourCoach: "Ton coach la voit dans son suivi. Elle compte pour ta semaine active et tes trophées, pas pour tes créneaux de coaching.",
 
   // Semaine active.
-  semaineActive: "🌿 Semaine active",
+  semaineActive: "Semaine active",
   boutonActivite: "Activité",
   surSeptJours: (n) => `/ ${n} min sur 7 jours`,
   moderee: (n) => `Modérée : ${n} min`,
@@ -119,7 +119,7 @@ export const TEXTES_SPORTS = {
   plusLongueSeance: (d) => `Plus longue séance : ${d}`,
 
   // Programmes guidés.
-  programmes: "🎯 Programmes guidés",
+  programmes: "Programmes guidés",
   programmesIntro: "Un plan semaine par semaine pour te (re)mettre en mouvement, en plus des séances de ton coach.",
   nbSemaines: (n) => `· ${n} semaines`,
   commencer: "Commencer",
@@ -132,7 +132,7 @@ export const TEXTES_SPORTS = {
   noteProgramme: (titre, s) => `${titre} · semaine ${s.semaine}, séance ${s.numero}`,
 
   // Mon année.
-  monAnnee: (a) => `📅 Mon année ${a}`,
+  monAnnee: (a) => `Mon année ${a}`,
   voirAnnee: "Voir l'année",
   seancesAnnee: (n) => `séance${n > 1 ? "s" : ""} cette année`,
   objectifAnnee: (o, p) => ` · objectif ${o} (${p} %)`,

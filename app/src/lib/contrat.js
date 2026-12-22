@@ -7,22 +7,32 @@
  * Dans les 4 dernieres semaines, un message l'invite a en parler au coach
  * (renouvellement), sans pression commerciale.
  *
- * Formules : grille de memory/offres.md du Business OS (06/09/2026). Les
- * formules mensuelles se reconduisent chaque mois : pas de date de fin, donc
- * pas de compte a rebours. Si la grille change, mettre a jour FORMULES_CONTRAT
- * le meme jour.
+ * Formules : celles du site (coachneiram.fr, CGV du 22/12/2026) qui ouvrent
+ * l'application, soit le suivi hebdomadaire et ses variantes. Meme liste que
+ * FORMULES_APPLI du proxy. AUTONOME 90 et CAP 90 se comptent en jours, comme
+ * sur la plateforme. `ancienne` : formule sans application ou qui n'est plus
+ * vendue ; elle n'est plus proposee, mais un client qui l'avait choisie la
+ * garde, avec son compte a rebours. Si la grille change, mettre a jour ici.
  */
 
 import { addDays, todayISO } from "./dates.js";
 
 export const FORMULES_CONTRAT = [
-  { id: "hebdo-3", label: "Suivi hebdo · 3 mois", mois: 3 },
+  /* TEXTE-NOUVEAU : formules du site au 22 decembre 2026, posterieures a index.html. */
+  { id: "autonome90", label: "12 semaines pour être autonome", jours: 84 },
+  { id: "hebdo-3", label: "Suivi hebdo · 3 mois", mois: 3, ancienne: true },
   { id: "hebdo-6", label: "Suivi hebdo · 6 mois", mois: 6 },
   { id: "hebdo-12", label: "Suivi hebdo · 12 mois", mois: 12 },
-  { id: "enligne-6", label: "Coaching en ligne · 6 mois", mois: 6 },
-  { id: "mensuel", label: "Suivi mensuel (sans engagement)", mois: null },
-  { id: "distance", label: "Suivi à distance (mensuel)", mois: null }
+  { id: "cap90", label: "Carte CAP 90 · 3 mois", jours: 90 },
+  { id: "cap365", label: "Carte CAP 365 · 1 an", jours: 365 },
+  { id: "enligne-6", label: "Coaching en ligne · 6 mois", mois: 6, ancienne: true },
+  { id: "mensuel", label: "Suivi mensuel", mois: null, ancienne: true },
+  { id: "distance", label: "Suivi à distance (mensuel)", mois: null, ancienne: true }
+  /* FIN-TEXTE-NOUVEAU */
 ];
+
+/** Formules a proposer : celles du site, plus celle deja choisie par le client. */
+export const formulesProposees = (actuelle) => FORMULES_CONTRAT.filter((f) => !f.ancienne || f.id === actuelle);
 
 /** Fenetre du message de fin de contrat, en jours. */
 export const PREAVIS_JOURS = 28;
@@ -83,9 +93,9 @@ export function etatContrat({ profil, seances, date = todayISO() }) {
   if (!c) return null;
   const seancesContrat = (seances || []).filter((s) => s && s.date && s.date >= c.debut && s.date <= date).length;
   const base = { formule: c.formule, debut: c.debut, seances: seancesContrat };
-  if (!c.formule.mois) return { ...base, sansEngagement: true };
+  if (!c.formule.mois && !c.formule.jours) return { ...base, sansEngagement: true };
 
-  const fin = addDays(ajouterMois(c.debut, c.formule.mois), -1);
+  const fin = addDays(c.formule.jours ? addDays(c.debut, c.formule.jours) : ajouterMois(c.debut, c.formule.mois), -1);
   const joursRestants = Math.max(0, jours(date, fin) + 1);
   const joursTotal = jours(c.debut, fin) + 1;
   return {

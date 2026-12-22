@@ -16,7 +16,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -76,8 +77,13 @@ async function ouvrir({ jours, decalage }) {
   return { ctx, page };
 }
 
-const bandeau = async (page) =>
-  (await page.locator("[data-serie]").count()) ? (await page.locator("[data-serie]").innerText()).replace(/\s+/g, " ") : "";
+const bandeau = async (page) => {
+  await ouvrirTuile(page, "score");
+  const texte =
+    (await page.locator("[data-serie]").count()) ? (await page.locator("[data-serie]").innerText()).replace(/\s+/g, " ") : "";
+  await fermerTuiles(page);
+  return texte;
+};
 
 try {
   // ── 1. Palier des 7 jours ───────────────────────────────────────
@@ -92,13 +98,13 @@ try {
     );
 
     // ── 3. Tendances : resume des 7 derniers jours ────────────────
-    await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+    await ouvrirEcran(page, "Tendances", "nutrition");
     await page.waitForTimeout(700);
     const t = (await page.locator("body").innerText()).replace(/\s+/g, " ");
     const checks = {
       titre: /Ma nutrition — 7 derniers jours/i.test(t),
       jours: /7 jours notés sur 7/.test(t),
-      moyenne: /Calories moy\.\/jour 1530 kcal/.test(t),
+      moyenne: /Calories moy\.\/jour 1[ ]?530 kcal/.test(t),
       proteines: /Protéines moy\.\/jour 40 g/.test(t),
       meilleur: /Meilleur jour :/.test(t),
       axe: /À travailler : Protéines : 40 g par jour/.test(t)

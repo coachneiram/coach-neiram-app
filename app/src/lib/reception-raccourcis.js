@@ -61,6 +61,11 @@ export function poserIntention(id, maintenant = Date.now()) {
   }
 }
 
+/** Une intention attend-elle ? Sans la prendre : l'écran ouvre d'abord la bonne page. */
+export function intentionEnAttente(id, maintenant = Date.now()) {
+  return intentions.has(id) && maintenant - intentions.get(id) < VIE_INTENTION_MS;
+}
+
 /** L'écran prend l'intention une seule fois, si elle est encore fraîche. */
 export function prendreIntention(id, maintenant = Date.now()) {
   if (!intentions.has(id)) return false;

@@ -7,7 +7,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { todayISO } from "../lib/dates.js";
 import {
   activiteParId,
@@ -65,7 +65,7 @@ const ligneDefilante = { display: "flex", overflowX: "auto", paddingBottom: 6, m
 const deuxColonnes = { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 };
 const styleCases = { display: "flex", flexWrap: "wrap", fontSize: 12.5, color: COLORS.textMuted, marginBottom: 12, gap: 12 };
 const styleCase = { display: "flex", alignItems: "center", gap: 5 };
-const styleNote = { fontSize: 10.5, color: COLORS.textFaint, marginTop: 10, lineHeight: 1.4 };
+const styleNote = { fontSize: 12, color: COLORS.textFaint, marginTop: 10, lineHeight: 1.4 };
 
 /** Saisie de depart depuis une seance existante (modification). */
 function saisieDepuis(seance) {
@@ -153,7 +153,7 @@ export function ModaleActivite({ open, onClose, seance, seances, poidsKg, onEnre
           </Field>
           {!recherche && recents.length > 0 && (
             <div style={{ marginBottom: 12 }}>
-              <div style={{ fontSize: 11, color: COLORS.textFaint, marginBottom: 6 }}>{T.recents}</div>
+              <div style={{ fontSize: 12, color: COLORS.textFaint, marginBottom: 6 }}>{T.recents}</div>
               <div style={ligneFlex}>
                 {recents.map((a) => (
                   <button key={a.id} style={puce(false)} onClick={() => maj({ id: a.id })}>
@@ -244,7 +244,7 @@ export function ModaleActivite({ open, onClose, seance, seances, poidsKg, onEnre
       ) : (
         <div data-saisie-activite={sport.id}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-            <div style={{ fontFamily: "Poppins", fontWeight: 700, fontSize: 16, color: COLORS.text }}>
+            <div style={{ fontFamily: POLICES.titre, fontWeight: 700, fontSize: 16, color: COLORS.text }}>
               {sport.emoji} {sport.label}
             </div>
             <div style={{ display: "flex", gap: 6 }}>
@@ -307,12 +307,12 @@ export function ModaleActivite({ open, onClose, seance, seances, poidsKg, onEnre
               ))}
           </div>
           <ScaleField label={T.rpe} max={10} value={Number(saisie.rpe) || null} onChange={(n) => maj({ rpe: n })} />
-          {saisie.rpe ? <p style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "-8px 0 12px" }}>{T.rpeLibelle(saisie.rpe)}</p> : null}
+          {saisie.rpe ? <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "-8px 0 12px" }}>{T.rpeLibelle(saisie.rpe)}</p> : null}
           <Field label={T.notes}>
             <TextArea rows={2} placeholder={T.placeholderNotes} value={saisie.notes} onChange={(e) => maj({ notes: e.target.value })} />
           </Field>
           {apercu.length > 0 && (
-            <p data-apercu-activite style={{ fontSize: 12, color: COLORS.textMuted, fontFamily: "IBM Plex Mono", margin: "0 0 12px" }}>
+            <p data-apercu-activite style={{ fontSize: 12, color: COLORS.textMuted, fontFamily: POLICES.chiffres, margin: "0 0 12px" }}>
               {apercu.join(" · ")}
             </p>
           )}
