@@ -13,6 +13,10 @@
  *   8. 320 px : aucun débordement, cibles de 44 px, textes de 12 px au moins ;
  *   9. vingt ouvertures de suite : aucun contexte graphique perdu ni erreur.
  *
+ * En deux lots, car le dessin logiciel prend 230 s sur les machines de GitHub
+ * pour une limite de 240 s par script : ce fichier joue les points 1 a 3 ;
+ * fumee-anatomie-cas.mjs joue les points 4 a 9.
+ *
  *   CHROMIUM_PATH=… node scripts-migration/fumee-anatomie.mjs [dossier des captures]
  */
 import { chromium } from "playwright";
@@ -22,6 +26,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { appareil } from "./appareil.mjs";
 
+const CAS = process.env.ANATOMIE_LOT === "cas";
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), ".."), APP = join(RACINE, "app"), CAPTURES = process.argv[2];
 const vite = await import(pathToFileURL(createRequire(join(APP, "package.json")).resolve("vite")).href);
 const PAGE = `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/src/styles.css"><style>body{margin:0;background:#0B0B0C;color:#F5F5F2}#r{padding:20px 16px 900px}</style></head><body><div id="r"></div><script type="module">
@@ -60,7 +65,7 @@ const bougeEncore = async (p) => { for (let i = 0; i < 6; i++) if (await differe
 const differe = async (p, ms = 500) => { const a = await empreinte(p); await p.waitForTimeout(ms); return a.s !== (await empreinte(p)).s; };
 
 try {
-  {
+  if (!CAS) {
     const { ctx, page, erreurs } = await ouvrir("Développé couché (barre)");
     ligne("le mouvement s'anime", await bougeEncore(page));
     // Le rouge suit l'effort : on garde le plus fort sur une repetition.
@@ -92,6 +97,11 @@ try {
     await page.getByRole("button", { name: "1×", exact: true }).click();
     await page.evaluate(() => scrollTo(0, 1200)); await page.waitForTimeout(500); ligne("arrêt hors de l'écran", !(await differe(page)));
     await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); ligne("reprise à l'écran", await bougeEncore(page));
+    ligne("aucune erreur", !erreurs.length, erreurs.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+  if (CAS) {
+    const { ctx, page, erreurs } = await ouvrir("Développé couché (barre)");
     await page.evaluate(() => window.__gl.getExtension("WEBGL_lose_context").loseContext()); await page.waitForTimeout(3000);
     ligne("contexte graphique perdu puis refait", await page.evaluate(() => !window.__gl.isContextLost()) && await bougeEncore(page));
     await page.evaluate(() => { window.__ctx = 0; });
@@ -105,22 +115,22 @@ try {
     const cles = await page.evaluate(async () => (await (await caches.open("cn-anatomie-v1")).keys()).length); ligne("corps gardé pour le hors ligne", cles === 3, cles + " fichiers");
     await ctx.close();
   }
-  {
+  if (CAS) {
     const { ctx, page } = await ouvrir("Squat barre", { ctx: { reducedMotion: "reduce" } });
     ligne("animations réduites : pose fixe et bouton lecture", !(await differe(page)) && await page.getByRole("button", { name: "Lire le mouvement" }).isVisible()); await photo(page, "390-pose-fixe"); await ctx.close();
   }
-  {
+  if (CAS) {
     const ctx = await nav.newContext({ ...appareil("Pixel 7"), viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 }), page = await ctx.newPage(); let coupe = true;
     await page.route("**/anatomie/*.bin*", (r) => (coupe ? r.abort() : r.continue())); await page.goto(BASE + "Squat%20barre");
     await page.getByRole("button", { name: "Réessayer" }).waitFor({ timeout: 30000 }); await photo(page, "390-hors-ligne"); ligne("hors ligne sans corps : message clair", await page.getByText("Quadriceps").first().isVisible());
     coupe = false; await page.getByRole("button", { name: "Réessayer" }).click(); await page.getByRole("button", { name: "Face" }).waitFor({ timeout: 60000 }); ligne("Réessayer recharge le corps", true);
     coupe = true; await page.reload(); await page.getByRole("button", { name: "Face" }).waitFor({ timeout: 60000 }); ligne("hors ligne ensuite : corps lu dans le cache", true); await ctx.close();
   }
-  {
+  if (CAS) {
     const { ctx, page } = await ouvrir("Squat barre", { attendre: false, init: () => { HTMLCanvasElement.prototype.getContext = () => null; } });
     await page.getByText("ne s'affiche pas sur ce téléphone").waitFor({ timeout: 30000 }); await photo(page, "390-sans-webgl"); ligne("sans WebGL : message et légende", await page.getByText("Quadriceps").first().isVisible()); await ctx.close();
   }
-  for (const [ex, sexe] of [["Développé couché (barre)", "femme"], ["Soulevé de terre roumain", "homme"], ["Tirage vertical", "femme"]]) {
+  if (CAS) for (const [ex, sexe] of [["Développé couché (barre)", "femme"], ["Soulevé de terre roumain", "homme"], ["Tirage vertical", "femme"]]) {
     const { ctx, page } = await ouvrir(ex, { sexe, w: 320, h: 700 });
     const m = await page.evaluate(() => ({ large: document.documentElement.scrollWidth, cibles: [...document.querySelectorAll("button")].filter((b) => b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44).map((b) => b.innerText), petits: [...document.querySelectorAll("#r *")].filter((n) => n.childElementCount === 0 && n.textContent.trim() && parseFloat(getComputedStyle(n).fontSize) < 12).length }));
     ligne(`320 px, ${ex}`, m.large <= 320 && !m.cibles.length && !m.petits, JSON.stringify(m)); await photo(page, "320-" + ex.replace(/[^a-zé]+/gi, "-").toLowerCase()); await ctx.close();
