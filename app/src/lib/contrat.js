@@ -10,7 +10,7 @@
  * Formules : celles du site (coachneiram.fr, CGV du 22/12/2026) qui ouvrent
  * l'application, soit le suivi hebdomadaire et ses variantes. Meme liste que
  * FORMULES_APPLI du proxy. AUTONOME 90 et CAP 90 se comptent en jours, comme
- * sur la plateforme. `ancienne` : formule sans application ou qui n'est plus
+ * sur la plateforme (AUTONOME 90 : 12 semaines de programme, 14 pour placer les 12 seances). `ancienne` : formule sans application ou qui n'est plus
  * vendue ; elle n'est plus proposee, mais un client qui l'avait choisie la
  * garde, avec son compte a rebours. Si la grille change, mettre a jour ici.
  */
@@ -19,7 +19,7 @@ import { addDays, todayISO } from "./dates.js";
 
 export const FORMULES_CONTRAT = [
   /* TEXTE-NOUVEAU : formules du site au 22 decembre 2026, posterieures a index.html. */
-  { id: "autonome90", label: "12 semaines pour être autonome", jours: 84 },
+  { id: "autonome90", label: "12 semaines pour être autonome", jours: 98 },
   { id: "hebdo-3", label: "Suivi hebdo · 3 mois", mois: 3, ancienne: true },
   { id: "hebdo-6", label: "Suivi hebdo · 6 mois", mois: 6 },
   { id: "hebdo-12", label: "Suivi hebdo · 12 mois", mois: 12 },
