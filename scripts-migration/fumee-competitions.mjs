@@ -20,6 +20,7 @@ import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ouvrirTuile } from "./parcours.mjs";
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "app", "dist");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
@@ -53,6 +54,7 @@ const aller = async () => {
   await page.waitForTimeout(1000);
   await page.getByRole("button", { name: /^(Séances|Entraînements)$/ }).last().click();
   await page.waitForTimeout(600);
+  await ouvrirTuile(page, "progres", "performances");
 };
 
 try {

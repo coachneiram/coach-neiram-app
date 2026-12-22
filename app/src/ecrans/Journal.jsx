@@ -902,9 +902,12 @@ export function Journal({
             <strong style={{ color: eauMl >= eauObjectifMl ? COLORS.good : COLORS.text }}>{fmtL(eauMl)}</strong> / {fmtL(eauObjectifMl)}
           </span>
         </div>
-        <div className="macros-barre" style={{ margin: "12px 0" }}>
+        <div className="macros-barre" style={{ margin: "12px 0 6px" }}>
           <div style={{ width: `${eauObjectifMl ? Math.min(100, (eauMl / eauObjectifMl) * 100) : 0}%`, background: COLORS.blue }} />
         </div>
+        <p style={{ fontSize: 13, color: eauMl >= eauObjectifMl ? COLORS.good : COLORS.textMuted, margin: "0 0 10px" }}>
+          {eauMl >= eauObjectifMl ? "Objectif atteint 💪" : `Reste ${fmtL(eauObjectifMl - eauMl)}`}
+        </p>
         <div className="eau">
           <button type="button" aria-label={T.retirerEau} onClick={() => ajouterEau(-250)} disabled={eauMl <= 0}>
             −
@@ -920,7 +923,7 @@ export function Journal({
           <label htmlFor="pas-du-jour" className="ligne-textes">
             <span className="ligne-titre">{T.pasDuJour}</span>
             <span className="ligne-detail" style={{ color: pas >= pasObjectif ? COLORS.good : undefined }}>
-              {pas >= pasObjectif ? "Objectif atteint 💪" : `Objectif : ${pasObjectif.toLocaleString("fr-FR")}`}
+              {pas >= pasObjectif ? "Objectif atteint 💪" : `Reste ${(pasObjectif - pas).toLocaleString("fr-FR")} pas sur ${pasObjectif.toLocaleString("fr-FR")}`}
             </span>
           </label>
           <NumberInput
