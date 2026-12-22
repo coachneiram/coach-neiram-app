@@ -1,0 +1,29 @@
+<!doctype html><meta charset="utf-8"><title>Banc d'essai 3D</title>
+<style>body{margin:0;background:#0B0B0C}canvas{display:block}</style><canvas id="c"></canvas>
+<script type="module">
+import { chargerCorps } from "/src/anatomie/corps.js";
+import { creerMoteur } from "/src/anatomie/moteur.js";
+const cv = document.getElementById("c"); let M, corpsCourant;
+window.init = async (w, h, sexe, base) => { cv.style.width = w + "px"; cv.style.height = h + "px"; M = M || creerMoteur(cv, { conserver: true }); M.redimensionner(w, h, 1); const c = await chargerCorps(sexe, base || "/public/anatomie/"); M.poserCorps(c); corpsCourant = c; return c.groupes; };
+window.statique = (opt) => { M.cibler(opt.p || [], opt.s || [], opt.bra); const os = new Float32Array(64 * 4); for (let i = 0; i < 32; i++) os[8 * i + 3] = 1; M.dessiner({ os, camera: { lacet: opt.lacet || 0, tangage: opt.tangage ?? 6, distance: opt.d || 4.4, cible: opt.cible || [0, 0.9, 0], champ: opt.champ }, debug: opt.debug || 0 }); };
+
+/* Planches : chaque mouvement sur une ligne, 3 instants × 2 vues. */
+import { creerSquelette, palette } from "/src/anatomie/squelette.js";
+import { preparer, etat, objets, camera, instants } from "/src/anatomie/animation.js";
+import { mouvementPour, musclesDe } from "/src/anatomie/correspondance.js";
+let S;
+window.planche = (ids, w, h, { vues = null, temps = null, sexe = "homme", zoom = 1 } = {}) => {
+  S = creerSquelette(corpsCourant);
+  const out = document.createElement("canvas"), n = temps ? temps.length : 3; out.width = w * n * 2; out.height = h * ids.length; const g = out.getContext("2d"); g.font = "14px sans-serif"; g.fillStyle = "#fff";
+  M.redimensionner(w, h, 1);
+  ids.forEach((id, l) => {
+    const A = preparer(S, id), mu = musclesDe(id); M.cibler(mu[0], mu[1], sexe === "femme");
+    const V = vues || [A.lacet, Math.abs(A.lacet) > 60 && Math.abs(A.lacet) < 120 ? 20 : A.lacet > 100 || A.lacet < -100 ? 90 : 90];
+    const T = temps ? temps.map((x) => x * A.duree) : instants(A);
+    V.forEach((lac, v) => T.forEach((t, k) => { const J = etat(A, t), cam = camera(A, lac, A.tangage, w / h); cam.distance /= zoom; M.dessiner({ os: palette(S, J), objets: objets(A, J, t), camera: cam }); g.drawImage(cv, (v * n + k) * w, l * h, w, h); }));
+    g.fillText(id, 6, l * h + 16);
+  });
+  return out.toDataURL("image/jpeg", 0.85);
+};
+window.pret = true;
+</script>
