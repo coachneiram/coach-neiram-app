@@ -23,6 +23,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -126,6 +127,7 @@ try {
   const A = await telephone({ prenom: "Sabine", acces: sabine, pas: 8500 });
   await A.page.goto(URL_APP, { waitUntil: "domcontentloaded" });
   await A.page.waitForTimeout(1200);
+  await ouvrirTuile(A.page, "defis");
   await carte(A.page).scrollIntoViewIfNeeded();
   const pseudoA = await A.page.locator("[data-pseudo-defi]").inputValue();
   await A.page.locator('[data-type-defi="pas"]').click();
@@ -170,6 +172,7 @@ try {
   const classeB = await classement(B.page);
   await A.page.reload({ waitUntil: "domcontentloaded" });
   await A.page.waitForTimeout(1200);
+  await ouvrirTuile(A.page, "defis");
   const classeA = await classement(A.page);
   const publie = JSON.stringify(env.DB.sqlite.prepare("SELECT * FROM defis_participants").all());
   console.log(
@@ -186,6 +189,7 @@ try {
   const lignes = env.DB.sqlite.prepare("SELECT pseudo FROM defis_participants WHERE code = ?").all(code).map((r) => r.pseudo);
   await A.page.reload({ waitUntil: "domcontentloaded" });
   await A.page.waitForTimeout(1200);
+  await ouvrirTuile(A.page, "defis");
   const classeA2 = await classement(A.page);
   console.log(
     "4. QUITTER              :",
@@ -200,6 +204,7 @@ try {
   const C = await telephone({ prenom: "Léa", acces: null, pas: 4000 });
   await C.page.goto(URL_APP, { waitUntil: "domcontentloaded" });
   await C.page.waitForTimeout(1200);
+  await ouvrirTuile(C.page, "defis");
   const etatC = await carte(C.page).getAttribute("data-defis-amis").catch(() => null);
   const texteC = net(await carte(C.page).innerText().catch(() => ""));
   const boutons = await carte(C.page).getByRole("button", { name: "Lancer un défi" }).count();

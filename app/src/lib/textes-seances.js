@@ -56,6 +56,12 @@ export function ligneProgres(seances, aujourdhui) {
   return n ? `${pluriel(n, "séance")} ce mois-ci` : TEXTES_SEANCES.tuiles.progres.vide;
 }
 
+/** « 2 nouveaux trophées » tant qu'ils n'ont pas été fêtés, sinon null. */
+export const ligneTrophees = (n) => (n > 0 ? `${n} ${n > 1 ? "nouveaux trophées" : "nouveau trophée"}` : null);
+
+/** Tuile « M'organiser » : un créneau manqué attend une justification. */
+export const ligneCreneaux = (n) => (n > 0 ? `${n} ${n > 1 ? "créneaux" : "créneau"} à justifier` : TEXTES_SEANCES.tuiles.organiser.detail);
+
 /** Tuile « Bouger autrement » : la dernière activité notée. */
 export function ligneActivites(seances) {
   const derniere = (seances || []).filter((s) => s.activite && s.date).sort((a, b) => b.date.localeCompare(a.date))[0];

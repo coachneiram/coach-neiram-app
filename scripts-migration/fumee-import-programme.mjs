@@ -17,6 +17,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -85,6 +86,7 @@ try {
   await page.waitForTimeout(600);
 
   // 1. La carte.
+  await ouvrirTuile(page, "programmes");
   const carte = await page.locator("[data-import-programme]").count();
   console.log("1. CARTE                :", carte === 1 ? "« Importer mon programme » dans Séances" : `*** ${carte} carte(s) ***`);
 

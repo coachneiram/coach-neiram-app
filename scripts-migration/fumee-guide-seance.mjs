@@ -15,6 +15,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirExercice, ouvrirRepli } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -67,7 +68,7 @@ try {
   await page.waitForTimeout(1000);
   await page.getByRole("button", { name: /^(Séances|Entraînements)$/ }).last().click();
   await page.waitForTimeout(600);
-  await page.getByRole("button", { name: "Démarrer" }).first().click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).first().click();
   await page.waitForTimeout(600);
 
   // 1. Ce qu'on voit en ouvrant.
@@ -98,6 +99,8 @@ try {
     await page.getByRole("button", { name: "Passer" }).click().catch(() => {});
   }
   await page.waitForTimeout(300);
+  // Refonte : l'exercice fini se replie, le suivant s'ouvre ; on le rouvre pour lire sa carte.
+  await ouvrirExercice(page, 0);
   const termine = (await carte(0).getAttribute("data-termine")) === "oui" && (await carte(0).locator("[data-exercice-termine]").count()) === 1;
   const progression = net(await page.locator("[data-progression-seance]").innerText().catch(() => ""));
   console.log(
@@ -107,14 +110,15 @@ try {
 
   // 4. Retirer : confirmation.
   page.once("dialog", (d) => d.dismiss());
+  await ouvrirExercice(page, 1);
+  await carte(1).getByRole("button", { name: "Options", exact: true }).click();
+  await page.waitForTimeout(200);
   await carte(1).getByRole("button", { name: "Retirer l'exercice" }).click();
   await page.waitForTimeout(200);
   const reste = await page.locator(".modal-panel [data-exercice]").count();
   console.log("4. RETIRER (REFUS)      :", reste === 2 ? "confirmation demandée, l'exercice reste" : `*** ${reste} exercice(s) ***`);
 
   // 5. Unite dans Options.
-  await carte(1).getByRole("button", { name: "Options", exact: true }).click();
-  await page.waitForTimeout(200);
   await carte(1).getByLabel("Compter en").selectOption("sec");
   await page.waitForTimeout(200);
   const entete = /SECONDES/i.test(net(await carte(1).innerText()));
@@ -130,6 +134,7 @@ try {
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: /^(Séances|Entraînements)$/ }).last().click().catch(() => {});
   await page.waitForTimeout(600);
+  await ouvrirRepli(page, "fin-seance");
   const indice = await page.locator(".modal-panel input[placeholder^='auto']").getAttribute("placeholder").catch(() => "");
   await page.getByRole("button", { name: "Enregistrer la séance" }).click();
   await page.waitForTimeout(700);

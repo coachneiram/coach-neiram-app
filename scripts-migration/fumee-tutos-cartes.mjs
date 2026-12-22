@@ -17,6 +17,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { ouvrirBibliotheque, pourChaqueTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -93,9 +94,9 @@ const fermerTuto = async () => {
 };
 
 /** Clique chaque « ? » visible de l'écran ; rend le nombre de clics réussis. */
-async function cliquerLesLiens(contexte, dansFenetre = false) {
+async function cliquerLesLiens(contexte, dansFenetre = false, dans = page) {
   // Une fenetre ouverte : seuls ses « ? » sont cliquables, pas ceux de l'ecran dessous.
-  const racine = dansFenetre ? page.locator(".modal-panel").last() : page;
+  const racine = dansFenetre ? page.locator(".modal-panel").last() : dans;
   const liens = racine.locator("[data-lien-tuto-carte]");
   const n = await liens.count();
   let reussis = 0;
@@ -141,7 +142,24 @@ try {
     await onglet(nom);
     // Le questionnaire du repère sur mesure porte le « ? » de la catégorie de poids.
     if (nom === "Nutrition") await page.getByRole("button", { name: "Mes réponses", exact: true }).click().catch(() => {});
-    parOnglet.push(`${nom} ${await cliquerLesLiens(nom)}`);
+    let vus = await cliquerLesLiens(nom);
+    // Refonte : les cartes du Journal et de Séances sont derrière des tuiles.
+    if (nom === "Journal" || nom === "Séances") {
+      if (nom === "Séances") {
+        await page.locator("[data-ma-semaine]").click();
+        await page.waitForTimeout(350);
+        vus += await cliquerLesLiens("Ma semaine", false, page.locator("[data-sous-page]").last());
+        await page.locator("[data-sous-page-retour]").last().click();
+        await page.waitForTimeout(350);
+      }
+      const comptes = await pourChaqueTuile(page, async (id, sousPage) => {
+        const c = await cliquerLesLiens(`${nom}/${id}`, false, sousPage);
+        await verifierLargeur(`${nom}/${id}`);
+        return c;
+      });
+      vus += comptes.reduce((a, b) => a + b, 0);
+    }
+    parOnglet.push(`${nom} ${vus}`);
     await verifierLargeur(nom);
   }
   await onglet("Repas");
@@ -155,13 +173,12 @@ try {
 
   // 2. Pendant une séance.
   await onglet("Séances");
-  await page.getByRole("button", { name: "Démarrer" }).first().click();
+  await page.getByRole("button", { name: "Commencer", exact: true }).first().click();
   await page.waitForTimeout(600);
   await page.getByRole("button", { name: "Options", exact: true }).first().click();
   await page.waitForTimeout(250);
   const enSeance = await cliquerLesLiens("séance", true);
-  await page.getByRole("button", { name: "Ajouter un exercice" }).first().click();
-  await page.waitForTimeout(400);
+  await ouvrirBibliotheque(page);
   const enBibliotheque = await cliquerLesLiens("bibliothèque", true);
   const attendusSeance = ["minuteur-repos", "outils-barre", "techniques-serie", "bibliotheque-exercices"].filter((id) => !ouverts.has(id));
   console.log(

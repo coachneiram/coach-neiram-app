@@ -63,7 +63,8 @@ export function ligneDefi(defis, aujourdhui) {
 
 /** Score et jours de suite : seul endroit du Journal où la série s'affiche. */
 export function ligneProgression(score, serie) {
-  const morceaux = [serie && serie.jours > 1 ? `${serie.jours} jours de suite` : "", score != null ? `score ${Math.round(score)}/100` : ""].filter(Boolean);
+  const palier = serie && serie.atteint;
+  const morceaux = [palier ? `palier des ${palier} jours atteint` : serie && serie.jours > 1 ? `${serie.jours} jours de suite` : "", score != null ? `score ${Math.round(score)}/100` : ""].filter(Boolean);
   const texte = morceaux.join(" · ");
   return texte ? texte[0].toUpperCase() + texte.slice(1) : TEXTES_JOURNAL.pasDeScore;
 }

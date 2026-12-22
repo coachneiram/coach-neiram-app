@@ -7,6 +7,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -70,12 +71,14 @@ async function ouvrir(avecCode, popupJournal = false) {
 
 try {
   const sans = await ouvrir(false);
-  const absente = !(await sans.page.$("[data-passeport-plateforme]"));
+  await ouvrirTuile(sans.page, "progres");
+  const absente = !(await sans.page.$("[data-passeport-plateforme]")) && !(await sans.page.$('[data-tuile="passeport"]'));
   console.log("1. SANS CODE            :", absente && !requetes.length ? "aucune carte, aucun appel" : "*** carte ou appel sans code ***");
   await sans.ctx.close();
 
   const { page } = await ouvrir(true);
   const carte = page.locator("[data-passeport-plateforme]");
+  await ouvrirTuile(page, "progres", "passeport");
   await carte.waitFor({ timeout: 5000 });
   const texte = (await carte.innerText()).replace(/\s+/g, " ");
   const okLecture = /Palier 2\/5 · Fondations/.test(texte) && /Re-test trimestriel : 13 mars 2027/.test(texte) && /AUTONOME 90 · semaine 5\/12/.test(texte) && /Séances avec Marien : 5\/12/.test(texte) && /1\/3 modules/.test(texte);

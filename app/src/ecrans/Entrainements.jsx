@@ -17,11 +17,13 @@
  * constructeur de seances (type de serie, %1RM, semaine de deload).
  */
 
-import { enLigne } from "../lib/semaine.js";
+import { enLigne, getWeekKey, normaliserCreneaux } from "../lib/semaine.js";
 import { SEANCE_TEMPLATES } from "../lib/catalogues.js";
 import { CONSEILS_FORME, scoreForme } from "../lib/forme.js";
-import { ligneActivites, ligneProgres, TEXTES_SEANCES } from "../lib/textes-seances.js";
+import { ligneActivites, ligneCreneaux, ligneProgres, ligneTrophees, TEXTES_SEANCES } from "../lib/textes-seances.js";
 import { lireCodePlateforme } from "../lib/plateforme.js";
+import { cleJustification, semaineCreneaux } from "../lib/creneaux.js";
+import { etatTrophees, nombreAFeter } from "../lib/trophees-vus.js";
 import { construireRecords } from "../lib/records.js";
 import { ESPACE } from "../tokens.js";
 import { ForceAthletique } from "./ForceAthletique.jsx";
@@ -90,6 +92,7 @@ export function Entrainements({
   // Autres sports, programmes guides et « Mon annee » (repris de l'app
   // Neiram, 24/10/2026). Une activite est une seance avec un champ
   // `activite` ; elle part au Journal du coach (coaching en ligne).
+  const [, rafraichir] = useState(0);
   const [activite, setActivite] = useState({ ouverte: false, seance: null });
   const ouvrirActivite = (seance = null) => setActivite({ ouverte: true, seance });
   const [programme, setProgramme] = useState(() => normaliserEtat(charger(CLE_PROGRAMME_SPORT, null)));
@@ -140,6 +143,7 @@ export function Entrainements({
       onContrat={onContrat}
       maxisForce={maxisForce}
       poidsKg={poidsKg}
+      onVus={() => rafraichir((n) => n + 1)}
     />
   );
 
@@ -150,6 +154,12 @@ export function Entrainements({
   const forme = scoreForme({ form: formDuJour || {}, seances, date: todayISO() });
   const suiviProgramme = avancement(programme);
   const records = construireRecords(seances);
+  const aFeter = nombreAFeter(etatTrophees({ seances, profile, semainesDifficiles, maxisForce, poidsKg, date: todayISO() }).liste);
+  const aJustifier = enLigne(profile)
+    ? semaineCreneaux(normaliserCreneaux(profile), seances, getWeekKey(todayISO()), todayISO()).lignes.filter(
+        (l) => l.status === "manque" && !(raisonsCreneaux || {})[cleJustification(l)]
+      ).length
+    : 0;
 
   // Refonte du 22 decembre 2026 : l'onglet s'arrete a l'essentiel (seance
   // du jour, semaine, mes seances, dernieres seances). Tout le reste vit
@@ -159,7 +169,7 @@ export function Entrainements({
       id: "progres",
       icone: <TrendingUp size={22} />,
       titre: T.progres.titre,
-      detail: ligneProgres(seances, todayISO()),
+      detail: ligneTrophees(aFeter) || ligneProgres(seances, todayISO()),
       contenu: (
         <>
           <ProgressionCharges sessions={seances} />
@@ -167,7 +177,7 @@ export function Entrainements({
           <TuilesSousPages
             tuiles={[
               { id: "records", icone: <TrendingUp size={22} />, titre: T.records.titre, detail: T.records.detail(records.length), contenu: records.length > 0 && <Records sessions={seances} /> },
-              { id: "trophees", icone: <Coupe />, titre: T.trophees.titre, detail: T.trophees.detail, contenu: trophees },
+              { id: "trophees", icone: <Coupe />, titre: T.trophees.titre, detail: ligneTrophees(aFeter) || T.trophees.detail, contenu: trophees },
               {
                 id: "force",
                 icone: <Dumbbell size={22} />,
@@ -248,7 +258,7 @@ export function Entrainements({
       id: "organiser",
       icone: <Calendrier />,
       titre: T.organiser.titre,
-      detail: T.organiser.detail,
+      detail: ligneCreneaux(aJustifier),
       contenu: enLigne(profile) && (
         <>
           <Creneaux profile={profile} sessionsApi={sessionsApi} raisons={raisonsCreneaux} onDefinirRaison={onDefinirRaisonCreneau} />

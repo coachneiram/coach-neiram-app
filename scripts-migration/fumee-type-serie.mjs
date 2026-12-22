@@ -16,6 +16,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirExercice, ouvrirSeanceFaite } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -65,6 +66,7 @@ try {
   await page.waitForTimeout(600);
 
   const historique = async () => net(await page.locator("body").innerText());
+  await ouvrirSeanceFaite(page);
   const t1 = await historique();
   console.log(
     "1. AVANT                :",
@@ -72,18 +74,23 @@ try {
   );
 
   // Crayon de la carte de la seance, dans l'historique.
-  const ouvert = await page.evaluate(() => {
-    const ligne = [...document.querySelectorAll("div")].find((d) => /Back-off — 1×1/.test(d.innerText || "") && d.querySelectorAll("button").length >= 2 && d.innerText.length < 600);
-    const bouton = ligne && ligne.querySelector("button");
-    if (bouton) bouton.click();
-    return Boolean(bouton);
-  });
+  const modifier = page.locator("[data-seance-faite]").first().getByRole("button", { name: "Modifier", exact: true });
+  const ouvert = (await modifier.count()) === 1;
+  if (ouvert) await modifier.click();
   await page.waitForTimeout(600);
   const menus = page.locator("select").filter({ has: page.locator('option[value="backoff"]') });
-  const nb = await menus.count();
+  // Refonte : un exercice ouvert à la fois, son type est dans « Options ».
+  let nb = 0;
   const valeurs = [];
-  for (let i = 0; i < nb; i++) valeurs.push(await menus.nth(i).inputValue());
-  const libelleVide = nb ? await menus.first().locator('option[value=""]').innerText() : "";
+  let libelleVide = "";
+  for (let i = 0; i < 3; i++) {
+    await ouvrirExercice(page, i);
+    await page.getByRole("button", { name: "Options", exact: true }).click();
+    await page.waitForTimeout(200);
+    nb += await menus.count();
+    valeurs.push(await menus.first().inputValue());
+    if (i === 0) libelleVide = await menus.first().locator('option[value=""]').innerText();
+  }
   console.log(
     "2. MENU TYPE DE SÉRIE   :",
     ouvert && nb === 3 && valeurs.join(",") === "top,backoff," && libelleVide === "Aucun type"
@@ -91,9 +98,14 @@ try {
       : `*** ouvert ${ouvert}, ${nb} menu(s), valeurs ${valeurs.join(",")}, « ${libelleVide} » ***`
   );
 
-  for (let i = 0; i < nb; i++) await menus.nth(i).selectOption("");
+  for (let i = 0; i < 3; i++) {
+    await ouvrirExercice(page, i);
+    if (!(await menus.count())) await page.getByRole("button", { name: "Options", exact: true }).click();
+    await menus.first().selectOption("");
+  }
   await page.getByRole("button", { name: /^Enregistrer( la séance)?$/ }).last().click();
   await page.waitForTimeout(700);
+  await ouvrirSeanceFaite(page);
   const t3 = await historique();
   const stocke = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_sessions") || "[]")[0]);
   const exos = (stocke && stocke.exercises) || [];

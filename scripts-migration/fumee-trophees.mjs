@@ -43,6 +43,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -142,6 +143,7 @@ async function ouvrir({ semaines, difficiles = [], profil = {} }) {
   await page.waitForTimeout(900);
   await page.getByRole("button", { name: "Séances", exact: true }).first().click();
   await page.waitForTimeout(1200);
+  await ouvrirTuile(page, "progres", "trophees");
   return { ctx, page };
 }
 
@@ -155,6 +157,7 @@ async function recharger(page) {
   await page.waitForTimeout(900);
   await page.getByRole("button", { name: "Séances", exact: true }).first().click();
   await page.waitForTimeout(1000);
+  await ouvrirTuile(page, "progres", "trophees");
 }
 const obtenus = (page) =>
   page.$$eval("[data-trophee]", (els) => els.filter((e) => e.dataset.obtenu === "oui").map((e) => e.dataset.trophee));
@@ -217,6 +220,7 @@ try {
     await page.waitForTimeout(900);
     await page.getByRole("button", { name: "Séances", exact: true }).first().click();
     await page.waitForTimeout(1000);
+    await ouvrirTuile(page, "progres", "trophees");
     const auRechargement = await page.locator("[data-nouveau-trophee]").count();
     console.log(
       "3. CÉLÉBRATION          :",
@@ -340,6 +344,7 @@ try {
     await bloc.getByRole("button", { name: "Fermer" }).click();
     await page.waitForTimeout(300);
     const resume = (await bloc.innerText()).replace(/\s+/g, " ");
+    await fermerTuiles(page);
     await ouvrirEcran(page, "Tendances");
     await page.waitForTimeout(1200);
     const anneeCarte = await page.locator("[data-debut-coaching]").first().getByRole("combobox", { name: "Année de début" }).inputValue();

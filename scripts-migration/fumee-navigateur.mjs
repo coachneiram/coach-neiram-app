@@ -20,6 +20,7 @@
 
 import { chromium } from "playwright";
 import { sansAides } from "./appareil.mjs";
+import { ouvrirBibliotheque } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -85,8 +86,7 @@ await page.waitForTimeout(300);
 console.log("MODALE SEANCE", (await page.locator("body").innerText()).includes("Enregistrer la séance") ? "ouverte" : "ABSENTE");
 const bandeau = await page.locator("body").innerText();
 console.log("SUGGESTION", /→ .* kg \(/.test(bandeau) ? bandeau.match(/[↑↓=] [^\n]*kg \([^)]*\)/)?.[0] : "absente");
-await page.getByRole("button", { name: /Bibliothèque|Ajouter un exercice/ }).first().click();
-await page.waitForTimeout(400);
+await ouvrirBibliotheque(page);
 const apres = await page.locator("body").innerText();
 console.log("BIBLIOTHEQUE", apres.includes("MACHINES GUIDÉES") ? "ouverte" : "ABSENTE");
 console.log("TITRES MODALES", await page.locator(".modal-panel, [role=dialog]").count(), JSON.stringify(apres.match(/Biblioth[^\n]*/g)));

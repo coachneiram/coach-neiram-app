@@ -25,8 +25,8 @@ import { Send } from "../ui/icones.jsx";
 import { COLORS, POLICES } from "../tokens.js";
 import { todayISO } from "../lib/dates.js";
 import { charger, enregistrer } from "../lib/stockage.js";
-import { messageSemaine, nouveauxTrophees, trophees, tropheesAffiches, vusAvecModeDeVie } from "../lib/trophees.js";
-import { compteursTrophees } from "../lib/compteurs-trophees.js";
+import { messageSemaine, nouveauxTrophees, tropheesAffiches } from "../lib/trophees.js";
+import { CLE_TROPHEES_VUS, etatTrophees, lireTropheesVus } from "../lib/trophees-vus.js";
 import { debutSaisi, seancesAvant } from "../lib/carte-progres.js";
 import { DebutCoaching, LIBELLE_CHAMP, ListesDate, SeancesTotales } from "./CarteProgres.jsx";
 import { FORMULES_CONTRAT, contratDuProfil, dateCourte, echeanceContrat, etatContrat, messageFinContrat } from "../lib/contrat.js";
@@ -37,34 +37,19 @@ import { inviterUnAmi } from "../lib/partage-carte.js";
 import { CLE_RELANCE_PARRAINAGE, PHRASE_PARRAINAGE, afficherRelanceParrainage } from "../lib/relance-parrainage.js";
 import { Btn, Card, MiniBar, SectionTitle } from "../ui/primitives.jsx";
 
-const CLE_VUS = "cn_trophees_vus";
 const ICONES_FAMILLE = { seances: "🏅", semaines: "🔥", anciennete: "🎖️", contrat: "🤝" };
 
 /* TEXTE-NOUVEAU
    Trophees et serie de semaines tenues, ajoutes a la demande du coach pour
    que les clients restent actifs, d'apres Peloton, Orangetheory et Duolingo.
    Aucun de ces libelles n'existe dans index.html. */
-export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDebutCoaching, onSeancesAvantApp, onContrat, maxisForce, poidsKg }) {
+export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDebutCoaching, onSeancesAvantApp, onContrat, maxisForce, poidsKg, onVus }) {
   const date = todayISO();
   const etat = useMemo(
-    () =>
-      trophees({
-        seances,
-        profil: profile,
-        semainesDifficiles,
-        date,
-        compteurs: compteursTrophees({ seances, profil: profile, maxisForce, poidsKg, date })
-      }),
+    () => etatTrophees({ seances, profile, semainesDifficiles, maxisForce, poidsKg, date }),
     [seances, profile, semainesDifficiles, date, maxisForce, poidsKg]
   );
-  const [vus, setVus] = useState(() => {
-    const v = charger(CLE_VUS, []);
-    const lus = Array.isArray(v) ? v : [];
-    const migres = vusAvecModeDeVie(etat.liste, lus);
-    if (!migres) return lus;
-    enregistrer(CLE_VUS, migres);
-    return migres;
-  });
+  const [vus, setVus] = useState(() => lireTropheesVus(etat.liste));
   const nouveaux = nouveauxTrophees(etat.liste, vus);
   const { serie, meilleure, enCours } = etat.series;
   const message = messageSemaine(etat.series);
@@ -93,7 +78,8 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
   const marquerVus = () => {
     const suivant = [...new Set([...vus, ...nouveaux.map((t) => t.id)])];
     setVus(suivant);
-    enregistrer(CLE_VUS, suivant);
+    enregistrer(CLE_TROPHEES_VUS, suivant);
+    if (onVus) onVus();
   };
 
   return (

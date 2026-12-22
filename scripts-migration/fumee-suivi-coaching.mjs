@@ -17,6 +17,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { fermerTuiles, ouvrirExercice, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -95,25 +96,22 @@ try {
   await onglet(page, "Séances");
 
   // 1. Forme du jour.
+  const yJour = await haut(page, CARTE_DU_JOUR);
+  const yForme = await haut(page, '[data-tuile="forme"]');
+  await ouvrirTuile(page, "forme");
   const forme = page.locator("[data-forme]");
   const niveau = (await forme.count()) ? await forme.getAttribute("data-forme") : null;
   const texte = niveau ? net(await forme.innerText()) : "";
-  const yJour = await haut(page, CARTE_DU_JOUR);
-  const yForme = await haut(page, "[data-forme]");
-  const yTrophees = await haut(page, "^Mes trophées$");
+  await fermerTuiles(page);
   console.log(
     "1. FORME DU JOUR        :",
-    niveau === "recupere" && /Récupération faible/.test(texte) && /bas de ta fourchette/.test(texte) && !/repos\b|mobilité/i.test(texte) && yJour >= 0 && yJour < yForme && yForme < yTrophees
+    niveau === "recupere" && /Récupération faible/.test(texte) && /bas de ta fourchette/.test(texte) && !/repos\b|mobilité/i.test(texte) && yJour >= 0 && yJour < yForme
       ? "« Récupération faible » sous la carte du jour, séance gardée (bas de fourchette)"
-      : `*** niveau ${niveau}, « ${texte.slice(0, 160)} », y ${yJour}/${yForme}/${yTrophees}, clés ${cle} ***`
+      : `*** niveau ${niveau}, « ${texte.slice(0, 160)} », y ${yJour}/${yForme}, clés ${cle} ***`
   );
 
   // 2. Consigne dans la seance type.
-  await page.evaluate(() => {
-    const titre = [...document.querySelectorAll("div")].find((d) => d.childElementCount === 0 && d.textContent.trim() === "Bas du corps" && d.style.fontSize === "15px");
-    const crayon = titre && titre.parentElement && titre.parentElement.querySelector("button");
-    if (crayon) crayon.click();
-  });
+  await page.getByRole("button", { name: "Modifier : Bas du corps" }).click();
   await page.waitForTimeout(400);
   const champs = page.getByRole("textbox", { name: "Consigne du coach (optionnel)" });
   const nbChamps = await champs.count();
@@ -133,7 +131,10 @@ try {
   // Une seance est deja notee aujourd'hui : on demarre depuis la carte de la seance type.
   await page.getByText("Bas du corps", { exact: true }).first().click();
   await page.waitForTimeout(500);
+  // Refonte : un exercice ouvert à la fois.
   const consignes = await page.locator(".modal-panel [data-consigne]").allInnerTexts();
+  await ouvrirExercice(page, 1);
+  consignes.push(...(await page.locator(".modal-panel [data-consigne]").allInnerTexts()));
   console.log(
     "3. CONSIGNE (SÉANCE)    :",
     consignes.length === 2 && /Pieds largeur bassin/.test(consignes[0]) && /Genou dans l'axe du pied/.test(consignes[1])
@@ -145,6 +146,7 @@ try {
 
   // 4. Defi 30 jours.
   await onglet(page, "Journal");
+  await ouvrirTuile(page, "defis");
   await page.locator("[data-carte-defi]").getByRole("button", { name: "Choisir un défi" }).click();
   await page.waitForTimeout(300);
   await page.locator('[data-choix-defi="bouger"]').click();
@@ -171,7 +173,7 @@ try {
   // 6. Sans forme notee.
   const sans = await ouvrir(false);
   await onglet(sans.page, "Séances");
-  const aucune = (await sans.page.locator("[data-forme]").count()) === 0;
+  const aucune = (await sans.page.locator('[data-forme], [data-tuile="forme"]').count()) === 0;
   const seanceDuJour = (await haut(sans.page, CARTE_DU_JOUR)) >= 0;
   console.log("6. SANS FORME NOTÉE     :", aucune && seanceDuJour ? "pas de carte de forme, la carte du jour reste" : `*** carte ${!aucune}, séance du jour ${seanceDuJour} ***`);
   await sans.ctx.close();

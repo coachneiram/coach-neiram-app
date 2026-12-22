@@ -19,6 +19,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirBibliotheque as ajouterUnExercice } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -52,12 +53,11 @@ await page.addInitScript(() => {
 });
 
 const perso = () => page.evaluate(() => JSON.parse(localStorage.getItem("cn_custom_exercises") || "[]"));
-const valeurs = () => page.$$eval("input", (els) => els.map((e) => e.value));
+// Refonte : le nom de l'exercice est un titre, plus un champ de saisie.
+const valeurs = () =>
+  page.$$eval(".modal-panel input, .modal-panel .exo-nom, .modal-panel .exo-resume-nom", (els) => els.map((e) => e.value ?? e.textContent.trim()));
 const formulaire = () => page.locator("[data-exercice-tape]");
-async function ouvrirBibliotheque() {
-  await page.getByRole("button", { name: /Bibliothèque|Ajouter un exercice/ }).first().click();
-  await page.waitForTimeout(400);
-}
+const ouvrirBibliotheque = () => ajouterUnExercice(page);
 
 try {
   await page.goto("http://localhost:4653/", { waitUntil: "domcontentloaded" });
@@ -69,11 +69,13 @@ try {
   await page.waitForTimeout(400);
   await ouvrirBibliotheque();
 
-  const present = (await formulaire().count()) === 1 && /Ton exercice n'est pas dans la liste/.test(await formulaire().innerText());
-  const inactif = await formulaire().getByRole("button", { name: /Ajouter/ }).isDisabled();
+  // Refonte : le champ cherche dans la bibliothèque ; « Ajouter » n'apparaît qu'une fois un nom tapé.
+  const inactif = (await formulaire().count()) === 1 && !(await formulaire().getByRole("button", { name: /Ajouter/ }).count());
+  await formulaire().getByRole("textbox", { name: "Nom de ton exercice" }).fill("Tirage landmine");
+  const present = /Ton exercice n'est pas dans la liste/.test(await formulaire().innerText());
   console.log(
     "1. FORMULAIRE           :",
-    present && inactif ? "présent dans la bibliothèque, bouton inactif sans nom" : `*** présent ${present}, inactif ${inactif} ***`
+    present && inactif ? "présent dans la bibliothèque, aucun ajout possible sans nom" : `*** présent ${present}, inactif ${inactif} ***`
   );
 
   await formulaire().getByRole("textbox", { name: "Nom de ton exercice" }).fill("Tirage landmine");

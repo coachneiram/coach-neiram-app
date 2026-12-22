@@ -19,6 +19,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirExercice, ouvrirRepli } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -217,12 +218,21 @@ try {
     await page.getByText("Haut du corps").first().click();
     await page.waitForTimeout(400);
     const m = modale(page);
+    await ouvrirRepli(page, "ajouter-exercice");
     const ouvrir = m.getByRole("button", { name: /Dicter ma séance/ });
     console.log("3. SÉANCE — BOUTON     :", (await ouvrir.count()) ? "« 🎤 Dicter ma séance » sous les exercices" : "*** ABSENT ***");
     await ouvrir.click();
     await page.waitForTimeout(300);
     await dicterEtRemplir(page, m.locator('[data-dictee="seance"]'));
-    const champs = await m.locator("input").evaluateAll((els) => els.map((e) => e.value));
+    // Refonte : un exercice ouvert à la fois, la durée et les notes sont dans « Fin de séance ».
+    await ouvrirRepli(page, "fin-seance");
+    const champs = [];
+    for (const i of [0, 1]) {
+      await ouvrirExercice(page, i);
+      await m.getByRole("button", { name: "Options", exact: true }).click();
+      champs.push(...(await m.locator("input").evaluateAll((els) => els.map((e) => e.value))));
+    }
+    //.evaluateAll((els) => els.map((e) => e.value));
     const notes = await m.locator("textarea").last().inputValue();
     console.log(
       "   séance remplie      :",

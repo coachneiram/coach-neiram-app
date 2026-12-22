@@ -16,6 +16,7 @@
 
 import { chromium } from "playwright";
 import { appareil } from "./appareil.mjs";
+import { fermerTuiles, ouvrirRepas, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -84,6 +85,12 @@ try {
       ? "« Reprendre toute la journée d'hier · 3 aliments · 715 kcal »"
       : "*** BOUTON JOURNÉE ABSENT ***"
   );
+  // Refonte : un repas déplié à la fois.
+  t = "";
+  for (const r of ["dejeuner", "petit-dejeuner"]) {
+    await ouvrirRepas(page, r);
+    t += " " + (await texte());
+  }
   console.log(
     "   par repas           :",
     /Reprendre celui d'hier · 2 aliments · 195 kcal/.test(t) && /Reprendre celui d'hier · 1 aliment · 520 kcal/.test(t)
@@ -104,7 +111,10 @@ try {
       ? "2 aliments aujourd'hui, nouveaux identifiants, hier intact"
       : `*** ${aujourdhui().length} AUJOURD'HUI, ${journal.filter((e) => e.date === hier).length} HIER ***`
   );
+  await ouvrirRepas(page, "dejeuner");
   t = await texte();
+  await ouvrirRepas(page, "petit-dejeuner");
+  t += " " + (await texte());
   console.log(
     "   plus de doublon     :",
     !/Reprendre toute la journée/.test(t) && !/Reprendre celui d'hier · 2 aliments/.test(t) && /Reprendre celui d'hier · 1 aliment/.test(t)
@@ -131,6 +141,7 @@ try {
   );
 
   // ── 4. Portions du jour ─────────────────────────────────────────
+  await ouvrirTuile(page, "portions");
   t = await texte();
   console.log("4. PORTIONS            :", /Portions du jour/i.test(t) ? "carte affichée" : "*** CARTE ABSENTE ***");
   const carte = page.locator("div", { has: page.getByText("Portions du jour", { exact: true }) }).last();
@@ -149,7 +160,11 @@ try {
       ? "3 fruits, 2 légumes, 1 protéine enregistrés"
       : `*** ${JSON.stringify(form)} ***`
   );
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "score");
   t = await texte();
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "portions");
   console.log(
     "   score du jour       :",
     /Fruits & légumes\s*100%/.test(t) && /Portions de protéines\s*33%/.test(t)
@@ -171,6 +186,7 @@ try {
   await page.waitForTimeout(900);
   await page.getByRole("button", { name: "Journal", exact: true }).first().click();
   await page.waitForTimeout(500);
+  await ouvrirTuile(page, "portions");
   const affiches = await page.locator("[data-portion]").allInnerTexts();
   console.log(
     "5. APRÈS REDÉMARRAGE   :",
