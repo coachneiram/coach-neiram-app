@@ -15,7 +15,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -176,7 +176,7 @@ try {
   await page.getByRole("button", { name: "J'accepte" }).click();
   await page.waitForTimeout(800);
   const reponse = /poignée d'amandes/.test(await corps()) && requetes.length === 1;
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const bloc = page.locator("[data-bloc-accord-ia]");
   const blocVu = (await bloc.count()) === 1;

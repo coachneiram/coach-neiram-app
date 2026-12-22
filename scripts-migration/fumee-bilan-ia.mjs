@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { sansAides, ouvrirEcran } from "./appareil.mjs";
+import { sansAides, ouvrirEcran, ouvrirTuile, ouvrirEnvoiCoach } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -94,7 +94,7 @@ await page.addInitScript((auj) => {
 }, AUJ);
 
 await page.goto("http://localhost:4604/", { waitUntil: "networkidle" });
-await ouvrirEcran(page, "Tendances");
+await ouvrirEcran(page, "Tendances", "semaine");
 await page.waitForTimeout(400);
 
 console.log("BOUTON IA", (await page.locator("body").innerText()).includes("Bilan IA") ? "present" : "ABSENT");
@@ -108,11 +108,13 @@ console.log("BILAN AFFICHE", /Semaine solide malgré un déficit/.test(corps) ? 
 console.log("  sections    :", ["Évolution", "Points forts", "Vigilance", "À corriger", "Actions pour la semaine prochaine"].filter((t) => new RegExp(t, "i").test(corps)).join(" · "));
 console.log("  action 1    :", corps.match(/1\.\s*(Ajouter[^\n]*)/)?.[1]);
 console.log("BOUTON DEVENU", /Régénérer/.test(corps) ? "« Régénérer »" : "inchange");
-console.log("ENVOI DEVENU", /Envoyer à mon coach/.test(corps) ? "« Envoyer à mon coach »" : "inchange");
+await ouvrirEnvoiCoach(page);
+console.log("ENVOI DEVENU", (await page.locator("[data-envoyer-plateforme]").innerText()).includes("Envoyer à mon coach") ? "« Envoyer à mon coach »" : "inchange");
 const stocke = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_reports") || "[]"));
 console.log("ENREGISTRE", stocke.length, "bilan(s) —", JSON.stringify(stocke[0]?.sections?.actions));
 
 // Bilan mensuel
+await ouvrirTuile(page, "mois");
 const btnMois = page.getByRole("button", { name: /Générer le bilan mensuel/ });
 console.log("BOUTON MENSUEL", (await btnMois.count()) ? "present" : "ABSENT");
 if (await btnMois.count()) {

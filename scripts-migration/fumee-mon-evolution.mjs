@@ -84,7 +84,7 @@ const texte = async () =>
     return t;
   })).replace(/\s+/g, " ");
 const onglet = async (re) => {
-  await ouvrirEcran(page, re);
+  await ouvrirEcran(page, re, re === "Mesures" ? "progression" : "evolution");
   await page.waitForTimeout(700);
 };
 

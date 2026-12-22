@@ -156,6 +156,7 @@ export const TEXTES_MESURES = {
   invalide: "Entre un poids entre 25 et 350 kg.",
   leJour: (d) => `le ${d}`,
   semaine: (e) => (e === "0" ? "stable en une semaine" : `${e} kg en une semaine`),
+  depuis: (e, d) => (e === "0" ? `stable depuis le ${d}` : `${e} kg depuis le ${d}`),
   transformation: "Ma transformation",
   transformationDetail: "Mon avant et après",
   progression: "Depuis le début",

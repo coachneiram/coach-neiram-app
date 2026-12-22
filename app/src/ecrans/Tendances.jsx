@@ -431,9 +431,11 @@ export function Tendances({
         </div>
       </Card>
 
-      <Btn icon={Send} onClick={() => setEnvoiOuvert(true)} style={{ width: "100%" }}>
-        {T.coach}
-      </Btn>
+      <div data-ouvrir-envoi>
+        <Btn icon={Send} onClick={() => setEnvoiOuvert(true)} style={{ width: "100%" }}>
+          {T.coach}
+        </Btn>
+      </div>
       {envoiDeLaSemaine(weekStats.weekKey) && <p style={{ ...styleDates, textAlign: "center", marginTop: -12 }}>{T.coachFait}</p>}
       <SousPage open={envoiOuvert} onClose={() => setEnvoiOuvert(false)} titre={T.coach}>
         {pageCoach}

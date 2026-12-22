@@ -25,7 +25,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -306,7 +306,7 @@ try {
     const h = await client.content();
     if (/espace-coach|Espace coach|\/admin\//i.test(h)) vus.push(nom);
   }
-  await client.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(client);
   await client.waitForTimeout(600);
   if (/espace-coach|Espace coach|\/admin\//i.test(await client.content())) vus.push("Réglages");
   await ctxC.close();

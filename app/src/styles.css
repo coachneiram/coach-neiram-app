@@ -906,7 +906,7 @@ details[open] > summary::after {
   flex-direction: column;
 }
 
-.accueil-porte {
+.porte {
   gap: 12px;
   padding-bottom: calc(24px + env(safe-area-inset-bottom));
 }
@@ -943,7 +943,7 @@ details[open] > summary::after {
   margin-top: 14px;
 }
 
-.accueil-porte::after {
+.porte::after {
   content: "";
   margin-bottom: auto;
 }

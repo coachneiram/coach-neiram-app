@@ -22,7 +22,8 @@ const pesees = (corps) =>
 /**
  * Derniere pesee et ecart avec la pesee d'il y a environ une semaine : la
  * plus recente d'au moins 6 jours avant, au plus 14. Sinon pas d'ecart, un
- * chiffre sur deux mois presente comme « cette semaine » tromperait.
+ * chiffre sur deux mois presente comme « cette semaine » tromperait ; `avant` donne alors l'ecart
+ * avec la pesee precedente, avec sa date.
  */
 export function dernierPoids(corps) {
   const liste = pesees(corps);
@@ -30,10 +31,13 @@ export function dernierPoids(corps) {
   const derniere = liste[liste.length - 1];
   const reference = [...liste].reverse().find((p) => p.date <= addDays(derniere.date, -6));
   const comparable = reference && reference.date >= addDays(derniere.date, -14);
+  const precedente = liste[liste.length - 2];
+  const diff = (p) => Math.round((derniere.weightKg - p.weightKg) * 10) / 10;
   return {
     kg: Number(derniere.weightKg),
     date: derniere.date,
-    ecart: comparable ? Math.round((derniere.weightKg - reference.weightKg) * 10) / 10 : null
+    ecart: comparable ? diff(reference) : null,
+    avant: !comparable && precedente ? { ecart: diff(precedente), date: precedente.date } : null
   };
 }
 

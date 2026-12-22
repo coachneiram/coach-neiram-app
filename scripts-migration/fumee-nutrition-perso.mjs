@@ -17,7 +17,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran, ouvrirTuile } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -81,10 +81,11 @@ try {
 
   // 1. Le repère s'affiche comme un repère.
   const avant = await objectifsCoach();
+  await ouvrirTuile(page, "repere");
   const carte = page.locator("[data-objectifs-sur-mesure]");
   const t1 = net(await carte.innerText().catch(() => ""));
   const repere0 = Number(await carte.locator("[data-repere-calories]").getAttribute("data-repere-calories").catch(() => 0));
-  const kcalCoach = Number((avant.match(/(\d{3,5})\s*kcal/) || [])[1]);
+  const kcalCoach = Number((avant.replace(/(\d)[\s\u202f\u00a0](?=\d{3})/g, "$1").match(/(\d{3,5})\s*kcal/) || [])[1]);
   console.log(
     "1. REPÈRE AFFICHÉ       :",
     /Repère d'après tes données/i.test(t1) && /objectifs fixés par ton coach restent ceux qui comptent/.test(t1) && kcalCoach > 0 && Math.abs(repere0 - kcalCoach) <= 10
@@ -133,6 +134,7 @@ try {
   );
 
   // 4. Compléments.
+  await ouvrirTuile(page, "complements");
   const comp = page.locator("[data-complements]");
   const nb = Number(await comp.getAttribute("data-complements").catch(() => 0));
   const creatine = comp.locator('[data-complement="creatine"]');
@@ -155,6 +157,7 @@ try {
   await page.waitForTimeout(1000);
   await ouvrirNutrition();
   const recharge = await objectifsCoach();
+  await ouvrirTuile(page, "repere");
   const repere2 = Number(await page.locator("[data-repere-calories]").getAttribute("data-repere-calories").catch(() => 0));
   const profilFin = await page.evaluate(() => localStorage.getItem("coach_profile"));
   console.log(

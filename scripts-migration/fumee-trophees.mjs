@@ -340,7 +340,7 @@ try {
     await bloc.getByRole("button", { name: "Fermer" }).click();
     await page.waitForTimeout(300);
     const resume = (await bloc.innerText()).replace(/\s+/g, " ");
-    await ouvrirEcran(page, "Tendances");
+    await ouvrirEcran(page, "Tendances", "progres");
     await page.waitForTimeout(1200);
     const anneeCarte = await page.locator("[data-debut-coaching]").first().getByRole("combobox", { name: "Année de début" }).inputValue();
     const totalCarte = await page.getByRole("textbox", { name: "Séances faites au total" }).inputValue();

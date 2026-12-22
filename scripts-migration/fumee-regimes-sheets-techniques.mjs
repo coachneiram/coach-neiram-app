@@ -27,7 +27,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran, ouvrirTuile, ouvrirReglages, fermerPage } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -136,13 +136,18 @@ function macroAffichee(texte, libelle) {
 /** Lit les quatre objectifs du jour dans l'ecran Nutrition. */
 async function macrosDuProfil(profil) {
   const page = await ouvrir(profil, "Nutrition");
+  // Refonte du 22 decembre 2026 : les calories en grand, le calcul dans sa page.
+  const kcal = await page.locator("[data-calories-du-jour]").innerText();
+  await ouvrirTuile(page, "calcul");
+  const calcul = await page.locator("[data-sous-page]").innerText();
+  await fermerPage(page);
   const texte = await corps(page);
   const lu = {
-    kcal: macroAffichee(texte, "Calories"),
+    kcal: Number(kcal.replace(/\D/g, "")) || null,
     p: macroAffichee(texte, "Protéines"),
     g: macroAffichee(texte, "Glucides"),
     l: macroAffichee(texte, "Lipides"),
-    explication: (texte.match(/Base actuelle[^\n]*\n+([^\n]+)/) || [])[1] || ""
+    explication: (calcul.match(/Base actuelle[^\n]*\n+([^\n]+)/) || [])[1] || ""
   };
   await page.context().close();
   return lu;
@@ -198,7 +203,7 @@ try {
 
   console.log("\n── LES DEUX MENUS DU PROFIL ──");
   let page = await ouvrir(PROFIL, null);
-  await page.getByLabel("Réglages").first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(700);
 
   const optionsDe = async (mot) =>

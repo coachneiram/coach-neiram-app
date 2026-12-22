@@ -174,7 +174,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
   // Un code en cours de saisie occupe tout l'ecran : une question a la fois.
   const saisieCode = codeOuvert || etapeDeclic !== null;
   return (
-    <div className="accueil accueil-porte" data-etape-accueil="entree">
+    <div className="accueil porte" data-etape-accueil="entree">
       {(codeOuvert || etapeDeclic === "code") && (
         <div className="accueil-haut">
           {retour(() => {

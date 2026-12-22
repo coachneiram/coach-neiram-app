@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, ouvrirEcran } from "./appareil.mjs";
+import { appareil, ouvrirEcran, ouvrirReglages, fermerPage } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -51,10 +51,10 @@ await page.addInitScript(() => {
 });
 
 const ouvrirNutrition = async () => {
-  await ouvrirEcran(page, "Nutrition");
+  await ouvrirEcran(page, "Nutrition", "diete-flexible");
   await page.waitForTimeout(700);
 };
-const carte = () => page.locator("[data-diete-flexible]").locator("xpath=ancestor::div[contains(@style,'border-radius')][1]");
+const carte = () => page.locator("[data-diete-flexible]").locator("xpath=ancestor::*[@data-sous-page][1]");
 
 try {
   await page.goto("http://localhost:4706/", { waitUntil: "domcontentloaded" });
@@ -105,7 +105,8 @@ try {
   );
 
   // 3. Aide.
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await fermerPage(page);
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   await page.getByRole("button", { name: /Aide et questions fréquentes/ }).first().click();
   await page.waitForTimeout(500);

@@ -128,7 +128,7 @@ const modale = (page) => page.locator(".modal-panel").last();
 
 /** Dicte dans la zone ouverte, puis « Remplir avec l'IA ». */
 async function dicterEtRemplir(page, zone) {
-  await zone.getByRole("button", { name: "🎤 Dicter", exact: true }).click();
+  await zone.getByRole("button", { name: "Dicter", exact: true }).click();
   await page.waitForTimeout(400);
   const saisi = await zone.locator("textarea").inputValue();
   await zone.getByRole("button", { name: /Arrêter/ }).click();
@@ -144,6 +144,7 @@ try {
     const { ctx, page, prompts } = await nouvellePage({ dictee: true });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     const ouvrir = page.getByRole("button", { name: /Dicter un plat/ });
     console.log("1. PLAT — BOUTON       :", (await ouvrir.count()) ? "« 🎤 Dicter un plat » dans Mes plats" : "*** ABSENT ***");
     await ouvrir.click();
@@ -176,6 +177,7 @@ try {
     const { ctx, page } = await nouvellePage({ dictee: true });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     await page.getByRole("button", { name: /Nouvelle recette/ }).first().click();
     await page.waitForTimeout(500);
     const m = modale(page);
@@ -250,10 +252,11 @@ try {
     const { ctx, page } = await nouvellePage({ dictee: false });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     await page.getByRole("button", { name: /Dicter un plat/ }).click();
     await page.waitForTimeout(300);
     const zone = page.locator('[data-dictee="plat"]');
-    const micro = await zone.getByRole("button", { name: "🎤 Dicter", exact: true }).count();
+    const micro = await zone.getByRole("button", { name: "Dicter", exact: true }).count();
     const aide = await zone.innerText();
     await zone.locator("textarea").fill("un bol de skyr et une banane");
     await zone.getByRole("button", { name: /Remplir avec l'IA/ }).click();

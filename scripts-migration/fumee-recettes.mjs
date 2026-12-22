@@ -18,7 +18,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran, ouvrirTuile } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -93,6 +93,7 @@ try {
   // ── 1. Repas → Mes plats → Nouvelle recette ──────────────────────
   await page.getByRole("button", { name: "Repas", exact: true }).first().click();
   await page.waitForTimeout(500);
+  await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
   const bouton = page.getByRole("button", { name: /Nouvelle recette/ });
   console.log("1. BOUTON              :", (await bouton.count()) ? "« Nouvelle recette » dans Mes plats" : "*** ABSENT ***");
   await bouton.first().click();
@@ -113,7 +114,7 @@ try {
   // avec ses calories et ses macros.
   const paliers = ["1 part", "2 parts", "3 parts", "Recette entière (6 parts)"];
   const manquants = paliers.filter(
-    (p) => !new RegExp(p.replace(/[()]/g, "\\$&") + "\\s*\\d+ kcal · P\\d+ G\\d+ L\\d+").test(texteEditeur)
+    (p) => !new RegExp(p.replace(/[()]/g, "\\$&") + "\\s*\\d+ kcal · P \\d+ · G \\d+ · L \\d+").test(texteEditeur)
   );
   console.log(
     "   tableau des parts   :",
@@ -133,6 +134,7 @@ try {
     ok ? "1 recette, 6 parts, 200 g + 100 g" : `*** STOCKAGE INATTENDU : ${JSON.stringify(presets).slice(0, 160)} ***`
   );
   const totalRecette = r ? r.items.reduce((s, i) => s + i.calories, 0) : 0;
+  if (!(await page.locator("[data-sous-page]").count())) await ouvrirTuile(page, "mes-recettes");
   const liste = await page.locator("body").innerText();
   console.log("   dans la liste       :", /Quiche lorraine/.test(liste) && /6 parts/.test(liste) ? "oui, avec « 6 parts »" : "*** ABSENTE ***");
 
@@ -151,7 +153,7 @@ try {
   );
 
   // ── 4. Journal : en manger UNE part ──────────────────────────────
-  await page.getByRole("button", { name: "Journal", exact: true }).first().click();
+  await ouvrirEcran(page, "Journal");
   await page.waitForTimeout(600);
   await page.getByRole("button", { name: "+ ajouter", exact: true }).nth(1).click();
   await page.waitForTimeout(500);
@@ -201,6 +203,7 @@ try {
   await page.waitForTimeout(800);
   await page.getByRole("button", { name: "Repas", exact: true }).first().click();
   await page.waitForTimeout(500);
+  await ouvrirTuile(page, "mes-recettes");
   const apres = await page.locator("body").innerText();
   console.log("5. APRÈS REDÉMARRAGE   :", /Quiche lorraine/.test(apres) ? "la recette est toujours là" : "*** RECETTE PERDUE ***");
 

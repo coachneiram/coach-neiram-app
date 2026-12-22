@@ -55,17 +55,19 @@ function PoidsDuJour({ bodyApi }) {
           <p style={{ fontSize: 14, color: COLORS.textMuted, margin: "6px 0 0" }}>
             {T.leJour(fmtDateShort(dernier.date))}
             {dernier.ecart != null ? ` · ${T.semaine(ecartSigne(dernier.ecart))}` : ""}
+            {dernier.avant ? ` · ${T.depuis(ecartSigne(dernier.avant.ecart), fmtDateShort(dernier.avant.date))}` : ""}
           </p>
         </>
       ) : (
         <p style={{ fontSize: 14, color: COLORS.textMuted, margin: 0 }}>{T.aucun}</p>
       )}
       <form onSubmit={enregistrer} noValidate style={{ marginTop: 20 }}>
-        <Field label={T.saisie}>
+        <Field label={T.saisie} pour="poids-du-jour">
           <div style={{ display: "flex", gap: 8 }}>
             <TextInput
               inputMode="decimal"
               enterKeyHint="done"
+              id="poids-du-jour"
               data-saisie-poids
               placeholder={dernier ? fmtNombre(dernier.kg, 1) : "Ex : 72,5"}
               value={saisie}

@@ -12,7 +12,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -272,11 +272,11 @@ await exercer("Tendances", "Bilan IA", async () => {
 
 // ── REGLAGES ─────────────────────────────────────────────────────────
 await exercer("Réglages", "Ouvrir les réglages", async () => {
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(700);
   return (await page.locator(".modal-panel").count()) ? "ouverts" : false;
 });
-await page.locator('button[aria-label="Réglages"]').first().tap().catch(() => {});
+await ouvrirReglages(page).catch(() => {});
 await page.waitForTimeout(600);
 for (const [nom, motif] of [
   ["Rappels d'hydratation", /Rappels d'hydratation/],
@@ -291,7 +291,7 @@ for (const [nom, motif] of [
     return m ? (nom === "Version affichée" ? m[0] : "présent") : false;
   });
   if (!(await page.locator(".modal-panel").count())) {
-    await page.locator('button[aria-label="Réglages"]').first().tap().catch(() => {});
+    await ouvrirReglages(page).catch(() => {});
     await page.waitForTimeout(500);
   }
 }

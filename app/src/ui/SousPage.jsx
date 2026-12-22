@@ -63,7 +63,9 @@ export function SousPage({ open, onClose, titre, children }) {
   useEffect(() => {
     if (!open) return undefined;
     const origine = typeof document !== "undefined" ? document.activeElement : null;
-    if (boutonRetour.current) boutonRetour.current.focus({ preventScroll: true });
+    // Un contenu qui a deja pose le focus (rappel du dimanche) le garde.
+    const dejaDedans = zone.current && zone.current.contains(document.activeElement);
+    if (boutonRetour.current && !dejaDedans) boutonRetour.current.focus({ preventScroll: true });
     return () => {
       if (origine && origine.isConnected && typeof origine.focus === "function") origine.focus({ preventScroll: true });
     };

@@ -1,8 +1,11 @@
 /** Logique ajoutee par la refonte des ecrans Repas, Suivi et Reglages. */
+import { readFileSync } from "node:fs";
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { titreRayon } from "../app/src/lib/rayons.js";
 import { paliersGrammes } from "../app/src/lib/portions.js";
+import { etatAlimentation, etatMoi, etatObjectif, etatRappels, etatSauvegarde } from "../app/src/lib/etat-reglages.js";
+import { TEXTES_ACCUEIL, TEXTES_REGLAGES } from "../app/src/lib/textes-ecrans.js";
 import { chiffresTendances, dernierPoids, ecartSigne, lirePoids } from "../app/src/lib/chiffres-cles.js";
 import { intentionEnAttente, poserIntention, prendreIntention } from "../app/src/lib/reception-raccourcis.js";
 import { FOOD_CATS, SHOPPING_LIST } from "../app/src/lib/catalogues.js";
@@ -40,8 +43,9 @@ describe("chiffres cles du Suivi", () => {
   test("l'ecart ne compare qu'a une pesee d'une a deux semaines", () => {
     assert.equal(dernierPoids([]), null);
     const p = [{ date: "2026-12-22", weightKg: 80.3 }, { date: "2026-12-15", weightKg: 80.8 }, { date: "2026-12-20", weightKg: 82 }];
-    assert.deepEqual(dernierPoids(p), { kg: 80.3, date: "2026-12-22", ecart: -0.5 });
+    assert.deepEqual(dernierPoids(p), { kg: 80.3, date: "2026-12-22", ecart: -0.5, avant: null });
     assert.equal(dernierPoids([p[0], { date: "2026-10-01", weightKg: 90 }]).ecart, null, "deux mois ne sont pas une semaine");
+    assert.deepEqual(dernierPoids([p[0], { date: "2026-10-01", weightKg: 90 }]).avant, { ecart: -9.7, date: "2026-10-01" });
     assert.equal(dernierPoids([p[0], p[2]]).ecart, null, "deux jours non plus");
   });
   test("sans donnees : des tirets, jamais un faux zero de poids", () => {
@@ -62,5 +66,35 @@ describe("intention du dimanche", () => {
     assert.equal(intentionEnAttente("bilan", 2000), true);
     assert.equal(prendreIntention("bilan", 2000), true);
     assert.equal(intentionEnAttente("bilan", 2000), false);
+  });
+});
+
+describe("lignes d'etat des Reglages", () => {
+  test("chaque section dit l'essentiel, sans rien inventer", () => {
+    assert.equal(etatMoi({ name: "Alex", age: 33, heightCm: 178 }), "Alex · 33 ans · 178 cm");
+    assert.equal(etatMoi({}), TEXTES_REGLAGES.aCompleter);
+    assert.match(etatObjectif({ goal: "perte", targetWeightKg: 77.5 }), / · 77,5 kg visés$/);
+    assert.equal(etatRappels({ reportReminderEnabled: false }), "Aucun rappel actif");
+    assert.equal(etatRappels({ hydrationRemindersEnabled: true, coachingMode: "enligne" }), "Actifs : eau, bilan, créneaux");
+    assert.equal(etatAlimentation({ allergies: ["Soja", "Lupin"] }), "Mange de tout · 2 allergies");
+  });
+  test("la derniere sauvegarde est datee, son absence est dite", () => {
+    assert.match(etatSauvegarde("2026-12-12"), /^Dernière : 12 déc\. 2026$/);
+    for (const v of [null, "", "hier"]) assert.match(etatSauvegarde(v), /^Aucune sauvegarde/);
+  });
+});
+
+describe("accueil par etapes", () => {
+  const lire = (f) => readFileSync(new URL("../app/src/" + f, import.meta.url), "utf8");
+  test("une etape par groupe du profil, toutes titrees", () => {
+    const champs = lire("ecrans/ChampsProfil.jsx");
+    const sections = JSON.parse(champs.match(/SECTIONS_PROFIL = (\[[^\]]+\])/)[1]);
+    assert.deepEqual(Object.keys(TEXTES_ACCUEIL.etapes), sections);
+    for (const id of sections) assert.ok(champs.includes(`montre("${id}")`), id);
+  });
+  test("age, taille et poids restent obligatoires a chaque etape", () => {
+    const accueil = lire("ecrans/Bienvenue.jsx");
+    assert.match(accueil, /peutEnregistrer = valeur\.age && valeur\.heightCm && valeur\.startWeightKg/);
+    assert.equal((accueil.match(/disabled=\{!peutEnregistrer\}/g) || []).length, 2);
   });
 });

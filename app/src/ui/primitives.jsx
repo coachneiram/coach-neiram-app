@@ -238,7 +238,7 @@ const styleChamp = {
  * taille de son contenu : il n'a pas de place a distribuer. La correction
  * ne se voit donc que la ou le probleme existait.
  */
-export function Field({ label, children }) {
+export function Field({ label, children, pour }) {
   // Le libelle est relie au champ : toucher le mot ouvre le champ, et un
   // lecteur d'ecran l'annonce. Un champ qui a deja son id le garde.
   const auto = useId();
@@ -247,12 +247,12 @@ export function Field({ label, children }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 6, marginBottom: 14 }}>
       <label
-        htmlFor={id}
+        htmlFor={pour || id}
         style={STYLE_LIBELLE}
       >
         {label}
       </label>
-      {champ ? cloneElement(champ, { id }) : children}
+      {champ && !pour ? cloneElement(champ, { id }) : children}
     </div>
   );
 }

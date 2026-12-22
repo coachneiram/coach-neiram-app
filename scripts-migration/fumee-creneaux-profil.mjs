@@ -41,7 +41,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil } from "./appareil.mjs";
+import { appareil, nomAppareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -106,7 +106,7 @@ try {
   await page.waitForTimeout(900);
 
   // ── 1. Créer un créneau depuis les réglages ──────────────────────
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(800);
   const modale = page.locator(".modal-panel").last();
 
