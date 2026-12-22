@@ -100,7 +100,7 @@ try {
   );
 
   // 3. Transformation.
-  await ouvrirEcran(page, "Mesures");
+  await ouvrirEcran(page, "Mesures", "transformation");
   await page.waitForTimeout(600);
   const t3 = net(await page.locator("[data-carte-transformation]").innerText().catch(() => ""));
   console.log(
@@ -109,7 +109,7 @@ try {
   );
 
   // 4. Comparateur.
-  await ouvrirEcran(page, "Tendances");
+  await ouvrirEcran(page, "Tendances", "photos");
   await page.waitForTimeout(700);
   const comp = page.locator("[data-comparateur]");
   const avant = await comp.locator("[data-choix-avant] option").count();

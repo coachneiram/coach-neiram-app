@@ -44,7 +44,7 @@
  */
 
 import { chromium } from "playwright";
-import { sansAides } from "./appareil.mjs";
+import { sansAides, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync, mkdirSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -380,7 +380,7 @@ try {
   workerJoignable = true;
 
   // 10. Réglages réduits, en lecture seule ; Aide et guide Feu Vert.
-  await page.locator(".mobile-header button[aria-label='Réglages']").click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const reglages = page.locator("[data-reglages-feu-vert]");
   const texteReglages = (await reglages.count()) ? await reglages.textContent() : "";
@@ -415,7 +415,7 @@ try {
   await capture(page, "aide-feu-vert");
   await page.getByRole("button", { name: "Fermer" }).last().click();
   await page.waitForTimeout(300);
-  await page.locator(".mobile-header button[aria-label='Réglages']").click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Guide d'utilisation (tutos)" }).click();
   await page.waitForTimeout(400);
@@ -514,7 +514,7 @@ try {
   verifier("avant le 18 janvier : compte à rebours", /démarre le lundi 18\/01 \(dans 6 jours\)/.test(await p2.locator("[data-etat-cycle]").textContent()));
   await capture(p2, "nouveau-membre-feu-vert");
   // Réglages : parcours choisi une seule fois.
-  await p2.locator(".mobile-header button[aria-label='Réglages']").click();
+  await ouvrirReglages(p2);
   await p2.waitForTimeout(500);
   verifier("réglages : choix du parcours ouvert (pas encore fixé par Marien)", (await p2.locator("[data-choix-parcours]").count()) === 1);
   await p2.locator("[data-choix-parcours] select").selectOption("basesplus");
@@ -559,7 +559,7 @@ try {
   const individuel = { name: "Marc", sex: "homme", age: 33, heightCm: 180, startWeightKg: 84, activityLevel: "leger", goal: "maintien", trainingMode: "app", coachingMode: "presentiel", dietType: "aucun", allergies: [] };
   const t1 = await telephone(individuel);
   verifier("contournement : profil individuel, application complète au départ", (await t1.pg.locator(".bottom-nav button").count()) === 4);
-  await t1.pg.locator(".mobile-header button[aria-label='Réglages']").click();
+  await ouvrirReglages(t1.pg);
   await t1.pg.waitForTimeout(500);
   await t1.pg.locator("[data-carte-acces] input").fill(marc.code);
   await t1.pg.locator("[data-carte-acces]").getByRole("button", { name: "Activer" }).click();
@@ -586,7 +586,7 @@ try {
 
   // 14. Ancien profil Feu Vert créé à la main, jamais inscrit (pas de code).
   const t2 = await telephone({ ...individuel, name: "Sam", formule: "feuvert", feuVert: { parcours: "reprise", cohorte: "1", debut: "2027-01-18" } });
-  await t2.pg.locator(".mobile-header button[aria-label='Réglages']").click();
+  await ouvrirReglages(t2.pg);
   await t2.pg.waitForTimeout(800);
   verifier("non inscrit : « Revenir au coaching individuel » proposé", (await t2.pg.locator("[data-non-inscrit-feu-vert]").count()) === 1);
   await t2.pg.locator("[data-non-inscrit-feu-vert]").scrollIntoViewIfNeeded();

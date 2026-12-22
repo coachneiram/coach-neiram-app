@@ -23,7 +23,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -135,7 +135,7 @@ async function ouvrir({ env, serveurPret = true }) {
 }
 
 const reglages = async (page) => {
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(900);
 };
 

@@ -14,7 +14,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran, ouvrirTuile } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -96,10 +96,12 @@ try {
   );
 
   // 3. Regularite.
+  await ouvrirTuile(page, "conseils-sommeil");
   const t3 = net(await page.locator("[data-regularite-sommeil]").innerText().catch(() => ""));
   console.log("3. RÉGULARITÉ           :", /± \d+ min \(7 levers notés sur 14 jours\)/.test(t3) ? t3.replace(/^RÉGULARITÉ DE TON SOMMEIL\s*/i, "").slice(0, 80) : `*** « ${t3} » ***`);
 
   // 4. Respiration.
+  await ouvrirTuile(page, "stress");
   await page.locator("[data-respiration]").getByRole("button", { name: "Commencer (5 min)" }).click();
   await page.waitForTimeout(400);
   const phase = net(await page.locator("[data-phase-respiration]").innerText().catch(() => ""));
@@ -107,6 +109,7 @@ try {
   console.log("4. RESPIRATION          :", phase === "Inspire par le nez" ? "« Inspire par le nez », puis arrêt" : `*** « ${phase} » ***`);
 
   // 5. Bibliotheque.
+  await ouvrirTuile(page, "preuves");
   await page.locator('[data-theme-preuves="alerte"]').click();
   await page.waitForTimeout(200);
   const preuve = page.locator("[data-bibliotheque-preuves] [data-preuve]").first();

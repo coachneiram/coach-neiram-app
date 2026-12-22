@@ -89,7 +89,7 @@ async function ouvrir({ partage }) {
   }, partage);
   await page.goto("http://localhost:4646/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
-  await ouvrirEcran(page, "Tendances");
+  await ouvrirEcran(page, "Tendances", "progres");
   await page.waitForTimeout(1500);
   return { ctx, page };
 }
@@ -190,7 +190,7 @@ try {
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await ouvrirEcran(page, "Tendances");
+    await ouvrirEcran(page, "Tendances", "progres");
     await page.waitForTimeout(1200);
     const apresRechargement = await lire();
     // Date future : signalee, rien d'enregistre.
@@ -227,7 +227,7 @@ try {
     }
     await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForTimeout(900);
-    await ouvrirEcran(page, "Tendances");
+    await ouvrirEcran(page, "Tendances", "progres");
     await page.waitForTimeout(1200);
     const garde = await total.inputValue();
     await total.fill("abc");

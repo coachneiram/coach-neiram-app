@@ -19,7 +19,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -102,7 +102,7 @@ try {
   ligne("2. SÉANCE RPE", affRpe === "6,5" && derniere.rpe === 6.5 && derniere.durationMin === 50, `affiché « ${affRpe} », séance enregistrée RPE ${derniere.rpe}, ${derniere.durationMin} min`);
 
   // 3. Réglages : poids de départ.
-  await page.getByRole("button", { name: "Réglages" }).first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const fenetre = page.locator(".modal-panel").last();
   const depart = champ(fenetre, "Poids de départ (kg)");

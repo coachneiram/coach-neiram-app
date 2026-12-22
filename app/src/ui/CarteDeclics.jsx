@@ -26,16 +26,16 @@ const LISTE = {
   marginTop: 8
 };
 const PHRASE = {
-  fontSize: 13,
+  fontSize: 14,
   color: COLORS.text,
   lineHeight: 1.45
 };
 const DETAIL = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const PRUDENCE = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "4px 0 0"
 };

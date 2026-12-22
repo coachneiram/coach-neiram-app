@@ -10,7 +10,7 @@
  * reprises ici. Les autres suivront au fur et a mesure de la migration.
  */
 
-function mkIcon(children) {
+export function mkIcon(children) {
   return function Icone({ size = 16, color = "currentColor", fill = "none", style, className }) {
     return (
       <svg

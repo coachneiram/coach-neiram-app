@@ -55,11 +55,16 @@ export function remplirDemo(jour) {
   const journal = [];
   for (let i = -42; i <= 0; i++) {
     const h = 6.6 + hasard() * 1.4;
+    // Le lever suit le coucher et la duree : 23 h plus m minutes plus la nuit.
+    const sleepHours = Math.round(h * 4) / 4;
+    const m = Math.floor(hasard() * 3) * 15;
+    const lever = m + sleepHours * 60 - 60;
+    const deux = (n) => String(n).padStart(2, "0");
     journal.push({
       id: "j" + i, date: d(i),
-      sleepHours: Math.round(h * 4) / 4,
-      bedTime: "23:" + String(Math.floor(hasard() * 4) * 10 + 10).padStart(2, "0"),
-      wakeTime: "07:00",
+      sleepHours,
+      bedTime: "23:" + deux(m),
+      wakeTime: deux(Math.floor(lever / 60)) + ":" + deux(lever % 60),
       sleepQuality: 3 + Math.round(hasard() * 2),
       energy: 3 + Math.round(hasard() * 2),
       stress: 2 + Math.round(hasard() * 3),

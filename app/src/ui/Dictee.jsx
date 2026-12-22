@@ -18,6 +18,7 @@ import { analyserRecetteDictee, analyserSeanceDictee } from "../lib/dictee-saisi
 import { messageErreur } from "../lib/ia.js";
 import { Btn, LienTuto, STYLE_LIGNE_TUTO, TextArea } from "./primitives.jsx";
 import { Loader2, Sparkles } from "./icones.jsx";
+import { Mic } from "./icones-refonte.jsx";
 
 /**
  * Micro branche sur un champ de texte.
@@ -69,14 +70,14 @@ export function useDictee(texte, setTexte, setErreur) {
    existe. */
 const TEXTES = {
   plat: {
-    ouvrir: "🎤 Dicter un plat",
+    ouvrir: "Dicter un plat",
     exemple: "Ex : mon bol du matin, 50 g de flocons d'avoine, 200 g de skyr, une banane",
     ecoute: "Je t'écoute… décris ton plat et ses quantités, puis touche « Arrêter ».",
     aide: "L'IA estime les calories et les macros. Tu vérifies, puis tu enregistres le plat.",
     repli: "Estimation impossible. Précise les quantités, ou crée le plat à la main."
   },
   recette: {
-    ouvrir: "🎤 Dicter toute la recette",
+    ouvrir: "Dicter toute la recette",
     exemple:
       "Ex : quiche lorraine pour 6 parts, une pâte brisée, 200 g de lardons, 3 œufs, 20 cl de crème, 100 g de gruyère",
     ecoute: "Je t'écoute… le nom, le nombre de parts, puis chaque ingrédient avec sa quantité.",
@@ -84,7 +85,7 @@ const TEXTES = {
     repli: "Je n'ai pas réussi à lire la recette. Donne chaque ingrédient avec sa quantité, ou ajoute-les un par un."
   },
   seance: {
-    ouvrir: "🎤 Dicter ma séance",
+    ouvrir: "Dicter ma séance",
     exemple:
       "Ex : squat 4 séries de 8 à 60 kilos, développé couché 3 fois 10 à 40 kilos, 15 minutes de vélo, séance de 50 minutes, RPE 7",
     ecoute: "Je t'écoute… chaque exercice avec ses séries, ses répétitions et sa charge.",
@@ -117,7 +118,7 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
   if (!depliee) {
     return (
       <div style={{ ...STYLE_LIGNE_TUTO, marginBottom: 12 }}>
-        <Btn variant="ghost" onClick={() => setDepliee(true)} style={{ flex: 1 }}>
+        <Btn variant="ghost" icon={Mic} onClick={() => setDepliee(true)} style={{ flex: 1 }}>
           {t.ouvrir}
         </Btn>
         <LienTuto id="dictee" />
@@ -151,9 +152,6 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
     <div
       data-dictee={type}
       style={{
-        border: `1px solid ${COLORS.gold}55`,
-        borderRadius: 10,
-        padding: 10,
         marginBottom: 12
       }}
     >
@@ -165,8 +163,8 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
       />
       <div style={{ display: "flex", gap: 8, marginTop: 8 }}>
         {peutDicter && (
-          <Btn variant="ghost" onClick={basculer} disabled={enCours} style={{ flex: 1 }}>
-            {ecoute ? "⏹ Arrêter" : "🎤 Dicter"}
+          <Btn variant="ghost" icon={Mic} onClick={basculer} disabled={enCours} style={{ flex: 1 }}>
+            {ecoute ? "Arrêter" : "Dicter"}
           </Btn>
         )}
         <Btn
@@ -179,12 +177,12 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
         </Btn>
       </div>
       {ecoute && (
-        <p style={{ fontSize: 11.5, color: COLORS.gold, margin: "8px 0 0" }}>{t.ecoute}</p>
+        <p style={{ fontSize: 12, color: COLORS.text, margin: "8px 0 0" }}>{t.ecoute}</p>
       )}
       {erreur && <p style={{ fontSize: 12, color: COLORS.bad, margin: "8px 0 0" }}>{erreur}</p>}
       <p
         style={{
-          fontSize: 10.5,
+          fontSize: 12,
           color: COLORS.textFaint,
           margin: "8px 0 0",
           lineHeight: 1.45
@@ -201,8 +199,8 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
           background: "none",
           border: "none",
           color: COLORS.textMuted,
-          fontSize: 11.5,
-          marginTop: 6,
+          fontSize: 13,
+          minHeight: 44,
           padding: 0,
           cursor: "pointer",
           textDecoration: "underline"

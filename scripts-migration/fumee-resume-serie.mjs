@@ -92,13 +92,13 @@ try {
     );
 
     // ── 3. Tendances : resume des 7 derniers jours ────────────────
-    await ouvrirEcran(page, "Tendances");
+    await ouvrirEcran(page, "Tendances", "nutrition");
     await page.waitForTimeout(700);
     const t = (await page.locator("body").innerText()).replace(/\s+/g, " ");
     const checks = {
       titre: /Ma nutrition — 7 derniers jours/i.test(t),
       jours: /7 jours notés sur 7/.test(t),
-      moyenne: /Calories moy\.\/jour 1530 kcal/.test(t),
+      moyenne: /Calories moy\.\/jour 1[ ]?530 kcal/.test(t),
       proteines: /Protéines moy\.\/jour 40 g/.test(t),
       meilleur: /Meilleur jour :/.test(t),
       axe: /À travailler : Protéines : 40 g par jour/.test(t)

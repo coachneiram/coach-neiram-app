@@ -16,7 +16,7 @@
  * par nom, photo ou code-barres, quantite en grammes.
  */
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { num } from "../lib/dates.js";
 import {
@@ -29,13 +29,14 @@ import {
   totauxParPortion,
   totauxRepasType
 } from "../lib/repas-types.js";
-import { Btn, Card, Field, IconBtn, LienTuto, Modal, NumberInput, STYLE_LIGNE_TUTO, TextInput } from "../ui/primitives.jsx";
+import { Btn, EmptyState, Field, IconBtn, LienTuto, Modal, NumberInput, STYLE_LIGNE_TUTO, TextInput } from "../ui/primitives.jsx";
 import { BookOpen, Pencil, Plus, Trash2, X } from "../ui/icones.jsx";
 import { RechercheAliment } from "./RechercheAliment.jsx";
 import { ZoneDictee } from "../ui/Dictee.jsx";
+import { TEXTES_REPAS } from "../lib/textes-ecrans.js";
 import { completerRecette } from "../lib/dictee-saisie.js";
 
-const macros = (t) => `${Math.round(t.kcal)} kcal · P${Math.round(t.p)} G${Math.round(t.c)} L${Math.round(t.f)}`;
+const macros = (t) => `${Math.round(t.kcal)} kcal · P ${Math.round(t.p)} · G ${Math.round(t.c)} · L ${Math.round(t.f)}`;
 
 /* TEXTE-NOUVEAU
    Ecran ajoute apres la bascule, a la demande du coach : composer une
@@ -63,7 +64,7 @@ export function TableauParts({ total, parts, choisi, onChoisir }) {
         const contenu = (
           <>
             <span style={{ fontWeight: 600, color: actif ? COLORS.gold : COLORS.text }}>{libelle}</span>
-            <span style={{ fontFamily: "IBM Plex Mono", color: actif ? COLORS.gold : COLORS.textMuted, textAlign: "right" }}>
+            <span style={{ fontVariantNumeric: "tabular-nums", color: actif ? COLORS.gold : COLORS.textMuted, textAlign: "right" }}>
               {macros(l)}
             </span>
           </>
@@ -73,9 +74,10 @@ export function TableauParts({ total, parts, choisi, onChoisir }) {
           justifyContent: "space-between",
           alignItems: "center",
           gap: 8,
-          padding: "7px 10px",
-          borderRadius: 8,
-          fontSize: 11.5,
+          minHeight: 44,
+          padding: "7px 12px",
+          borderRadius: 10,
+          fontSize: 13,
           border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
           background: actif ? `${COLORS.gold}1A` : "none",
           width: "100%",
@@ -95,7 +97,12 @@ export function TableauParts({ total, parts, choisi, onChoisir }) {
   );
 }
 
-export function Recettes({ habitudePesee }) {
+/**
+ * `nouvelle` : un objet ouvre d'emblee l'editeur sur une recette vide
+ * (« Nouvelle recette » depuis « Ajouter un plat »). `onChange` previent
+ * l'ecran parent quand la liste change.
+ */
+export function Recettes({ habitudePesee, nouvelle, onChange }) {
   const [recettes, setRecettes] = useState(() => lireRecettes());
   const [edition, setEdition] = useState(null);
   const [choixIngredient, setChoixIngredient] = useState(false);
@@ -110,6 +117,10 @@ export function Recettes({ habitudePesee }) {
     // recherche du premier ingredient.
     setChoixIngredient(!recette);
   };
+
+  useEffect(() => {
+    if (nouvelle) ouvrir(null);
+  }, [nouvelle]);
 
   const fermer = () => {
     setEdition(null);
@@ -138,12 +149,14 @@ export function Recettes({ habitudePesee }) {
       portions: edition.portions
     });
     setRecettes(liste.filter(estRecette));
+    if (onChange) onChange();
     fermer();
   };
 
   const supprimer = (recette) => {
     if (!window.confirm(`Supprimer la recette « ${recette.name} » ?`)) return;
     setRecettes(supprimerRepasType(lireRepasTypes(), recette.id).filter(estRecette));
+    if (onChange) onChange();
   };
 
   const parts = edition ? Math.max(1, Math.round(num(edition.portions) || 1)) : 1;
@@ -151,52 +164,39 @@ export function Recettes({ habitudePesee }) {
   const valide = Boolean(edition && edition.nom.trim() && edition.ingredients.length && num(edition.portions) >= 1);
 
   return (
-    <div style={{ marginBottom: 16 }}>
+    <div data-mes-recettes>
       <div style={STYLE_LIGNE_TUTO}>
-        <Btn variant="ghost" icon={BookOpen} onClick={() => ouvrir(null)} style={{ flex: 1 }}>
-          Nouvelle recette — ingrédients et nombre de parts
+        <Btn icon={Plus} onClick={() => ouvrir(null)} style={{ flex: 1 }}>
+          Nouvelle recette
         </Btn>
         <LienTuto id="recette-maison" />
       </div>
 
-      {recettes.length > 0 && (
-        <div style={{ marginTop: 12 }}>
-          <div
-            style={{
-              fontSize: 10.5,
-              fontWeight: 600,
-              color: COLORS.textMuted,
-              textTransform: "uppercase",
-              letterSpacing: 0.5,
-              marginBottom: 8
-            }}
-          >
-            Mes recettes
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+      {recettes.length === 0 ? (
+        <EmptyState icon={BookOpen} message={TEXTES_REPAS.recettesVides} />
+      ) : (
+        <div style={{ marginTop: 20 }}>
+          <ul className="liste-lignes" style={{ listStyle: "none", margin: 0 }}>
             {recettes.map((r) => (
-              <Card
-                key={r.id}
-                style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}
-              >
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontSize: 14, color: COLORS.text, fontWeight: 600 }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontFamily: "IBM Plex Mono" }}>
+              <li key={r.id} style={{ display: "flex", alignItems: "center", minHeight: 64 }}>
+                <div style={{ flex: 1, minWidth: 0, padding: "10px 0" }}>
+                  <div style={{ fontSize: 14.5, color: COLORS.text, fontWeight: 600, lineHeight: 1.3 }}>{r.name}</div>
+                  <div style={{ fontSize: 12.5, color: COLORS.textMuted, marginTop: 4 }}>
                     {macros(totauxParPortion(r))} par part · {r.portions} part{r.portions > 1 ? "s" : ""}
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
+                <div style={{ display: "flex", marginRight: -12 }}>
                   <IconBtn libelle="Modifier la recette" onClick={() => ouvrir(r)}>
-                    <Pencil size={15} />
+                    <Pencil size={17} />
                   </IconBtn>
-                  <IconBtn danger libelle="Supprimer la recette" onClick={() => supprimer(r)}>
-                    <Trash2 size={15} />
+                  <IconBtn libelle="Supprimer la recette" onClick={() => supprimer(r)}>
+                    <Trash2 size={17} />
                   </IconBtn>
                 </div>
-              </Card>
+              </li>
             ))}
-          </div>
-          <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+          </ul>
+          <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "12px 0 0", lineHeight: 1.5 }}>
             Pour en manger : dans le Journal, « + ajouter » puis l'onglet Repas. L'app te demande combien de parts.
           </p>
         </div>
@@ -226,18 +226,16 @@ export function Recettes({ habitudePesee }) {
                 value={edition.portions}
                 onChange={(e) => setEdition({ ...edition, portions: e.target.value })}
               />
-              <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
                 Combien de parts donne la recette entière ? L'app divisera pour toi.
               </p>
             </Field>
 
             <div
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: 600,
                 color: COLORS.textMuted,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
                 marginBottom: 8
               }}
             >
@@ -266,7 +264,7 @@ export function Recettes({ habitudePesee }) {
                   >
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 12.5, color: COLORS.text }}>{it.name}</div>
-                      <div style={{ fontSize: 10, color: COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
+                      <div style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums" }}>
                         {macros({ kcal: num(it.calories), p: num(it.protein), c: num(it.carbs), f: num(it.fat) })}
                       </div>
                     </div>
@@ -316,7 +314,7 @@ export function Recettes({ habitudePesee }) {
                 {parts > 1 ? (
                   <TableauParts total={total} parts={parts} />
                 ) : (
-                  <div style={{ color: COLORS.textMuted, fontFamily: "IBM Plex Mono" }}>Recette entière : {macros(total)}</div>
+                  <div style={{ color: COLORS.textMuted, fontVariantNumeric: "tabular-nums" }}>Recette entière : {macros(total)}</div>
                 )}
               </div>
             )}

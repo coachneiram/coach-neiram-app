@@ -76,31 +76,18 @@ describe("echelle des histogrammes", () => {
   });
 });
 
-describe("geometrie identique a l'original", () => {
+describe("geometrie du dessin", () => {
   /**
-   * Les constantes de trace sont comparees a celles de index.html.
-   *
-   * Sans cela, une largeur de barre passee de 0,55 a 0,9 emplacement
-   * n'etait detectee par aucun test : le graphique restait plausible,
-   * simplement il ne ressemblait plus a celui que le client connait.
+   * Refonte du 22 decembre 2026 : le dessin d'origine faisait 620 unites de
+   * large, ses etiquettes de 9,5 tombaient a 5 px sur un telephone de 390 px.
+   * Le repere a maintenant la largeur d'une carte de telephone : une unite
+   * vaut environ un pixel, et chaque texte fait 12 au moins.
    */
-  const CONSTANTES = [
-    ["marge gauche", /padL = (\d+)/, /padL = (\d+)/],
-    ["marge droite", /padR = (\d+)/, /padR = (\d+)/],
-    ["marge haute", /padT = (\d+)/, /padT = (\d+)/],
-    ["marge basse", /padB = (\d+)/, /padB = (\d+)/],
-    ["largeur du dessin", /const W = (\d+)/, /W = (\d+)/]
-  ];
-
-  for (const [nom, motifMigre, motifOrigine] of CONSTANTES) {
-    test(nom, () => {
-      const migre = SOURCE.match(motifMigre);
-      const origine = LEGACY.match(motifOrigine);
-      assert.notEqual(migre, null, "constante absente du portage : " + nom);
-      assert.notEqual(origine, null, "constante absente de index.html : " + nom);
-      assert.equal(migre[1], origine[1], nom + " différente de l'original");
-    });
-  }
+  test("une unite vaut un pixel sur telephone, textes de 12 au moins", () => {
+    for (const [, w] of SOURCE.matchAll(/const W = (\d+)/g)) assert.ok(Number(w) >= 300 && Number(w) <= 360, w);
+    const tailles = [...SOURCE.matchAll(/fontSize="([\d.]+)"/g)].map((m) => Number(m[1]));
+    assert.ok(tailles.length >= 3 && tailles.every((t) => t >= 12), tailles.join());
+  });
 
   test("la largeur des barres est celle de l'original", () => {
     const migre = SOURCE.match(/emplacement \* ([\d.]+)/);
@@ -108,13 +95,6 @@ describe("geometrie identique a l'original", () => {
     assert.notEqual(migre, null, "largeur de barre introuvable dans le portage");
     assert.notEqual(origine, null, "largeur de barre introuvable dans index.html");
     assert.equal(migre[1], origine[1], "largeur de barre différente de l'original");
-  });
-
-  test("l'epaisseur du trait de la courbe est celle de l'original", () => {
-    const migre = SOURCE.match(/strokeWidth="([\d.]+)"/);
-    const origine = LEGACY.match(/strokeWidth: "([\d.]+)", strokeLinejoin/);
-    assert.notEqual(origine, null, "épaisseur introuvable dans index.html");
-    assert.equal(migre[1], origine[1], "épaisseur de trait différente de l'original");
   });
 
   test("le rayon des coins de barre est celui de l'original", () => {

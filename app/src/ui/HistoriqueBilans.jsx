@@ -31,6 +31,7 @@ export function HistoriqueBilans({ titre, historique, libelle, enTete, tuto, tai
           justifyContent: "space-between",
           alignItems: "center",
           cursor: "pointer",
+          minHeight: 44,
           padding: 0
         }}
       >

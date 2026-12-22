@@ -31,7 +31,7 @@ export const sourcesProteines = (profil) => SOURCES_PROTEINES[restrictionDuProfi
 
 export const TEXTES_MENU = {
   onglet: "Menu",
-  titre: "🗓️ Menu de la semaine",
+  titre: "Menu de la semaine",
   intro: (targets) =>
     `7 jours de repas calés sur tes ${fmt(targets.calories)} kcal${targets.protein ? ` et tes ${fmt(targets.protein)} g de protéines` : ""} (les objectifs de ton coach), selon ton régime et tes allergies. Les portions sont ajustées pour toi, et la liste de courses se fait toute seule.`,
   sansObjectifs:

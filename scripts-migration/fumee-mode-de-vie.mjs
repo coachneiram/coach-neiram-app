@@ -88,8 +88,8 @@ await page.addInitScript(() => {
 });
 
 const panneau = () => page.locator(".modal-panel").last();
-const onglet = async (nom) => {
-  await ouvrirEcran(page, nom);
+const onglet = async (nom, tuile) => {
+  await ouvrirEcran(page, nom, tuile);
   await page.waitForTimeout(700);
 };
 
@@ -137,7 +137,7 @@ try {
   );
 
   // 3. Déclics.
-  await onglet("Tendances");
+  await onglet("Tendances", "declics");
   const declics = page.locator("[data-declics]");
   const nb = Number(await declics.getAttribute("data-declics").catch(() => "0"));
   const texteDeclics = net(await declics.innerText().catch(() => ""));

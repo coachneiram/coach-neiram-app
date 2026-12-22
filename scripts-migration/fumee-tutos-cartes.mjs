@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -175,7 +175,7 @@ try {
   }
 
   // 3. Réglages et guide.
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const dansReglages = await cliquerLesLiens("Réglages", true);
   const reglagesToujoursOuverts = (await page.locator(".modal-panel").count()) === 1;

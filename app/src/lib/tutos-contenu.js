@@ -226,16 +226,16 @@ const TUTOS_BASE = [
     resume: "Tes plats, tes recettes, tes courses et le Coach IA.",
     etapes: [
       {
-        titre: "Quatre espaces",
-        texte: "En haut : « Mes plats », « Courses », « Aliments » et « Coach IA »."
+        titre: "Cinq espaces",
+        texte: "En haut : « Mes plats », « Menu », « Courses », « Aliments » et « Coach IA »."
       },
       {
         titre: "Tes plats habituels",
-        texte: "« Nouveau plat » : un nom, les kcal et les macros d'une portion. Tu peux aussi « Importer un aliment » depuis la recherche, une photo ou un code-barres."
+        texte: "« Ajouter un plat », puis « Nouveau plat » : un nom, les kcal et les macros d'une portion. Tu peux aussi « Importer un aliment » depuis la recherche, une photo ou un code-barres."
       },
       {
         titre: "Tes recettes maison",
-        texte: "« Nouvelle recette » : le nombre de parts et les ingrédients de toute la recette. L'app calcule ce que coûte une part."
+        texte: "« Ajouter un plat », puis « Nouvelle recette » : le nombre de parts et les ingrédients de toute la recette. L'app calcule ce que coûte une part."
       },
       {
         titre: "Pour en manger",
@@ -400,11 +400,11 @@ const TUTOS_BASE = [
       },
       {
         titre: "Ta semaine compte plus que ta journée",
-        texte: "Après un écart (resto, fête), cette carte te dit combien viser les jours suivants pour lisser, sans jamais descendre trop bas."
+        texte: "Après un écart (resto, fête), « Manger flexible » te dit combien viser les jours suivants pour lisser, sans jamais descendre trop bas."
       },
       {
         titre: "Calibrage calorique",
-        texte: "Avec assez de pesées et de repas notés, l'app estime ta vraie dépense. « Appliquer cette estimation » met tes objectifs à jour."
+        texte: "Dans « Le calcul » : avec assez de pesées et de repas notés, l'app estime ta vraie dépense. « Appliquer cette estimation » met tes objectifs à jour."
       }
     ],
     libelles: [
@@ -423,23 +423,23 @@ const TUTOS_BASE = [
     resume: "Tes nuits, ton stress, et des conseils pour mieux récupérer.",
     etapes: [
       {
-        titre: "Tes nuits se notent dans le Journal",
-        texte: "Chaque matin, dans le Journal : « Coucher », « Lever » et « Qualité du sommeil ». Cet onglet les analyse."
+        titre: "Note ta nuit",
+        texte: "Chaque matin, ici ou dans le Journal : « Coucher », « Lever » et la qualité de ta nuit. La durée se calcule toute seule."
       },
       {
         titre: "Tes moyennes",
-        texte: "En haut, ta durée et ta qualité moyennes sur 7 jours. « Historique des nuits » reprend chaque nuit."
+        texte: "Juste en dessous, ta durée et ta qualité moyennes sur 7 jours. « Mes nuits » reprend chaque nuit."
       },
       {
         titre: "Conseils et stress",
-        texte: "« Mieux dormir — conseils » donne des repères simples. La carte « Stress » reprend les raisons que tu as notées et des pistes pour le réduire."
+        texte: "« Mieux dormir — conseils » donne des repères simples. La page « Stress » reprend les raisons que tu as notées et des pistes pour le réduire."
       }
     ],
     libelles: [
       "Coucher",
       "Lever",
       "Qualité du sommeil",
-      "Historique des nuits",
+      "Mes nuits",
       "Mieux dormir — conseils",
       "Stress"
     ]
@@ -458,11 +458,11 @@ const TUTOS_BASE = [
       },
       {
         titre: "Ton poids avec",
-        texte: "Ajoute ton « Poids (kg) » dans la même prise, puis « Enregistrer »."
+        texte: "En haut, « Poids du jour (kg) » puis « Enregistrer ». Tu peux aussi l'ajouter à une prise."
       },
       {
         titre: "Ta progression",
-        texte: "« Ma progression » montre l'écart depuis ta première mesure. Touche une mesure pour voir sa courbe."
+        texte: "Dans « Depuis le début », « Ma progression » montre l'écart depuis ta première mesure. Touche une mesure pour voir sa courbe."
       },
       {
         titre: "Sur la durée",
@@ -618,27 +618,27 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Tes 7 derniers jours",
-        texte: "« Ma nutrition — 7 derniers jours » : tes moyennes, ton meilleur jour et le point à travailler."
+        texte: "« Mon alimentation » : tes moyennes, ton meilleur jour et le point à travailler."
       },
       {
         titre: "Ton bilan de la semaine",
-        texte: "« Bilan de la semaine » : adhérence, séances, sommeil, poids, calories, pas et eau. Les semaines passées sont dans « Historique des bilans »."
+        texte: "« Ma semaine » : adhérence, séances, sommeil, poids, calories, pas et eau. Les semaines passées sont dans « Historique des bilans »."
       },
       {
         titre: "Tes photos",
-        texte: "« Photos de progression » : face, profil et dos, une fois par semaine. Rien de plus parlant que la comparaison."
+        texte: "« Photos de progression » : face, profil et dos, une fois par semaine. Ouvre « Mes photos »."
       },
       {
         titre: "Un bilan rédigé pour toi",
-        texte: "« Bilan IA (optionnel) » analyse ta semaine et propose des actions concrètes."
+        texte: "Dans « Ma semaine », « Bilan IA (optionnel) » analyse ta semaine et propose des actions concrètes."
       },
       {
         titre: "Partage",
-        texte: "« Partager mes progrès » crée une carte de tes progrès, à envoyer où tu veux."
+        texte: "Dans « Ma carte de progrès », « Partager mes progrès » crée une carte de tes progrès, à envoyer où tu veux."
       }
     ],
     libelles: [
-      "Ma nutrition — 7 derniers jours",
+      "Mon alimentation",
       "Bilan de la semaine",
       "Historique des bilans",
       "Photos de progression",
@@ -655,7 +655,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Trouve les photos",
-        texte: "Tendances → « Bilan de la semaine » → « Photos de progression »."
+        texte: "Tendances → « Mes photos »."
       },
       {
         titre: "Trois poses",
@@ -671,7 +671,7 @@ const TUTOS_BASE = [
       }
     ],
     libelles: [
-      "Bilan de la semaine",
+      "Mes photos",
       "Photos de progression",
       "Face",
       "Profil",
@@ -689,7 +689,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Bilan de la semaine",
-        texte: "Tendances → « Bilan de la semaine » → « Bilan IA (optionnel) ». Il analyse les données de ta semaine."
+        texte: "Tendances → « Ma semaine » → « Bilan IA (optionnel) ». Il analyse les données de ta semaine."
       },
       {
         titre: "À refaire",
@@ -697,7 +697,7 @@ const TUTOS_BASE = [
       },
       {
         titre: "Bilan du mois",
-        texte: "Plus bas, « Générer le bilan mensuel » fait le point sur ton mois."
+        texte: "Tendances → « Mon mois » : « Générer le bilan mensuel » fait le point sur ton mois."
       }
     ],
     libelles: [
@@ -716,7 +716,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Trouve la carte",
-        texte: "Tendances → « Partager mes progrès »."
+        texte: "Tendances → « Ma carte de progrès »."
       },
       {
         titre: "Choisis ce qui apparaît",
@@ -742,7 +742,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Choisis tes rappels",
-        texte: "Réglages (en haut à droite) : « Rappels d'hydratation » et « Rappels nutrition (calories & macros restantes) ». Coche ceux qui t'aident, puis règle l'intervalle et les heures."
+        texte: "Réglages (menu en haut à droite), « Rappels » : « Rappels d'hydratation » et « Rappels nutrition (calories & macros restantes) ». Coche ceux qui t'aident, puis règle l'intervalle et les heures."
       },
       {
         titre: "Le bilan du dimanche",

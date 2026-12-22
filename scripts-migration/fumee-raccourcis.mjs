@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -129,7 +129,7 @@ try {
     /Sommeil/.test(sommeil) && /Mesures|Mensurations/.test(poids) ? "onglets Sommeil puis Mesures" : `*** « ${sommeil} » puis « ${poids} » ***`
   );
 
-  await page.locator('button[aria-label="Réglages"]').first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const reglagesOuverts = /Rappel du dimanche/.test(net(await page.locator(".modal-panel").last().innerText().catch(() => "")));
   console.log(

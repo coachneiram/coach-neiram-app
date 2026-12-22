@@ -8,6 +8,10 @@
  * suivi alimentaire tient dans la duree : personne ne retape les macros de
  * son petit-dejeuner tous les matins.
  *
+ * Refonte du 22 decembre 2026 : les plats d'abord, une seule action jaune
+ * (« Ajouter un plat », qui demande ensuite comment), et les recettes dans
+ * leurs propres pages.
+ *
  * L'import ouvre le meme selecteur d'aliments que le Journal : recherche
  * par nom, photo de l'assiette, ou code-barres. C'est ce qui evite de
  * retaper les macros d'une etiquette a la main.
@@ -17,12 +21,11 @@
  * n'ouvrait rien du tout.
  */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { num } from "../lib/dates.js";
 import {
   Btn,
-  Card,
   EmptyState,
   Field,
   IconBtn,
@@ -30,12 +33,23 @@ import {
   NumberInput,
   TextInput
 } from "../ui/primitives.jsx";
-import { Camera, Pencil, Plus, Trash2, UtensilsCrossed, X } from "../ui/icones.jsx";
+import { BookOpen, Pencil, Plus, Search, Trash2, UtensilsCrossed, X } from "../ui/icones.jsx";
+import { ChefHat } from "../ui/icones-refonte.jsx";
+import { LigneAction, TuilesSousPages } from "../ui/SousPage.jsx";
+import { fmtNombre } from "../lib/explorateur.js";
+import { filtrerContraintes } from "../lib/plan-repas.js";
+import { RECETTES_COACH } from "../lib/recettes-coach-catalogue.js";
+import { recettesPourClient } from "../lib/recettes-coach.js";
+import { lireRecettes } from "../lib/repas-types.js";
+import { TEXTES_REPAS as T } from "../lib/textes-ecrans.js";
 import { RechercheAliment } from "./RechercheAliment.jsx";
 import { Recettes } from "./Recettes.jsx";
 import { RecettesCoach } from "./RecettesCoach.jsx";
 import { ZoneDictee } from "../ui/Dictee.jsx";
 import { platDepuisEstimation } from "../lib/dictee-saisie.js";
+
+/** Plats montres avant « Voir les N plats » : au-dela, on cherche. */
+const PLATS_VISIBLES = 8;
 
 export function Plats({ api, habitudePesee, profile }) {
   // Une recette du coach ajoutee doit apparaitre tout de suite dans « Mes
@@ -45,6 +59,13 @@ export function Plats({ api, habitudePesee, profile }) {
   const [importOuvert, setImportOuvert] = useState(false);
   const [edition, setEdition] = useState(null);
   const [recherche, setRecherche] = useState("");
+  const [toutVoir, setToutVoir] = useState(false);
+  // « Ajouter un plat » : une question (comment ?), puis l'ecran qui convient.
+  const [choixOuvert, setChoixOuvert] = useState(false);
+  // Un nouvel objet ouvre la page « Mes recettes » sur une recette vide.
+  const [demandeTuile, setDemandeTuile] = useState(null);
+  // Relit le nombre de recettes apres un ajout ou une suppression.
+  const [, setVersionListe] = useState(0);
 
   /**
    * Un aliment choisi devient un plat.
@@ -67,6 +88,7 @@ export function Plats({ api, habitudePesee, profile }) {
 
   // Plat dicte : la fiche s'ouvre remplie, le client verifie et enregistre.
   const dicte = (estimation) => {
+    setChoixOuvert(false);
     setEdition(platDepuisEstimation(estimation));
     setModalOuverte(true);
   };
@@ -95,69 +117,129 @@ export function Plats({ api, habitudePesee, profile }) {
   const plats = [...api.items]
     .filter((d) => d.name.toLowerCase().includes(recherche.toLowerCase()))
     .sort((a, b) => a.name.localeCompare(b.name));
+  // Une recherche montre tout ; sinon la liste s'arrete a huit plats.
+  const affiches = toutVoir || recherche ? plats : plats.slice(0, PLATS_VISIBLES);
+
+  const nbRecettesCoach = useMemo(() => filtrerContraintes(recettesPourClient(RECETTES_COACH, profile, "pour-toi"), profile).length, [profile]);
+  const nbRecettes = lireRecettes().length;
+
+  // Le choix d'une voie ferme la fenetre « Ajouter un plat ».
+  const choisir = (suite) => () => {
+    setChoixOuvert(false);
+    suite();
+  };
 
   return (
-    <div>
-      <RecettesCoach profile={profile} onAjoutee={() => setVersionRecettes((v) => v + 1)} />
-
-      <div style={{ display: "flex", gap: 8, marginBottom: 10 }}>
-        <TextInput
-          placeholder="Rechercher..."
-          value={recherche}
-          onChange={(e) => setRecherche(e.target.value)}
-          style={{ flex: 1 }}
-        />
-        <Btn icon={Plus} onClick={nouveau}>
-          Nouveau plat
-        </Btn>
+    <div className="pile" data-mes-plats>
+      <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+        {api.items.length > 0 && (
+          <Btn icon={Plus} onClick={() => setChoixOuvert(true)} style={{ width: "100%" }}>
+            {T.ajouterPlat}
+          </Btn>
+        )}
+        {api.items.length > 0 && (
+          <div style={{ position: "relative" }}>
+            <Search size={17} color={COLORS.textFaint} style={{ position: "absolute", left: 13, top: 14, pointerEvents: "none" }} />
+            <TextInput
+              type="search"
+              placeholder={T.chercherPlat}
+              aria-label={T.chercherPlat}
+              value={recherche}
+              onChange={(e) => setRecherche(e.target.value)}
+              style={{ paddingLeft: 40 }}
+            />
+          </div>
+        )}
       </div>
 
-      <Btn
-        variant="ghost"
-        icon={Camera}
-        onClick={() => setImportOuvert(true)}
-        style={{ width: "100%", marginBottom: 16 }}
-      >
-        Importer un aliment — recherche, photo IA ou code-barres
-      </Btn>
-
-      <ZoneDictee type="plat" onResultat={dicte} />
-
-      <Recettes key={versionRecettes} habitudePesee={habitudePesee} />
-
-      {plats.length === 0 ? (
+      {api.items.length === 0 ? (
         <EmptyState
           icon={UtensilsCrossed}
           message="Aucun plat enregistré. Ajoute tes plats habituels pour les retrouver rapidement dans ton journal."
-          ctaLabel="Nouveau plat"
-          onCta={nouveau}
+          ctaLabel={T.ajouterPlat}
+          onCta={() => setChoixOuvert(true)}
           iconeCta={Plus}
         />
+      ) : plats.length === 0 ? (
+        <p style={{ fontSize: 14, color: COLORS.textMuted, margin: 0 }}>{T.aucunResultat(recherche)}</p>
       ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-          {plats.map((d) => (
-            <Card
-              key={d.id}
-              style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}
-            >
-              <div>
-                <div style={{ fontSize: 14, color: COLORS.text, fontWeight: 600 }}>{d.name}</div>
-                <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontFamily: "IBM Plex Mono" }}>
-                  {d.calories} kcal · P{d.protein} G{d.carbs} L{d.fat}
+        <div>
+          <ul className="liste-lignes" style={{ listStyle: "none", margin: 0 }}>
+            {affiches.map((d) => (
+              <li key={d.id} style={{ display: "flex", alignItems: "center", minHeight: 64 }}>
+                <div style={{ flex: 1, minWidth: 0, padding: "10px 0" }}>
+                  <div style={{ fontSize: 14.5, color: COLORS.text, fontWeight: 600, lineHeight: 1.3 }}>{d.name}</div>
+                  <div style={{ fontSize: 12.5, color: COLORS.textMuted, marginTop: 4 }}>
+                    {fmtNombre(d.calories)} kcal · P {fmtNombre(d.protein, 1)} · G {fmtNombre(d.carbs, 1)} · L {fmtNombre(d.fat, 1)}
+                  </div>
                 </div>
-              </div>
-              <div style={{ display: "flex", gap: 6 }}>
-                <IconBtn onClick={() => modifier(d)}>
-                  <Pencil size={15} />
-                </IconBtn>
-                <IconBtn danger onClick={() => api.remove(d.id)}>
-                  <Trash2 size={15} />
-                </IconBtn>
-              </div>
-            </Card>
-          ))}
+                <div style={{ display: "flex", marginRight: -12 }}>
+                  <IconBtn libelle="Modifier le plat" onClick={() => modifier(d)}>
+                    <Pencil size={17} />
+                  </IconBtn>
+                  <IconBtn libelle="Supprimer" onClick={() => api.remove(d.id)}>
+                    <Trash2 size={17} />
+                  </IconBtn>
+                </div>
+              </li>
+            ))}
+          </ul>
+          {affiches.length < plats.length && (
+            <Btn variant="ghost" onClick={() => setToutVoir(true)} style={{ width: "100%", marginTop: 12 }}>
+              {T.voirTout(plats.length)}
+            </Btn>
+          )}
         </div>
       )}
+
+      <TuilesSousPages
+        demande={demandeTuile}
+        tuiles={[
+          {
+            id: "recettes-coach",
+            icone: <ChefHat size={21} />,
+            titre: T.recettesCoach,
+            detail: T.recettesCoachDetail(nbRecettesCoach),
+            contenu: <RecettesCoach profile={profile} onAjoutee={() => setVersionRecettes((v) => v + 1)} />
+          },
+          {
+            id: "mes-recettes",
+            icone: <BookOpen size={21} />,
+            titre: T.mesRecettes,
+            detail: T.mesRecettesDetail(nbRecettes),
+            contenu: (
+              <Recettes
+                key={versionRecettes}
+                habitudePesee={habitudePesee}
+                nouvelle={demandeTuile}
+                onChange={() => setVersionListe((v) => v + 1)}
+              />
+            )
+          }
+        ]}
+      />
+
+      <Modal open={choixOuvert} onClose={() => setChoixOuvert(false)} title={T.ajouterPlat} iconeFermer={X}>
+        <div className="lignes-nues" data-ajouter-plat>
+          <LigneAction
+            icone={<Search size={20} />}
+            titre="Importer un aliment"
+            aria-label="Importer un aliment — recherche, photo IA ou code-barres"
+            detail={T.importerDetail}
+            onClick={choisir(() => setImportOuvert(true))}
+          />
+          <LigneAction icone={<Pencil size={20} />} titre="Nouveau plat" detail={T.aLaMainDetail} onClick={choisir(nouveau)} />
+          <LigneAction
+            icone={<BookOpen size={20} />}
+            titre={T.nouvelleRecette}
+            detail={T.parRecetteDetail}
+            onClick={choisir(() => setDemandeTuile({ id: "mes-recettes" }))}
+          />
+        </div>
+        <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 16 }}>
+          <ZoneDictee type="plat" onResultat={dicte} />
+        </div>
+      </Modal>
 
       <Modal
         open={importOuvert}
@@ -179,7 +261,7 @@ export function Plats({ api, habitudePesee, profile }) {
             <Field label="Nom">
               <TextInput value={edition.name} onChange={(e) => setEdition({ ...edition, name: e.target.value })} />
             </Field>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
               <Field label="Kcal">
                 <NumberInput
                   value={edition.calories}

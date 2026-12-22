@@ -93,18 +93,18 @@ describe("lignes de reference", () => {
 describe("indicateurs du bilan de la semaine", () => {
   test("les six vignettes sont presentes, avec leurs libelles", () => {
     for (const label of ["Séances", "Sommeil moy.", "Poids", "Calories moy.", "Pas moy./jour", "Eau moy./jour"]) {
-      assert.ok(ECRAN.includes(`label="${label}"`), "vignette manquante : " + label);
+      assert.ok(ECRAN.includes(`["${label}", `), "vignette manquante : " + label);
     }
   });
 
   test("une valeur absente s'affiche en tiret, jamais en zero", () => {
     // Zero se lirait « il n'a pas dormi » ; le tiret dit « pas de donnée ».
-    const bloc = ECRAN.slice(ECRAN.indexOf("Bilan de la semaine"), ECRAN.indexOf("Photos de progression"));
-    const vignettes = [...bloc.matchAll(/<StatChip[\s\S]*?\/>/g)];
-    assert.ok(vignettes.length >= 6, "vignettes introuvables");
-    for (const v of vignettes) {
-      if (v[0].includes("Séances")) continue; // un compte de zéro séance est une information
-      assert.ok(v[0].includes('"—"'), "pas de repli en tiret dans : " + v[0].slice(0, 60));
+    // Depuis la refonte, des lignes [libelle, valeur] au lieu de vignettes.
+    const lignes = [...ECRAN.matchAll(/^ +\["[^"]+", (weekStats\..*)\],?$/gm)].map((m) => m[1]);
+    assert.equal(lignes.length, 6, "indicateurs introuvables");
+    for (const l of lignes) {
+      if (l.includes("workoutsCount")) continue; // un compte de zéro séance est une information
+      assert.ok(l.includes('"—"'), "pas de repli en tiret dans : " + l);
     }
   });
 });

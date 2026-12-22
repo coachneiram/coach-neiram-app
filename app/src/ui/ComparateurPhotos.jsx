@@ -12,7 +12,7 @@ import { semainesAvecPhoto } from "../lib/comparateur-photos.js";
 import { TEXTES_COMPARATEUR as T } from "../lib/textes-performances.js";
 import { LienTuto, STYLE_ENTETE_TUTO } from "./primitives.jsx";
 
-const choix = { background: COLORS.bgAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.text, fontSize: 12, padding: "6px 8px", fontFamily: "inherit" };
+const choix = { background: COLORS.bgAlt, border: `1px solid ${COLORS.border}`, borderRadius: 8, color: COLORS.text, fontSize: 14, minHeight: 44, padding: "6px 10px", fontFamily: "inherit" };
 const cadre = {
   position: "relative",
   width: "100%",
@@ -46,7 +46,7 @@ const etiquette = (cote) => ({
   position: "absolute",
   top: 8,
   [cote]: 8,
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 700,
   color: "#000",
   background: COLORS.gold,
@@ -63,7 +63,7 @@ export function ComparateurPhotos({ version = "" }) {
   const semaines = semainesAvecPhoto(pose);
   if (semaines.length < 2) {
     return (
-      <p data-comparateur-vide style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "10px 0 0" }}>
+      <p data-comparateur-vide style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0" }}>
         {T.vide}
       </p>
     );
@@ -73,7 +73,7 @@ export function ComparateurPhotos({ version = "" }) {
   return (
     <div data-comparateur key={version} style={{ marginTop: 14 }}>
       <div style={{ ...STYLE_ENTETE_TUTO, marginBottom: 6 }}>
-        <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.gold }}>{T.titre}</div>
+        <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.text }}>{T.titre}</div>
         <LienTuto id="comparateur" />
       </div>
       <div style={ligneChoix}>
@@ -116,7 +116,7 @@ export function ComparateurPhotos({ version = "" }) {
         value={curseur}
         onChange={(e) => setCurseur(Number(e.target.value))}
         aria-label={T.curseur}
-        style={{ width: "100%", marginTop: 8, accentColor: COLORS.gold }}
+        style={{ width: "100%", height: 44, marginTop: 4, accentColor: COLORS.gold }}
       />
     </div>
   );

@@ -36,7 +36,7 @@ function Etapes({ tuto, onFin, onGuide }) {
           minHeight: 132
         }}
       >
-        <div style={{ fontSize: 11, color: COLORS.textFaint, marginBottom: 6 }}>
+        <div style={{ fontSize: 12, color: COLORS.textFaint, marginBottom: 6 }}>
           {`${T.etape} ${i + 1} ${T.sur} ${tuto.etapes.length}`}
         </div>
         <div style={{ fontFamily: POLICES.titre, fontSize: 16, fontWeight: 700, color: COLORS.text, marginBottom: 6 }}>
@@ -104,10 +104,8 @@ function Guide({ onChoisir, feuVert }) {
         <div key={groupe.id}>
           <div
             style={{
-              fontSize: 11,
+              fontSize: 12,
               fontWeight: 700,
-              letterSpacing: 0.6,
-              textTransform: "uppercase",
               color: COLORS.textFaint,
               marginBottom: 6
             }}
@@ -143,7 +141,7 @@ function Guide({ onChoisir, feuVert }) {
                   <span style={{ display: "block", fontSize: 13.5, fontWeight: 600 }}>
                     {t.titre}
                                       </span>
-                  <span style={{ display: "block", fontSize: 11.5, color: COLORS.textMuted, marginTop: 2 }}>{t.resume}</span>
+                  <span style={{ display: "block", fontSize: 12, color: COLORS.textMuted, marginTop: 2 }}>{t.resume}</span>
                 </span>
                 <ChevronRight size={16} color={COLORS.textFaint} />
               </button>

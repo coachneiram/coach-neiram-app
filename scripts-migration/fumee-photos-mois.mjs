@@ -66,7 +66,7 @@ async function ouvrir({ reglages = null, photos = false } = {}) {
   page.on("pageerror", (e) => erreurs.push(e.message));
   await page.goto(`http://localhost:${PORT}/`, { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1200);
-  await ouvrirEcran(page, "Tendances");
+  await ouvrirEcran(page, "Tendances", "mois");
   await page.waitForTimeout(800);
   return { ctx, page };
 }
