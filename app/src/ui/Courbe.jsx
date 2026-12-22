@@ -76,7 +76,7 @@ export function Courbe({ data, color, refY, height = 190 }) {
   const pasLibelle = Math.max(1, Math.ceil(data.length / 4));
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 520, height: "auto", display: "block", margin: "0 auto" }} role="img">
       <Axes W={W} padL={padL} padR={padR} yAt={yAt} ticks={ticks} refY={refY} />
       {segments.map((s, si) => (
         <polyline
@@ -150,7 +150,7 @@ export function Histogramme({ data, color, refY, height = 190 }) {
   const ticks = [(mn + mx) / 2, mx - (mx - mn) * 0.1];
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", height: "auto", display: "block" }} role="img">
+    <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", maxWidth: 520, height: "auto", display: "block", margin: "0 auto" }} role="img">
       <Axes W={W} padL={padL} padR={padR} yAt={yAt} ticks={ticks} refY={refY} />
       {data.map(
         (d, i) =>
