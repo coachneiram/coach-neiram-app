@@ -329,7 +329,8 @@ describe("branchement de l'ecran", () => {
   });
 
   test("le bilan genere part avec l'envoi au coach", () => {
-    assert.match(app, /report: bilanCourant/);
+    assert.match(app, /report: bilanDeLaSemaine\(semaine\)/);
+    assert.match(app, /const bilanDeLaSemaine = \(semaine\) => reports\.find\(\(r\) => r\.weekKey === semaine\.weekKey\)/);
     assert.ok(!/report: null/.test(app), "le bilan IA etait jete a l'envoi");
   });
 

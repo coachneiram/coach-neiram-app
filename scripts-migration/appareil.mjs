@@ -138,9 +138,9 @@ export const fermerPage = async (page) => {
   await page.waitForTimeout(350);
 };
 
-/** Tendances : page « Envoyer à mon coach » (bilan de la semaine). */
+/** Tendances : carte « Mon bilan de la semaine », directement sur l'ecran. */
 export const ouvrirEnvoiCoach = async (page) => {
   while (await page.locator("[data-sous-page]").count()) await fermerPage(page);
-  await page.locator("[data-ouvrir-envoi] button").click();
+  await page.locator("[data-carte-bilan]").scrollIntoViewIfNeeded();
   await page.waitForTimeout(350);
 };

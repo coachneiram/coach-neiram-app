@@ -139,9 +139,9 @@ try {
       q.methode === "POST" &&
       q.entetes["x-neiram-code"] === "NEIRAM-TEST12" &&
       /application\/json/.test(q.entetes["content-type"]) &&
-      corps && corps.data && typeof corps.resume === "string" && !("pdf" in corps) && !("week" in corps) && !("week" in corps.data) &&
+      corps && corps.data && typeof corps.resume === "string" && !("pdf" in corps) && /^\d{4}-S\d{2}$/.test(corps.week) && !("week" in corps.data) &&
       /Code plateforme incorrect : vérifie-le dans les réglages\./.test(m401)
-      ? `POST /api/app/bilan, X-Neiram-Code et JSON valides (${Object.keys(corps.data).join(", ")}), sans pdf ni week, message 401`
+      ? `POST /api/app/bilan, X-Neiram-Code et JSON valides (${Object.keys(corps.data).join(", ")}), semaine ${corps.week}, sans pdf, message 401`
       : `*** ${q.url} ${q.methode} code ${q.entetes && q.entetes["x-neiram-code"]} corps ${q.corps && q.corps.slice(0, 120)} message « ${m401} » ***`
   );
   console.log("   data envoyée         :", JSON.stringify(corps && corps.data));
@@ -213,8 +213,49 @@ try {
   await page.getByRole("button", { name: "Partager le fichier du bilan" }).click();
   const dl = await telechargement;
   console.log("8. FICHIER DU BILAN     :", dl && /^bilan-.*\.html$/.test(dl.suggestedFilename()) ? `toujours partagé (${dl.suggestedFilename()})` : "*** aucun fichier ***");
+
+  // 9. Mardi, rien de noté depuis lundi (panne signalée le 22 décembre 2026) :
+  // le bouton est sur l'écran et c'est la semaine passée qui part.
+  const ctxMardi = await nav.newContext({ ...appareil() });
+  await ctxMardi.addInitScript(sansAides);
+  const mardi = await ctxMardi.newPage();
+  mardi.on("pageerror", (e) => erreurs.push(e.message));
+  await mardi.clock.setFixedTime(new Date(2026, 11, 22, 11, 0));
+  let recu = null;
+  await ctxMardi.route("https://coach-neiram-os.pelissier-marien.workers.dev/**", async (route) => {
+    const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "content-type, x-neiram-code" };
+    if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+    recu = JSON.parse(route.request().postData());
+    return route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: '{"ok":true,"week":"2026-S51"}' });
+  });
+  await mardi.addInitScript(() => {
+    if (localStorage.getItem("coach_profile")) return;
+    localStorage.setItem("coach_profile", JSON.stringify({
+      firstName: "Test", name: "Test", sex: "femme", age: 42, heightCm: 165, startWeightKg: 72, activityLevel: "actif", goal: "maintien",
+      sessionsPerWeek: 3, trainingMode: "app", coachingMode: "presentiel", dietType: "aucun", allergies: [], reportReminderEnabled: false
+    }));
+    localStorage.setItem("coach_body_logs", JSON.stringify([{ id: "b1", date: "2026-12-18", weightKg: 71.1 }]));
+    localStorage.setItem("acces_plateforme", "NEIRAM-TEST12");
+  });
+  await mardi.goto("http://localhost:4751/", { waitUntil: "domcontentloaded" });
+  await mardi.waitForTimeout(900);
+  await ouvrirEcran(mardi, "Tendances");
+  await mardi.waitForTimeout(400);
+  if (process.env.MARDI_PNG) await mardi.screenshot({ path: process.env.MARDI_PNG });
+  const periode = net(await mardi.locator("[data-periode-bilan]").innerText({ timeout: 2000 }).catch(() => ""));
+  await mardi.locator("[data-envoyer-plateforme]").click({ timeout: 3000 });
+  await mardi.waitForTimeout(400);
+  const mMardi = net(await mardi.locator("[data-plateforme-message]").innerText().catch(() => ""));
+  if (process.env.MARDI_PNG) await mardi.screenshot({ path: process.env.MARDI_PNG.replace(".png", "-envoye.png") });
+  console.log(
+    "9. MARDI, SEMAINE VIDE  :",
+    /^Semaine dernière/.test(periode) && recu && recu.week === "2026-S51" && recu.data.poids && /Bilan envoyé à ton coach ✔/.test(mMardi)
+      ? `bouton présent, « ${periode} », semaine 2026-S51 envoyée`
+      : `*** « ${periode} » ${JSON.stringify(recu)} « ${mMardi} » ***`
+  );
+  await ctxMardi.close();
 } catch (e) {
-  console.log("ECHEC :", e.message.split("\n")[0]);
+  console.log("ECHEC :", "***", e.message.split("\n")[0]);
 }
 
 console.log("ERREURS JS :", erreurs.length ? JSON.stringify(erreurs) : "aucune");

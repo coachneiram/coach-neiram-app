@@ -150,13 +150,14 @@ describe("branchement de l'envoi", () => {
     // et le client croit les avoir envoyees.
     assert.match(
       app,
-      /await partagerBilan\(\{[\s\S]{0,200}?\n\s*photos,\n/,
+      /await partagerBilan\(\{[\s\S]{0,200}?\n\s*photos: enCours \? photos : charger\("coach_photos_" \+ semaine\.weekKey, \{\}\) \|\| \{\},\n/,
       "envoyerBilan doit transmettre l'etat photos, pas null"
     );
   });
 
   test("« bilan envoye » n'est note que si l'envoi a abouti", () => {
-    assert.match(app, /if \(resultat === "shared" \|\| resultat === "downloaded"\) \{\s*marquerBilanEnvoye\(weekStats\.weekKey\);/);
+    assert.match(app, /if \(resultat === "shared" \|\| resultat === "downloaded"\) bilanEnvoyePlateforme\(semaine\);/);
+    assert.match(app, /const bilanEnvoyePlateforme = \(semaine\) => \{[\s\S]{0,300}?marquerBilanEnvoye\(semaine\.weekKey\);/);
   });
 
   test("les photos sont rangees par semaine, comme dans l'application actuelle", () => {

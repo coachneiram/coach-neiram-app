@@ -260,6 +260,7 @@ export const AIDE = [
         question: "Comment envoyer mon bilan de la semaine ?",
         reponse: [
           "Le dimanche, dans Tendances : ajoute tes photos dans « Mes photos » si tu veux (et génère le bilan IA dans « Ma semaine »), puis touche « Envoyer à mon coach » : le bilan part directement sur la plateforme Coach Neiram, après avoir collé une seule fois ton « Code plateforme Coach Neiram » (reçu dans ton invitation) dans les Réglages.",
+          "Oublié dimanche ? Le lundi et le mardi, c'est le bilan de la semaine dernière qui part.",
           "Tu peux aussi « Partager le fichier du bilan » par WhatsApp ou par mail."
         ],
         libelles: ["Ma semaine", "Envoyer à mon coach", "Code plateforme Coach Neiram", "Partager le fichier du bilan"]

@@ -229,7 +229,7 @@ describe("service worker et branchements", () => {
   test("le planning repart a l'ouverture, a chaque seance et apres l'envoi du bilan", () => {
     const app = lire("app/src/App.jsx");
     assert.match(app, /synchroniserPush\(\{ profil: profile, seances: sessions, bilanEnvoye: charger\(CLE_BILAN_ENVOYE, null\) \}\);\n\s*\}, \[pret, profile, sessions\]\);/);
-    assert.match(app, /marquerBilanEnvoye\(weekStats\.weekKey\);\n\s*synchroniserPush/);
+    assert.match(app, /marquerBilanEnvoye\(semaine\.weekKey\);\n\s*synchroniserPush/);
     assert.match(lire("app/src/ecrans/Reglages.jsx"), /<RappelsAppFermee profil=\{value\} seances=\{seances\}/);
   });
 });
