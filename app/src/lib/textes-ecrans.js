@@ -152,6 +152,7 @@ export const TEXTES_MESURES = {
   enregistrer: "Enregistrer",
   enregistre: "C'est noté.",
   invalide: "Entre un poids entre 25 et 350 kg.",
+  nonEnregistre: "Ton poids n'a pas pu être enregistré. Suis le message en haut de l'écran, puis réessaie.",
   leJour: (d) => `le ${d}`,
   semaine: (e) => (e === "0" ? "stable en une semaine" : `${e} kg en une semaine`),
   depuis: (e, d) => (e === "0" ? `stable depuis le ${d}` : `${e} kg depuis le ${d}`),

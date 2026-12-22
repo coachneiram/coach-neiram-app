@@ -16,13 +16,13 @@ import { CarteDefisAmis } from "../ui/CarteDefisAmis.jsx";
 import { CarteHabitudes } from "../ui/CarteHabitudes.jsx";
 import { CarteLecon } from "../ui/CarteLecon.jsx";
 import { CarteAujourdhui } from "../ui/CarteAujourdhui.jsx";
-import { lignesAujourdhui } from "../lib/aujourdhui.js";
+import { lignesAujourdhui, semaineNotee } from "../lib/aujourdhui.js";
 import { CLE_BILAN_ENVOYE } from "../lib/rappel-dimanche.js";
 import { charger } from "../lib/stockage.js";
 import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { COLORS, ESPACE, POLICES } from "../tokens.js";
-import { num, todayISO } from "../lib/dates.js";
+import { addDays, num, todayISO } from "../lib/dates.js";
 import { getMonday } from "../lib/semaine.js";
 import { SECTIONS_REPAS } from "../lib/onglets.js";
 import { repasDeLHeure } from "../lib/raccourcis.js";
@@ -688,6 +688,7 @@ export function Journal({
             totaux,
             objectifs: targets,
             bilanEnvoye: charger(CLE_BILAN_ENVOYE, null),
+            semainePasseeNotee: semaineNotee(addDays(date, -7), logEntriesApi.items, sessionsApi.items, bodyApi.items),
             date
           })}
           onAction={(a) => (a.onglet ? onAller(a.onglet, a.intention) : a.intention && poserIntention(a.intention))}

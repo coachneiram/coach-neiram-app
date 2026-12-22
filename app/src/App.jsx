@@ -110,6 +110,13 @@ function listeStockee(cle) {
 
 const CLE_RAPPEL_DECLIC_VU = "cn_declic_rappel_vu";
 
+// Hauteur du bandeau « Rien ne s'enregistre », lue par .sous-page (styles.css) : sans elle, il couvrait le bouton Retour.
+const mesurerBandeauPanne = (noeud) => {
+  const racine = document.documentElement;
+  if (noeud) racine.style.setProperty("--bandeau-panne", `${noeud.offsetHeight}px`);
+  else racine.style.removeProperty("--bandeau-panne");
+};
+
 export default function App() {
   const [pret, setPret] = useState(false);
   const [profile, setProfile] = useState(null);
@@ -1106,6 +1113,7 @@ export default function App() {
       {pannePersistance && (
         <div
           role="alert"
+          ref={mesurerBandeauPanne}
           style={{
             position: "sticky",
             top: 0,
@@ -1122,7 +1130,7 @@ export default function App() {
           {pannePersistance.quota
             ? feuVert
               ? "La mémoire du navigateur est pleine : libère de la place sur ton téléphone, puis rouvre l'application. Tes pointages récents ne sont pas conservés tant que ce message est là ; préviens Marien sur la plateforme Coach Neiram."
-              : "La mémoire de l'application est pleine. Ouvre « Mon profil & réglages » pour faire de la place — tes saisies récentes ne sont pas conservées tant que ce message est là."
+              : "La mémoire de l'application est pleine. Ouvre le Menu, puis « Réglages », pour faire de la place — tes saisies récentes ne sont pas conservées tant que ce message est là."
             : "Le navigateur refuse d'écrire. Vérifie que la navigation privée est désactivée, puis rouvre l'application."}
         </div>
       )}
