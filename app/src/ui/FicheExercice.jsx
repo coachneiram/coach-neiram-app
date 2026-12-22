@@ -36,9 +36,12 @@ class FiletCorps extends Component {
 
   render() {
     return this.state.panne ? (
-      <p data-corps-indisponible className="fiche-note">
-        {T.sansCorps}
-      </p>
+      <>
+        <p data-corps-indisponible className="fiche-note">
+          {T.sansCorps}
+        </p>
+        {this.props.secours}
+      </>
     ) : (
       this.props.children
     );
@@ -68,9 +71,16 @@ function Muscles({ titre, cles, principal }) {
 export function CorpsExercice({ exercice, sexe }) {
   const mouvement = mouvementDe(exercice);
   if (!mouvement) return null;
+  // Le corps 3D porte déjà sa légende : la liste des muscles ne sert que s'il manque.
+  const secours = (
+    <>
+      <Muscles titre={T.principaux} cles={mouvement.principaux} principal />
+      <Muscles titre={T.secondaires} cles={mouvement.secondaires} />
+    </>
+  );
   return (
     <section data-corps-exercice={mouvement.id} className="fiche-corps">
-      <FiletCorps key={exercice}>
+      <FiletCorps key={exercice} secours={secours}>
         <Suspense
           fallback={
             <p className="fiche-note" style={{ minHeight: 320, display: "grid", placeItems: "center" }}>
@@ -81,8 +91,6 @@ export function CorpsExercice({ exercice, sexe }) {
           <Mouvement3D exercice={nomPourMouvement(exercice)} sexe={sexe || sexeDuProfil()} />
         </Suspense>
       </FiletCorps>
-      <Muscles titre={T.principaux} cles={mouvement.principaux} principal />
-      <Muscles titre={T.secondaires} cles={mouvement.secondaires} />
     </section>
   );
 }

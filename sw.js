@@ -41,7 +41,10 @@
  * v4 : food-etats.js (mention « pesé cru / pesé cuit ») rejoint la liste
  * des ressources hors ligne.
  */
-const VERSION = "v4";
+/*
+ * v5 : le corps 3D (anatomie/*.bin) gere son propre cache, cn-anatomie-v1.
+ */
+const VERSION = "v5";
 const CACHE = "coach-neiram-" + VERSION;
 
 /**
@@ -154,6 +157,9 @@ function strategiePour({ method, url, mode, origineApp }) {
     if (mode === "navigate" || cible.pathname.endsWith(".html") || cible.pathname.endsWith("/")) {
       return "reseau-d-abord";
     }
+    // Corps 3D : telecharge a la premiere fiche ouverte et garde par le
+    // composant lui-meme. Le stocker ici aussi doublerait la place prise.
+    if (/\/anatomie\/[\w-]+\.bin$/.test(cible.pathname)) return "ignorer";
     // Le reste des fichiers de l'application : affichage immediat depuis le
     // cache, mise a jour en arriere-plan.
     return "revalidation";

@@ -11,8 +11,8 @@
  *   6. SÉANCE TYPE : la fiche s'ouvre aussi depuis la modification ;
  *   7. TEXTES INDISPONIBLES (réseau coupé avant le chargement) : la fiche
  *      s'ouvre, sans erreur.
- * Le corps 3D est vérifié seulement s'il dessine quelque chose : son
- * contenu a ses propres tests.
+ * Le corps 3D doit être réellement dessiné, avec du rouge ; le détail des
+ * mouvements a sa propre fumée (fumee-anatomie.mjs).
  *
  *   cd app && npm run build && cd ..
  *   node scripts-migration/fumee-fiche-exercice.mjs
@@ -109,8 +109,31 @@ try {
   const lignes = await page.locator(".fiche-exercice .fiche-liste li").count();
   const video = await page.locator("[data-fiche-video]").getAttribute("href").catch(() => "");
   verifier("3. CONSEILS REPLIÉS", lignes >= 2 && /^https:\/\//.test(video), `${lignes} conseils, vidéo proposée`);
-  const corps = await page.locator("[data-corps-exercice] canvas, [data-corps-exercice] svg").count();
-  console.log(`${"   CORPS 3D".padEnd(24)}: ${corps ? "affiché" : "non dessiné dans cette version"}`);
+  // Le corps se voit à l'écran : on compte les pixels rouges de la capture.
+  const toile = page.locator("[data-corps-exercice] canvas");
+  await toile.first().waitFor({ timeout: 15000 }).catch(() => {});
+  let rouges = 0;
+  for (let i = 0; i < 12 && rouges < 300; i++) {
+    await page.waitForTimeout(500);
+    if (!(await toile.count())) continue;
+    await toile.first().scrollIntoViewIfNeeded();
+    const png = (await toile.first().screenshot()).toString("base64");
+    rouges = await page.evaluate(async (b) => {
+      const img = new Image();
+      img.src = "data:image/png;base64," + b;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d");
+      g.drawImage(img, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data;
+      let r = 0;
+      for (let k = 0; k < d.length; k += 4) if (d[k] > 140 && d[k + 1] < 70 && d[k + 2] < 70) r++;
+      return r;
+    }, png);
+  }
+  verifier("4 bis. CORPS 3D", rouges >= 300, `${rouges} points rouges à l'écran`);
 
   await retour(page);
   verifier("2. RETOUR", (await fiche(page).count()) === 0 && (await charge.inputValue()) === "42,5", "42,5 kg toujours saisis");

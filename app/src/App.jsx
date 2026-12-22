@@ -725,6 +725,9 @@ export default function App() {
     const id = tutoAProposer({ onglet: ongletActif, stockage: localStorage });
     if (!id) return undefined;
     const minuteur = setTimeout(() => {
+      // Jamais par-dessus une séance ou une fenêtre déjà ouverte : le tuto
+      // reste à voir et reviendra à la prochaine visite de l'onglet.
+      if (document.querySelector(".modal-panel")) return;
       marquerTutoVu(localStorage, id);
       setVueTutos({ tuto: id });
     }, DELAI_TUTO_MS);
