@@ -72,7 +72,7 @@ export function enchaineSansRepos(exercices, i, suivant) {
 /** Pas des boutons − et + : 2,5 kg est le plus petit saut courant en salle. */
 export const pasDe = (champ) => ({ charge: 2.5, reps: 1, secondes: 5 })[champ];
 
-/** Ligne d'état d'un exercice replié : « 2/4 séries · 8 × 60 kg », « 4 séries faites ». */
+/** Ligne d'état d'un exercice replié : « 4 séries · 60×8 kg », « 2/4 séries », « 4 séries faites ». */
 export function etatExercice(ex) {
   if (!ex) return "";
   if (!aDesSeries(ex)) return ex.durationMin ? `${String(ex.durationMin).replace(".", ",")} min` : TEXTES_SEANCE.cardio;

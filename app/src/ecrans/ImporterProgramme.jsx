@@ -320,7 +320,7 @@ export function CarteImporterProgramme({ routinesApi }) {
           {ajoutees} séance{ajoutees > 1 ? "s" : ""} ajoutée{ajoutees > 1 ? "s" : ""} à tes séances types.
         </p>
       )}
-      <Btn icon={Sparkles} onClick={() => setOuvert(true)}>
+      <Btn variant="ghost" icon={Sparkles} onClick={() => setOuvert(true)}>
         Photo, PDF ou dictée
       </Btn>
       <ImporterProgramme

@@ -62,7 +62,7 @@ export const TEXTES_DECLICS = {
 };
 
 export const TEXTES_BILAN_ANNEE = {
-  titre: (a) => `🎁 Mon année Neiram ${a}`,
+  titre: (a) => `Mon année Neiram ${a}`,
   saison: (a) => `Ton bilan ${a} est prêt : tes séances, tes sports, tes records, ta transformation.`,
   horsSaison: "Ton année jusqu'ici, en quelques écrans à partager.",
   voir: "Voir mon année",

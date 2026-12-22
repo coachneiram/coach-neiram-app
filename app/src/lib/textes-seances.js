@@ -6,8 +6,7 @@
  * déjà l'information importante.
  */
 
-import { addDays, fmtDateShort, num } from "./dates.js";
-import { getMonday } from "./semaine.js";
+import { fmtDateShort, num } from "./dates.js";
 import { bilanPlanSemaine } from "./plan-semaine.js";
 
 /** Au-delà, « Voir toutes mes séances » : l'écran reste court. */
@@ -40,13 +39,6 @@ export function phraseSemaine(lignes) {
   if (manques) morceaux.push(`${pluriel(manques, "manquée")}`);
   if (bonus) morceaux.push(`${bonus} en plus`);
   return morceaux.join(" · ");
-}
-
-/** Nombre de séances faites depuis lundi (autres sports compris). */
-export function seancesCetteSemaine(seances, aujourdhui) {
-  const lundi = getMonday(aujourdhui);
-  const fin = addDays(lundi, 6);
-  return (seances || []).filter((s) => s.date >= lundi && s.date <= fin).length;
 }
 
 /** Tuile « Mes progrès » : le nombre de séances du mois en cours. */

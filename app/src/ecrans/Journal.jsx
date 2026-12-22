@@ -673,7 +673,7 @@ export function Journal({
   const objectif = (valeur) => (valeur != null ? valeur : "—");
 
   return (
-    <div className="zone-seances journal">
+    <div className="zone-seances" data-journal="">
       <DateNav date={date} onChange={setDate} iconePrecedent={ChevronLeft} iconeSuivant={ChevronRight} />
 
       {/* Carte « Aujourd'hui » (idée reprise de Fallen, 25 octobre 2026) :
@@ -993,7 +993,7 @@ export function Journal({
                     </div>
                   </Card>
                 )}
-                <MotivationCard text={motivation} icone={Flame} />
+                <MotivationCard text={motivation && motivation.replace(/(\d)\.(\d)/g, "$1,$2")} icone={Flame} />
               </>
             )
           }

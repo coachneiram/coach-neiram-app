@@ -78,10 +78,7 @@ export function ProgressionCharges({ sessions }) {
                 style={{
                   fontSize: 12.5,
                   fontWeight: 600,
-                  color: COLORS.text,
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  whiteSpace: "nowrap"
+                  color: COLORS.text
                 }}
               >
                 {item.name}

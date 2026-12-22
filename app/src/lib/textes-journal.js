@@ -52,7 +52,7 @@ export function ligneHabitudes({ habitudes, lecons, date, avecLecon }) {
   );
 }
 
-/** « Jour 12 sur 30 · Zéro soda », ou l'invitation à en commencer un. */
+/** « Jour 12 sur 30 », ou l'invitation à en commencer un. */
 export function ligneDefi(defis, aujourdhui) {
   const enCours = defis && defis.enCours;
   const defi = enCours && defiParId(enCours.id);

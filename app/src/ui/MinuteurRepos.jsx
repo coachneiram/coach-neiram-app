@@ -147,7 +147,7 @@ export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, on
           <div
             style={{
               fontFamily: POLICES.chiffres,
-              fontSize: 28,
+              fontSize: "min(28px, 7.4vw)",
               fontWeight: 600,
               color: termine ? COLORS.good : COLORS.text,
               lineHeight: 1.1

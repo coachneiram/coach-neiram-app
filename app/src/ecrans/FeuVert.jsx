@@ -134,19 +134,20 @@ const sBarreGestes = {
   gap: 6,
   margin: "12px 0 6px"
 };
-// Les cinq sections tiennent sur une ligne en 360 px : aucune n'est cachée hors écran.
+// Chaque section garde son nom entier ; sur un petit téléphone, elles passent
+// sur deux lignes plutôt que d'être coupées ou cachées hors écran.
 const sGrilleVues = {
-  display: "grid",
-  gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+  display: "flex",
+  flexWrap: "wrap",
   gap: 4
 };
 const sVue = {
-  padding: "9px 2px",
+  flex: "1 0 auto",
+  maxWidth: "33%",
+  padding: "9px 3px",
   fontSize: 12,
   textAlign: "center",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis"
+  whiteSpace: "nowrap"
 };
 const sLienMarien = {
   ...sEncadre,
@@ -888,7 +889,7 @@ export function FeuVert({ profile, sessionsApi, onToast, onOuvrirReglages, onReg
   const etatCycle = info.etat === "avant" ? T.avant(reglages.debut, info.joursAvant) : info.etat === "termine" ? T.termine : T.enCours(info.numero, semaineContenu(info.numero).titre);
 
   return (
-    <div data-ecran-feu-vert style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div data-ecran-feu-vert className="zone-seances" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <Card style={{ background: `linear-gradient(160deg, ${COLORS.surface}, ${COLORS.bgAlt})` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <FeuTricolore size={26} color={COLORS.gold} />
