@@ -1,6 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Banc d'essai 3D</title>
-<style>body{margin:0;background:#0B0B0C}canvas{display:block}</style><canvas id="c"></canvas>
-<script type="module">
+// Banc d'essai 3D : ce module tourne dans le navigateur, servi par anatomie-serveur.mjs.
 import { chargerCorps } from "/src/anatomie/corps.js";
 import { creerMoteur } from "/src/anatomie/moteur.js";
 const cv = document.getElementById("c"); let M, corpsCourant;
@@ -53,4 +51,3 @@ window.imageVideo = (t) => {
 };
 const out_ = (c) => c.toDataURL("image/jpeg", 0.95);
 window.pret = true;
-</script>

@@ -12,7 +12,7 @@ import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, statSync } from "node:fs";
 import { once } from "node:events";
 import { ouvrirBanc } from "./anatomie-serveur.mjs";
-import { LIBELLES_MUSCLES, mouvementPour } from "../../app/src/anatomie/correspondance.js";
+import { listeMuscles, mouvementPour } from "../../app/src/anatomie/correspondance.js";
 
 /** cle : [nom reconnu par l'appli, titre affiche, corps] */
 export const VIDEOS = {
@@ -37,10 +37,10 @@ if ((process.argv[1] || "").endsWith("anatomie-videos.mjs")) {
   for (const cle of cles) {
     const [exercice, titre, sexe] = VIDEOS[cle], m = mouvementPour(exercice), fichier = `${dossier}/${cle}.mp4`;
     if (!m) throw new Error("exercice inconnu : " + exercice);
-    const muscles = m.principaux.map((c, i) => (i ? LIBELLES_MUSCLES[c].toLowerCase() : LIBELLES_MUSCLES[c])).join(", ");
+    const muscles = listeMuscles(m.principaux);
     await page.evaluate(([l, h, s]) => window.init(l, h, s), [L, H, sexe]);
     const duree = await page.evaluate(([m, t, mu, s, l, h]) => window.preparerVideo(m, t, mu, s, l, h), [m, titre, muscles, sexe, L, H]);
-    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(IPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "19", "-maxrate", "7M", "-bufsize", "10M", "-movflags", "+faststart", "-r", String(IPS), fichier], { stdio: ["pipe", "inherit", "inherit"] });
+    const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(IPS), "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "slow", "-crf", "15", "-maxrate", "7M", "-bufsize", "10M", "-movflags", "+faststart", "-r", String(IPS), fichier], { stdio: ["pipe", "inherit", "inherit"] });
     const attente = Math.max(0, N / IPS - duree), vitesse = Math.max(1, duree / (N / IPS));
     for (let i = 0; i < N; i++) {
       const t = i / IPS < attente / 2 ? 0 : Math.min(duree, (i / IPS - attente / 2) * vitesse);

@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, statSync } from "node:fs";
 import { EXERCISE_LIBRARY } from "../app/src/lib/catalogues.js";
-import { IDS_MOUVEMENTS, LIBELLES_MUSCLES, mouvementPour, musclesDe } from "../app/src/anatomie/correspondance.js";
+import { IDS_MOUVEMENTS, LIBELLES_MUSCLES, listeMuscles, mouvementPour, musclesDe } from "../app/src/anatomie/correspondance.js";
 import { MOUVEMENTS } from "../app/src/anatomie/mouvements.js";
 import { creerSquelette } from "../app/src/anatomie/squelette.js";
 import { etat, objets, phase, preparer } from "../app/src/anatomie/animation.js";
@@ -126,4 +126,11 @@ test("fichiers : moins de 1 Mo compressé par corps, crédit présent", () => {
 
 test("matériel : pièces toujours valides", () => {
   for (const id of IDS_MOUVEMENTS) { const A = preparer(S.femme, id), J = etat(A, 0.4); for (const o of objets(A, J, 0.4)) assert.ok(o.cle && typeof o.geo === "function" && o.c.length === 4, id); }
+});
+
+test("légende : les faisceaux d'un même muscle portent un seul nom", () => {
+  assert.equal(listeMuscles(["pectoraux_haut", "pectoraux"]), "Pectoraux");
+  assert.equal(listeMuscles(["pectoraux_haut"]), "Haut des pectoraux");
+  assert.equal(listeMuscles(["deltoide_avant", "deltoide_moyen"]), "Épaules");
+  assert.equal(listeMuscles(["triceps", "deltoide_avant"]), "Triceps, avant de l'épaule");
 });

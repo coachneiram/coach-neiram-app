@@ -48,7 +48,7 @@ async function ouvrir(ex, { sexe = "homme", w = 390, h = 844, ctx: o = {}, init,
   await ctx.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, a) { const c = g.call(this, t, t === "webgl2" ? { ...a, preserveDrawingBuffer: true } : a); if (t === "webgl2") window.__gl = c; return c; }; });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage(), erreurs = [];
-  page.on("pageerror", (e) => erreurs.push(e.message)); page.on("console", (m) => m.type() === "error" && !/favicon|ERR_FAILED|ERR_INTERNET/.test(m.text()) && erreurs.push(m.text()));
+  page.on("pageerror", (e) => erreurs.push(e.message)); page.on("console", (m) => m.type() === "error" && !/favicon|ERR_FAILED|ERR_INTERNET/.test(m.text() + m.location().url) && erreurs.push(m.text()));
   await page.goto(BASE + encodeURIComponent(ex) + "&sexe=" + sexe);
   if (attendre) await page.getByRole("button", { name: "Face" }).waitFor({ timeout: 60000 });
   if (attendre) await page.waitForTimeout(700);
@@ -62,7 +62,7 @@ try {
     const { ctx, page, erreurs } = await ouvrir("Développé couché (barre)");
     ligne("le mouvement s'anime", await differe(page));
     const e = await empreinte(page); ligne("le muscle principal est en rouge", e.rouge > 0.004, (100 * e.rouge).toFixed(1) + " % de l'image");
-    ligne("légende", await page.getByText("Principal").isVisible() && await page.getByText(/Pectoraux/).first().isVisible());
+    ligne("légende", await page.getByText("Principal").first().isVisible() && await page.getByText(/Pectoraux/).first().isVisible());
     ligne("libellé de phase", (await page.locator("[data-phase]").innerText()).length > 3, await page.locator("[data-phase]").innerText());
     await photo(page, "390-developpe-couche");
     await page.getByRole("button", { name: "Mettre en pause" }).click(); await page.waitForTimeout(400);
@@ -73,7 +73,8 @@ try {
     ligne("glisser tourne le corps", a.s !== (await empreinte(page)).s);
     ligne("défilement vertical laissé à la page", (await page.locator("[role=img]").evaluate((n) => getComputedStyle(n).touchAction)) === "pan-y");
     const cdp = await ctx.newCDPSession(page);
-    await cdp.send("Input.synthesizeScrollGesture", { x: Math.round(b.x + 150), y: Math.round(b.y + 250), yDistance: -260, gestureSourceType: "touch" }).catch(() => {});
+    const doigt = (type, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(b.x + 150), y }] });
+    const y0 = Math.round(b.y + b.height - 30); await doigt("touchStart", y0); for (let k = 1; k <= 12; k++) { await doigt("touchMove", y0 - 18 * k); await page.waitForTimeout(30); } await doigt("touchEnd"); await page.waitForTimeout(500);
     ligne("un geste vertical sur le corps fait défiler", (await page.evaluate(() => scrollY)) > 100, String(await page.evaluate(() => scrollY)));
     await page.evaluate(() => scrollTo(0, 0));
     await page.getByRole("button", { name: /Vitesse normale/ }).click(); ligne("ralenti", await page.getByText("0,5×").isVisible());

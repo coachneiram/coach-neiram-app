@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { COLORS, CIBLE, POLICES } from "../tokens.js";
 import { mouvementReduit } from "../lib/mouvement.js";
-import { LIBELLES_MUSCLES, mouvementPour } from "./correspondance.js";
+import { listeMuscles, mouvementPour } from "./correspondance.js";
 import { CREDIT_CORPS, chargerCorps } from "./corps.js";
 import { creerMoteur } from "./moteur.js";
 import { creerSquelette, palette } from "./squelette.js";
@@ -125,7 +125,7 @@ function Legende({ couleur, titre, cles }) {
       <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: 5, background: couleur, flexShrink: 0 }} />
       <span style={{ minWidth: 0 }}>
         <span style={{ color: COLORS.textMuted }}>{titre} </span>
-        <span style={{ color: COLORS.text }}>{cles.map((c, i) => (i ? LIBELLES_MUSCLES[c].toLowerCase() : LIBELLES_MUSCLES[c])).join(", ")}</span>
+        <span style={{ color: COLORS.text }}>{listeMuscles(cles)}</span>
       </span>
     </div>
   );
@@ -172,7 +172,7 @@ export default function Mouvement3D({ exercice, sexe = "homme" }) {
 
   if (!m) return null;
   const pret = statut === "pret";
-  const noms = m.principaux.map((c) => LIBELLES_MUSCLES[c]).join(", ").toLowerCase();
+  const noms = listeMuscles(m.principaux).toLowerCase();
 
   return (
     <section aria-label={"Mouvement en 3D : " + exercice} style={{ fontFamily: POLICES.texte }}>

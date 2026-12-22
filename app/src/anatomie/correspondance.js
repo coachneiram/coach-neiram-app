@@ -14,6 +14,12 @@ export const LIBELLES_MUSCLES = {
   biceps: "Biceps", triceps: "Triceps", avant_bras: "Avant-bras", abdos: "Abdominaux", obliques: "Obliques", dentele: "Dentelé",
   fessiers: "Fessiers", moyen_fessier: "Moyen fessier", quadriceps: "Quadriceps", ischios: "Ischio-jambiers", adducteurs: "Adducteurs", mollets: "Mollets", tibial: "Avant du tibia", cou: "Cou"
 };
+/** Texte de la legende : « Pectoraux, triceps ». Les faisceaux d'un meme muscle, cibles ensemble, portent son nom. */
+export function listeMuscles(cles) {
+  const pec = cles.includes("pectoraux"), ep = cles.includes("deltoide_avant") && cles.includes("deltoide_moyen");
+  const noms = cles.filter((c) => !(c === "pectoraux_haut" && pec) && !(c === "deltoide_moyen" && ep)).map((c) => (c === "deltoide_avant" && ep ? "Épaules" : LIBELLES_MUSCLES[c]));
+  return noms.map((n, i) => (i ? n.toLowerCase() : n)).join(", ");
+}
 
 /* Abreviations du tableau ci-dessous. */
 const K = {

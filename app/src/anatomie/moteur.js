@@ -23,6 +23,15 @@ void peau(vec3 p, vec3 n, vec4 os, vec4 w, out vec3 q, out vec3 m){
   float l = 1.0/length(r); r *= l; d *= l;
   q = p + 2.0*cross(r.xyz, cross(r.xyz, p) + r.w*p) + 2.0*(r.w*d.xyz - d.w*r.xyz + cross(r.xyz, d.xyz));
   m = n + 2.0*cross(r.xyz, cross(r.xyz, n) + r.w*n);
+  // Epaule : les quaternions duaux gonflent l'aisselle bras leves ; un melange lineaire y retient la peau.
+  float bras = 0.0, tronc = 0.0;
+  for (int k = 0; k < 4; k++) { int o = i[k] / 2; if (o == 6 || o == 15 || o == 19 || o == 28) bras += w[k]; else if (o == 2 || o == 5 || o == 18) tronc += w[k]; }
+  float mel = min(3.4 * bras * tronc, 0.75);
+  if (mel > 0.01) {
+    vec3 ql = vec3(0.0);
+    for (int k = 0; k < 4; k++) { vec4 a = uOs[i[k]], b = uOs[i[k]+1]; ql += w[k] * (p + 2.0*cross(a.xyz, cross(a.xyz, p) + a.w*p) + 2.0*(a.w*b.xyz - b.w*a.xyz + cross(a.xyz, b.xyz))); }
+    q = mix(q, ql, mel);
+  }
 }`;
 const VS_CORPS = COMMUN + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aO; layout(location=3) in vec4 aW; layout(location=4) in vec4 aM; layout(location=5) in float aV;

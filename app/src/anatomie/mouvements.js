@@ -266,7 +266,7 @@ const PAUME = { h: [0.05, 0, 1], u: [-1, 0, 0.05], s: 0.02, monde: true };
   { const r = { b: [0, 0.90, 0], o: [77, 0, 0], d: [-3, 0], t: [-24, 0], cG: [72, 2, 0], gG: 82, aG: 25, pD: [0.17, 0, -0.10], yD: 8, mondeG: true, mG: [0.20, 0.462, 0.50], hG: [0.2, 0, 1], uG: [-1, 0, 0.2], kG: [0.7, 0, -0.5], sG: 0.05, sD: 1 };
     const pose = (mD, x = {}) => P(r, { mD, uD: [0, 1, 0], kD: [0.25, -0.5, -1], ...x });
     const h = HAUT(77);
-    M["rowing-haltere"] = { ...tirer(pose([0.23, -h[1] * 0.56, -h[2] * 0.56], { r: 3 }), pose([0.24, -0.30, 0.07], { r: -4, lD: [-2, -12] }), "Tire le coude vers la hanche", "Redescends en 2 secondes"), vue: [-128, 16], mat: (J) => [boite([0.14, 0.415, 0.27], null, [0.28, 0.065, 1.05], C.mousse, 0.022), ...[-0.15, 0.68].map((z) => boite([0.14, 0.19, z], null, [0.07, 0.38, 0.07], C.cadre, 0.012)), ...haltere(J.prise.D)] }; }
+    M["rowing-haltere"] = { ...tirer(pose([0.23, -h[1] * 0.56, -h[2] * 0.56], { r: 3 }), pose([0.24, -0.30, 0.145], { r: -4, lD: [-2, -12] }), "Tire le coude vers la hanche", "Redescends en 2 secondes"), vue: [-128, 16], mat: (J) => [boite([0.14, 0.415, 0.27], null, [0.28, 0.065, 1.05], C.mousse, 0.022), ...[-0.15, 0.68].map((z) => boite([0.14, 0.19, z], null, [0.07, 0.38, 0.07], C.cadre, 0.012)), ...haltere(J.prise.D)] }; }
   { const inc = P({ b: [0, 0.74, -0.32], o: [50, 0, 0], d: [0, 0], t: [-14, 0], p: [0.15, 0, -0.74], a: 26, y: 6, s: 1 }); const h = HAUT(50);
     M["rowing-appui"] = { ...tirer(P(inc, { m: [0.24, -h[1] * 0.56, -h[2] * 0.56], k: [0.6, -0.4, -1], u: [-0.5, 0.8, 0] }), P(inc, { m: [0.26, -0.26, 0.13], k: [0.6, -0.4, -1], u: [-0.5, 0.8, 0], l: [-2, -11] }), "Tire les coudes vers l'arrière", "Redescends en 2 secondes"), vue: [132, 16], mat: (J, S) => { const a = J.versBuste([0, -0.05, S.m.torse + 0.03]), b = J.versBuste([0, -0.44, S.m.torse + 0.02]); return [appuiPoitrine(J, S, { bas: -0.52, haut: -0.02, large: 0.24 }), cyl(a, [0, 0.03, a[2] + 0.05], 0.03, C.cadre), cyl(b, [0, 0.03, b[2]], 0.03, C.cadre), boite([0, 0.03, (a[2] + b[2]) / 2 + 0.02], null, [0.09, 0.05, 0.7], C.cadre), ...halteres(J)]; } }; }
   // Rowing inverse sous une table
@@ -565,14 +565,14 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
 {
   // Haut du dos sur le banc (y = 0,44) : le corps pivote autour du bord.
   const YB = 0.44, ht = (th, bras) => { // th : inclinaison du buste, 90 = horizontal
-    const a = th * D, ep = [0, YB + 0.125, -0.46], Lt = 0.32; // appui sous les omoplates, a 0,32 des hanches
-    return { b: [0, ep[1] - Lt * Math.cos(a), ep[2] + Lt * Math.sin(a) + 0.0], o: [-th, 0, 0], d: [0, 0], t: [th > 80 ? 26 : 12, 0], p: [0.17, 0, 0.345], y: 12, w: 4, ...bras }; };
+    const a = th * D, ep = [0, YB + 0.108, -0.46], Lt = 0.32; // appui sous les omoplates, a 0,32 des hanches
+    return { b: [0, ep[1] - Lt * Math.cos(a), ep[2] + Lt * Math.sin(a) + 0.0], o: [-th, 0, 0], d: th > 80 ? [2, -2] : [0, 0], t: [th > 80 ? 48 : 26, 0], p: [0.17, 0, 0.315], y: 12, w: 4, ...bras }; };
   const mainsBarre = { k: [1, 0, -0.5], u: [-1, 0, 0], s: 1 };
   const bancT = () => [boite([0, YB - 0.035, -0.60], null, [0.66, 0.07, 0.28], C.mousse, 0.022), ...[1, -1].map((s) => boite([s * 0.22, YB / 2 - 0.04, -0.60], null, [0.06, YB - 0.08, 0.22], C.cadre))];
-  const surHanche = (J) => add(J.p.Pelvis, qRot(J.q.Pelvis, [0, 0.0, 0.135]));
+  const surHanche = (J) => add(J.p.Pelvis, qRot(J.q.Pelvis, [0, 0.03, 0.130]));
   const LH = "Pousse les hanches, serre les fessiers", LR = "Redescends en 2 secondes", vue = [104, 10];
   // La barre est posee dans le pli des hanches ; les mains la tiennent de chaque cote.
-  const tenue = (th, b1) => { const q = ht(th, b1); return b1 === mainsBarre ? P(q, { monde: true, m: [0.33, q.b[1] + 0.135 * Math.sin(th * D), q.b[2] + 0.135 * Math.cos(th * D)] }) : q; };
+  const tenue = (th, b1) => { const q = ht(th, b1); return b1 === mainsBarre ? P(q, { monde: true, m: [0.33, q.b[1] + 0.130 * Math.sin(th * D) + 0.03 * Math.cos(th * D), q.b[2] + 0.130 * Math.cos(th * D) - 0.03 * Math.sin(th * D)] }) : q; };
   const hip = (b1, mat) => ({ ...tirer(tenue(38, b1), tenue(88, b1), LH, LR, { pause: 0.9 }), mat, vue });
   // Les mains tiennent la barre posee sur les hanches.
   M["hip-thrust-barre"] = hip(mainsBarre, (J) => { const h = surHanche(J); return [...bancT(), ...barre(add(h, [0.3, 0, 0]), add(h, [-0.3, 0, 0]), { rayon: 0.13 }), cyl(add(h, [0.17, 0, 0]), add(h, [-0.17, 0, 0]), 0.036, C.mousse)]; });
@@ -597,7 +597,7 @@ function gravite(J, charge) { return centreGravite(J, charge)[2]; }
   const sol = { b: [0, 0.105, 0], o: [-90, 0, 0], d: [0, 0], t: [4, 0], p: [0.12, 0, 0.42], y: 4 };
   const tempes = { m: [0.065, 0.27, -0.085], k: [1, 0.25, 0.1], h: [-0.86, 0.5, 0], u: [-0.5, -0.86, 0], s: 0.15 };
   const tapis = () => [tapisSol(-0.85, 0.65)];
-  M["crunch"] = { ...tirer(P(sol, tempes), P(sol, tempes, { d: [20, 34], t: [6, 0], m: [0.065, 0.27, -0.065] }), "Enroule le haut du dos", "Déroule en 2 secondes"), mat: tapis, vue: [58, 16] };
+  M["crunch"] = { ...tirer(P(sol, tempes), P(sol, tempes, { d: [2, 28], t: [10, 0], m: [0.065, 0.27, -0.065] }), "Enroule le haut du dos", "Déroule en 2 secondes"), mat: tapis, vue: [58, 16] };
   M["crunch-inverse"] = { ...tirer(P(sol, { p: undefined, c: [88, 4, 0], g: 88, a: 10, ...BRAS_SOL }), P(sol, { p: undefined, b: [0, 0.195, -0.065], o: [-132, 0, 0], d: [30, 12], c: [104, 4, 0], g: 96, a: 10, t: [4, 0], ...BRAS_SOL }), "Décolle le bassin", "Repose en 2 secondes"), mat: tapis, vue: [58, 14] };
   M["crunch-inverse"].cles.forEach((c) => delete c.p.p);
   { const ro = (r, x) => ({ b: [0, 0.115, 0], o: [-38, 0, 0], d: [10, 12], t: [6, r * 0.2], r, p: [0.10, 0.10, 0.52], a: -14, y: 4, m: [0.06, -0.24, 0.30], k: [0.6, -1, -0.2], u: [0, 1, 0], s: 0.9 });
@@ -798,10 +798,10 @@ abduction-poulie:112 8
 clamshell:172 24
 adducteurs-machine:14 44
 kickback-fessier-machine:148 12
-hip-thrust-barre hip-thrust-pdc:111 2
-hip-thrust-smith hip-thrust-machine:116 2
+hip-thrust-barre hip-thrust-pdc:97 3
+hip-thrust-smith hip-thrust-machine:112 2
 pont-fessier:62 8
-crunch:14 40
+crunch:78 32
 crunch-inverse:172 38
 crunch-poulie:72 10
 crunch-machine:12 8
@@ -813,7 +813,7 @@ superman:150 38
 marche-inclinee:140 10
 escalier:146 12
 corde-a-sauter:128 10
-skater:150 10
+skater jumping-jacks:150 10
 hanches-90-90 hanches-90-90-dynamique:150 14
 cercles-bras:35 30
 rotations-epaules:155 10

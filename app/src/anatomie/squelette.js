@@ -151,7 +151,7 @@ export function poser(S, pose0) {
     for (let it = 0; it < NB; it++) {
       // Rythme scapulo-humeral : la clavicule monte et avance avec le bras.
       const loc = qRot(qInv(QT), u), leve = Math.acos(clamp(-loc[1], -1, 1)) / D, av = loc[2];
-      const el = clamp((leve - 40) * 0.24, 0, 30) + lm[0], pr = clamp(av * 14 * Math.sin(leve * D), -14, 16) + lm[1];
+      const el = clamp((leve - 40) * 0.29, 0, 37) + lm[0], pr = clamp(av * 14 * Math.sin(leve * D), -14, 16) + lm[1];
       const qc = qMul(qMul(QT, qAxe(Y, -s * pr)), qAxe(Z, s * el));
       suite(nom("Clavicle"), "Spine_Upper"); q[nom("Clavicle")] = qc;
       A = add(p[nom("Clavicle")], qRot(qc, sub(P[nom("UpperArm")], P[nom("Clavicle")])));

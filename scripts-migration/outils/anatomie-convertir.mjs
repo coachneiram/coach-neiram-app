@@ -121,7 +121,7 @@ export function nettoyerSurface(corps, V, mir, commun, tours = 26) {
   for (let t = 0; t < 3; t++) Q = pas(Q, 0.5);
   // Restes tenaces du modele d'origine : crete du sacrum, mamelons.
   const taille = Math.max(...[...Array(n).keys()].map((i) => P[3 * i + 1]));
-  for (const [x, y, z, r, k] of [[0, 0.615, -0.055, 0.085, 60], [0.092, 0.7255, 0.085, 0.046, 90], [-0.092, 0.7255, 0.085, 0.046, 90]]) {
+  for (const [x, y, z, r, k] of [[0, 0.615, -0.055, 0.085, 60], [0.092, 0.7255, 0.085, 0.046, 90], [-0.092, 0.7255, 0.085, 0.046, 90], [0.088, 0.7255, 0.170, 0.036, 40], [-0.088, 0.7255, 0.170, 0.036, 40]]) {
     const g = f;
     f = Float32Array.from({ length: n }, (_, i) => { const d = Math.hypot(Q[3 * i] - x, Q[3 * i + 1] - y * taille, (Q[3 * i + 2] - z) * 0.6); return i < commun && Math.abs(Q[3 * i]) < 0.2 ? Math.max(0, Math.min(1, 2 - (2 * d) / r)) : 0; });
     for (let t = 0; t < k; t++) Q = pas(Q, 0.5);
@@ -205,6 +205,20 @@ function poids(corps, V) {
   for (let i = 0; i < n; i++) for (const c of ["L", "R"]) {
     const f = i * nb, u = idx["UpperArm_" + c], w = F[f + u] * (1 - G[i]); if (w <= 0) continue;
     F[f + u] -= w; F[f + idx.Spine_Upper] += w;
+  }
+  // Dessus de l'epaule : l'attache du deltoide tient a la clavicule et a l'omoplate.
+  // Sinon, bras leves, elle bascule avec l'humerus et fait une boule devant l'aisselle.
+  const H = new Float32Array(2 * n);
+  for (let i = 0; i < n; i++) for (const [c, s] of [["L", 1], ["R", -1]]) {
+    const A = pos["UpperArm_" + c], x = s * (P[3 * i] - A[0]), y = P[3 * i + 1] - A[1]; if (s * P[3 * i] <= 0) continue;
+    const haut = doux(-0.075, -0.005, y);
+    H[2 * i] = haut * (1 - doux(-0.050, 0.045, x)); H[2 * i + 1] = haut * doux(-0.15, -0.07, x);
+  }
+  const Hd = diffuser(H, V, conductances(P, V), 3, 2);
+  for (let i = 0; i < n; i++) {
+    const c = P[3 * i] > 0 ? "L" : "R", f = i * nb, u = f + idx["UpperArm_" + c], k = f + idx["Clavicle_" + c], t = f + idx.Spine_Upper;
+    const w1 = Math.max(0, F[u] - (1 - Hd[2 * i])) , w2 = F[t] * Hd[2 * i + 1] * 0.8;
+    F[u] -= w1; F[t] -= w2; F[k] += w1 + w2;
   }
   const Jo = new Uint8Array(4 * n), Wo = new Uint8Array(4 * n);
   for (let i = 0; i < n; i++) {
@@ -367,6 +381,19 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const lisse = diffuser(h, V, conductances(H.P, V), 1, 1);
   sculpter(H, lisse, n, force, 1);
   sculpter(Fe, lisse, n, force, 0.45);
+  // Sous la brassiere, le tissu lisse la poitrine.
+  // (surface du second degre ajustee sur la couronne autour de l'apex, repere au grain le plus fin du maillage).
+  const grain = (i) => V[i].reduce((a, j) => a + Math.hypot(Fe.P[3 * i] - Fe.P[3 * j], Fe.P[3 * i + 1] - Fe.P[3 * j + 1], Fe.P[3 * i + 2] - Fe.P[3 * j + 2]), 0) / V[i].length;
+  const T = Math.max(...Array.from({ length: n }, (_, i) => Fe.P[3 * i + 1]));
+  for (const s of [1, -1]) {
+    const zone = [...Array(n).keys()].filter((i) => { const x = s * Fe.P[3 * i], y = Fe.P[3 * i + 1] / T; return x > 0.03 && x < 0.18 && y > 0.66 && y < 0.77 && Fe.P[3 * i + 2] > 0.09; });
+    const apex = zone.filter((i) => s * Fe.P[3 * i] > 0.07 && s * Fe.P[3 * i] < 0.14).reduce((a, i) => (grain(i) < grain(a) ? i : a)), ax = Fe.P[3 * apex], ay = Fe.P[3 * apex + 1];
+    const base = (i) => { const u = (Fe.P[3 * i] - ax) / 0.03, v = (Fe.P[3 * i + 1] - ay) / 0.03; return [1, u, v, u * u, u * v, v * v]; }, r = (i) => Math.hypot(Fe.P[3 * i] - ax, Fe.P[3 * i + 1] - ay);
+    const A = Array.from({ length: 6 }, () => new Float64Array(7));
+    for (const i of zone) { const d = r(i); if (d < 0.016 || d > 0.048) continue; const b = base(i); for (let a = 0; a < 6; a++) { for (let c = 0; c < 6; c++) A[a][c] += b[a] * b[c]; A[a][6] += b[a] * Fe.P[3 * i + 2]; } }
+    for (let a = 0; a < 6; a++) { let m = a; for (let c = a + 1; c < 6; c++) if (Math.abs(A[c][a]) > Math.abs(A[m][a])) m = c; [A[a], A[m]] = [A[m], A[a]]; for (let c = 0; c < 6; c++) if (c !== a) { const k = A[c][a] / A[a][a]; for (let d = a; d < 7; d++) A[c][d] -= k * A[a][d]; } }
+    for (const i of zone) { const k = 1 - Math.max(0, Math.min(1, (r(i) - 0.012) / 0.036)); if (k > 0) Fe.P[3 * i + 2] += k * (base(i).reduce((a, x, c) => a + (x * A[c][6]) / A[c][c], 0) - Fe.P[3 * i + 2]); }
+  }
   ecrire(join(sortie, "maillage.bin"), { version: 1, sommets: n, groupes: GROUPES, os: OS }, { index: deltasIndex(H.I), champs: deltaPlans(champs, GROUPES.length), vetements: deltaPlans(vet, 2) });
   for (const [nom, c, total] of [["homme", H, n], ["femme", Fe, nTot]]) {
     refaireMains(c);
