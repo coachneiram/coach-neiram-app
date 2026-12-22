@@ -335,7 +335,8 @@ textarea:focus-visible {
    ------------------------------------------------------------------ */
 .sous-page {
   position: fixed;
-  inset: 0;
+  /* Sous le bandeau « Rien ne s'enregistre » (App.jsx) : il couvrait le bouton Retour. */
+  inset: var(--bandeau-panne, 0px) 0 0 0;
   z-index: 40;
   background: #0b0b0c;
   overflow-y: auto;

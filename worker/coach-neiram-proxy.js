@@ -736,21 +736,27 @@ function validerRequeteIa(corps) {
   return { charge, modele, fonction };
 }
 
-/** Plafonds a appliquer a un appel /ai, selon qu'on sait qui appelle. */
+/**
+ * Plafonds a appliquer a un appel /ai, selon qu'on sait qui appelle.
+ * `propres` : ceux de l'appelant, comptes des l'arrivee. `communs` : partages
+ * par tout le monde, comptes en dernier, pour une demande valide et sous ses
+ * propres plafonds. Avant le 22/12/2026, 800 demandes vides d'une seule
+ * personne coupaient l'assistant de tous les clients jusqu'a minuit.
+ */
 async function plafondsIa(client, env, ip, maintenant) {
   const jour = jourUtc(maintenant);
   const global = Number(env.PLAFOND_IA_JOUR) > 0 ? Number(env.PLAFOND_IA_JOUR) : PLAFONDS.iaGlobalParJour;
-  const liste = client
+  const propres = client
     ? [
         { cle: `ia:min:${client.id}:${minute(maintenant)}`, limite: PLAFONDS.iaParMinute, dureeMs: 120000, raison: "trop-de-requetes" },
         { cle: `ia:jour:${client.id}:${jour}`, limite: PLAFONDS.iaParJour, dureeMs: 2 * 86400000, raison: "quota-client" }
       ]
     : [
-        { cle: `ia:ip:${(await hachage(ip)).slice(0, 16)}:${heureUtc(maintenant)}`, limite: PLAFONDS.iaAnonymeParHeure, dureeMs: 2 * 3600000, raison: "trop-de-requetes" },
-        { cle: `ia:anon:${jour}`, limite: PLAFONDS.iaAnonymeParJour, dureeMs: 2 * 86400000, raison: "quota-anonyme" }
+        { cle: `ia:ip:${(await hachage(ip)).slice(0, 16)}:${heureUtc(maintenant)}`, limite: PLAFONDS.iaAnonymeParHeure, dureeMs: 2 * 3600000, raison: "trop-de-requetes" }
       ];
-  liste.push({ cle: `ia:global:${jour}`, limite: global, dureeMs: 2 * 86400000, raison: "plafond-global" });
-  return liste;
+  const communs = [{ cle: `ia:global:${jour}`, limite: global, dureeMs: 2 * 86400000, raison: "plafond-global" }];
+  if (!client) communs.unshift({ cle: `ia:anon:${jour}`, limite: PLAFONDS.iaAnonymeParJour, dureeMs: 2 * 86400000, raison: "quota-anonyme" });
+  return { propres, communs };
 }
 
 async function relaiIa(request, env, cors, ip) {
@@ -765,8 +771,9 @@ async function relaiIa(request, env, cors, ip) {
   if (client && client.declic) return refus(route, 403, "reserve-coaching-individuel", cors, client);
   const maintenant = Date.now();
 
+  const plafonds = db ? await plafondsIa(client, env, ip, maintenant) : null;
   if (db) {
-    const raison = await depasse(db, await plafondsIa(client, env, ip, maintenant), maintenant);
+    const raison = await depasse(db, plafonds.propres, maintenant);
     if (raison) return refus(route, 429, raison, cors, client);
   } else if (tropDeRequetes("ai:" + ip, "ai")) {
     // Mode transition sans base : le seul frein est celui d'avant.
@@ -793,6 +800,13 @@ async function relaiIa(request, env, cors, ip) {
     const jour = jourUtc(maintenant);
     const qui = client ? client.id : (await hachage(ip)).slice(0, 16);
     const raison = await depasse(db, [{ cle: `ia:planrepas:${qui}:${jour}`, limite: PLAFONDS.planRepasParJour, dureeMs: 2 * 86400000, raison: "quota-planrepas" }], maintenant);
+    if (raison) return refus(route, 429, raison, cors, client);
+  }
+
+  // En dernier : le compteur commun. L'anonyme d'abord, seul : au-dela de sa
+  // part, il ne consomme plus rien sur celle des clients.
+  for (const plafond of plafonds ? plafonds.communs : []) {
+    const raison = await depasse(db, [plafond], maintenant);
     if (raison) return refus(route, 429, raison, cors, client);
   }
 
@@ -879,7 +893,7 @@ function requetesRevocation(db, clientId, maintenant) {
  */
 const REF_PLATEFORME = /^[A-Za-z0-9_-]{1,64}$/;
 const FORMULE_PLATEFORME = /^[a-z0-9-]{1,30}$/;
-const JOUR_VALIDE = (j) => typeof j === "string" && /^\d{4}-\d{2}-\d{2}$/.test(j) && !Number.isNaN(Date.parse(j + "T00:00:00Z"));
+const JOUR_VALIDE = (j) => typeof j === "string" && /^\d{4}-\d{2}-\d{2}$/.test(j) && !Number.isNaN(Date.parse(j + "T00:00:00Z")) && new Date(j + "T00:00:00Z").toISOString().slice(0, 10) === j;
 
 export async function plateformeAcces(env, demande, maintenant = Date.now()) {
   const db = await base(env);

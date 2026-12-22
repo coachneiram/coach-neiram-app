@@ -229,6 +229,19 @@ export function serieSuivante(series) {
 }
 
 /**
+ * Serie validee sans rien retaper : les valeurs affichees en gris (celles de
+ * la derniere fois) deviennent celles du jour. Sans cela, la serie restait
+ * vide et disparaissait a l'enregistrement (22 decembre 2026). Un champ deja
+ * rempli n'est jamais change ; la charge ne concerne que les modes qui en ont.
+ */
+export function reprendreDerniereFois(serie, avant, avecCharge = true) {
+  const reprise = { ...serie };
+  if (avecCharge && vide(serie.weight) && !vide(avant?.weight)) reprise.weight = avant.weight;
+  if (vide(serie.reps) && !vide(avant?.reps)) reprise.reps = avant.reps;
+  return reprise;
+}
+
+/**
  * Exercice tel qu'il s'enregistre : series vides retirees, coches oubliees.
  *
  * La coche ne sert que pendant la seance (elle declenche le repos). La

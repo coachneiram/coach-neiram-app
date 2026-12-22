@@ -23,6 +23,8 @@ import { Camera, Pencil, Plus, Ruler, Trash2, TrendingUp, X } from "../ui/icones
 import { TuilesSousPages } from "../ui/SousPage.jsx";
 import { dernierPoids, ecartSigne, lirePoids } from "../lib/chiffres-cles.js";
 import { fmtNombre } from "../lib/explorateur.js";
+import { charger } from "../lib/stockage.js";
+import { STORAGE_KEYS } from "../lib/stockage.js";
 import { TEXTES_MESURES as T } from "../lib/textes-ecrans.js";
 
 /** « Mon poids » : la derniere pesee, et celle du jour en deux gestes. */
@@ -38,6 +40,12 @@ function PoidsDuJour({ bodyApi }) {
       return;
     }
     await bodyApi.upsert(todayISO(), { weightKg: kg });
+    // Memoire pleine ou ecriture refusee : relire plutot que d'annoncer « C'est note »
+    const garde = (charger(STORAGE_KEYS.bodyLogs, []) || []).find((e) => e.date === todayISO());
+    if (!garde || garde.weightKg !== kg) {
+      setMessage({ ok: false, texte: T.nonEnregistre });
+      return;
+    }
     setSaisie("");
     setMessage({ ok: true, texte: T.enregistre });
   };

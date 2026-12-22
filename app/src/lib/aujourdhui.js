@@ -21,7 +21,7 @@
 
 import { seanceDuJour } from "./seance-du-jour.js";
 import { creneauPourDate, getWeekKey } from "./semaine.js";
-import { parseISO } from "./dates.js";
+import { addDays, parseISO } from "./dates.js";
 
 export const TEXTES_AUJOURDHUI = {
   titre: "Aujourd'hui",
@@ -43,7 +43,8 @@ export const TEXTES_AUJOURDHUI = {
   encore: "Encore",
   bilanEnvoye: "Bilan envoyé, merci",
   bilanAujourdhui: "À envoyer aujourd'hui",
-  bilanDimanche: "Dimanche"
+  bilanDimanche: "Dimanche",
+  bilanSemainePassee: "Celui de la semaine dernière n'est pas parti"
 };
 const T = TEXTES_AUJOURDHUI;
 
@@ -107,20 +108,29 @@ export function ligneNutrition({ totaux, objectifs }) {
  * bilan s'envoie le dimanche. `bilanEnvoye` : clé de la dernière semaine
  * envoyée (CLE_BILAN_ENVOYE).
  */
-export function ligneBilan({ date, bilanEnvoye }) {
+export function ligneBilan({ date, bilanEnvoye, semainePasseeNotee = false }) {
   const base = { id: "bilan", libelle: T.bilan };
   if (bilanEnvoye && bilanEnvoye === getWeekKey(date)) return { ...base, etat: "fait", texte: T.bilanEnvoye, detail: null, action: null };
   // 0 = lundi ... 6 = dimanche.
   const rang = (parseISO(date).getDay() + 6) % 7;
   if (rang === 6) return { ...base, etat: "a-faire", texte: T.bilanAujourdhui, detail: null, action: { libelle: T.envoyerBilan, onglet: "tendances" } };
+  // Lundi et mardi, le coach recoit encore celui de la semaine passee (lib/plateforme.js).
+  if (rang <= 1 && semainePasseeNotee && !(bilanEnvoye && bilanEnvoye >= addDays(getWeekKey(date), -7)))
+    return { ...base, etat: "a-faire", texte: T.bilanSemainePassee, detail: null, action: { libelle: T.envoyerBilan, onglet: "tendances" } };
   return { ...base, etat: "plus-tard", texte: `${T.bilanDimanche}, ${dansNJours(6 - rang)}`, detail: null, action: null };
 }
 
+/** Quelque chose a-t-il ete note pendant la semaine de `date` ? (listes d'entrees datees) */
+export const semaineNotee = (date, ...listes) => {
+  const cle = getWeekKey(date);
+  return listes.some((l) => (l || []).some((e) => e && e.date && getWeekKey(e.date) === cle));
+};
+
 /** Les lignes de la carte, dans l'ordre d'affichage. */
-export function lignesAujourdhui({ routines, seances, plan, profil, totaux, objectifs, bilanEnvoye, date }) {
+export function lignesAujourdhui({ routines, seances, plan, profil, totaux, objectifs, bilanEnvoye, semainePasseeNotee, date }) {
   return [
     ligneEntrainement({ routines, seances, plan, profil, date }),
     ligneNutrition({ totaux, objectifs }),
-    ligneBilan({ date, bilanEnvoye })
+    ligneBilan({ date, bilanEnvoye, semainePasseeNotee })
   ].filter(Boolean);
 }
