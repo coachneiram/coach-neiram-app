@@ -87,9 +87,8 @@ function BadgesQualite({ produit, detaille = false }) {
         borderRadius: 5,
         background: fond,
         color: sombre ? "#1A1A1A" : "#FFFFFF",
-        fontSize: 10,
+        fontSize: 12,
         fontWeight: 700,
-        letterSpacing: 0.2,
         marginRight: 5,
         whiteSpace: "nowrap"
       }}
@@ -101,7 +100,7 @@ function BadgesQualite({ produit, detaille = false }) {
     <span data-badges-qualite="" style={{ display: "inline-flex", flexWrap: "wrap", alignItems: "center", marginTop: 4 }}>
       {ns && pastille(COULEURS_NUTRISCORE[ns], `Nutri-Score ${ns.toUpperCase()}`, ns === "c")}
       {nova && pastille(COULEURS_NOVA[nova], `NOVA ${nova}`, nova === 2)}
-      {detaille && nova ? <span style={{ fontSize: 10.5, color: COLORS.textMuted }}>{SENS_NOVA[nova]}</span> : null}
+      {detaille && nova ? <span style={{ fontSize: 12, color: COLORS.textMuted }}>{SENS_NOVA[nova]}</span> : null}
     </span>
   );
 }
@@ -156,12 +155,12 @@ function DescriptionRepas({ onEstimation }) {
         </Btn>
       </div>
       {ecoute && (
-        <p style={{ fontSize: 11.5, color: COLORS.gold, margin: "8px 0 0" }}>
+        <p style={{ fontSize: 12, color: COLORS.gold, margin: "8px 0 0" }}>
           Je t'écoute… décris ton repas, puis touche « Arrêter ».
         </p>
       )}
       {erreur && <p style={{ fontSize: 12, color: COLORS.bad, margin: "8px 0 0" }}>{erreur}</p>}
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
         Plus tu donnes de quantités (« 150 g de riz », « 2 œufs »), plus l'estimation est juste. Tu pourras
         corriger les valeurs avant d'ajouter.
       </p>
@@ -274,7 +273,7 @@ function LigneAliment({ p, choisi, onChoisir, estFavori, onBasculerFavori }) {
               quatre, et rien ne le signale.
           */}
           {mentionEtat(p.etat) ? (
-            <span style={{ color: COLORS.gold, fontSize: 10.5 }}> · {mentionEtat(p.etat)}</span>
+            <span style={{ color: COLORS.gold, fontSize: 12 }}> · {mentionEtat(p.etat)}</span>
           ) : null}
           {/* FIN-TEXTE-NOUVEAU */}
           {(p.nutriscore || p.nova) && (
@@ -284,7 +283,7 @@ function LigneAliment({ p, choisi, onChoisir, estFavori, onBasculerFavori }) {
           )}
         </span>
         <span
-          style={{ fontSize: 10.5, color: COLORS.textFaint, fontFamily: "IBM Plex Mono", flexShrink: 0 }}
+          style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums", flexShrink: 0 }}
         >
           {p.kcal100} kcal · P{p.p100} G{p.c100} L{p.f100}
         </span>
@@ -358,7 +357,7 @@ function QuantiteProduit({ produit, onChoisir, estFavori, onBasculerFavori }) {
         </div>
         {onBasculerFavori && <EtoileFavori actif={estFavori} onBasculer={onBasculerFavori} />}
       </div>
-      <div style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 3, fontFamily: "IBM Plex Mono" }}>
+      <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 3, fontVariantNumeric: "tabular-nums" }}>
         {produit.kcal100} kcal · P{produit.p100} G{produit.c100} L{produit.f100} / 100 g
       </div>
       <BadgesQualite produit={produit} detaille />
@@ -375,7 +374,7 @@ function QuantiteProduit({ produit, onChoisir, estFavori, onBasculerFavori }) {
             paddingBottom: 14,
             fontSize: 12,
             color: COLORS.textMuted,
-            fontFamily: "IBM Plex Mono"
+            fontVariantNumeric: "tabular-nums"
           }}
         >
           {kcal} kcal · P{pr} G{ca} L{fa}
@@ -530,7 +529,7 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
         marginTop: 10
       }}
     >
-      <div style={{ fontSize: 11, color: COLORS.textFaint, marginBottom: 8 }}>
+      <div style={{ fontSize: 12, color: COLORS.textFaint, marginBottom: 8 }}>
         Estimation IA ({resultatPhoto.confidence})
         {resultatPhoto.portion ? ` · ${resultatPhoto.portion}` : ""} — ajuste les valeurs si besoin.
       </div>
@@ -674,11 +673,9 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
                   display: "flex",
                   alignItems: "center",
                   gap: 6,
-                  fontSize: 10.5,
+                  fontSize: 12,
                   fontWeight: 600,
                   color: COLORS.textMuted,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.5,
                   marginBottom: 8
                 }}
               >
@@ -711,14 +708,14 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
               jusqu'a un facteur quatre sur le boulgour. La reponse doit
               etre la, au moment ou elle pese, pas dans un message a part.
           */}
-          <p style={{ fontSize: 10.5, color: COLORS.textMuted, marginTop: 12, marginBottom: 0, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 12, marginBottom: 0, lineHeight: 1.5 }}>
             <strong style={{ color: COLORS.gold }}>Cru ou cuit ?</strong> Ce n'est pas cru pour tout : chaque
             aliment le précise. Fie-toi à la mention affichée, et pèse dans cet état-là. Sur le riz ou les
             pâtes, se tromper fausse le calcul d'un facteur trois.
           </p>
           {/* FIN-TEXTE-NOUVEAU */}
 
-          <p style={{ fontSize: 10, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
             Base ouverte Open Food Facts — valeurs déclarées par les fabricants, très bonne couverture des
             produits français.
           </p>
@@ -811,7 +808,7 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
               onBasculerFavori={() => favApi.basculer(choisi)}
             />
           )}
-          <p style={{ fontSize: 10, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10, marginBottom: 0 }}>
             Produits reconnus via la base ouverte Open Food Facts.
           </p>
         </div>

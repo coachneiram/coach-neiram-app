@@ -142,7 +142,7 @@ export function Plats({ api, habitudePesee, profile }) {
             >
               <div>
                 <div style={{ fontSize: 14, color: COLORS.text, fontWeight: 600 }}>{d.name}</div>
-                <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontFamily: "IBM Plex Mono" }}>
+                <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
                   {d.calories} kcal · P{d.protein} G{d.carbs} L{d.fat}
                 </div>
               </div>

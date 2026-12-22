@@ -96,20 +96,20 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
                 }}
               >
                 <span style={{ fontSize: 12, color: COLORS.textMuted }}>Fibres aujourd'hui</span>
-                <span style={{ fontFamily: "IBM Plex Mono", fontSize: 13, color: COLORS.text }}>
+                <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 13, color: COLORS.text }}>
                   {fibres.connus ? `${fibres.total} g` : "—"} / {fibres.objectif} g
                 </span>
               </div>
             ) : null}
             {fibres.objectif && fibres.partiel ? (
-              <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 6 }}>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 6 }}>
                 Total partiel : {fibres.inconnus}{" "}
                 {fibres.inconnus > 1 ? "aliments n'ont pas" : "aliment n'a pas"} de teneur connue. Ton apport
                 réel est plus élevé.
               </p>
             ) : null}
             {/* FIN-TEXTE-NOUVEAU */}
-            <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 12 }}>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 12 }}>
               Base actuelle : {base}. Poids utilisé : {currentWeight ? `${currentWeight} kg` : "non renseigné"}.
             </p>
             {/* TEXTE-NOUVEAU
@@ -120,7 +120,7 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
                 et manger au jugé.
             */}
             {descriptionRegime(profile).map((phrase) => (
-              <p key={phrase} style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 6, lineHeight: 1.5 }}>
+              <p key={phrase} style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 6, lineHeight: 1.5 }}>
                 {phrase}
               </p>
             ))}
@@ -188,7 +188,7 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
 
           {profile.calibratedMaintenanceKcal && (
             <>
-              <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 10 }}>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10 }}>
                 Calibrage actif : {profile.calibratedMaintenanceKcal} kcal, appliqué le{" "}
                 {fmtDateShort((profile.calibratedAt || "").slice(0, 10))}.
               </p>
@@ -233,16 +233,16 @@ function DieteFlexible({ semaine, regles }) {
                   border: `1px solid ${j.aujourdhui ? COLORS.gold : COLORS.border}`
                 }}
               >
-                <div style={{ fontSize: 10.5, color: j.aujourdhui ? COLORS.gold : COLORS.textFaint, fontWeight: 600 }}>
+                <div style={{ fontSize: 12, color: j.aujourdhui ? COLORS.gold : COLORS.textFaint, fontWeight: 600 }}>
                   {JOURS[i]}
                 </div>
-                <div style={{ fontSize: 11, color: j.kcal != null ? COLORS.text : COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
+                <div style={{ fontSize: 12, color: j.kcal != null ? COLORS.text : COLORS.textFaint, fontVariantNumeric: "tabular-nums" }}>
                   {j.kcal != null ? j.kcal : "—"}
                 </div>
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 11.5, color: COLORS.textMuted, margin: "8px 0 0" }}>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "8px 0 0" }}>
             Budget de la semaine : {semaine.budget.toLocaleString("fr-FR")} kcal ({semaine.cible.toLocaleString("fr-FR")}{" "}
             × 7)
             {semaine.joursSansSaisie > 0
@@ -272,10 +272,8 @@ function DieteFlexible({ semaine, regles }) {
       <div style={{ marginTop: 14 }}>
         <div
           style={{
-            fontSize: 10.5,
+            fontSize: 12,
             color: COLORS.textMuted,
-            textTransform: "uppercase",
-            letterSpacing: 0.6,
             fontWeight: 600,
             marginBottom: 6
           }}

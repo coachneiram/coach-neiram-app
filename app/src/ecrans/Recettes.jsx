@@ -63,7 +63,7 @@ export function TableauParts({ total, parts, choisi, onChoisir }) {
         const contenu = (
           <>
             <span style={{ fontWeight: 600, color: actif ? COLORS.gold : COLORS.text }}>{libelle}</span>
-            <span style={{ fontFamily: "IBM Plex Mono", color: actif ? COLORS.gold : COLORS.textMuted, textAlign: "right" }}>
+            <span style={{ fontVariantNumeric: "tabular-nums", color: actif ? COLORS.gold : COLORS.textMuted, textAlign: "right" }}>
               {macros(l)}
             </span>
           </>
@@ -75,7 +75,7 @@ export function TableauParts({ total, parts, choisi, onChoisir }) {
           gap: 8,
           padding: "7px 10px",
           borderRadius: 8,
-          fontSize: 11.5,
+          fontSize: 12,
           border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
           background: actif ? `${COLORS.gold}1A` : "none",
           width: "100%",
@@ -163,11 +163,9 @@ export function Recettes({ habitudePesee }) {
         <div style={{ marginTop: 12 }}>
           <div
             style={{
-              fontSize: 10.5,
+              fontSize: 12,
               fontWeight: 600,
               color: COLORS.textMuted,
-              textTransform: "uppercase",
-              letterSpacing: 0.5,
               marginBottom: 8
             }}
           >
@@ -181,7 +179,7 @@ export function Recettes({ habitudePesee }) {
               >
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 14, color: COLORS.text, fontWeight: 600 }}>{r.name}</div>
-                  <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontFamily: "IBM Plex Mono" }}>
+                  <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, fontVariantNumeric: "tabular-nums" }}>
                     {macros(totauxParPortion(r))} par part · {r.portions} part{r.portions > 1 ? "s" : ""}
                   </div>
                 </div>
@@ -196,7 +194,7 @@ export function Recettes({ habitudePesee }) {
               </Card>
             ))}
           </div>
-          <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
             Pour en manger : dans le Journal, « + ajouter » puis l'onglet Repas. L'app te demande combien de parts.
           </p>
         </div>
@@ -226,18 +224,16 @@ export function Recettes({ habitudePesee }) {
                 value={edition.portions}
                 onChange={(e) => setEdition({ ...edition, portions: e.target.value })}
               />
-              <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
                 Combien de parts donne la recette entière ? L'app divisera pour toi.
               </p>
             </Field>
 
             <div
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 fontWeight: 600,
                 color: COLORS.textMuted,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
                 marginBottom: 8
               }}
             >
@@ -266,7 +262,7 @@ export function Recettes({ habitudePesee }) {
                   >
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 12.5, color: COLORS.text }}>{it.name}</div>
-                      <div style={{ fontSize: 10, color: COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
+                      <div style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums" }}>
                         {macros({ kcal: num(it.calories), p: num(it.protein), c: num(it.carbs), f: num(it.fat) })}
                       </div>
                     </div>
@@ -316,7 +312,7 @@ export function Recettes({ habitudePesee }) {
                 {parts > 1 ? (
                   <TableauParts total={total} parts={parts} />
                 ) : (
-                  <div style={{ color: COLORS.textMuted, fontFamily: "IBM Plex Mono" }}>Recette entière : {macros(total)}</div>
+                  <div style={{ color: COLORS.textMuted, fontVariantNumeric: "tabular-nums" }}>Recette entière : {macros(total)}</div>
                 )}
               </div>
             )}

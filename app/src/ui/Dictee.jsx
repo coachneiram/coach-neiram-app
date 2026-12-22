@@ -179,12 +179,12 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
         </Btn>
       </div>
       {ecoute && (
-        <p style={{ fontSize: 11.5, color: COLORS.gold, margin: "8px 0 0" }}>{t.ecoute}</p>
+        <p style={{ fontSize: 12, color: COLORS.gold, margin: "8px 0 0" }}>{t.ecoute}</p>
       )}
       {erreur && <p style={{ fontSize: 12, color: COLORS.bad, margin: "8px 0 0" }}>{erreur}</p>}
       <p
         style={{
-          fontSize: 10.5,
+          fontSize: 12,
           color: COLORS.textFaint,
           margin: "8px 0 0",
           lineHeight: 1.45
@@ -201,7 +201,7 @@ export function ZoneDictee({ type, onResultat, exercicesPerso = [], ouverte = fa
           background: "none",
           border: "none",
           color: COLORS.textMuted,
-          fontSize: 11.5,
+          fontSize: 12,
           marginTop: 6,
           padding: 0,
           cursor: "pointer",

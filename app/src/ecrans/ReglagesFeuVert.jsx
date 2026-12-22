@@ -34,7 +34,7 @@ import { TEXTES_FEU_VERT as TFV, TEXTES_REGLAGES_FEU_VERT as T } from "../lib/te
 const VERSION_APP = typeof __VERSION_APP__ === "string" ? __VERSION_APP__ : "développement";
 
 const styleSection = { borderTop: "1px solid " + COLORS.border, paddingTop: 14, marginBottom: 14 };
-const styleAide = { fontSize: 10.5, color: COLORS.textFaint, margin: 0, lineHeight: 1.5 };
+const styleAide = { fontSize: 12, color: COLORS.textFaint, margin: 0, lineHeight: 1.5 };
 const styleLigne = {
   display: "flex",
   justifyContent: "space-between",
@@ -158,7 +158,7 @@ export function ReglagesFeuVert({ open, onClose, profile, onSave, onOuvrirAide, 
           {T.enregistrer}
         </Btn>
 
-        <p style={{ fontSize: 10.5, color: COLORS.textFaint, textAlign: "center", fontFamily: "IBM Plex Mono", margin: "14px 0 0" }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", fontVariantNumeric: "tabular-nums", margin: "14px 0 0" }}>
           {T.version(VERSION_APP)}
         </p>
       </div>

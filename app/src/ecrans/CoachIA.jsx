@@ -211,7 +211,7 @@ export function CoachIA({ profile, targets, logEntries }) {
             background: "none",
             border: "none",
             color: COLORS.textFaint,
-            fontSize: 11,
+            fontSize: 12,
             cursor: "pointer",
             alignSelf: "center",
             padding: 4
@@ -233,7 +233,7 @@ function GardeFou({ texte, profile }) {
   const { alertes, nonVerifiables } = verifierReponse(texte, profile);
   if (!alertes.length && !nonVerifiables.length) return null;
   return (
-    <div data-coach-garde-fou style={{ marginTop: 8, paddingTop: 7, borderTop: `1px solid ${COLORS.border}`, fontSize: 11.5, lineHeight: 1.45 }}>
+    <div data-coach-garde-fou style={{ marginTop: 8, paddingTop: 7, borderTop: `1px solid ${COLORS.border}`, fontSize: 12, lineHeight: 1.45 }}>
       {alertes.map((a) => (
         <p key={a.famille} style={{ margin: "0 0 4px", color: COLORS.bad, fontWeight: 600 }}>
           {TEXTES_GARDE_FOU.alerte(a)}

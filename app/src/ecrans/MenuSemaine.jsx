@@ -117,7 +117,7 @@ const bandeJours = {
   gap: 6
 };
 const dateJour = {
-  fontSize: 10.5,
+  fontSize: 12,
   fontWeight: 500,
   opacity: 0.8
 };
@@ -135,16 +135,13 @@ const carteRepas = {
 const enteteRepas = {
   display: "flex",
   justifyContent: "space-between",
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   gap: 8
 };
 const etiquetteRestes = {
   color: COLORS.gold,
-  textTransform: "none",
-  letterSpacing: 0
+  textTransform: "none"
 };
 const nomRepas = {
   fontSize: 13.5,
@@ -153,7 +150,7 @@ const nomRepas = {
   marginTop: 3
 };
 const detailRepas = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 2
 };
@@ -185,7 +182,7 @@ const pleineLargeur = {
   width: "100%"
 };
 const reperes = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "10px 0 0",
   lineHeight: 1.45
@@ -267,7 +264,7 @@ const imagePhoto = {
   background: COLORS.bg
 };
 const creditPhoto = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   marginTop: 4
 };
@@ -293,7 +290,7 @@ const lignePuces = {
   gap: 6
 };
 const aideChamp = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 4
 };
@@ -333,7 +330,7 @@ const boutonCreerSurMesure = {
   marginTop: 14
 };
 const noteFormulaire = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "8px 0 0",
   lineHeight: 1.45
@@ -354,7 +351,7 @@ const montantBudget = (depasse) => ({
   color: depasse ? COLORS.warn : COLORS.good
 });
 const notePrix = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 

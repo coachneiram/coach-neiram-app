@@ -46,7 +46,7 @@ const etiquette = (cote) => ({
   position: "absolute",
   top: 8,
   [cote]: 8,
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 700,
   color: "#000",
   background: COLORS.gold,
@@ -63,7 +63,7 @@ export function ComparateurPhotos({ version = "" }) {
   const semaines = semainesAvecPhoto(pose);
   if (semaines.length < 2) {
     return (
-      <p data-comparateur-vide style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "10px 0 0" }}>
+      <p data-comparateur-vide style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0" }}>
         {T.vide}
       </p>
     );

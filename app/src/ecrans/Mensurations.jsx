@@ -111,7 +111,7 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
                 Dernière prise · {fmtDateShort(derniere.date)}
               </span>
               {precedente && (
-                <span style={{ fontSize: 11, color: COLORS.textFaint }}>vs {fmtDateShort(precedente.date)}</span>
+                <span style={{ fontSize: 12, color: COLORS.textFaint }}>vs {fmtDateShort(precedente.date)}</span>
               )}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(150px,1fr))", gap: 8 }}>
@@ -129,19 +129,19 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
                       padding: "10px 12px"
                     }}
                   >
-                    <div style={{ fontSize: 10.5, color: COLORS.textMuted }}>{f.label}</div>
+                    <div style={{ fontSize: 12, color: COLORS.textMuted }}>{f.label}</div>
                     <div style={{ display: "flex", alignItems: "baseline", gap: 8, marginTop: 3 }}>
-                      <span style={{ fontFamily: "Poppins", fontSize: 17, fontWeight: 700, color: COLORS.text }}>
+                      <span style={{ fontFamily: "Poppins, system-ui, sans-serif", fontSize: 17, fontWeight: 700, color: COLORS.text }}>
                         {v}
-                        <span style={{ fontSize: 10, color: COLORS.textMuted, marginLeft: 2 }}>{f.unite}</span>
+                        <span style={{ fontSize: 12, color: COLORS.textMuted, marginLeft: 2 }}>{f.unite}</span>
                       </span>
                       {delta != null && (
                         <span
                           style={{
-                            fontSize: 11,
+                            fontSize: 12,
                             fontWeight: 600,
                             color: delta === 0 ? COLORS.textFaint : COLORS.gold,
-                            fontFamily: "IBM Plex Mono"
+                            fontVariantNumeric: "tabular-nums"
                           }}
                         >
                           {delta > 0 ? "+" : ""}
@@ -187,7 +187,7 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
                   >
                     <div>
                       <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.text }}>{fmtDateShort(m.date)}</div>
-                      <div style={{ fontSize: 10.5, color: COLORS.textFaint, marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>
                         {remplis.length} mesure{remplis.length > 1 ? "s" : ""}
                         {remplis.length
                           ? " · " + remplis.slice(0, 3).map((f) => `${f.label.split(" ")[0]} ${m[f.id]}`).join(" · ")
@@ -244,7 +244,7 @@ export function Mensurations({ api, bodyApi, objectif, profil }) {
                 />
               </Field>
             </div>
-            <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 10px" }}>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 10px" }}>
               Les champs vides sont ignorés. Le poids est synchronisé avec le Journal (Corps & composition).
             </p>
             <Btn onClick={enregistrer} style={{ width: "100%" }}>

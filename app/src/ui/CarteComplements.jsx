@@ -67,12 +67,12 @@ const styleNom = {
   fontWeight: 600
 };
 const styleEffet = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 2
 };
 const styleDetail = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.text,
   marginTop: 6,
   lineHeight: 1.5
@@ -83,13 +83,13 @@ const styleResume = {
   cursor: "pointer"
 };
 const styleEvite = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   margin: "6px 0 0",
   lineHeight: 1.45
 };
 const stylePied = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "8px 0 0",
   lineHeight: 1.45
@@ -128,7 +128,7 @@ export function CarteComplements({ profile, seances, reglages }) {
                   <button type="button" onClick={() => setOuvert(deplie ? null : c.id)} style={styleBouton}>
                     <div style={styleLigneTitre}>
                       <span style={styleNom}>{c.nom}</span>
-                      <span style={{ fontSize: 10.5, color: couleur, flexShrink: 0 }}>{niveau}</span>
+                      <span style={{ fontSize: 12, color: couleur, flexShrink: 0 }}>{niveau}</span>
                     </div>
                     <div style={styleEffet}>{c.effet}</div>
                   </button>

@@ -69,7 +69,7 @@ export function RespirationGuidee() {
             <div data-phase-respiration style={{ fontSize: 17, fontWeight: 700, color: COLORS.gold }}>
               {phase.texte}
             </div>
-            <div style={{ fontSize: 11.5, color: COLORS.textFaint, marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 4 }}>
               {Math.floor(reste / 60)}:{String(reste % 60).padStart(2, "0")}
             </div>
           </div>
@@ -177,7 +177,7 @@ export function BibliothequePreuves() {
                 {ouvert === p.id ? "▾" : "▸"} {p.conseil}
               </button>
               {ouvert === p.id && (
-                <div style={{ fontSize: 11.5, color: COLORS.textMuted, lineHeight: 1.5, marginTop: 6 }}>
+                <div style={{ fontSize: 12, color: COLORS.textMuted, lineHeight: 1.5, marginTop: 6 }}>
                   <div>{p.pourquoi}</div>
                   {p.effet && <div style={{ marginTop: 4 }}>{T.effet + p.effet}</div>}
                   <div style={{ marginTop: 4 }}>{T.niveau + p.niveau}</div>

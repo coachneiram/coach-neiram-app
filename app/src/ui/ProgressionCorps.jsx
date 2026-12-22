@@ -55,7 +55,7 @@ function Tuile({ ligne, choisie, onChoisir }) {
   };
   const contenu = (
     <>
-      <div style={{ fontSize: 10.5, color: COLORS.textMuted }}>{ligne.label}</div>
+      <div style={{ fontSize: 12, color: COLORS.textMuted }}>{ligne.label}</div>
       <div
         style={{
           display: "flex",
@@ -65,11 +65,11 @@ function Tuile({ ligne, choisie, onChoisir }) {
           flexWrap: "wrap"
         }}
       >
-        <span style={{ fontFamily: "Poppins", fontSize: 17, fontWeight: 700, color: COLORS.text }}>
+        <span style={{ fontFamily: "Poppins, system-ui, sans-serif", fontSize: 17, fontWeight: 700, color: COLORS.text }}>
           {fmtValeur(ligne.actuel)}
-          <span style={{ fontSize: 10, color: COLORS.textMuted, marginLeft: 2 }}>{ligne.unite}</span>
+          <span style={{ fontSize: 12, color: COLORS.textMuted, marginLeft: 2 }}>{ligne.unite}</span>
         </span>
-        <span style={{ fontSize: 11.5, fontWeight: 700, color: couleur, fontFamily: "IBM Plex Mono" }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: couleur, fontVariantNumeric: "tabular-nums" }}>
           {fmtEcart(ligne.ecart)}
         </span>
       </div>
@@ -130,7 +130,7 @@ export function ProgressionCorps({ progression, choisie, onChoisir }) {
             <Tuile key={l.id} ligne={l} choisie={choisie === l.id} onChoisir={onChoisir} />
           ))}
         </div>
-        <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.5 }}>
           Écart depuis ta première mesure.
           {qualifie ? " En vert : dans le sens de ton objectif." : ""}
           {onChoisir ? " Touche une mesure pour voir sa courbe." : ""}
@@ -153,13 +153,13 @@ export function EvolutionDuMois({ monthStats }) {
   if (!lignes.length) return null;
   return (
     <div data-evolution-mois style={{ marginBottom: 14 }}>
-      <div style={{ fontSize: 11.5, fontWeight: 600, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+      <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.textMuted, marginBottom: 6 }}>
         Évolution du mois
       </div>
       {lignes.map((l) => (
         <div key={l.id} style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0" }}>
           <span style={{ color: COLORS.textMuted }}>{l.label}</span>
-          <span style={{ color: COLORS.text, fontFamily: "IBM Plex Mono" }}>
+          <span style={{ color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
             {fmtValeur(l.actuel)} {l.unite} <span style={{ color: COLORS.gold }}>({fmtEcart(l.ecart)})</span>
           </span>
         </div>

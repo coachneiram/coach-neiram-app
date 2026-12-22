@@ -66,11 +66,9 @@ const POSES = [
 ];
 
 const styleEnTete = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
   color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   marginBottom: 10
 };
 
@@ -84,7 +82,7 @@ function ResumeNutrition({ resume, objectifs }) {
   const ligne = (libelle, valeur, cible, unite) => (
     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0" }}>
       <span style={{ color: COLORS.textMuted }}>{libelle}</span>
-      <span style={{ color: COLORS.text, fontFamily: "IBM Plex Mono" }}>
+      <span style={{ color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>
         {valeur != null ? `${valeur}${unite}` : "—"}
         {cible ? <span style={{ color: COLORS.textFaint }}> / {cible}{unite}</span> : null}
       </span>
@@ -94,7 +92,7 @@ function ResumeNutrition({ resume, objectifs }) {
     <Card>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
         <SectionTitle>Ma nutrition — 7 derniers jours</SectionTitle>
-        <span style={{ fontSize: 11, color: COLORS.textFaint }}>
+        <span style={{ fontSize: 12, color: COLORS.textFaint }}>
           {fmtDateShort(resume.debut)} — {fmtDateShort(resume.fin)}
         </span>
       </div>
@@ -155,7 +153,7 @@ function CarteGraphique({ titre, children }) {
 function GenereLe({ bilan }) {
   if (!bilan || typeof bilan.generatedAt !== "string") return null;
   return (
-    <div style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 10 }}>
+    <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10 }}>
       Généré le {fmtDateShort(bilan.generatedAt.slice(0, 10))}
     </div>
   );
@@ -165,11 +163,9 @@ function GenereLe({ bilan }) {
 const periodeSemaine = (r) => `${fmtDateShort(r.start || r.weekKey)} — ${fmtDateShort(r.end || addDays(r.weekKey, 6))}`;
 
 const styleEnTeteMois = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
-  color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5
+  color: COLORS.textMuted
 };
 
 export function Tendances({
@@ -264,7 +260,7 @@ export function Tendances({
       <Card>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
           <SectionTitle tuto="bilan-ia">Bilan de la semaine</SectionTitle>
-          <span style={{ fontSize: 11, color: COLORS.textFaint }}>
+          <span style={{ fontSize: 12, color: COLORS.textFaint }}>
             {fmtDateShort(weekStats.start)} — {fmtDateShort(weekStats.end)}
           </span>
         </div>
@@ -322,7 +318,7 @@ export function Tendances({
                 >
                   {!photos?.[pose.id] && <Camera size={18} color={COLORS.textFaint} />}
                 </button>
-                <div style={{ fontSize: 10, color: COLORS.textFaint, textAlign: "center", marginTop: 4 }}>
+                <div style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", marginTop: 4 }}>
                   {pose.label}
                 </div>
               </div>
@@ -372,7 +368,7 @@ export function Tendances({
                   {TEXTES_PLATEFORME.partagerFichier}
                 </Btn>
               </div>
-              <p style={{ fontSize: 11.5, color: COLORS.textFaint, textAlign: "center", margin: "6px 0 0" }}>{TEXTES_PLATEFORME.aideFichier}</p>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", margin: "6px 0 0" }}>{TEXTES_PLATEFORME.aideFichier}</p>
             </div>
           ) : (
             <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: 0 }}>
@@ -407,7 +403,7 @@ export function Tendances({
             }}
           >
             <SectionTitle tuto="bilan-mensuel">Bilan mensuel — {moisLong(monthStats.monthKey)}</SectionTitle>
-            <span style={{ fontSize: 11, color: COLORS.textFaint }}>
+            <span style={{ fontSize: 12, color: COLORS.textFaint }}>
               {monthStats.workoutsCount} séance{monthStats.workoutsCount > 1 ? "s" : ""}
             </span>
           </div>

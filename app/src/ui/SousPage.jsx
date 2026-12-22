@@ -118,12 +118,21 @@ export function SousPage({ open, onClose, titre, children }) {
 }
 
 /**
- * Grille de tuiles. `tuiles` : [{ id, icone (emoji), titre, detail, contenu }]
- * — `contenu` est rendu dans la sous-page ouverte par la tuile. Une tuile
- * sans contenu (null, false) n'est pas affichee.
+ * Tuiles ou lignes qui ouvrent chacune une sous-page.
+ * `tuiles` : [{ id, icone (element ou emoji), titre, detail, contenu }] —
+ * `contenu` est rendu dans la sous-page. Une tuile sans contenu (null,
+ * false) n'est pas affichee.
+ *
+ * `disposition` : « grille » (deux colonnes, par defaut) ou « lignes » (une
+ * liste, quand les lignes d'etat sont longues).
+ * `demande` : { id } ouvre cette tuile sans qu'on la touche (notification,
+ * raccourci) ; un nouvel objet redemande l'ouverture.
  */
-export function TuilesSousPages({ titre, tuiles }) {
-  const [ouverte, setOuverte] = useState(null);
+export function TuilesSousPages({ titre, tuiles, disposition = "grille", demande }) {
+  const [ouverte, setOuverte] = useState(demande ? demande.id : null);
+  useEffect(() => {
+    if (demande) setOuverte(demande.id);
+  }, [demande]);
   // Derniere tuile ouverte : son contenu reste affiche pendant l'animation de sortie.
   const derniere = useRef(null);
   const visibles = tuiles.filter((t) => t && t.contenu);
@@ -131,55 +140,23 @@ export function TuilesSousPages({ titre, tuiles }) {
   const active = visibles.find((t) => t.id === ouverte);
   if (active) derniere.current = active.id;
   const affichee = active || visibles.find((t) => t.id === derniere.current);
+  const enLignes = disposition === "lignes";
   return (
-    <section data-tuiles={titre || ""} style={{ marginBottom: ESPACE.entreCartes }}>
-      {titre && (
-        <h2
-          style={{
-            fontFamily: POLICES.titre,
-            fontSize: 13.5,
-            fontWeight: 600,
-            color: COLORS.gold,
-            textTransform: "uppercase",
-            letterSpacing: 1,
-            margin: `0 0 ${ESPACE.titre}px`
-          }}
-        >
-          {titre}
-        </h2>
-      )}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
+    <section data-tuiles={titre || ""}>
+      {titre && <h2 className="titre-groupe">{titre}</h2>}
+      <div className={enLignes ? "liste-lignes" : "grille-tuiles"}>
         {visibles.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            data-tuile={t.id}
-            onClick={() => setOuverte(t.id)}
-            className="tuile"
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              gap: 8,
-              minHeight: 104,
-              padding: "16px 14px",
-              borderRadius: 16,
-              border: `1px solid ${COLORS.border}`,
-              background: COLORS.surface,
-              color: COLORS.text,
-              textAlign: "left",
-              cursor: "pointer",
-              fontFamily: POLICES.texte
-            }}
-          >
-            <span style={{ display: "flex", width: "100%", justifyContent: "space-between", alignItems: "center" }}>
-              <span aria-hidden="true" style={{ fontSize: 22, lineHeight: 1 }}>
+          <button key={t.id} type="button" data-tuile={t.id} onClick={() => setOuverte(t.id)} className={enLignes ? "ligne-tuile" : "tuile"}>
+            {t.icone && (
+              <span aria-hidden="true" className="tuile-icone">
                 {t.icone}
               </span>
-              <ChevronRight size={16} style={{ color: COLORS.textFaint }} />
+            )}
+            <span className="tuile-textes">
+              <span className="tuile-titre">{t.titre}</span>
+              {t.detail && <span className="tuile-detail">{t.detail}</span>}
             </span>
-            <span style={{ fontSize: 14, fontWeight: 700, lineHeight: 1.25 }}>{t.titre}</span>
-            {t.detail && <span style={{ fontSize: 12, color: COLORS.textMuted, lineHeight: 1.35 }}>{t.detail}</span>}
+            <ChevronRight className="tuile-chevron" size={16} />
           </button>
         ))}
       </div>
@@ -210,7 +187,7 @@ export function EnSavoirPlus({ children, libelle = "En savoir plus", style }) {
           border: "none",
           padding: "0",
           color: COLORS.textMuted,
-          fontSize: 12.5,
+          fontSize: 13,
           fontWeight: 600,
           cursor: "pointer",
           fontFamily: "inherit",
@@ -221,7 +198,7 @@ export function EnSavoirPlus({ children, libelle = "En savoir plus", style }) {
         {ouvert ? "Masquer" : libelle}
       </button>
       {ouvert && (
-        <div style={{ fontSize: 12.5, color: COLORS.textMuted, lineHeight: 1.6, marginTop: 6 }}>{children}</div>
+        <div style={{ fontSize: 13, color: COLORS.textMuted, lineHeight: 1.6, marginTop: 6 }}>{children}</div>
       )}
     </div>
   );
@@ -259,13 +236,13 @@ export function Repli({ titre, detail, icone, ouvertParDefaut = false, children,
           }}
         >
           {icone && (
-            <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1, width: 24, textAlign: "center" }}>
+            <span aria-hidden="true" style={{ display: "inline-flex", justifyContent: "center", fontSize: 18, lineHeight: 1, width: 24, flexShrink: 0, color: COLORS.textMuted }}>
               {icone}
             </span>
           )}
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 14.5, fontWeight: 600 }}>{titre}</span>
-            {detail && <span style={{ display: "block", fontSize: 12, color: COLORS.textMuted, marginTop: 3 }}>{detail}</span>}
+            <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>{titre}</span>
+            {detail && <span style={{ display: "block", fontSize: 13, lineHeight: 1.35, color: COLORS.textMuted, marginTop: 3 }}>{detail}</span>}
           </span>
           <ChevronRight className="repli-chevron" size={16} style={{ color: COLORS.textFaint, flexShrink: 0 }} />
         </button>

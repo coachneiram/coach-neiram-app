@@ -14,7 +14,7 @@ import { Card, SectionTitle } from "./primitives.jsx";
 
 const stylePeriodes = { display: "flex", margin: "8px 0", gap: 6 };
 const styleLigne = { fontSize: 13, color: COLORS.text, lineHeight: 1.5, marginTop: 4 };
-const styleNote = { fontSize: 11, color: COLORS.textFaint, lineHeight: 1.45, margin: "8px 0 0" };
+const styleNote = { fontSize: 12, color: COLORS.textFaint, lineHeight: 1.45, margin: "8px 0 0" };
 const puce = (actif) => ({
   padding: "6px 10px",
   borderRadius: 999,

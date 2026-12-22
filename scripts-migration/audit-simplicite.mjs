@@ -24,6 +24,7 @@ import { readFileSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { remplirDemo } from "./outils/donnees-demo.mjs";
+import { ouvrirEcran } from "./appareil.mjs";
 const TUTOS = ["journal","repas","nutrition","sommeil","mensurations","entrainements","tendances"].map((id) => ({ id }));
 
 const RACINE = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -43,9 +44,9 @@ const serveur = createServer((req, res) => {
 await new Promise((r) => serveur.listen(PORT, r));
 const BASE = `http://localhost:${PORT}`;
 
-const onglet = (nom) => async (page) => {
-  await page.locator(".bottom-nav").getByRole("button", { name: nom, exact: true }).click();
-};
+// Quatre groupes dans la barre du bas depuis le 22/12/2026 : ouvrirEcran
+// passe par la rubrique quand l'ecran n'y est pas directement.
+const onglet = (nom) => (page) => ouvrirEcran(page, nom);
 const sousOnglet = (nom) => async (page) => {
   await onglet("Repas")(page);
   await page.waitForTimeout(250);

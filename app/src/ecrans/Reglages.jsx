@@ -27,27 +27,35 @@ import {
   supprimerPhotos
 } from "../lib/stockage.js";
 import { exporterSauvegarde } from "../lib/sauvegarde.js";
+import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { todayISO } from "../lib/dates.js";
-import { exportReussi, marquerSauvegarde } from "../lib/rappel-sauvegarde.js";
+import { CLE_DERNIERE_SAUVEGARDE, exportReussi, marquerSauvegarde } from "../lib/rappel-sauvegarde.js";
 import { enLigne } from "../lib/semaine.js";
 import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
 import { ChampsProfil } from "./ChampsProfil.jsx";
 import { avecAllergiesDeclarees } from "../lib/consigne-coach.js";
 import { Btn, Field, LienTuto, Modal, STYLE_ENTETE_TUTO, SelectInput, TextInput } from "../ui/primitives.jsx";
+import { Repli } from "../ui/SousPage.jsx";
+import {
+  etatAlimentation,
+  etatCodes,
+  etatIa,
+  etatMoi,
+  etatObjectif,
+  etatQuotidien,
+  etatRappels,
+  etatSauvegarde,
+  etatSeances
+} from "../lib/etat-reglages.js";
+import { TEXTES_REGLAGES as TR } from "../lib/textes-ecrans.js";
 import { MSG_ACTIVATION, TEXTES_ACCES, accesActuel, activerCode, oublierAcces } from "../lib/acces.js";
 import { profilApresActivation } from "../lib/feu-vert.js";
 import { TEXTES_PLATEFORME, enregistrerCodePlateforme, lireCodePlateforme, oublierCodePlateforme } from "../lib/plateforme.js";
 import { LienAide, LienNouveautes, RappelsAppFermee, TestNotifications } from "../ui/Annonces.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 import { accordDonne, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
-import { Download, Upload, X } from "../ui/icones.jsx";
-
-/** Bouton « ? » d'un bloc des Reglages, aligne a droite. */
-const styleLienTutoReglages = {
-  display: "flex",
-  justifyContent: "flex-end",
-  marginBottom: 6
-};
+import { Download, Dumbbell, HelpCircle, Moon, Sparkles, Star, Upload, UtensilsCrossed, X } from "../ui/icones.jsx";
+import { Bell, Key, User } from "../ui/icones-refonte.jsx";
 
 /** Reglages des rappels, avec leurs valeurs par defaut d'origine. */
 const RAPPELS = {
@@ -92,9 +100,32 @@ const RAPPELS = {
   }
 };
 
-const styleSection = { borderTop: `1px solid ${COLORS.border}`, paddingTop: 14, marginBottom: 14 };
-const styleCase = { width: 17, height: 17, accentColor: COLORS.gold };
-const styleAide = { fontSize: 10.5, color: COLORS.textFaint, margin: 0, lineHeight: 1.5 };
+const styleSection = { marginBottom: 16 };
+const styleCase = { width: 20, height: 20, flexShrink: 0, accentColor: COLORS.gold };
+const styleLigneCase = {
+  display: "flex",
+  alignItems: "center",
+  gap: 12,
+  minHeight: 44,
+  cursor: "pointer"
+};
+const styleAide = { fontSize: 12.5, color: COLORS.textMuted, margin: 0, lineHeight: 1.5 };
+/** « ? » pose dans le coin du contenu deplie, sans prendre de ligne. */
+const styleCoin = { float: "right", margin: "4px 0 0 12px" };
+const styleTitreBloc = { fontSize: 14, fontWeight: 600, color: COLORS.text, marginBottom: 4 };
+const styleLien = {
+  display: "inline-flex",
+  alignItems: "center",
+  minHeight: 44,
+  background: "none",
+  border: "none",
+  padding: 0,
+  color: COLORS.textMuted,
+  fontSize: 13,
+  textDecoration: "underline",
+  textUnderlineOffset: 3,
+  cursor: "pointer"
+};
 
 /**
  * Demande l'autorisation de notifier au moment ou le client active le
@@ -113,7 +144,7 @@ function BlocRappel({ reglage, value, set }) {
 
   return (
     <div style={styleSection}>
-      <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+      <label style={styleLigneCase}>
         <input
           type="checkbox"
           checked={actif}
@@ -123,7 +154,7 @@ function BlocRappel({ reglage, value, set }) {
           }}
           style={styleCase}
         />
-        <span style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{reglage.titre}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.text }}>{reglage.titre}</span>
       </label>
 
       {actif && (
@@ -153,7 +184,7 @@ function BlocRappel({ reglage, value, set }) {
           </div>
           <p style={styleAide}>{reglage.aide}</p>
           {typeof Notification !== "undefined" && Notification.permission === "denied" && (
-            <p style={{ fontSize: 10.5, color: COLORS.warn, margin: "6px 0 0" }}>
+            <p style={{ fontSize: 12, color: COLORS.warn, margin: "6px 0 0" }}>
               Notifications bloquées dans les réglages du navigateur — seules les bannières dans l'app s'afficheront.
             </p>
           )}
@@ -167,7 +198,7 @@ function BlocRappel({ reglage, value, set }) {
 function CaseRappel({ actif, onChange, titre, aide }) {
   return (
     <div style={styleSection}>
-      <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+      <label style={styleLigneCase}>
         <input
           type="checkbox"
           checked={actif}
@@ -177,7 +208,7 @@ function CaseRappel({ actif, onChange, titre, aide }) {
           }}
           style={styleCase}
         />
-        <span style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{titre}</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.text }}>{titre}</span>
       </label>
       {aide && <p style={{ ...styleAide, margin: "6px 0 0" }}>{aide}</p>}
     </div>
@@ -241,13 +272,13 @@ export function CarteAcces({ textes = TEXTES_ACCES, onActive } = {}) {
 
   return (
     <div data-carte-acces style={styleSection}>
-      <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>{textes.titre}</div>
+      <div style={styleTitreBloc}>{textes.titre}</div>
       {acces ? (
         <>
           <p style={{ ...styleAide, color: COLORS.good }}>{textes.actif(acces.libelle)}</p>
           <button
             onClick={retirer}
-            style={{ background: "none", border: "none", padding: 0, color: COLORS.textMuted, fontSize: 11.5, textDecoration: "underline", cursor: "pointer" }}
+            style={styleLien}
           >
             {textes.retirer}
           </button>
@@ -264,7 +295,7 @@ export function CarteAcces({ textes = TEXTES_ACCES, onActive } = {}) {
               autoCapitalize="characters"
               autoComplete="one-time-code"
             />
-            <Btn onClick={activer} disabled={enCours || code.replace(/[\s-]/g, "").length < 8}>
+            <Btn variant="ghost" onClick={activer} disabled={enCours || code.replace(/[\s-]/g, "").length < 8}>
               {textes.bouton}
             </Btn>
           </div>
@@ -302,22 +333,14 @@ function CartePlateforme() {
 
   return (
     <div data-carte-plateforme style={styleSection}>
-      <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>{TEXTES_PLATEFORME.titreReglages}</div>
+      <div style={styleTitreBloc}>{TEXTES_PLATEFORME.titreReglages}</div>
       <p style={styleAide}>{TEXTES_PLATEFORME.aideReglages}</p>
       {code ? (
         <>
           <p style={{ ...styleAide, color: COLORS.good }}>{TEXTES_PLATEFORME.codeActif(code)}</p>
           <button
             onClick={retirer}
-            style={{
-              background: "none",
-              border: "none",
-              padding: 0,
-              color: COLORS.textMuted,
-              fontSize: 11.5,
-              textDecoration: "underline",
-              cursor: "pointer"
-            }}
+            style={styleLien}
           >
             {TEXTES_PLATEFORME.retirerCode}
           </button>
@@ -336,7 +359,7 @@ function CartePlateforme() {
               autoCorrect="off"
               spellCheck={false}
             />
-            <Btn onClick={enregistrer} disabled={saisie.trim().length < 6}>
+            <Btn variant="ghost" onClick={enregistrer} disabled={saisie.trim().length < 6}>
               {TEXTES_PLATEFORME.enregistrerCode}
             </Btn>
           </div>
@@ -371,12 +394,41 @@ function BlocAccordIa() {
   );
 }
 
-export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNouveautes, onOuvrirAide, onOuvrirGuide, seances }) {
+/** Titre d'un groupe de sections, dans la fenêtre des réglages. */
+function Groupe({ titre, children }) {
+  return (
+    <section style={{ marginBottom: 24 }}>
+      <h2 className="titre-groupe" style={{ marginBottom: 6 }}>
+        {titre}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+const lireDerniereSauvegarde = () => {
+  try {
+    return localStorage.getItem(CLE_DERNIERE_SAUVEGARDE);
+  } catch (e) {
+    return null;
+  }
+};
+
+/**
+ * `section` : identifiant de la section a deplier a l'ouverture (« donnees »
+ * depuis le menu, « codes » depuis l'envoi du bilan). Sinon tout est replie :
+ * chaque ligne dit deja son etat (lib/etat-reglages.js), et Enregistrer
+ * reste en bas de la fenetre, quel que soit le defilement.
+ */
+export function Reglages({ open, section = null, onClose, profile, onSave, onRestaurer, onVoirNouveautes, onOuvrirAide, onOuvrirGuide, seances }) {
   const [occupation, setOccupation] = useState(mesurerOccupation);
   const [messageStockage, setMessageStockage] = useState(null);
+  const [derniere, setDerniere] = useState(lireDerniereSauvegarde);
 
   useEffect(() => {
-    if (open) setOccupation(mesurerOccupation());
+    if (!open) return;
+    setOccupation(mesurerOccupation());
+    setDerniere(lireDerniereSauvegarde());
   }, [open]);
   const [value, setValue] = useState(profile);
   const [message, setMessage] = useState(null);
@@ -391,6 +443,7 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
       const resultat = await exporterSauvegarde(construireSauvegarde(), value.name);
       // Le rappel de sauvegarde du Journal repart de zero (lib/rappel-sauvegarde.js).
       if (exportReussi(resultat)) marquerSauvegarde(localStorage, todayISO());
+      setDerniere(lireDerniereSauvegarde());
       setMessage(
         resultat === "downloaded"
           ? "Sauvegarde téléchargée — garde ce fichier en lieu sûr (Drive, mail...)."
@@ -455,82 +508,36 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
     <Modal open={open} onClose={onClose} title="Réglages" iconeFermer={X}>
       {value && (
         <>
-          {onOuvrirAide && <LienAide onOuvrir={onOuvrirAide} />}
-          {onOuvrirGuide && (
-            <Btn variant="ghost" onClick={onOuvrirGuide} style={{ width: "100%", marginBottom: 14 }}>
-              {TEXTES_TUTOS.lienGuide}
-            </Btn>
-          )}
-          {/* Code d'un membre Feu Vert entré ici : le profil bascule en Feu Vert verrouillé. */}
-          {PROXY_BASE_URL && (
-            <CarteAcces
-              onActive={(r) => {
-                const suivant = profilApresActivation(profile, r);
-                if (suivant) onSave(suivant);
-              }}
-            />
-          )}
-          <CartePlateforme />
-          <div style={styleLienTutoReglages}>
-            <LienTuto id="profil-objectifs" />
-          </div>
-          <ChampsProfil value={value} onChange={setValue} />
-
-          <BlocRappel reglage={RAPPELS.hydratation} value={value} set={set} />
-          <BlocRappel reglage={RAPPELS.nutrition} value={value} set={set} />
-
-          <CaseRappel
-            actif={value.reportReminderEnabled !== false}
-            onChange={(on) => set({ reportReminderEnabled: on })}
-            titre="Rappel du dimanche — envoyer mon bilan au coach"
-          />
-
-          {enLigne(value) && (
-            <CaseRappel
-              actif={value.creneauReminderEnabled !== false}
-              onChange={(on) => set({ creneauReminderEnabled: on })}
-              titre="Rappel de créneau (coaching en ligne)"
-              aide="Une notification 1 h avant ton créneau du jour, si tu ne l'as pas encore pointé."
-            />
-          )}
-
-          <div style={styleSection}>
-            <div style={styleLienTutoReglages}>
-              <LienTuto id="rappels" />
-            </div>
-            <TestNotifications />
-            {open && <RappelsAppFermee profil={value} seances={seances} enLigne={enLigne(value)} />}
-          </div>
-
-          {/*
-           * Le champ « Clé IA » n'apparait que si aucun proxy n'est
-           * configure. Avec le proxy, la cle vit cote serveur : afficher ce
-           * champ inviterait le client a coller une cle personnelle dans
-           * son navigateur, ce que la phase 1 a precisement supprime.
-           */}
-          {open && <BlocAccordIa />}
-          {!PROXY_BASE_URL && (
-            <div style={styleSection}>
-              <Field label="Clé IA (fournie par ton coach)">
-                <p style={styleAide}>
-                  Active la photo de repas, le chatbot nutrition, la lecture des codes-barres et le bilan IA
-                  optionnel.
-                </p>
-              </Field>
-            </div>
-          )}
-
-          <div style={styleSection}>
-            <div style={{ ...STYLE_ENTETE_TUTO, marginBottom: 4 }}>
-              <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>
-                Sauvegarde des données
+          <Groupe titre={TR.profil}>
+            <Repli icone={<User size={20} />} titre={TR.moi} detail={etatMoi(value)} attribut="moi" ouvertParDefaut={section === "moi"}>
+              <div style={styleCoin}>
+                <LienTuto id="profil-objectifs" />
               </div>
-              <LienTuto id="sauvegarde" />
-            </div>
-            <p style={{ ...styleAide, margin: "0 0 10px" }}>
-              Le fichier contient tout ton suivi, photos comprises. Exporte régulièrement, et avant de changer de
-              téléphone : Restaurer sur le nouvel appareil remet tout en place.
-            </p>
+              <ChampsProfil value={value} onChange={setValue} sections={["moi"]} />
+            </Repli>
+            <Repli icone={<Star size={20} />} titre={TR.objectif} detail={etatObjectif(value)} attribut="objectif">
+              <ChampsProfil value={value} onChange={setValue} sections={["objectif"]} />
+            </Repli>
+            <Repli icone={<Dumbbell size={20} />} titre={TR.seances} detail={etatSeances(value)} attribut="seances">
+              <ChampsProfil value={value} onChange={setValue} sections={["seances"]} />
+            </Repli>
+            <Repli icone={<Moon size={20} />} titre={TR.quotidien} detail={etatQuotidien(value)} attribut="quotidien">
+              <ChampsProfil value={value} onChange={setValue} sections={["quotidien"]} />
+            </Repli>
+            <Repli icone={<UtensilsCrossed size={20} />} titre={TR.alimentation} detail={etatAlimentation(value)} attribut="alimentation">
+              <ChampsProfil value={value} onChange={setValue} sections={["alimentation"]} />
+            </Repli>
+          </Groupe>
+
+          <Groupe titre={TR.application}>
+            <Repli icone={<Download size={20} />} titre={TR.donnees} detail={etatSauvegarde(derniere)} attribut="donnees" ouvertParDefaut={section === "donnees"}>
+              <div style={{ ...STYLE_ENTETE_TUTO, alignItems: "flex-start", marginBottom: 12 }}>
+                <p style={styleAide}>
+                  Le fichier contient tout ton suivi, photos comprises. Exporte régulièrement, et avant de changer de
+                  téléphone : Restaurer sur le nouvel appareil remet tout en place.
+                </p>
+                <LienTuto id="sauvegarde" style={{ margin: "-10px -10px 0 0" }} />
+              </div>
 
             {/* TEXTE-NOUVEAU
                 Occupation du stockage et suppression des photos. Ajoute apres
@@ -552,15 +559,15 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
                 <span style={{ color: COLORS.textMuted }}>Mémoire utilisée</span>
                 <span
                   style={{
-                    fontFamily: "IBM Plex Mono",
+                    fontVariantNumeric: "tabular-nums",
                     color: occupation.pct >= 80 ? COLORS.warn : COLORS.textMuted
                   }}
                 >
-                  {occupation.mo} Mo{occupation.photosMo > 0 ? ` · dont ${occupation.photosMo} Mo de photos` : ""}
+                  {afficherDecimal(occupation.mo)} Mo{occupation.photosMo > 0 ? ` · dont ${afficherDecimal(occupation.photosMo)} Mo de photos` : ""}
                 </span>
               </div>
               {occupation.pct >= 80 && (
-                <p style={{ fontSize: 11.5, color: COLORS.warn, margin: "0 0 8px", lineHeight: 1.45 }}>
+                <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 8px", lineHeight: 1.45 }}>
                   La mémoire est presque pleine. Au-delà, plus rien ne s'enregistre. Exporte tes données, puis
                   libère de la place.
                 </p>
@@ -580,11 +587,11 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
                 </Btn>
               )}
               {messageStockage && (
-                <p style={{ fontSize: 11.5, color: COLORS.good, margin: "8px 0 0" }}>{messageStockage}</p>
+                <p style={{ fontSize: 12, color: COLORS.good, margin: "8px 0 0" }}>{messageStockage}</p>
               )}
             </div>
             {/* FIN-TEXTE-NOUVEAU */}
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               <Btn variant="ghost" icon={Download} onClick={exporter} style={{ flex: 1 }}>
                 Exporter mes données
               </Btn>
@@ -599,9 +606,94 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
                 Restaurer
               </Btn>
             </div>
-            {message && <p style={{ fontSize: 11.5, color: COLORS.gold, margin: "8px 0 0" }}>{message}</p>}
-          </div>
+            {message && <p style={{ fontSize: 12, color: COLORS.good, margin: "8px 0 0" }}>{message}</p>}
+            </Repli>
 
+            <Repli icone={<Bell size={20} />} titre={TR.rappels} detail={etatRappels(value)} attribut="rappels">
+              <div style={styleCoin}>
+                <LienTuto id="rappels" />
+              </div>
+              <BlocRappel reglage={RAPPELS.hydratation} value={value} set={set} />
+              <BlocRappel reglage={RAPPELS.nutrition} value={value} set={set} />
+
+              <CaseRappel
+                actif={value.reportReminderEnabled !== false}
+                onChange={(on) => set({ reportReminderEnabled: on })}
+                titre="Rappel du dimanche — envoyer mon bilan au coach"
+              />
+
+              {enLigne(value) && (
+                <CaseRappel
+                  actif={value.creneauReminderEnabled !== false}
+                  onChange={(on) => set({ creneauReminderEnabled: on })}
+                  titre="Rappel de créneau (coaching en ligne)"
+                  aide="Une notification 1 h avant ton créneau du jour, si tu ne l'as pas encore pointé."
+                />
+              )}
+
+              <TestNotifications />
+              {open && <RappelsAppFermee profil={value} seances={seances} enLigne={enLigne(value)} />}
+            </Repli>
+
+            <Repli
+              icone={<Key size={20} />}
+              titre={TR.codes}
+              detail={etatCodes({ coach: !!accesActuel(), plateforme: !!lireCodePlateforme() })}
+              attribut="codes"
+              ouvertParDefaut={section === "codes"}
+            >
+              {/* Code d'un membre Feu Vert entré ici : le profil bascule en Feu Vert verrouillé. */}
+              {PROXY_BASE_URL && (
+                <CarteAcces
+                  onActive={(r) => {
+                    const suivant = profilApresActivation(profile, r);
+                    if (suivant) onSave(suivant);
+                  }}
+                />
+              )}
+              <CartePlateforme />
+            </Repli>
+
+            {/*
+             * Le champ « Clé IA » n'apparait que si aucun proxy n'est
+             * configure. Avec le proxy, la cle vit cote serveur : afficher ce
+             * champ inviterait le client a coller une cle personnelle dans
+             * son navigateur, ce que la phase 1 a precisement supprime.
+             */}
+            {open && (accordDonne() || !PROXY_BASE_URL) && (
+              <Repli icone={<Sparkles size={20} />} titre={TR.ia} detail={etatIa(accordDonne())} attribut="ia">
+                <BlocAccordIa />
+                {!PROXY_BASE_URL && (
+                  <div style={styleSection}>
+                    <Field label="Clé IA (fournie par ton coach)">
+                      <p style={styleAide}>
+                        Active la photo de repas, le chatbot nutrition, la lecture des codes-barres et le bilan IA
+                        optionnel.
+                      </p>
+                    </Field>
+                  </div>
+                )}
+              </Repli>
+            )}
+
+            <Repli icone={<HelpCircle size={20} />} titre={TR.aide} detail={TR.aideDetail} attribut="aide">
+              <div style={{ display: "flex", flexDirection: "column" }}>
+                {onOuvrirAide && <LienAide onOuvrir={onOuvrirAide} />}
+                {onOuvrirGuide && (
+                  <Btn variant="ghost" onClick={onOuvrirGuide} style={{ width: "100%" }}>
+                    {TEXTES_TUTOS.lienGuide}
+                  </Btn>
+                )}
+                {onVoirNouveautes && (
+                  <div style={{ marginTop: 14, display: "grid" }}>
+                    <LienNouveautes onVoir={onVoirNouveautes} />
+                  </div>
+                )}
+              </div>
+            </Repli>
+          </Groupe>
+
+          <div className="barre-enregistrer">
           <Btn
             onClick={() => {
               onSave(avecAllergiesDeclarees(value));
@@ -611,6 +703,7 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
           >
             Enregistrer
           </Btn>
+          </div>
 
           {/* TEXTE-NOUVEAU
               Version de l'application, absente de l'application d'origine.
@@ -621,21 +714,16 @@ export function Reglages({ open, onClose, profile, onSave, onRestaurer, onVoirNo
               il a fallu un aller-retour pour s'en apercevoir. */}
           <p
             style={{
-              fontSize: 10.5,
+              fontSize: 12,
               color: COLORS.textFaint,
               textAlign: "center",
-              fontFamily: "IBM Plex Mono",
+              fontVariantNumeric: "tabular-nums",
               margin: "14px 0 0"
             }}
           >
             Version {VERSION_APP}
           </p>
           {/* FIN-TEXTE-NOUVEAU */}
-          {onVoirNouveautes && (
-            <div style={{ textAlign: "center", marginTop: 8 }}>
-              <LienNouveautes onVoir={onVoirNouveautes} />
-            </div>
-          )}
         </>
       )}
     </Modal>

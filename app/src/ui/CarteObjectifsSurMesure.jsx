@@ -49,12 +49,12 @@ const styleRepere = {
   background: COLORS.bgAlt
 };
 const styleRepereChiffres = {
-  fontFamily: "IBM Plex Mono",
+  fontVariantNumeric: "tabular-nums",
   fontSize: 13,
   color: COLORS.text
 };
 const styleRepereDetail = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 4,
   lineHeight: 1.45
@@ -78,19 +78,17 @@ const styleLibelleCase = {
 };
 const styleDetailCase = {
   display: "block",
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const styleIntertitre = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
   color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   margin: "4px 0 6px"
 };
 const styleNote = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "0 0 12px",
   lineHeight: 1.45
@@ -106,7 +104,7 @@ const styleTroisColonnes = {
   gap: 8
 };
 const styleResume = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.gold,
   cursor: "pointer"
 };
@@ -115,12 +113,12 @@ const styleListe = {
   paddingLeft: 18
 };
 const styleLigneListe = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   lineHeight: 1.5
 };
 const stylePied = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "6px 0 0",
   lineHeight: 1.45

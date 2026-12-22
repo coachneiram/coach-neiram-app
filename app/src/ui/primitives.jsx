@@ -1,14 +1,13 @@
 /**
  * Primitives d'interface.
  *
- * Traduction fidele des composants de index.html (lignes ~2062-2118), du
- * format React.createElement vers JSX. Les styles sont repris a l'identique :
- * l'ancienne et la nouvelle version doivent etre indistinguables a l'oeil
- * pendant toute la migration.
- *
- * Toute retouche esthetique attendra la fin de la bascule. Melanger migration
- * et redesign rendrait impossible de dire, devant un affichage inattendu, si
- * c'est un bug de portage ou un choix assume.
+ * Venues de index.html (lignes ~2062-2118), puis redessinees le 22 decembre
+ * 2026 (« plus simple, plus ergonomique »). Le langage commun :
+ *  - titres en texte clair, casse normale ; l'or ne sert qu'a l'action
+ *    principale et a l'etat actif ;
+ *  - rien sous 12 px, aucune cible sous 44 px ;
+ *  - les memes composants, avec les memes props : les ecrans n'ont rien a
+ *    changer pour en profiter.
  */
 
 import { useEffect, useRef, useState } from "react";
@@ -44,18 +43,33 @@ const styleTitreAvecTuto = {
   gap: 8
 };
 
+// Bouton de 44 px dont on ne voit que la pastille de 24 px : la marge
+// negative rend la place, la mise en page ne bouge pas.
 const styleLienTuto = {
   flexShrink: 0,
+  width: CIBLE,
+  height: CIBLE,
+  margin: -10,
+  padding: 0,
+  display: "inline-flex",
+  alignItems: "center",
+  justifyContent: "center",
+  background: "transparent",
+  border: "none",
+  cursor: "pointer",
+  fontFamily: "inherit"
+};
+
+const stylePastilleTuto = {
   width: 24,
   height: 24,
   borderRadius: 999,
-  background: "transparent",
+  border: `1px solid ${COLORS.borderLight}`,
+  color: COLORS.textMuted,
   fontSize: 12.5,
-  fontWeight: 700,
+  fontWeight: 600,
   lineHeight: "22px",
-  padding: 0,
-  cursor: "pointer",
-  fontFamily: "inherit"
+  textAlign: "center"
 };
 
 /** Ligne « bouton ou etiquette + ? » : le « ? » colle a droite. */
@@ -68,27 +82,30 @@ export const STYLE_LIGNE_TUTO = {
 /** En-tete « titre a gauche, ? a droite ». */
 export const STYLE_ENTETE_TUTO = styleTitreAvecTuto;
 
-/** Variante compacte du « ? », a cote d'une etiquette ou d'un petit bouton. */
-export const STYLE_LIEN_TUTO_PETIT = {
-  width: 20,
-  height: 20,
-  lineHeight: "18px",
-  fontSize: 11
+/** Ancienne variante compacte du « ? » : la pastille est deja discrete. */
+export const STYLE_LIEN_TUTO_PETIT = {};
+
+/** Titre de carte ou de groupe : une seule ecriture dans toute l'app. */
+export const STYLE_TITRE = {
+  fontFamily: POLICES.titre,
+  fontSize: 16.5,
+  fontWeight: 600,
+  lineHeight: 1.3,
+  color: COLORS.text,
+  margin: 0
+};
+
+/** Petit titre a l'interieur d'une carte, ou libelle d'un champ. */
+export const STYLE_LIBELLE = {
+  fontSize: 13,
+  fontWeight: 600,
+  lineHeight: 1.35,
+  color: COLORS.textMuted
 };
 
 export function SectionTitle({ children, tuto }) {
   const titre = (
-    <h3
-      style={{
-        fontFamily: POLICES.titre,
-        fontSize: 13.5,
-        fontWeight: 600,
-        color: COLORS.gold,
-        textTransform: "uppercase",
-        letterSpacing: 1,
-        margin: 0
-      }}
-    >
+    <h3 style={STYLE_TITRE}>
       {children}
     </h3>
   );
@@ -111,16 +128,15 @@ export function LienTuto({ id, style }) {
     <button
       type="button"
       data-lien-tuto-carte={id}
-      className="cible-elargie"
       aria-label={TEXTES_TUTOS.lienCarte}
       title={TEXTES_TUTOS.lienCarte}
       onClick={(e) => {
         e.stopPropagation();
         ouvrirTuto(id);
       }}
-      style={{ ...styleLienTuto, border: `1px solid ${COLORS.border}`, color: COLORS.textMuted, ...style }}
+      style={{ ...styleLienTuto, ...style }}
     >
-      ?
+      <span style={stylePastilleTuto}>?</span>
     </button>
   );
 }
@@ -200,10 +216,10 @@ const styleChamp = {
   border: `1px solid ${COLORS.border}`,
   borderRadius: 10,
   padding: "10px 12px",
+  minHeight: CIBLE,
   color: COLORS.text,
   fontFamily: POLICES.texte,
-  fontSize: 14,
-  outline: "none"
+  fontSize: 14
 };
 
 /**
@@ -225,13 +241,7 @@ export function Field({ label, children }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 6, marginBottom: 14 }}>
       <label
-        style={{
-          fontSize: 11.5,
-          fontWeight: 600,
-          color: COLORS.textMuted,
-          textTransform: "uppercase",
-          letterSpacing: 0.5
-        }}
+        style={STYLE_LIBELLE}
       >
         {label}
       </label>
@@ -314,9 +324,9 @@ export function SelectInput({ options, ...props }) {
 
 export function EmptyState({ icon: Icone, message, ctaLabel, onCta, iconeCta: IconeCta }) {
   return (
-    <div style={{ textAlign: "center", padding: "44px 16px", color: COLORS.textMuted }}>
+    <div style={{ textAlign: "center", padding: "28px 16px", color: COLORS.textMuted }}>
       {Icone && <Icone size={30} style={{ color: COLORS.textFaint, marginBottom: 12 }} />}
-      <p style={{ fontSize: 13.5, marginBottom: 16, lineHeight: 1.5 }}>{message}</p>
+      <p style={{ fontSize: 14, margin: "0 auto 16px", maxWidth: 320, lineHeight: 1.5 }}>{message}</p>
       {ctaLabel && (
         <Btn onClick={onCta} icon={IconeCta}>
           {ctaLabel}
@@ -341,17 +351,17 @@ export function StatChip({ icon: Icone, label, value, sub }) {
     >
       <div
         style={{
-          width: 34,
-          height: 34,
+          width: 32,
+          height: 32,
           borderRadius: 9,
-          background: `${COLORS.gold}1F`,
+          background: COLORS.border,
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           flexShrink: 0
         }}
       >
-        {Icone && <Icone size={17} style={{ color: COLORS.gold }} />}
+        {Icone && <Icone size={17} style={{ color: COLORS.textMuted }} />}
       </div>
       <div style={{ minWidth: 0 }}>
         <div
@@ -365,7 +375,7 @@ export function StatChip({ icon: Icone, label, value, sub }) {
         >
           {value}
         </div>
-        <div style={{ fontSize: 10.5, color: COLORS.textMuted, marginTop: 2 }}>
+        <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 3, lineHeight: 1.3 }}>
           {label}
           {sub ? ` · ${sub}` : ""}
         </div>
@@ -401,8 +411,7 @@ export function Modal({ open, onClose, title, children, width = 480, iconeFermer
               fontSize: 18,
               fontWeight: 600,
               color: COLORS.text,
-              textTransform: "uppercase",
-              letterSpacing: 0.5,
+              lineHeight: 1.3,
               margin: 0
             }}
           >
@@ -448,11 +457,11 @@ export function MacroTarget({ label, value, unit }) {
         padding: "10px 12px"
       }}
     >
-      <div style={{ fontFamily: "Poppins", fontSize: 19, fontWeight: 600, color: COLORS.text }}>
+      <div style={{ fontFamily: "Poppins, system-ui, sans-serif", fontSize: 19, fontWeight: 600, color: COLORS.text }}>
         {value != null ? value : "—"}
-        <span style={{ fontSize: 11, color: COLORS.textMuted, marginLeft: 4 }}>{unit}</span>
+        <span style={{ fontSize: 12, color: COLORS.textMuted, marginLeft: 4 }}>{unit}</span>
       </div>
-      <div style={{ fontSize: 10.5, color: COLORS.textMuted, marginTop: 2 }}>{label}</div>
+      <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 3 }}>{label}</div>
     </div>
   );
 }
@@ -477,10 +486,11 @@ export function MiniBar({ label, pct, valueLabel, color }) {
         }}
       >
         <span>{label}</span>
-        <span style={{ color: COLORS.text, fontFamily: "IBM Plex Mono" }}>{valueLabel}</span>
+        <span style={{ color: COLORS.text, fontVariantNumeric: "tabular-nums" }}>{valueLabel}</span>
       </div>
       <div style={{ height: 6, background: COLORS.bgAlt, borderRadius: 4, overflow: "hidden" }}>
         <div
+          className="barre-remplie"
           style={{
             height: "100%",
             width: `${clamp(pct || 0, 0, 100)}%`,
@@ -504,32 +514,23 @@ export function MiniBar({ label, pct, valueLabel, color }) {
 export function ScaleField({ label, max, value, onChange }) {
   return (
     <div style={{ marginBottom: 14 }}>
-      <div
-        style={{
-          fontSize: 11.5,
-          fontWeight: 600,
-          color: COLORS.textMuted,
-          textTransform: "uppercase",
-          letterSpacing: 0.5,
-          marginBottom: 6
-        }}
-      >
-        {label}
-      </div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div style={{ ...STYLE_LIBELLE, marginBottom: 8 }}>{label}</div>
+      {/* Cinq cases par rangee : 44 px chacune, meme sur un petit telephone. */}
+      <div style={{ display: "grid", gap: 6, gridTemplateColumns: `repeat(${Math.min(max, 5)}, minmax(0, 1fr))`, maxWidth: 420 }}>
         {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
             onClick={() => onChange(n)}
+            aria-pressed={value === n}
             style={{
-              width: 30,
-              height: 30,
-              borderRadius: 8,
+              minHeight: CIBLE,
+              padding: 0,
+              borderRadius: 10,
               border: `1px solid ${value === n ? COLORS.gold : COLORS.border}`,
               background: value === n ? `${COLORS.gold}33` : COLORS.bgAlt,
               color: value === n ? COLORS.gold : COLORS.textMuted,
               fontWeight: 600,
-              fontSize: 13,
+              fontSize: 15,
               cursor: "pointer"
             }}
           >
@@ -568,12 +569,13 @@ export function ProgressRing({ value, size = 110, stroke = 10, label }) {
           cy={size / 2}
           r={rayon}
           fill="none"
+          className="anneau-trace"
           stroke="url(#ringGrad)"
           strokeWidth={stroke}
           strokeLinecap="round"
           strokeDasharray={circonference}
           strokeDashoffset={decalage}
-          style={{ transition: "stroke-dashoffset .8s ease-out" }}
+          style={{ "--anneau-vide": circonference, transition: "stroke-dashoffset .8s ease-out" }}
         />
       </svg>
       <div
@@ -600,11 +602,9 @@ export function ProgressRing({ value, size = 110, stroke = 10, label }) {
         {label && (
           <span
             style={{
-              fontSize: 10,
-              letterSpacing: 1,
+              fontSize: 12,
               color: COLORS.textMuted,
-              marginTop: 4,
-              textTransform: "uppercase"
+              marginTop: 4
             }}
           >
             {label}
@@ -636,8 +636,8 @@ export function DateNav({ date, onChange, iconePrecedent: Precedent, iconeSuivan
           background: COLORS.bgAlt,
           border: `1px solid ${COLORS.border}`,
           borderRadius: 10,
-          padding: "8px 12px",
-          fontSize: 13.5,
+          padding: "11px 12px",
+          fontSize: 14,
           color: COLORS.text,
           fontWeight: 600,
           minWidth: 140
@@ -647,7 +647,7 @@ export function DateNav({ date, onChange, iconePrecedent: Precedent, iconeSuivan
       </div>
       <IconBtn onClick={() => onChange(addDays(date, 1))}>{Suivant ? <Suivant size={18} /> : "›"}</IconBtn>
       {!cEstAujourdhui && (
-        <Btn variant="ghost" onClick={() => onChange(todayISO())} style={{ padding: "8px 12px", fontSize: 12 }}>
+        <Btn variant="ghost" onClick={() => onChange(todayISO())} style={{ padding: "8px 12px", fontSize: 13 }}>
           Aujourd'hui
         </Btn>
       )}
@@ -673,11 +673,9 @@ export function SectionedBilan({ sections }) {
   ];
 
   const enTete = (couleur) => ({
-    fontSize: 11,
+    fontSize: 13.5,
     fontWeight: 600,
     color: couleur,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
     marginBottom: 6
   });
 
@@ -713,11 +711,11 @@ export function SectionedBilan({ sections }) {
 
       {(sections.actions || []).length > 0 && (
         <div>
-          <div style={enTete(COLORS.gold)}>Actions pour la semaine prochaine</div>
+          <div style={enTete(COLORS.text)}>Actions pour la semaine prochaine</div>
           <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
             {sections.actions.map((ligne, i) => (
               <div key={i} style={{ display: "flex", gap: 8 }}>
-                <span style={{ color: COLORS.gold, fontFamily: "IBM Plex Mono", fontSize: 12, fontWeight: 600 }}>
+                <span style={{ color: COLORS.gold, fontVariantNumeric: "tabular-nums", fontSize: 12, fontWeight: 600 }}>
                   {i + 1}.
                 </span>
                 <span style={{ fontSize: 13, lineHeight: 1.5, color: COLORS.text }}>{ligne}</span>
@@ -745,15 +743,15 @@ export function MotivationCard({ text, icone: Icone }) {
         display: "flex",
         alignItems: "center",
         gap: 10,
-        background: `${COLORS.gold}0E`,
-        border: `1px solid ${COLORS.gold}44`,
+        background: COLORS.surface,
+        border: `1px solid ${COLORS.border}`,
         borderRadius: 12,
         padding: "12px 14px",
         marginBottom: ESPACE.entreCartes
       }}
     >
-      {Icone && <Icone size={17} color={COLORS.gold} style={{ flexShrink: 0 }} />}
-      <span style={{ fontSize: 12.5, color: COLORS.text, lineHeight: 1.45 }}>{text}</span>
+      {Icone && <Icone size={17} color={COLORS.textMuted} style={{ flexShrink: 0 }} />}
+      <span style={{ fontSize: 13.5, color: COLORS.text, lineHeight: 1.45 }}>{text}</span>
     </div>
   );
 }

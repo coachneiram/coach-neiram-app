@@ -235,8 +235,6 @@ export function MonEvolution({
             fontSize: 13.5,
             fontWeight: 600,
             color: COLORS.gold,
-            textTransform: "uppercase",
-            letterSpacing: 1,
             margin: 0
           }}
         >
@@ -319,10 +317,8 @@ export function MonEvolution({
         <div style={{ textAlign: "center", minWidth: 0 }}>
           <div
             style={{
-              fontSize: 10.5,
+              fontSize: 12,
               color: COLORS.textMuted,
-              textTransform: "uppercase",
-              letterSpacing: 0.6,
               fontWeight: 600
             }}
           >
@@ -334,7 +330,7 @@ export function MonEvolution({
               <span style={{ fontSize: 13, fontWeight: 500, color: COLORS.textMuted, marginLeft: 5 }}>{unite}</span>
             )}
           </div>
-          <div style={{ fontSize: 11.5, color: COLORS.textFaint }}>{legende}</div>
+          <div style={{ fontSize: 12, color: COLORS.textFaint }}>{legende}</div>
         </div>
         <button
           aria-label="Période suivante"
@@ -363,13 +359,13 @@ export function MonEvolution({
         {ind.genre !== "mesure" && reglage.periode === "J" && aDesBarres && (
           <>
             <Barres barres={vue.barres} cible={null} choisi={choisi} onChoisir={setChoisi} />
-            <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "4px 0 0", textAlign: "center" }}>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "4px 0 0", textAlign: "center" }}>
               Repas par repas
             </p>
           </>
         )}
         {vue.cible != null && reglage.periode !== "J" && aDesBarres && (
-          <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "4px 0 0" }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "4px 0 0" }}>
             <span style={{ color: COLORS.good }}>- - -</span> ton objectif : {fmtNombre(vue.cible, ind.decimales)}{" "}
             {unite}
             {reglage.periode === "A" ? " par jour (barres : moyenne de chaque mois)" : ""}
@@ -403,10 +399,8 @@ export function MonEvolution({
       <div style={{ marginTop: 14, borderTop: `1px solid ${COLORS.border}`, paddingTop: 12 }}>
         <div
           style={{
-            fontSize: 10.5,
+            fontSize: 12,
             color: COLORS.textMuted,
-            textTransform: "uppercase",
-            letterSpacing: 0.6,
             fontWeight: 600,
             marginBottom: 6
           }}
@@ -438,7 +432,7 @@ export function MonEvolution({
             <span data-point-cle={p.ton}>{p.texte}</span>
           </p>
         ))}
-        <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
           Touche une barre ou un point pour voir sa valeur. Tes données viennent de ce que tu notes dans l'appli : plus
           tu notes de jours, plus ton évolution est fiable.
         </p>

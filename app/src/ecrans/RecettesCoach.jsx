@@ -114,7 +114,7 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
                     }}
                   >
                     <div style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>{r.nom}</div>
-                    <div style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 3 }}>
+                    <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 3 }}>
                       {CATEGORIES_RECETTE[r.categorie]} · {r.preparationMin + r.cuissonMin} min · {r.parPortion.kcal} kcal ·
                       P{r.parPortion.p} G{r.parPortion.c} L{r.parPortion.f} par portion
                     </div>
@@ -160,11 +160,11 @@ export function RecettesCoach({ profile, onAjoutee, catalogue = RECETTES_COACH }
                     {v}
                     {u}
                   </div>
-                  <div style={{ fontSize: 10, color: COLORS.textFaint }}>{l}</div>
+                  <div style={{ fontSize: 12, color: COLORS.textFaint }}>{l}</div>
                 </div>
               ))}
             </div>
-            <div style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "-10px 0 12px", textAlign: "center" }}>
+            <div style={{ fontSize: 12, color: COLORS.textFaint, margin: "-10px 0 12px", textAlign: "center" }}>
               par portion
             </div>
 

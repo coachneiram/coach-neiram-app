@@ -131,24 +131,20 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
           <Dumbbell size={30} color={COLORS.gold} style={{ transform: "rotate(-20deg)" }} />
           <h1
             style={{
-              fontFamily: "Poppins",
+              fontFamily: "Poppins, system-ui, sans-serif",
               fontSize: 24,
               fontWeight: 800,
               color: COLORS.text,
-              textTransform: "uppercase",
-              margin: "6px 0 0",
-              letterSpacing: 0.5
+              margin: "6px 0 0"
             }}
           >
             Coach Neiram
           </h1>
           <div
             style={{
-              fontFamily: "Poppins",
-              fontSize: 10,
-              letterSpacing: 3.5,
+              fontFamily: "Poppins, system-ui, sans-serif",
+              fontSize: 12,
               color: COLORS.textMuted,
-              textTransform: "uppercase",
               fontWeight: 600,
               marginTop: 4
             }}
@@ -216,15 +212,13 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
               )}
             </div>
           )}
-          <p style={{ fontSize: 11.5, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>{TA.aide}</p>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>{TA.aide}</p>
         </div>
 
         <div
           style={{
-            fontSize: 11,
+            fontSize: 12,
             fontWeight: 700,
-            letterSpacing: 0.6,
-            textTransform: "uppercase",
             color: COLORS.textFaint,
             borderTop: `1px solid ${COLORS.border}`,
             paddingTop: 14,
@@ -266,7 +260,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
         >
           J'ai déjà une sauvegarde
         </Btn>
-        <p style={{ fontSize: 11.5, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>
+        <p style={{ fontSize: 12, color: COLORS.textMuted, textAlign: "center", margin: "8px 0 0" }}>
           Tu changes de téléphone ? Reprends ton fichier de sauvegarde, rien ne sera perdu.
         </p>
         {erreur ? (

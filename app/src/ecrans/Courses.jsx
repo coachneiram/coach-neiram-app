@@ -45,8 +45,6 @@ const styleTitreRayon = {
   fontSize: 12.5,
   fontWeight: 700,
   color: COLORS.gold,
-  textTransform: "uppercase",
-  letterSpacing: 0.6,
   marginBottom: 10
 };
 
@@ -349,12 +347,12 @@ export function Courses({ profile }) {
           {item.n}
         </div>
         {item.kcal != null && (
-          <div style={{ fontSize: 9.5, color: COLORS.textFaint, fontFamily: "IBM Plex Mono", marginTop: 1 }}>
+          <div style={{ fontSize: 12, color: COLORS.textFaint, fontVariantNumeric: "tabular-nums", marginTop: 1 }}>
             {item.kcal} kcal · P{item.p} G{item.c} L{item.f} /100g
           </div>
         )}
         {enAttente && (
-          <div style={{ fontSize: 9.5, color: COLORS.textFaint, marginTop: 1 }}>estimation des macros…</div>
+          <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 1 }}>estimation des macros…</div>
         )}
       </div>
       {onCorriger && (
@@ -397,7 +395,7 @@ export function Courses({ profile }) {
         </span>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
           <label
-            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: COLORS.textMuted, cursor: "pointer" }}
+            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: COLORS.textMuted, cursor: "pointer" }}
           >
             <input
               type="checkbox"
@@ -442,15 +440,15 @@ export function Courses({ profile }) {
               >
                 <span style={{ color: COLORS.text }}>
                   + {p.item.n}{" "}
-                  <span style={{ color: COLORS.textFaint, fontSize: 10.5 }}>
+                  <span style={{ color: COLORS.textFaint, fontSize: 12 }}>
                     ({ROLE_LABELS[p.role]}, ~{p.portion} g)
                   </span>
                 </span>
                 <span
                   style={{
                     color: COLORS.textFaint,
-                    fontFamily: "IBM Plex Mono",
-                    fontSize: 10.5,
+                    fontVariantNumeric: "tabular-nums",
+                    fontSize: 12,
                     flexShrink: 0
                   }}
                 >
@@ -459,7 +457,7 @@ export function Courses({ profile }) {
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 11, color: COLORS.textMuted, margin: "8px 0 10px" }}>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "8px 0 10px" }}>
             ≈ {idee.totalKcal} kcal · P {idee.totalP} g — {idee.phrase}, adaptée à ton objectif
             {resumeRegime(profile) || (profile.allergies || []).length
               ? " et ton régime"
@@ -475,7 +473,7 @@ export function Courses({ profile }) {
       {reguliers.length > 0 && (
         <Card style={{ padding: 14 }}>
           <div style={{ ...styleTitreRayon, marginBottom: 4 }}>⭐ Achats réguliers</div>
-          <p style={{ fontSize: 10, color: COLORS.textFaint, margin: "0 0 10px" }}>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 10px" }}>
             Tes articles les plus cochés — pour faire tes courses plus vite.
           </p>
           <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
@@ -561,13 +559,13 @@ export function Courses({ profile }) {
         {/* FIN-TEXTE-NOUVEAU */}
 
         {outilMsg && (
-          <p style={{ fontSize: 11, color: outilEnCours ? COLORS.textMuted : COLORS.gold, margin: "8px 0 0" }}>
+          <p style={{ fontSize: 12, color: outilEnCours ? COLORS.textMuted : COLORS.gold, margin: "8px 0 0" }}>
             {outilMsg}
           </p>
         )}
       </Card>
 
-      <p style={{ fontSize: 9.5, color: COLORS.textFaint, margin: "0 2px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 2px" }}>
         Macros pour 100 g. « Adapter à mon profil » masque les articles incompatibles avec ton régime et tes
         allergies.
       </p>

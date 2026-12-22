@@ -22,7 +22,7 @@ function ListeConseils({ conseils }) {
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
       {conseils.slice(0, 3).map((t, i) => (
         <div key={i} style={{ display: "flex", gap: 8 }}>
-          <span style={{ color: COLORS.gold, marginTop: 4, fontSize: 8 }}>●</span>
+          <span style={{ color: COLORS.gold, marginTop: 4, fontSize: 12 }}>●</span>
           <span style={{ fontSize: 12.5, lineHeight: 1.5, color: COLORS.text }}>{t}</span>
         </div>
       ))}
@@ -57,7 +57,7 @@ export function Sommeil({ formApi, profile }) {
           <ListeConseils conseils={conseilsNuit} />
         </div>
         {sousObjectif && (
-          <p style={{ fontSize: 11, color: COLORS.warn, margin: "10px 0 0" }}>
+          <p style={{ fontSize: 12, color: COLORS.warn, margin: "10px 0 0" }}>
             Tu dors {round(objectif - heures, 1)} h de moins que ton objectif en moyenne cette semaine.
           </p>
         )}
@@ -70,7 +70,7 @@ export function Sommeil({ formApi, profile }) {
             style={{
               fontSize: 12,
               color: stress != null && stress >= 6 ? COLORS.warn : COLORS.textMuted,
-              fontFamily: "IBM Plex Mono",
+              fontVariantNumeric: "tabular-nums",
               fontWeight: 600
             }}
           >
@@ -82,11 +82,9 @@ export function Sommeil({ formApi, profile }) {
           <div style={{ marginTop: 10 }}>
             <div
               style={{
-                fontSize: 10.5,
+                fontSize: 12,
                 fontWeight: 600,
                 color: COLORS.textMuted,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
                 marginBottom: 6
               }}
             >
@@ -118,11 +116,9 @@ export function Sommeil({ formApi, profile }) {
         <div style={{ marginTop: 12 }}>
           <div
             style={{
-              fontSize: 10.5,
+              fontSize: 12,
               fontWeight: 600,
               color: COLORS.textMuted,
-              textTransform: "uppercase",
-              letterSpacing: 0.5,
               marginBottom: 6
             }}
           >
@@ -152,7 +148,7 @@ export function Sommeil({ formApi, profile }) {
                   <span style={{ fontSize: 12.5, color: COLORS.textMuted }}>
                     {fmtDateShort(f.date)}
                     {f.bedTime && f.wakeTime ? (
-                      <span style={{ color: COLORS.textFaint, fontSize: 11 }}>
+                      <span style={{ color: COLORS.textFaint, fontSize: 12 }}>
                         {" · "}
                         {f.bedTime} → {f.wakeTime}
                       </span>
@@ -162,7 +158,7 @@ export function Sommeil({ formApi, profile }) {
                     {f.sleepHours != null && (
                       <span
                         style={{
-                          fontFamily: "Poppins",
+                          fontFamily: "Poppins, system-ui, sans-serif",
                           fontSize: 14.5,
                           fontWeight: 700,
                           color: f.sleepHours >= objectif ? COLORS.good : COLORS.text
@@ -186,7 +182,7 @@ export function Sommeil({ formApi, profile }) {
                   </div>
                 </div>
                 {f.sleepNote && (
-                  <div style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 6, fontStyle: "italic" }}>
+                  <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 6, fontStyle: "italic" }}>
                     « {f.sleepNote} »
                   </div>
                 )}

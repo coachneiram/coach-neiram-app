@@ -27,11 +27,9 @@ const styleLienIdees = {
 const PAR_FAMILLE = 6;
 
 const styleEnTete = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
   color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
   marginBottom: 6
 };
 
@@ -69,7 +67,7 @@ function TableEquivalences({ titre, lignes, profil }) {
                 style={{
                   fontSize: 12,
                   color: COLORS.gold,
-                  fontFamily: "IBM Plex Mono",
+                  fontVariantNumeric: "tabular-nums",
                   textAlign: "right",
                   minWidth: 0
                 }}
@@ -133,9 +131,7 @@ export function Aliments({ profile, targets, logEntries }) {
                   fontFamily: POLICES.titre,
                   fontSize: 12.5,
                   fontWeight: 700,
-                  color: COLORS[famille.color],
-                  textTransform: "uppercase",
-                  letterSpacing: 0.6
+                  color: COLORS[famille.color]
                 }}
               >
                 {famille.label} — à privilégier
@@ -143,14 +139,12 @@ export function Aliments({ profile, targets, logEntries }) {
               {rang === 0 && accroche && (
                 <span
                   style={{
-                    fontSize: 9.5,
+                    fontSize: 12,
                     fontWeight: 700,
                     background: `${COLORS.gold}22`,
                     color: COLORS.gold,
                     borderRadius: 6,
-                    padding: "3px 7px",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5
+                    padding: "3px 7px"
                   }}
                 >
                   Priorité
@@ -174,13 +168,13 @@ export function Aliments({ profile, targets, logEntries }) {
                 >
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 12.5, color: COLORS.text }}>{f.name}</div>
-                    <div style={{ fontSize: 9.5, color: COLORS.textFaint }}>{f.conseil}</div>
+                    <div style={{ fontSize: 12, color: COLORS.textFaint }}>{f.conseil}</div>
                   </div>
                   <span
                     style={{
-                      fontSize: 10.5,
+                      fontSize: 12,
                       color: COLORS.textMuted,
-                      fontFamily: "IBM Plex Mono",
+                      fontVariantNumeric: "tabular-nums",
                       flexShrink: 0
                     }}
                   >
@@ -193,7 +187,7 @@ export function Aliments({ profile, targets, logEntries }) {
         );
       })}
 
-      <p style={{ fontSize: 9.5, color: COLORS.textFaint, margin: "0 2px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 2px" }}>
         Valeurs pour 100 g. Listes filtrées selon ton régime et tes allergies.
       </p>
 
@@ -216,9 +210,7 @@ export function Aliments({ profile, targets, logEntries }) {
               fontFamily: POLICES.titre,
               fontSize: 12.5,
               fontWeight: 700,
-              color: COLORS.gold,
-              textTransform: "uppercase",
-              letterSpacing: 0.6
+              color: COLORS.gold
             }}
           >
             ⚖️ Équivalences pour varier
@@ -244,7 +236,7 @@ export function Aliments({ profile, targets, logEntries }) {
               profil={profile}
             />
             <TableEquivalences titre="Lipides — matières grasses" lignes={EQUIV_LIPIDES} profil={profile} />
-            <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: 0 }}>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, margin: 0 }}>
               Rappel : protéines 4 kcal/g · glucides 4 kcal/g · lipides 9 kcal/g · alcool 7 kcal/g.
             </p>
           </div>

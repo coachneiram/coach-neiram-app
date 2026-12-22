@@ -21,7 +21,7 @@ const vignette = (image) => ({
   justifyContent: "center"
 });
 
-const legende = { fontSize: 10, color: COLORS.textFaint, textAlign: "center", marginTop: 3 };
+const legende = { fontSize: 12, color: COLORS.textFaint, textAlign: "center", marginTop: 3 };
 
 export function PhotosDuMois({ etat, onPrendre }) {
   if (!etat) return null;
@@ -42,7 +42,7 @@ export function PhotosDuMois({ etat, onPrendre }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
         {poses.map((p) => (
           <div key={p.pose} data-pose={p.pose}>
-            <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textAlign: "center", marginBottom: 4 }}>{p.label}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: COLORS.textMuted, textAlign: "center", marginBottom: 4 }}>{p.label}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
               <div>
                 <div style={vignette(p.precedente && p.precedente.image)} />
@@ -66,7 +66,7 @@ export function PhotosDuMois({ etat, onPrendre }) {
           </div>
         ))}
       </div>
-      <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0" }}>{T.conseil}</p>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>{T.conseil}</p>
     </div>
   );
 }
