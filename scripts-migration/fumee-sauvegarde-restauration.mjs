@@ -83,7 +83,12 @@ const boutons = (await page2.locator("button").allInnerTexts()).filter(Boolean);
 console.log("ONBOARDING — boutons :", JSON.stringify(boutons.slice(0, 8)));
 console.log("  reprise de sauvegarde proposee ?", boutons.some((b) => /sauvegarde|restaur/i.test(b)) ? "OUI" : "NON");
 // Accueil par etapes depuis le 22 decembre 2026.
+await page2.route("https://coach-neiram-os.pelissier-marien.workers.dev/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true,"statut":"aucun"}' }));
 await page2.getByRole("button", { name: "Créer mon suivi" }).click();
+// Un code avant tout nouveau suivi depuis le 22 decembre 2026.
+await page2.locator("[data-code-entree]").fill("NEIRAM-AB12CD");
+await page2.getByRole("button", { name: "Continuer" }).click();
+await page2.locator('[data-etape-accueil="moi"]').waitFor({ timeout: 5000 });
 // Age, taille et poids sont obligatoires pour debloquer le bouton.
 const champs = page2.locator('input[type="number"], input[data-decimal]');
 for (const [i, v] of [[0, "42"], [1, "165"], [2, "72"]]) {

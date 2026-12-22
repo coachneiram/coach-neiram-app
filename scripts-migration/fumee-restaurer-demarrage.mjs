@@ -74,13 +74,22 @@ try {
   console.log("2. ECRAN DE BIENVENUE  :", /Créer mon suivi/.test(accueil) ? "affiché" : "*** ABSENT ***");
   console.log("   BOUTON RESTAURER    :", /J'ai déjà une sauvegarde/.test(accueil) ? "présent" : "*** ABSENT ***");
 
+  // ── 2 bis. Sans code, la sauvegarde ne s'ouvre pas (22/12/2026) ──
+  await page.route("https://coach-neiram-os.pelissier-marien.workers.dev/**", (r) => r.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: '{"ok":true,"statut":"aucun"}' }));
+  await page.setInputFiles('input[type="file"]', CHEMIN);
+  await page.waitForTimeout(700);
+  console.log("   SANS CODE           :", await page.evaluate(() => localStorage.getItem("coach_profile")) ? "*** RESTAURÉ SANS CODE ***" : "un code est demandé");
+  await page.locator("[data-code-entree]").fill("neiram-ab12cd");
+  await page.getByRole("button", { name: "Continuer" }).click();
+  await page.getByRole("button", { name: "Choisir ma sauvegarde" }).waitFor({ timeout: 5000 });
+
   // ── 3. Un mauvais fichier doit etre refuse, avec une phrase ──────
   writeFileSync("/tmp/pas-une-sauvegarde.json", '{"app":"autre-appli","data":{}}');
   await page.setInputFiles('input[type="file"]', "/tmp/pas-une-sauvegarde.json");
   await page.waitForTimeout(700);
   const apresErreur = await page.locator("body").innerText();
   console.log("3. MAUVAIS FICHIER     :", /invalide|aucune donnée/i.test(apresErreur) ? "refusé avec un message" : "*** AVALÉ EN SILENCE ***");
-  console.log("   ECRAN TOUJOURS LA   :", /Créer mon suivi/.test(apresErreur) ? "oui" : "*** ÉCRAN PERDU ***");
+  console.log("   ECRAN TOUJOURS LA   :", /Choisir ma sauvegarde/.test(apresErreur) ? "oui" : "*** ÉCRAN PERDU ***");
 
   // ── 4. La vraie sauvegarde ───────────────────────────────────────
   await page.setInputFiles('input[type="file"]', CHEMIN);
@@ -92,7 +101,7 @@ try {
   console.log("4. APRES RESTAURATION  :", donnees.profil ? `« ${donnees.profil.firstName} », ${donnees.profil.age} ans, ${donnees.repas} repas` : "*** RIEN ***");
 
   const final = await page.locator("body").innerText();
-  console.log("   APPLICATION OUVERTE :", /Créer mon suivi/.test(final) ? "*** ENCORE SUR L'ACCUEIL ***" : "oui, sans ressaisie");
+  console.log("   APPLICATION OUVERTE :", /Créer mon suivi|Choisir ma sauvegarde/.test(final) ? "*** ENCORE SUR L'ACCUEIL ***" : "oui, sans ressaisie");
 } catch (e) {
   console.log("ECHEC :", e.message.split("\n")[0]);
 }
