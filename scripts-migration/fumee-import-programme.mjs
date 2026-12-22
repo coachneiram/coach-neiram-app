@@ -17,12 +17,13 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const PORT = 4741;
+const PORT = 4747;
 const DIST = join(dirname(fileURLToPath(import.meta.url)), "..", "app", "dist");
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".png": "image/png", ".svg": "image/svg+xml" };
 const serveur = createServer((req, res) => {
@@ -85,6 +86,7 @@ try {
   await page.waitForTimeout(600);
 
   // 1. La carte.
+  await ouvrirTuile(page, "programmes");
   const carte = await page.locator("[data-import-programme]").count();
   console.log("1. CARTE                :", carte === 1 ? "« Importer mon programme » dans Séances" : `*** ${carte} carte(s) ***`);
 

@@ -67,7 +67,7 @@ export function ListesDate({ valeur, date, onChange, etiquettes, messageFutur })
         <SelectInput aria-label={etiquettes.annee} value={String(parties.annee)} onChange={(e) => choisir("annee", e.target.value)} options={annees} />
       </div>
       {futur && (
-        <p data-date-future="" style={{ fontSize: 11.5, color: COLORS.bad, margin: "6px 0 0" }}>
+        <p data-date-future="" style={{ fontSize: 12, color: COLORS.bad, margin: "6px 0 0" }}>
           {messageFutur}
         </p>
       )}
@@ -76,7 +76,7 @@ export function ListesDate({ valeur, date, onChange, etiquettes, messageFutur })
 }
 
 const ETIQUETTES_DEBUT = { jour: "Jour de début", mois: "Mois de début", annee: "Année de début" };
-export const LIBELLE_CHAMP = { fontSize: 11.5, fontWeight: 600, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5 };
+export const LIBELLE_CHAMP = { fontSize: 12, fontWeight: 600, color: COLORS.textMuted };
 
 /** Date de debut du coaching (premier rendez-vous avec le coach). */
 export function DebutCoaching({ valeur, manuel, date, onChange }) {
@@ -90,7 +90,7 @@ export function DebutCoaching({ valeur, manuel, date, onChange }) {
         etiquettes={ETIQUETTES_DEBUT}
         messageFutur="Cette date est dans le futur : choisis le jour de ton premier rendez-vous."
       />
-      <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
         Suivi(e) par le coach avant l'application ? Mets la date de ton premier rendez-vous : tes semaines de suivi se
         calculent toutes seules.
         {manuel && (
@@ -99,7 +99,7 @@ export function DebutCoaching({ valeur, manuel, date, onChange }) {
             <button
               type="button"
               onClick={() => onChange("")}
-              style={{ background: "none", border: "none", padding: 0, color: COLORS.gold, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
+              style={{ background: "none", border: "none", padding: "0 4px", minHeight: 44, color: COLORS.gold, fontSize: 13, cursor: "pointer", textDecoration: "underline" }}
             >
               Revenir au calcul automatique
             </button>
@@ -159,11 +159,11 @@ export function SeancesTotales({ total, seancesApp, avant, onChange }) {
         </Btn>
       </div>
       {erreur ? (
-        <p data-seances-erreur="" style={{ fontSize: 11.5, color: COLORS.bad, margin: "6px 0 0" }}>
+        <p data-seances-erreur="" style={{ fontSize: 12, color: COLORS.bad, margin: "6px 0 0" }}>
           Écris un nombre entier entre 0 et {SEANCES_MAX}, par exemple 980.
         </p>
       ) : (
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
           Toutes tes séances avec le coach depuis le début, y compris avant l'application
           {seancesApp > 0 ? ` (dont ${seancesApp} notée${seancesApp > 1 ? "s" : ""} dans l'application)` : ""}. Les
           prochaines s'ajoutent toutes seules.
@@ -236,7 +236,7 @@ export function CarteProgres({ allData, profile, onDebutCoaching, onSeancesAvant
   return (
     <Card>
       <SectionTitle tuto="partager">Partager mes progrès</SectionTitle>
-      <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "8px 0 12px", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "8px 0 12px", lineHeight: 1.5 }}>
         Une image prête pour ta story Instagram ou WhatsApp, avec tes chiffres. Ton poids n'y apparaît que si tu le
         choisis.
       </p>
@@ -260,7 +260,7 @@ export function CarteProgres({ allData, profile, onDebutCoaching, onSeancesAvant
       )}
 
       {!stats ? (
-        <p style={{ fontSize: 12.5, color: COLORS.textFaint, margin: 0 }}>
+        <p style={{ fontSize: 13, color: COLORS.textFaint, margin: 0 }}>
           Note tes premiers repas ou ta première séance pour créer ta carte.
         </p>
       ) : (
@@ -275,12 +275,12 @@ export function CarteProgres({ allData, profile, onDebutCoaching, onSeancesAvant
           )}
           <div style={{ flex: 1, minWidth: 170, display: "flex", flexDirection: "column", gap: 10 }}>
             {poidsDisponible && (
-              <label style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 12.5, color: COLORS.text }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 10, minHeight: 44, fontSize: 14, color: COLORS.text }}>
                 <input
                   type="checkbox"
                   checked={avecPoids}
                   onChange={(e) => setAvecPoids(e.target.checked)}
-                  style={{ width: 18, height: 18, accentColor: COLORS.gold }}
+                  style={{ width: 22, height: 22, accentColor: COLORS.gold }}
                 />
                 Afficher l'évolution de mon poids
               </label>
@@ -315,7 +315,7 @@ export function Parrainage({ profile }) {
             borderRadius: 20,
             background: COLORS.gold,
             color: "#1A1503",
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: 800,
             letterSpacing: 2
           }}
@@ -325,7 +325,7 @@ export function Parrainage({ profile }) {
         <h3 style={{ fontSize: 17, fontWeight: 800, color: COLORS.text, margin: "10px 0 6px", lineHeight: 1.25 }}>
           {PARRAINAGE.accroche}
         </h3>
-        <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "0 0 12px", lineHeight: 1.5 }}>{PARRAINAGE.explication}</p>
+        <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "0 0 12px", lineHeight: 1.5 }}>{PARRAINAGE.explication}</p>
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {PARRAINAGE.paliers.map((p) => (
             <div
@@ -333,19 +333,19 @@ export function Parrainage({ profile }) {
               data-palier-parrainage={p.formule}
               style={{ background: COLORS.bgAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "10px 12px" }}
             >
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.textMuted }}>
                 {p.formule}
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.gold, marginTop: 2 }}>{p.gain}</div>
-              <div style={{ fontSize: 11.5, color: COLORS.text }}>{PARRAINAGE.precision}</div>
+              <div style={{ fontSize: 12, color: COLORS.text }}>{PARRAINAGE.precision}</div>
             </div>
           ))}
         </div>
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "10px 0 12px", lineHeight: 1.45 }}>{PARRAINAGE.condition}</p>
-        <Btn icon={Send} onClick={inviter} style={{ width: "100%" }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 12px", lineHeight: 1.45 }}>{PARRAINAGE.condition}</p>
+        <Btn variant="ghost" icon={Send} onClick={inviter} style={{ width: "100%" }}>
           Inviter un ami
         </Btn>
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
           Ton ami reçoit un lien pour écrire directement à ton coach sur WhatsApp, avec ton prénom déjà indiqué.
         </p>
       </div>

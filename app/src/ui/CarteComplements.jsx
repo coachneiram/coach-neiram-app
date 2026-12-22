@@ -19,37 +19,35 @@ import { Card, SectionTitle } from "./primitives.jsx";
 const COULEUR_NIVEAU = { A: "good", B: "gold", C: "textFaint" };
 
 const styleIntro = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.textMuted,
   margin: "4px 0 10px",
   lineHeight: 1.5
 };
 const styleMineur = {
-  fontSize: 12,
+  fontSize: 13,
   color: COLORS.warn,
   lineHeight: 1.5,
   margin: "0 0 8px"
 };
 const styleBloque = {
-  fontSize: 12.5,
+  fontSize: 14,
   color: COLORS.warn,
   lineHeight: 1.5,
   margin: 0
 };
 const styleListe = {
   display: "flex",
-  flexDirection: "column",
-  gap: 8
+  flexDirection: "column"
 };
 const styleFiche = {
-  border: `1px solid ${COLORS.border}`,
-  borderRadius: 10,
-  padding: "9px 11px"
+  borderBottom: `1px solid ${COLORS.border}`
 };
 const styleBouton = {
   background: "none",
   border: "none",
-  padding: 0,
+  padding: "14px 0",
+  minHeight: 44,
   width: "100%",
   textAlign: "left",
   cursor: "pointer",
@@ -67,29 +65,29 @@ const styleNom = {
   fontWeight: 600
 };
 const styleEffet = {
-  fontSize: 11.5,
+  fontSize: 13,
   color: COLORS.textMuted,
   marginTop: 2
 };
 const styleDetail = {
-  fontSize: 11.5,
+  fontSize: 13,
   color: COLORS.text,
-  marginTop: 6,
+  padding: "0 0 14px",
   lineHeight: 1.5
 };
 const styleResume = {
-  fontSize: 12,
-  color: COLORS.gold,
+  fontSize: 13,
+  color: COLORS.text,
   cursor: "pointer"
 };
 const styleEvite = {
-  fontSize: 11.5,
+  fontSize: 13,
   color: COLORS.textMuted,
   margin: "6px 0 0",
   lineHeight: 1.45
 };
 const stylePied = {
-  fontSize: 10.5,
+  fontSize: 13,
   color: COLORS.textFaint,
   margin: "8px 0 0",
   lineHeight: 1.45
@@ -128,7 +126,7 @@ export function CarteComplements({ profile, seances, reglages }) {
                   <button type="button" onClick={() => setOuvert(deplie ? null : c.id)} style={styleBouton}>
                     <div style={styleLigneTitre}>
                       <span style={styleNom}>{c.nom}</span>
-                      <span style={{ fontSize: 10.5, color: couleur, flexShrink: 0 }}>{niveau}</span>
+                      <span style={{ fontSize: 13, color: couleur, flexShrink: 0 }}>{niveau}</span>
                     </div>
                     <div style={styleEffet}>{c.effet}</div>
                   </button>

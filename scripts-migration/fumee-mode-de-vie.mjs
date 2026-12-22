@@ -23,7 +23,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { appareil, nomAppareil, sansAides, ouvrirEcran } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -88,17 +89,18 @@ await page.addInitScript(() => {
 });
 
 const panneau = () => page.locator(".modal-panel").last();
-const onglet = async (nom) => {
-  await page.getByRole("button", { name: nom }).last().click();
+const onglet = async (nom, tuile) => {
+  await ouvrirEcran(page, nom, tuile);
   await page.waitForTimeout(700);
 };
 
 try {
   await page.goto("http://localhost:4725/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
-  await onglet(/^Journal$/);
+  await onglet("Journal");
 
   // 1. Habitudes.
+  await ouvrirTuile(page, "habitudes");
   const carte = page.locator("[data-habitudes]");
   await carte.getByRole("button", { name: "Choisir" }).click();
   await page.waitForTimeout(300);
@@ -137,7 +139,7 @@ try {
   );
 
   // 3. Déclics.
-  await onglet(/^Tendances$/);
+  await onglet("Tendances", "declics");
   const declics = page.locator("[data-declics]");
   const nb = Number(await declics.getAttribute("data-declics").catch(() => "0"));
   const texteDeclics = net(await declics.innerText().catch(() => ""));
@@ -149,14 +151,15 @@ try {
   );
 
   // 4. Mon année Neiram.
-  await onglet(/^(Séances|Entraînements)$/);
+  await onglet("Séances");
+  // Refonte : le calendrier est dans « Bouger autrement », le bilan dans « Mes progrès ».
+  await ouvrirTuile(page, "bouger");
+  const calendrier = (await page.locator("[data-calendrier]").count()) > 0;
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "progres", "annee");
   const bilan = page.locator("[data-bilan-annee]");
   const titreBilan = net(await bilan.innerText().catch(() => ""));
-  const ordre = await page.evaluate(() => {
-    const cal = document.querySelector("[data-calendrier]");
-    const b = document.querySelector("[data-bilan-annee]");
-    return !!(cal && b && cal.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
-  });
+  const ordre = calendrier && (await bilan.count()) === 1;
   await bilan.getByRole("button", { name: "Voir mon année" }).click();
   await page.waitForTimeout(300);
   const ecrans = [];
@@ -168,7 +171,8 @@ try {
     await page.waitForTimeout(150);
   }
   await panneau().getByRole("button", { name: "📣 Partager mon année en story" }).click();
-  await page.waitForTimeout(1500);
+  await page.waitForFunction(() => window.__partage, null, { timeout: 15000 }).catch(() => {});
+  await page.waitForTimeout(300);
   const partage = await page.evaluate(() => window.__partage || null);
   const infoPartage = net(await panneau().innerText());
   console.log(
@@ -181,6 +185,8 @@ try {
   await page.waitForTimeout(300);
 
   // 5. Trophées : nouvelles familles affichées, sans avalanche de fête.
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "progres", "trophees");
   const familles = await page.$$eval("[data-famille-trophees]", (els) => els.map((e) => e.dataset.familleTrophees));
   const obtenus = await page.$$eval("[data-trophee]", (els) => els.filter((e) => e.dataset.obtenu === "oui").map((e) => e.dataset.trophee));
   const banniere = net(await page.locator("[data-nouveau-trophee]").innerText().catch(() => ""));
@@ -212,7 +218,10 @@ try {
   });
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
-  await onglet(/^(Séances|Entraînements)$/);
+  await onglet("Séances");
+  const annonce = net(await page.locator('[data-tuile="progres"]').innerText());
+  if (!/nouveau trophée/.test(annonce)) console.log(`   TUILE                : *** « ${annonce} » n'annonce pas le trophée ***`);
+  await ouvrirTuile(page, "progres", "trophees");
   const fete = net(await page.locator("[data-nouveau-trophee]").innerText().catch(() => ""));
   console.log(
     "6. PALIER SUIVANT FÊTÉ  :",

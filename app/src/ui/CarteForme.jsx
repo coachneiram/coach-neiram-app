@@ -33,13 +33,13 @@ export function CarteForme({ form, seances, date }) {
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
           {r.facteurs.map((f) => (
             <div key={f.id} style={GRILLE_FACTEUR}>
-              <span style={{ fontSize: 11.5, color: COLORS.textMuted }}>{f.nom}</span>
+              <span style={{ fontSize: 12, color: COLORS.textMuted }}>{f.nom}</span>
               <div style={{ height: 6, borderRadius: 3, background: COLORS.bgAlt }}>
                 <div style={{ width: `${Math.round(f.valeur * 100)}%`, height: "100%", borderRadius: 3, background: couleurFacteur(f.valeur) }} />
               </div>
             </div>
           ))}
-          <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "6px 0 0" }}>{TEXTES_FORME.avertissement}</p>
+          <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0" }}>{TEXTES_FORME.avertissement}</p>
         </div>
       </div>
     </Card>

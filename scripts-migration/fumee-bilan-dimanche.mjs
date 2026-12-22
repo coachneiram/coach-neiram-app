@@ -15,6 +15,7 @@
  */
 
 import { chromium } from "playwright";
+import { ouvrirEcran, ouvrirEnvoiCoach } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -78,8 +79,9 @@ await page.waitForTimeout(700);
 console.log("2e OUVERTURE", /C'est dimanche/.test(await page.locator("body").innerText()) ? "RAPPEL REPETE" : "pas de repetition");
 
 // L'envoi du bilan.
-await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+await ouvrirEcran(page, "Tendances");
 await page.waitForTimeout(500);
+await ouvrirEnvoiCoach(page);
 const tend = await page.locator("body").innerText();
 console.log("BOUTON ENVOI", /Partager le fichier du bilan/.test(tend) ? "present" : "ABSENT");
 console.log("BOUTON IA", /Bilan IA/.test(tend) ? "AFFICHE (non branche)" : "masque tant qu'il n'est pas branche");

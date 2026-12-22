@@ -14,6 +14,7 @@
  */
 
 import { chromium } from "playwright";
+import {  } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname } from "node:path";
@@ -59,6 +60,7 @@ await page.goto("http://localhost:4605/", { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Repas", exact: true }).first().click();
 await page.waitForTimeout(400);
 
+await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
 const btn = page.getByRole("button", { name: /Importer un aliment/ });
 console.log("BOUTON", (await btn.count()) ? "present" : "ABSENT");
 await btn.click();

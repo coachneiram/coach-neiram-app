@@ -18,7 +18,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran, ouvrirTuile, ouvrirEnvoiCoach, fermerPage } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -78,8 +78,8 @@ async function ouvrir(avecMesures) {
   return { ctx, page };
 }
 
-const onglet = async (page, nom) => {
-  await page.getByRole("button", { name: nom, exact: true }).first().click();
+const onglet = async (page, nom, tuile) => {
+  await ouvrirEcran(page, nom, tuile);
   await page.waitForTimeout(800);
 };
 
@@ -87,7 +87,7 @@ try {
   const { ctx, page } = await ouvrir(true);
 
   // 1. Mesures : la carte de progression.
-  await onglet(page, "Mesures");
+  await onglet(page, "Mesures", "progression");
   const carte = page.locator("[data-progression-corps]");
   const titre = (await carte.count()) ? (await page.locator("[data-titre-progression]").innerText()).trim() : "";
   const tuiles = await page.$$eval("[data-tuile-progression]", (els) =>
@@ -105,14 +105,16 @@ try {
   );
 
   // 2. Derniere prise : le poids est affiche.
-  const corps = (await page.locator("body").innerText()).replace(/\s+/g, " ");
-  const derniere = corps.slice(corps.indexOf("Dernière prise"), corps.indexOf("Dernière prise") + 300);
+  // Depuis la refonte, le poids est en tete de Mesures, avec son ecart.
+  await fermerPage(page);
+  const derniere = (await page.locator("[data-poids-du-jour]").innerText()).replace(/\s+/g, " ");
   console.log(
     "2. POIDS DE LA PRISE    :",
-    /Poids 85\.1kg -1\.3/.test(derniere) ? "poids du jour de la prise, écart avec la précédente" : `*** ${derniere} ***`
+    /^Mon poids 85,1 kg le .* · −1,3 kg depuis le /.test(derniere) ? "poids du jour de la prise, écart avec la précédente" : `*** ${derniere} ***`
   );
 
   // 3. Toucher la tuile du poids trace sa courbe.
+  await ouvrirTuile(page, "progression");
   await page.locator('[data-tuile-progression="poids"]').click();
   await page.waitForTimeout(500);
   const evolution = page.locator("[data-mon-evolution]");
@@ -127,12 +129,13 @@ try {
   );
 
   // 4 et 5. Tendances.
-  await onglet(page, "Tendances");
+  await onglet(page, "Tendances", "corps");
   await page.waitForTimeout(700);
   const titreT = (await page.locator("[data-titre-progression]").count())
     ? (await page.locator("[data-titre-progression]").innerText()).trim()
     : "";
   console.log("4. TENDANCES            :", titreT === titre ? "même carte, même phrase" : `*** « ${titreT} » ***`);
+  await ouvrirTuile(page, "mois");
   const mois = (await page.locator("[data-evolution-mois]").count())
     ? (await page.locator("[data-evolution-mois]").innerText()).replace(/\s+/g, " ")
     : "";
@@ -144,6 +147,7 @@ try {
   );
 
   // 6. Le bilan envoye au coach.
+  await ouvrirEnvoiCoach(page);
   await page.getByRole("button", { name: /Partager le fichier du bilan/ }).click();
   await page.waitForTimeout(1200);
   const envoi = (await page.evaluate(() => window.__partages)).find((p) => p.fichier) || {};
@@ -161,9 +165,12 @@ try {
   // 7. Sans mesure : aucune carte vide.
   const sans = await ouvrir(false);
   await onglet(sans.page, "Mesures");
+  if (await sans.page.locator('[data-tuile="progression"]').count()) await ouvrirTuile(sans.page, "progression");
   const a = await sans.page.locator("[data-progression-corps]").count();
   await onglet(sans.page, "Tendances");
+  if (await sans.page.locator('[data-tuile="corps"]').count()) await ouvrirTuile(sans.page, "corps");
   const b = await sans.page.locator("[data-progression-corps]").count();
+  await ouvrirTuile(sans.page, "mois");
   const c = await sans.page.locator("[data-evolution-mois]").count();
   console.log("7. SANS MESURE          :", a + b + c === 0 ? "aucune carte vide" : `*** ${a} ${b} ${c} ***`);
   await sans.ctx.close();

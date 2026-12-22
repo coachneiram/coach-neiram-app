@@ -88,7 +88,7 @@ export function TestNotifications() {
   return (
     <div data-test-notifications>
       <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text, marginBottom: 4 }}>Notifications</div>
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 10px", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 10px", lineHeight: 1.5 }}>
         Vérifie que tes rappels peuvent s'afficher sur ce téléphone.
       </p>
       <Btn variant="ghost" onClick={tester}>
@@ -98,7 +98,7 @@ export function TestNotifications() {
         <p
           data-resultat-test={etat}
           style={{
-            fontSize: 11.5,
+            fontSize: 12,
             lineHeight: 1.5,
             margin: "8px 0 0",
             color: etat === "envoyee" ? COLORS.good : COLORS.warn
@@ -155,17 +155,17 @@ export function RappelsAppFermee({ profil, seances, enLigne, declic = false }) {
   };
   return (
     <div data-rappels-app-fermee style={{ marginTop: 14 }}>
-      <label style={{ display: "flex", alignItems: "center", gap: 10, cursor: "pointer" }}>
+      <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44, cursor: "pointer" }}>
         <input
           type="checkbox"
           checked={actif}
           disabled={occupe}
           onChange={(e) => basculer(e.target.checked)}
-          style={{ width: 17, height: 17, accentColor: COLORS.gold }}
+          style={{ width: 20, height: 20, flexShrink: 0, accentColor: COLORS.gold }}
         />
         <span style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>Recevoir mes rappels même appli fermée</span>
       </label>
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.5 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.5 }}>
         {declic
           ? TEXTES_DECLIC.rappelsPush
           : enLigne
@@ -176,7 +176,7 @@ export function RappelsAppFermee({ profil, seances, enLigne, declic = false }) {
       {etat && (
         <p
           data-resultat-push={etat}
-          style={{ fontSize: 11.5, lineHeight: 1.5, margin: "8px 0 0", color: etat === "actif" ? COLORS.good : COLORS.warn }}
+          style={{ fontSize: 12, lineHeight: 1.5, margin: "8px 0 0", color: etat === "actif" ? COLORS.good : COLORS.warn }}
         >
           {MESSAGES_PUSH[etat]}
         </p>
@@ -203,14 +203,14 @@ export function BandeauInstallation({ plateforme, peutProposer, onInstaller, onM
     <div
       data-bandeau-installation={plateforme}
       style={{
-        background: `${COLORS.gold}14`,
-        border: `1px solid ${COLORS.gold}55`,
+        background: COLORS.surface,
+        border: `1px solid ${COLORS.border}`,
         borderRadius: 12,
         padding: "12px 14px",
         marginBottom: 14
       }}
     >
-      <div style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.gold }}>Installe l'appli sur ton écran d'accueil</div>
+      <div style={{ fontSize: 13.5, fontWeight: 700, color: COLORS.text }}>Installe l'appli sur ton écran d'accueil</div>
       <p style={{ fontSize: 12.5, color: COLORS.text, lineHeight: 1.5, margin: "6px 0 10px" }}>
         {plateforme === "ios"
           ? "Dans Safari, touche le bouton Partager (le carré avec une flèche), puis « Sur l'écran d'accueil » et « Ajouter ». Ouvre ensuite l'appli depuis son icône : c'est indispensable pour recevoir tes rappels."
@@ -240,11 +240,9 @@ export function Aide({ open, onClose, objectifCalories, feuVert = false }) {
           <div key={section.id}>
             <div
               style={{
-                fontSize: 11.5,
+                fontSize: 15,
                 fontWeight: 600,
-                color: COLORS.gold,
-                textTransform: "uppercase",
-                letterSpacing: 0.5,
+                color: COLORS.text,
                 marginBottom: 6
               }}
             >

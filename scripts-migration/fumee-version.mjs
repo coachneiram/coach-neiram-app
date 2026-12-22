@@ -12,7 +12,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil } from "./appareil.mjs";
+import { appareil, nomAppareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -46,7 +46,7 @@ try {
   await page.waitForTimeout(700);
   // Sur mobile, les reglages s'ouvrent par l'icone en haut a droite : le
   // lien « Mon profil & reglages » vit dans la barre laterale, masquee.
-  await page.locator('button[aria-label="Réglages"]').first().tap();
+  await ouvrirReglages(page);
   await page.waitForTimeout(700);
 
   const texte = await page.locator(".modal-panel").first().innerText();

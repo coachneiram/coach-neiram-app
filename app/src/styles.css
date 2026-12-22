@@ -31,7 +31,7 @@ input[type="time"] {
 
 input::placeholder,
 textarea::placeholder {
-  color: #63635c;
+  color: #86867e;
 }
 
 button,
@@ -188,7 +188,7 @@ textarea:focus-visible {
   border: none;
   border-top: 1px solid #28282d;
   background: transparent;
-  color: #63635c;
+  color: #86867e;
   font-size: 12px;
   cursor: pointer;
   font-family: "Inter", system-ui, sans-serif;
@@ -280,7 +280,7 @@ textarea:focus-visible {
     gap: 3px;
     background: none;
     border: none;
-    color: #63635c;
+    color: #86867e;
     font-size: 8.8px;
     font-weight: 600;
     padding: 7px 1px;
@@ -294,7 +294,7 @@ textarea:focus-visible {
   }
 
   .main-content {
-    padding: 16px 14px calc(92px + env(safe-area-inset-bottom));
+    padding: 20px 16px calc(100px + env(safe-area-inset-bottom));
     max-width: 100%;
   }
 
@@ -324,5 +324,1593 @@ textarea:focus-visible {
   * {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Sous-pages plein ecran (ui/SousPage.jsx, version 1.3.2).
+   Au-dessus de l'en-tete et de la barre d'onglets (z-index 30), sous
+   les fenetres modales (50) et les messages (90). L'animation finit sans
+   transform : un parent transforme capterait les fenetres modales.
+   ------------------------------------------------------------------ */
+.sous-page {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: #0b0b0c;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  animation: entreeSousPage 0.2s ease-out;
+}
+
+/* Fermeture : la sous-page repart vers la droite (160 ms), puis est retiree. */
+.sous-page.sortie {
+  animation: sortieSousPage 0.16s ease-in forwards;
+  pointer-events: none;
+}
+
+@keyframes sortieSousPage {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+@keyframes entreeSousPage {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sous-page-entete {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  padding-top: calc(10px + env(safe-area-inset-top));
+  background: rgba(11, 11, 12, 0.96);
+  border-bottom: 1px solid #28282d;
+}
+
+.sous-page-retour {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 86px;
+  min-height: 44px;
+  flex-shrink: 0;
+  padding: 8px 4px;
+  border: none;
+  background: none;
+  color: #f8d040;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sous-page-contenu {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 24px 16px calc(40px + env(safe-area-inset-bottom));
+}
+
+/* ------------------------------------------------------------------
+   Toucher et fluidite (version 1.3.2, 2e passe).
+   - Pas de reflet gris de WebKit au toucher, pas d'attente du double
+     appui (touch-action: manipulation) : le bouton reagit tout de suite.
+   - Retour visuel a l'appui (:active) : le bouton s'enfonce legerement
+     (120 ms). Seule l'echelle change, sans decaler la mise en page.
+   - Les cibles de la coque font au moins 44 px (recommandation Apple).
+   ------------------------------------------------------------------ */
+button,
+[role="button"],
+a,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+button {
+  transition: transform 0.12s ease-out, opacity 0.12s ease-out, background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+button:not(:disabled):active {
+  transform: scale(0.97);
+  opacity: 0.85;
+}
+
+.tuile {
+  transition: transform 0.12s ease-out, border-color 0.15s ease-out, background-color 0.15s ease-out;
+}
+
+.tuile:active {
+  border-color: #37373e !important;
+  background-color: #1d1d21 !important;
+}
+
+/* Le defilement de la page reste fluide quand une sous-page s'ouvre par-dessus. */
+.main-content {
+  overflow-anchor: auto;
+}
+
+@media (max-width: 760px) {
+  .bottom-nav button {
+    min-height: 52px;
+    justify-content: center;
+  }
+
+  .entete-bouton {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+    align-items: center;
+  }
+}
+
+/* Barre d'onglets secondaires (Repas) : defile a l'horizontale au lieu de
+   couper « Assistant IA » sur deux lignes. */
+.sous-onglets {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin: 0 -16px 24px;
+  padding: 0 16px;
+}
+
+.sous-onglets::-webkit-scrollbar {
+  display: none;
+}
+
+.sous-onglets button {
+  flex-shrink: 0;
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+/* Section repliable (liste de courses, reglages) : chevron qui tourne. */
+.repli-chevron {
+  transition: transform 0.18s ease-out;
+}
+
+.repli-ouvert .repli-chevron {
+  transform: rotate(90deg);
+}
+
+/* Contenu deplie : apparait en fondu court, sans decaler ce qui precede. */
+.apparition {
+  animation: apparition 0.18s ease-out;
+}
+
+@keyframes apparition {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled):active,
+  .tuile:active {
+    transform: none;
+  }
+}
+
+/* Petit bouton (« ? » de 24 px) : la zone touchable deborde de 10 px de
+   chaque cote, soit 44 px, sans changer son dessin. */
+.cible-elargie {
+  position: relative;
+}
+
+.cible-elargie::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+/* ------------------------------------------------------------------
+   Refonte du 22 decembre 2026 : quatre grands onglets, et un selecteur
+   de rubrique en haut des ecrans regroupes (Repas, Suivi).
+   ------------------------------------------------------------------ */
+@media (max-width: 760px) {
+  .bottom-nav button {
+    font-size: 11.5px;
+    gap: 5px;
+    min-height: 56px;
+  }
+}
+
+.rubriques {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 24px;
+  background: #141416;
+  border: 1px solid #28282d;
+  border-radius: 14px;
+}
+
+.rubriques button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 6px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #9c9c94;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rubriques button.active {
+  background: #28282d;
+  color: #f8d040;
+}
+
+@media (min-width: 761px) {
+  /* Le menu lateral liste deja tous les ecrans. */
+  .rubriques {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Repas, Suivi, Réglages — langage visuel commun (22 décembre 2026).
+   Titres clairs en casse normale, une seule grille de tuiles, des
+   séparateurs fins, rien sous 12 px ni sous 44 px de cible.
+   ------------------------------------------------------------------ */
+.titre-groupe {
+  font-family: "Poppins", system-ui, sans-serif;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f5f5f2;
+  margin: 0 0 14px;
+}
+
+/* Marge gardée hors d'une pile, qui gère elle-même ses écarts. */
+[data-tuiles] {
+  margin-bottom: 24px;
+}
+
+.pile {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pile > [data-tuiles] {
+  margin-bottom: 0;
+}
+
+.grille-tuiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tuile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 108px;
+  min-width: 0;
+  padding: 16px 14px;
+  border: 1px solid #28282d;
+  border-radius: 16px;
+  background: #18181b;
+  color: #f5f5f2;
+  text-align: left;
+  cursor: pointer;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.tuile .tuile-chevron {
+  position: absolute;
+  top: 18px;
+  right: 14px;
+}
+
+.tuile-icone {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-height: 22px;
+  align-items: center;
+  font-size: 20px;
+  line-height: 1;
+  color: #9c9c94;
+}
+
+.tuile-textes {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+
+.tuile-titre {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.tuile-detail {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: #9c9c94;
+}
+
+.tuile-chevron {
+  flex-shrink: 0;
+  color: #86867e;
+}
+
+/* La même chose en liste : une seule surface, des séparateurs fins. */
+.liste-lignes {
+  border: 1px solid #28282d;
+  border-radius: 16px;
+  background: #18181b;
+  padding: 0 16px;
+}
+
+.ligne-tuile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 0;
+  border: none;
+  background: none;
+  color: #f5f5f2;
+  text-align: left;
+  cursor: pointer;
+  font-family: "Inter", system-ui, sans-serif;
+}
+
+.ligne-tuile + .ligne-tuile,
+.liste-lignes > * + * {
+  border-top: 1px solid #28282d;
+}
+
+.lignes-nues > * + * {
+  border-top: 1px solid #28282d;
+}
+
+.ligne-tuile .tuile-textes {
+  flex: 1;
+}
+
+input[type="checkbox"],
+input[type="radio"],
+select {
+  color-scheme: dark;
+}
+
+.repli + .repli {
+  border-top: 1px solid #28282d;
+}
+
+/* Onglets d'un écran (Mes plats, Menu, Courses…) et filtres. */
+.sous-onglets {
+  margin-bottom: 20px;
+}
+
+.sous-onglets button {
+  padding: 0 16px;
+  border: 1px solid #28282d;
+  border-radius: 999px;
+  background: transparent;
+  color: #9c9c94;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sous-onglets button.active {
+  background: #28282d;
+  border-color: #28282d;
+  color: #f8d040;
+}
+
+.puce {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #28282d;
+  border-radius: 999px;
+  background: transparent;
+  color: #9c9c94;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.puce.active {
+  border-color: #f8d040;
+  color: #f8d040;
+}
+
+.rangee-puces {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.rangee-puces::-webkit-scrollbar {
+  display: none;
+}
+
+/* Barres et anneaux : ils se remplissent une fois, à l'affichage. */
+.barre-remplie {
+  transform-origin: left center;
+  animation: remplirBarre 0.45s ease-out;
+}
+
+@keyframes remplirBarre {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.anneau-trace {
+  animation: tracerAnneau 0.7s ease-out;
+}
+
+@keyframes tracerAnneau {
+  from {
+    stroke-dashoffset: var(--anneau-vide);
+  }
+}
+
+/* Réglages : Enregistrer reste en bas de la fenêtre pendant le défilement. */
+.barre-enregistrer {
+  position: sticky;
+  bottom: calc(-22px - env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 0 -22px;
+  padding: 12px 22px calc(12px + env(safe-area-inset-bottom));
+  background: #18181b;
+  border-top: 1px solid #28282d;
+}
+
+details > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.ligne-course {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+/* Dans une page ouverte par une tuile, la carte se fond dans la page : le
+   titre et le cadre feraient doublon avec l'en-tete. */
+.sous-page-contenu > .carte {
+  background: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 !important;
+}
+
+.sous-page-contenu > .carte + .carte {
+  border-top: 1px solid #28282d !important;
+  padding-top: 24px !important;
+}
+
+.puce {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.puce.puce-claire {
+  color: #f4f4f0;
+}
+
+.chiffres-cles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+}
+
+.chiffre-cle {
+  min-width: 0;
+  padding: 0 12px;
+  border-left: 1px solid #28282d;
+}
+
+.chiffre-cle:first-child {
+  padding-left: 0;
+  border-left: none;
+}
+
+.chiffre-cle-valeur {
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #f4f4f0;
+  white-space: nowrap;
+}
+
+.chiffre-cle-valeur small {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #9c9c94;
+}
+
+.chiffre-cle-libelle {
+  margin-top: 5px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #9c9c94;
+}
+
+/* Le triangle d'origine disparait avec `display: flex` : une fleche discrete. */
+details > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border-right: 1.8px solid #9c9c94;
+  border-bottom: 1.8px solid #9c9c94;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+
+details[open] > summary::after {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+
+/* Accueil par etapes. */
+.accueil {
+  min-height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top)) 20px 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.porte {
+  gap: 12px;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+.accueil h1 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #f5f5f0;
+}
+
+.accueil h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #f5f5f0;
+}
+
+.accueil-aide {
+  margin: 8px 0 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #b4b4ac;
+}
+
+.accueil-marque {
+  text-align: center;
+  margin: auto 0 0;
+  padding-top: 24px;
+}
+
+.accueil-marque h1 {
+  margin-top: 14px;
+}
+
+.porte::after {
+  content: "";
+  margin-bottom: auto;
+}
+
+.accueil-deja {
+  margin: 20px 0 0;
+  font-size: 14px;
+  text-align: center;
+  color: #b4b4ac;
+}
+
+.accueil-note,
+.accueil-erreur {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: center;
+  color: #b4b4ac;
+}
+
+.accueil-erreur {
+  color: #ff8a80;
+}
+
+.accueil-haut {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 14px;
+  color: #b4b4ac;
+}
+
+.accueil-retour {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  min-width: 44px;
+  margin-left: -6px;
+  padding: 0 8px 0 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 15px;
+  color: #f5f5f0;
+  cursor: pointer;
+}
+
+.accueil-progression {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 28px;
+}
+
+.accueil-progression span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: #2c2c30;
+  transition: background 0.25s ease;
+}
+
+.accueil-progression span.fait {
+  background: #f5c93b;
+}
+
+.accueil-corps {
+  flex: 1;
+}
+
+.accueil-bas {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  margin: 24px -20px 0;
+  padding: 12px 20px calc(16px + env(safe-area-inset-bottom));
+  background: #0a0a0b;
+}
+
+.accueil-bas p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  text-align: center;
+  color: #b4b4ac;
+}
+
+.sous-page-contrepoids {
+  width: 86px;
+  flex-shrink: 0;
+}
+
+/* Petit ecran : la fleche seule (aria-label « Retour »), le titre en entier. */
+@media (max-width: 374px) {
+  .sous-page-retour span {
+    display: none;
+  }
+
+  .sous-page-retour {
+    width: 44px;
+    justify-content: center;
+  }
+
+  .sous-page-contrepoids {
+    width: 44px;
+  }
+}
+
+/* ==================================================================
+   Séances et Journal (refonte du 22 décembre 2026)
+   ================================================================== */
+
+/* Titres de cartes en texte clair et casse normale : l'or est réservé à
+   l'action principale et à l'état actif. Les composants partagés
+   (ui/primitives.jsx, ui/SousPage.jsx) posent leur style en ligne. */
+.zone-seances h2,
+.zone-seances h3,
+.zone-seances .modal-panel h3 {
+  color: #f4f4f2 !important;
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 17px !important;
+  line-height: 1.3;
+}
+.zone-seances .modal-panel h3 {
+  font-size: 19px !important;
+}
+.zone-seances .modal-panel label {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+  font-size: 13px !important;
+}
+.zone-seances .sous-page-contenu > * {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+/* Cinq tuiles : la dernière prend la largeur plutôt que de laisser un trou. */
+.zone-seances [data-tuile]:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  min-height: 84px !important;
+}
+
+.texte-doux {
+  margin: 10px 0 0;
+  color: #9c9c94;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.lien-options {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+  border: none;
+  background: none;
+  color: #c9c9c2;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* --- Listes compactes : mes séances, dernières séances --- */
+.liste-seances {
+  margin-top: 14px;
+  border: 1px solid #28282d;
+  border-radius: 16px;
+  background: #18181b;
+  overflow: hidden;
+}
+.ligne-seance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding-right: 8px;
+}
+.ligne-seance + .ligne-seance {
+  border-top: 1px solid #28282d;
+}
+.ligne-principale {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 8px 12px 16px;
+  border: none;
+  background: none;
+  color: #f4f4f2;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pastille {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.ligne-textes {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ligne-titre {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f4f4f2;
+}
+.ligne-detail {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #9c9c94;
+}
+.ligne-contenu {
+  flex-basis: 100%;
+  padding: 0 8px 16px 16px;
+}
+.exercices-faits > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #c9c9c2;
+}
+.exercices-faits > div > span:last-child {
+  flex-shrink: 0;
+  max-width: 55%;
+  text-align: right;
+  color: #f4f4f2;
+}
+
+/* --- Ma semaine, en une ligne --- */
+.ma-semaine {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #28282d;
+  border-radius: 16px;
+  background: #18181b;
+  color: #f4f4f2;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ma-semaine-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ma-semaine-jours {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+.jour {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 46px;
+  border-radius: 10px;
+  background: #101012;
+  color: #9c9c94;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.jour-actuel {
+  outline: 1.5px solid #f8d040;
+  color: #f4f4f2;
+}
+.jour-done,
+.jour-bonus {
+  color: #4ade80;
+}
+.jour-missed {
+  color: #f0645a;
+}
+
+/* --- Séance en cours --- */
+.exos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.exo {
+  scroll-margin-top: 8px;
+  border: 1px solid #28282d;
+  border-radius: 16px;
+  background: #101012;
+}
+.exo-replie > button {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: none;
+  background: none;
+  color: #86867e;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.exo-rang {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #3a3a40;
+  color: #c9c9c2;
+  font-size: 13px;
+  font-weight: 600;
+}
+.exo-rang.fait {
+  border-color: transparent;
+  background: rgba(74, 222, 128, 0.16);
+  color: #4ade80;
+}
+.exo-resume {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.exo-resume-nom {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #f4f4f2;
+}
+.exo-resume-etat {
+  font-size: 13px;
+  color: #9c9c94;
+}
+.exo-ouvert {
+  padding: 16px;
+  border-color: #4a4a50;
+}
+.exo-ouvert[data-termine] {
+  border-color: rgba(74, 222, 128, 0.55);
+}
+.exo-entete {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #9c9c94;
+}
+.exo-termine {
+  color: #4ade80;
+  font-weight: 700;
+}
+.exo-nom {
+  margin: 0;
+  font-family: Poppins, system-ui, sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f4f4f2;
+  overflow-wrap: anywhere;
+}
+.exo-consigne,
+.exo-derniere {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: #c9c9c2;
+}
+.exo-charge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.45;
+}
+.exo-cardio {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+.exo-cardio label {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.exo input.champ-serie,
+.exo-series input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 4px;
+  border: 1px solid #3a3a40;
+  border-radius: 12px;
+  background: #18181b;
+  color: #f4f4f2;
+  font-family: inherit;
+  font-size: 18px !important;
+  font-weight: 600;
+  text-align: center;
+  outline: none;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.exo input.champ-serie {
+  min-height: 56px;
+  font-size: 22px !important;
+}
+.exo-series input:focus,
+.exo input.champ-serie:focus {
+  border-color: #f8d040;
+}
+.exo-series input::-webkit-inner-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
+}
+.exo-series {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+.serie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.serie-rang {
+  width: 18px;
+  flex-shrink: 0;
+  color: #9c9c94;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+}
+.serie-champ {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px !important;
+  color: #9c9c94;
+}
+.serie-faite input {
+  border-color: transparent;
+  background: rgba(74, 222, 128, 0.08);
+}
+.serie-faite .serie-rang {
+  color: #4ade80;
+}
+.serie-coche {
+  width: 48px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #3a3a40;
+  border-radius: 12px;
+  background: none;
+  color: #86867e;
+  cursor: pointer;
+}
+.serie-coche[aria-pressed="true"] {
+  border-color: transparent;
+  background: rgba(74, 222, 128, 0.18);
+  color: #4ade80;
+}
+.serie-courante {
+  padding: 12px;
+  border-radius: 14px;
+  background: #1d1d21;
+}
+.serie-titre {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 15px;
+  font-weight: 700;
+  color: #f4f4f2;
+}
+.serie-reglages {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 6px;
+}
+.reglage {
+  min-width: 0;
+}
+.reglage-libelle {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 13px;
+  color: #9c9c94;
+}
+.reglage-ligne {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr) 60px;
+  gap: 8px;
+}
+.reglage-ligne > button {
+  min-height: 60px;
+  border: none;
+  border-radius: 14px;
+  background: #2c2c32;
+  color: #f4f4f2;
+  font: inherit;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.reglage-ligne > button:active {
+  background: #3a3a40;
+}
+.exo-series .reglage-ligne input {
+  min-height: 60px;
+  border-radius: 14px;
+  background: #101012;
+  font-size: 30px !important;
+  font-weight: 700;
+}
+.serie-rpe {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13px;
+  color: #9c9c94;
+}
+.exo-series .serie-rpe input {
+  width: 84px;
+}
+.exo-boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.bouton-discret,
+.bouton-mouvement {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #3a3a40;
+  border-radius: 12px;
+  background: none;
+  color: #c9c9c2;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bouton-discret.danger {
+  color: #f0645a;
+}
+.bouton-mouvement {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.exo-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+.exo-options .exo-boutons {
+  margin-top: 0;
+}
+.exo-options select {
+  min-height: 44px;
+}
+.barre-seance {
+  position: sticky;
+  bottom: calc(-22px - env(safe-area-inset-bottom));
+  z-index: 2;
+  margin: 12px -22px calc(-22px - env(safe-area-inset-bottom));
+  padding: 12px 22px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid #28282d;
+  background: #18181b;
+}
+.barre-texte {
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: #c9c9c2;
+}
+.barre-avancement {
+  height: 4px;
+  margin-bottom: 12px;
+  border-radius: 2px;
+  background: #2c2c32;
+  overflow: hidden;
+}
+.barre-avancement > div {
+  height: 100%;
+  border-radius: 2px;
+  background: #4ade80;
+  transition: width 0.25s ease;
+}
+.barre-boutons {
+  display: flex;
+  gap: 10px;
+}
+.barre-boutons > button {
+  min-height: 56px !important;
+  padding: 8px 10px !important;
+  font-size: 15px !important;
+}
+
+/* --- Bibliothèque --- */
+.biblio {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.biblio-creer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  font-size: 13.5px;
+  line-height: 1.4;
+  color: #c9c9c2;
+}
+.puces {
+  display: flex;
+  gap: 8px;
+  margin: 0 -22px;
+  padding: 0 22px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.puces::-webkit-scrollbar {
+  display: none;
+}
+.puces button {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #3a3a40;
+  border-radius: 22px;
+  background: none;
+  color: #c9c9c2;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.puces button[aria-pressed="true"] {
+  border-color: #f8d040;
+  color: #f8d040;
+}
+.biblio-groupe {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #9c9c94;
+}
+.biblio-ligne {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid #28282d;
+}
+.biblio-choix {
+  flex: 1;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 10px 0;
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* --- Fiche exercice : par-dessus les fenêtres (z-index 50) --- */
+.fiche-exercice .sous-page {
+  z-index: 70;
+}
+.fiche-contenu {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+.fiche-contenu .fiche-nom {
+  margin: 0;
+  font-family: Poppins, system-ui, sans-serif;
+  font-size: 24px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #f4f4f2;
+}
+.fiche-contenu .fiche-titre {
+  margin: 0;
+  font-family: Poppins, system-ui, sans-serif;
+  font-size: 19px !important;
+  font-weight: 700;
+  color: #f4f4f2;
+}
+.fiche-corps {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fiche-soustitre {
+  margin: 0 0 8px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #9c9c94;
+}
+.fiche-muscles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.muscle {
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: #1d1d21;
+  color: #c9c9c2;
+  font-size: 14px;
+  font-weight: 600;
+}
+.muscle.principal {
+  background: rgba(229, 72, 61, 0.2);
+  color: #ffb1a9;
+}
+.fiche-etapes {
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: etape;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.fiche-etapes li {
+  counter-increment: etape;
+  display: flex;
+  gap: 14px;
+  font-size: 15.5px;
+  line-height: 1.5;
+  color: #f4f4f2;
+}
+.fiche-etapes li::before {
+  content: counter(etape);
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2c2c32;
+  font-size: 14px;
+  font-weight: 700;
+}
+.fiche-liste {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: #c9c9c2;
+}
+.fiche-texte {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: #c9c9c2;
+}
+.fiche-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #9c9c94;
+}
+.fiche-video {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid #3a3a40;
+  border-radius: 14px;
+  color: #f4f4f2;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.zone-seances .modal-panel > div:first-child > button {
+  font-size: 26px;
+}
+
+/* --- Journal --- */
+[data-journal] > * {
+  margin-bottom: 18px !important;
+}
+.en-tete-carte {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 12px;
+}
+.macros > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  color: #9c9c94;
+}
+.macros strong {
+  font-size: 13px;
+  font-weight: 600;
+  color: #f4f4f2;
+}
+.macros-barre {
+  height: 5px;
+  border-radius: 3px;
+  background: #101012;
+  overflow: hidden;
+}
+.macros-barre > div {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.4s ease;
+}
+.repas {
+  border-top: 1px solid #28282d;
+}
+.repas-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+}
+.repas-titre {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.repas-titre:disabled {
+  cursor: default;
+}
+.repas-titre .ligne-textes {
+  gap: 1px;
+}
+.eau {
+  display: grid;
+  grid-template-columns: 44px repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.eau button {
+  min-height: 46px;
+  padding: 0 2px;
+  border: 1px solid #3a3a40;
+  border-radius: 12px;
+  background: none;
+  color: #f4f4f2;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.eau button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pas {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #28282d;
+}
+
+/* --- Composants partagés, adoucis dans ces deux onglets seulement --- */
+.zone-seances [style*="uppercase"] {
+  text-transform: none !important;
+  letter-spacing: 0 !important;
+}
+.zone-seances [style*="IBM Plex Mono"] {
+  font-family: inherit !important;
+  font-variant-numeric: tabular-nums;
+}
+.zone-seances [style*="font-size: 10px"],
+.zone-seances [style*="font-size: 10.5px"],
+.zone-seances [style*="font-size: 11px"],
+.zone-seances [style*="font-size: 11.5px"] {
+  font-size: 12.5px !important;
+}
+/* Échelles de 1 à 5 ou 10 (sommeil, énergie, stress). */
+[data-echelles] button {
+  width: 44px !important;
+  height: 44px !important;
+}
+.zone-seances input,
+.zone-seances select {
+  min-height: 44px;
+}
+.zone-seances input[type="checkbox"],
+.zone-seances input[type="radio"] {
+  min-height: 0;
+}
+
+/* Petits telephones : une serie faite garde ses trois champs lisibles,
+   les unites sont deja dites par la serie en cours juste a cote. */
+@media (max-width: 359px) {
+  .serie {
+    gap: 6px;
+  }
+  .serie-champ > span {
+    display: none;
+  }
+  .exo-series .serie .serie-champ input {
+    padding-left: 4px;
+    padding-right: 4px;
+    text-align: center;
   }
 }

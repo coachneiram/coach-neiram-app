@@ -24,7 +24,7 @@ import {
 import { Btn } from "./primitives.jsx";
 
 const styleMessage = (couleur) => ({
-  fontSize: 12.5,
+  fontSize: 14,
   lineHeight: 1.5,
   color: couleur,
   margin: "8px 0 0",
@@ -92,7 +92,7 @@ export function BilanPlateforme({ cleSemaine, construire, onEnvoye, onReglages }
 
   return (
     <div ref={zone} data-bilan-plateforme style={{ marginTop: 4 }}>
-      <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "0 0 8px", lineHeight: 1.5, textAlign: "center" }}>{T.aide}</p>
+      <p style={{ fontSize: 14, color: COLORS.textMuted, margin: "0 0 16px", lineHeight: 1.5 }}>{T.aide}</p>
       <div style={{ display: "flex", justifyContent: "center" }}>
         <button
           ref={bouton}
@@ -108,6 +108,8 @@ export function BilanPlateforme({ cleSemaine, construire, onEnvoye, onReglages }
             fontWeight: 700,
             fontSize: 14,
             borderRadius: 10,
+            width: "100%",
+            minHeight: 48,
             padding: "10px 16px",
             border: "1px solid transparent",
             background: `linear-gradient(135deg, ${COLORS.amber}, ${COLORS.gold})`,

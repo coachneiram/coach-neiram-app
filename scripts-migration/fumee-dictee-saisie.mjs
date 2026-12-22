@@ -19,6 +19,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirExercice, ouvrirRepli } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -128,7 +129,7 @@ const modale = (page) => page.locator(".modal-panel").last();
 
 /** Dicte dans la zone ouverte, puis « Remplir avec l'IA ». */
 async function dicterEtRemplir(page, zone) {
-  await zone.getByRole("button", { name: "🎤 Dicter", exact: true }).click();
+  await zone.getByRole("button", { name: "Dicter", exact: true }).click();
   await page.waitForTimeout(400);
   const saisi = await zone.locator("textarea").inputValue();
   await zone.getByRole("button", { name: /Arrêter/ }).click();
@@ -144,6 +145,7 @@ try {
     const { ctx, page, prompts } = await nouvellePage({ dictee: true });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     const ouvrir = page.getByRole("button", { name: /Dicter un plat/ });
     console.log("1. PLAT — BOUTON       :", (await ouvrir.count()) ? "« 🎤 Dicter un plat » dans Mes plats" : "*** ABSENT ***");
     await ouvrir.click();
@@ -176,6 +178,7 @@ try {
     const { ctx, page } = await nouvellePage({ dictee: true });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     await page.getByRole("button", { name: /Nouvelle recette/ }).first().click();
     await page.waitForTimeout(500);
     const m = modale(page);
@@ -217,12 +220,21 @@ try {
     await page.getByText("Haut du corps").first().click();
     await page.waitForTimeout(400);
     const m = modale(page);
+    await ouvrirRepli(page, "ajouter-exercice");
     const ouvrir = m.getByRole("button", { name: /Dicter ma séance/ });
     console.log("3. SÉANCE — BOUTON     :", (await ouvrir.count()) ? "« 🎤 Dicter ma séance » sous les exercices" : "*** ABSENT ***");
     await ouvrir.click();
     await page.waitForTimeout(300);
     await dicterEtRemplir(page, m.locator('[data-dictee="seance"]'));
-    const champs = await m.locator("input").evaluateAll((els) => els.map((e) => e.value));
+    // Refonte : un exercice ouvert à la fois, la durée et les notes sont dans « Fin de séance ».
+    await ouvrirRepli(page, "fin-seance");
+    const champs = [];
+    for (const i of [0, 1]) {
+      await ouvrirExercice(page, i);
+      await m.getByRole("button", { name: "Options", exact: true }).click();
+      champs.push(...(await m.locator("input").evaluateAll((els) => els.map((e) => e.value))));
+    }
+    //.evaluateAll((els) => els.map((e) => e.value));
     const notes = await m.locator("textarea").last().inputValue();
     console.log(
       "   séance remplie      :",
@@ -250,10 +262,11 @@ try {
     const { ctx, page } = await nouvellePage({ dictee: false });
     await page.getByRole("button", { name: "Repas", exact: true }).first().click();
     await page.waitForTimeout(500);
+    await page.getByRole("button", { name: "Ajouter un plat" }).first().click();
     await page.getByRole("button", { name: /Dicter un plat/ }).click();
     await page.waitForTimeout(300);
     const zone = page.locator('[data-dictee="plat"]');
-    const micro = await zone.getByRole("button", { name: "🎤 Dicter", exact: true }).count();
+    const micro = await zone.getByRole("button", { name: "Dicter", exact: true }).count();
     const aide = await zone.innerText();
     await zone.locator("textarea").fill("un bol de skyr et une banane");
     await zone.getByRole("button", { name: /Remplir avec l'IA/ }).click();

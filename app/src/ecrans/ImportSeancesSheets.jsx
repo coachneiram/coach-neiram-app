@@ -24,7 +24,7 @@
  */
 
 import { useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { ROUTINE_COLORS } from "../lib/catalogues.js";
 import { resumeExercice } from "../lib/constructeur-seances.js";
 import { identifiantFeuille, normaliser, seancesDepuisTexte, telechargerFeuille } from "../lib/import-seances.js";
@@ -51,7 +51,7 @@ const MESSAGES_ECHEC = {
   "aucun-exercice": "L'en-tête a été trouvé, mais aucune ligne d'exercice en dessous."
 };
 
-const styleAide = { fontSize: 11.5, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.5 };
+const styleAide = { fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.5 };
 
 const styleMessage = (couleur) => ({
   fontSize: 12,
@@ -268,7 +268,7 @@ export function ImportSeancesSheets({ routinesApi, profile, onEnregistrerLien })
                 borderRadius: 10,
                 padding: "9px 11px",
                 marginBottom: 10,
-                fontSize: 11,
+                fontSize: 12,
                 color: COLORS.textFaint,
                 lineHeight: 1.6
               }}
@@ -298,7 +298,7 @@ export function ImportSeancesSheets({ routinesApi, profile, onEnregistrerLien })
               >
                 <div
                   style={{
-                    fontFamily: "Poppins",
+                    fontFamily: POLICES.titre,
                     fontSize: 13.5,
                     fontWeight: 700,
                     color: COLORS.text,
@@ -322,8 +322,8 @@ export function ImportSeancesSheets({ routinesApi, profile, onEnregistrerLien })
                       <span style={{ minWidth: 0 }}>{ex.name}</span>
                       <span
                         style={{
-                          fontFamily: "IBM Plex Mono",
-                          fontSize: 11.5,
+                          fontFamily: POLICES.chiffres,
+                          fontSize: 12,
                           color: COLORS.text,
                           flexShrink: 0
                         }}

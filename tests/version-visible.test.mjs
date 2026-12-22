@@ -60,7 +60,8 @@ describe("la version est affichee", () => {
   test("elle reste discrete : c'est un outil de diagnostic, pas une fonctionnalite", () => {
     const bloc = REGLAGES.slice(REGLAGES.indexOf("Version {VERSION_APP}") - 400, REGLAGES.indexOf("Version {VERSION_APP}"));
     assert.match(bloc, /color: COLORS\.textFaint/);
-    assert.match(bloc, /fontSize: 10\.5/);
+    // 12 px : le plancher de toute l'app depuis le 22 decembre 2026.
+    assert.match(bloc, /fontSize: 12,/);
   });
 
   test("le bouton Enregistrer reste le dernier element actionnable", () => {

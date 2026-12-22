@@ -123,3 +123,13 @@ export const fmtPortion = (facteur) => {
   const v = round(facteur, 2);
   return Number.isInteger(v) ? String(v) : String(v).replace(".", ",");
 };
+
+/**
+ * Quantites proposees en un appui apres le choix d'un aliment : la portion
+ * de reference du produit quand il en a une, et les paliers courants.
+ */
+export function paliersGrammes(reference) {
+  const r = Math.round(num(reference));
+  const paliers = [50, 100, 150, 200];
+  return (r > 0 && !paliers.includes(r) ? [r, ...paliers] : paliers).sort((a, b) => a - b);
+}

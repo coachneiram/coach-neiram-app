@@ -21,6 +21,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil } from "./appareil.mjs";
+import { ouvrirRepas } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -71,6 +72,7 @@ try {
   await page.waitForTimeout(700);
 
   // ── 1. Le crayon existe-t-il sur chaque ligne ? ──────────────────
+  await ouvrirRepas(page, "dejeuner");
   const crayons = page.getByRole("button", { name: "Corriger" });
   console.log("1. CRAYONS            :", await crayons.count(), "ligne(s) corrigeable(s)");
   if ((await crayons.count()) < 2) throw new Error("*** CRAYON ABSENT sur une ligne du journal");
@@ -124,6 +126,7 @@ try {
   // ── 7. La suppression reste possible ─────────────────────────────
   await page.getByRole("button", { name: "Journal", exact: true }).first().click();
   await page.waitForTimeout(600);
+  await ouvrirRepas(page, "dejeuner");
   console.log("7. SUPPRIMER          :", (await page.getByRole("button", { name: "Supprimer" }).count()) ? "toujours proposé" : "*** DISPARU ***");
   // ══ LISTE DE COURSES : meme geste, autre sens ═════════════════════
   //

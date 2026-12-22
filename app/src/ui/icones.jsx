@@ -10,7 +10,7 @@
  * reprises ici. Les autres suivront au fur et a mesure de la migration.
  */
 
-function mkIcon(children) {
+export function mkIcon(children) {
   return function Icone({ size = 16, color = "currentColor", fill = "none", style, className }) {
     return (
       <svg
@@ -207,5 +207,13 @@ export const Send = mkIcon(
   <>
     <path d="m22 2-7 20-4-9-9-4Z" />
     <path d="M22 2 11 13" />
+  </>
+);
+
+export const HelpCircle = mkIcon(
+  <>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3" />
+    <line x1="12" y1="17" x2="12.01" y2="17" />
   </>
 );

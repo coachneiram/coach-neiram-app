@@ -22,7 +22,7 @@ const EN_TETE = {
   gap: 8
 };
 const POSITION = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const TITRE = {
@@ -68,7 +68,7 @@ const ACTION = {
   margin: "0 0 4px"
 };
 const SOURCE = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: 0
 };
@@ -91,7 +91,7 @@ const styleVerdict = (bonne) => ({
   fontWeight: 600
 });
 
-export function CarteLecon() {
+export function CarteLecon({ onChange }) {
   const [etat, setEtat] = useState(() => normaliserLecons(charger(CLE_LECONS, null)));
   const [ouverte, setOuverte] = useState(false);
   const { lecon, faite, termine } = leconDuJour(etat);
@@ -111,6 +111,7 @@ export function CarteLecon() {
     const suivant = repondre(etat, lecon.id, i);
     setEtat(suivant);
     enregistrer(CLE_LECONS, suivant);
+    if (onChange) onChange();
   };
 
   return (

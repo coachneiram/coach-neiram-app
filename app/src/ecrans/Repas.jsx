@@ -9,7 +9,6 @@
  */
 
 import { useState } from "react";
-import { COLORS, POLICES } from "../tokens.js";
 import { Aliments } from "./Aliments.jsx";
 import { Plats } from "./Plats.jsx";
 import { Courses } from "./Courses.jsx";
@@ -34,23 +33,14 @@ export function Repas({ api, profile, targets, logEntries, iaDisponible = true }
 
   return (
     <div>
-      <div style={{ display: "flex", gap: 6, marginBottom: 16 }}>
+      <div className="sous-onglets" data-sous-onglets="repas">
         {onglets.map((o) => (
           <button
             key={o.id}
+            type="button"
             onClick={() => setSousOnglet(o.id)}
-            style={{
-              flex: 1,
-              padding: "9px 4px",
-              borderRadius: 9,
-              border: "none",
-              cursor: "pointer",
-              background: sousOnglet === o.id ? COLORS.gold : COLORS.bgAlt,
-              color: sousOnglet === o.id ? "#1A1503" : COLORS.textMuted,
-              fontWeight: 700,
-              fontSize: 12,
-              fontFamily: POLICES.texte
-            }}
+            className={sousOnglet === o.id ? "active" : ""}
+            aria-current={sousOnglet === o.id ? "page" : undefined}
           >
             {o.label}
           </button>

@@ -26,7 +26,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirReglages } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -131,7 +131,7 @@ try {
     const encore = await page.locator("[data-quoi-de-neuf]").count();
     console.log("3. RÉOUVERTURE          :", encore === 0 ? "plus de fenêtre, les nouveautés sont vues" : "*** LA FENÊTRE REVIENT ***");
 
-    await page.locator('button[aria-label="Réglages"]').first().click();
+    await ouvrirReglages(page);
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: "Revoir les nouveautés" }).click();
     await page.waitForTimeout(600);
@@ -144,7 +144,7 @@ try {
     await page.waitForTimeout(400);
 
     // 7. Test des notifications, autorisees.
-    await page.locator('button[aria-label="Réglages"]').first().click();
+    await ouvrirReglages(page);
     await page.waitForTimeout(600);
     await page.evaluate(() => navigator.serviceWorker.ready);
     await page.getByRole("button", { name: "Tester les notifications" }).click();
@@ -189,7 +189,7 @@ try {
     await page.locator(".modal-panel button[aria-label='Fermer']").last().click();
     await page.waitForTimeout(400);
 
-    await page.locator('button[aria-label="Réglages"]').first().click();
+    await ouvrirReglages(page);
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: "Aide et questions fréquentes" }).click();
     await page.waitForTimeout(600);
@@ -277,7 +277,7 @@ try {
       await page.getByRole("button", { name: "C'est noté" }).click();
       await page.waitForTimeout(300);
     }
-    await page.locator('button[aria-label="Réglages"]').first().click();
+    await ouvrirReglages(page);
     await page.waitForTimeout(600);
     await page.getByRole("button", { name: "Tester les notifications" }).click();
     await page.waitForTimeout(600);

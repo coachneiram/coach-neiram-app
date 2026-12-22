@@ -27,7 +27,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirEcran, ouvrirReglages, fermerPage } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile, ouvrirExercice, ouvrirSeanceFaite } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -109,7 +110,7 @@ async function ouvrir(profil, onglet) {
   await page.goto("http://localhost:4684/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
   if (onglet) {
-    await page.getByRole("button", { name: onglet, exact: true }).first().click();
+    await ouvrirEcran(page, onglet);
     await page.waitForTimeout(700);
   }
   return page;
@@ -136,13 +137,18 @@ function macroAffichee(texte, libelle) {
 /** Lit les quatre objectifs du jour dans l'ecran Nutrition. */
 async function macrosDuProfil(profil) {
   const page = await ouvrir(profil, "Nutrition");
+  // Refonte du 22 decembre 2026 : les calories en grand, le calcul dans sa page.
+  const kcal = await page.locator("[data-calories-du-jour]").innerText();
+  await ouvrirTuile(page, "calcul");
+  const calcul = await page.locator("[data-sous-page]").innerText();
+  await fermerPage(page);
   const texte = await corps(page);
   const lu = {
-    kcal: macroAffichee(texte, "Calories"),
+    kcal: Number(kcal.replace(/\D/g, "")) || null,
     p: macroAffichee(texte, "Protéines"),
     g: macroAffichee(texte, "Glucides"),
     l: macroAffichee(texte, "Lipides"),
-    explication: (texte.match(/Base actuelle[^\n]*\n+([^\n]+)/) || [])[1] || ""
+    explication: (calcul.match(/Base actuelle[^\n]*\n+([^\n]+)/) || [])[1] || ""
   };
   await page.context().close();
   return lu;
@@ -198,7 +204,7 @@ try {
 
   console.log("\n── LES DEUX MENUS DU PROFIL ──");
   let page = await ouvrir(PROFIL, null);
-  await page.getByLabel("Réglages").first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(700);
 
   const optionsDe = async (mot) =>
@@ -229,7 +235,9 @@ try {
   console.log("\n── IMPORT DU PROGRAMME (mode Google Sheets) ──");
   page = await ouvrir({ ...PROFIL, trainingMode: "sheets" }, "Séances");
   texte = await corps(page);
-  verifier("la carte d'import est présente", /importer mes séances/i.test(texte));
+  await ouvrirTuile(page, "programmes");
+  verifier("la carte d'import est présente", /importer mes séances/i.test(await corps(page)));
+  await fermerTuiles(page);
 
   /*
    * ALIGNEMENT DE LA RANGEE HEURE / DUREE / RPE.
@@ -254,6 +262,7 @@ try {
     rangee.map((c) => c.largeur + "×" + c.hauteur).join(" "));
   verifier("le pointage est toujours là", /pointer une séance/i.test(texte));
 
+  await ouvrirTuile(page, "programmes");
   await page.getByRole("button", { name: /Mon Sheets est privé/i }).click();
   await page.waitForTimeout(300);
   await page.getByRole("textbox").last().fill(TABLEAU_COLLE);
@@ -271,6 +280,7 @@ try {
 
   await page.getByRole("button", { name: "Enregistrer ces séances" }).click();
   await page.waitForTimeout(600);
+  await fermerTuiles(page);
 
   const routines = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_routines") || "[]"));
   verifier("2 séances types enregistrées", routines.length === 2, routines.map((r) => r.name).join(", "));
@@ -293,7 +303,12 @@ try {
   // Le nom est mis en capitales par le style, pas dans le DOM.
   await page.getByText("JOUR 1", { exact: true }).last().click();
   await page.waitForTimeout(600);
-  const charges = await page.locator('input[type="number"], input[data-decimal]').evaluateAll((n) => n.map((x) => x.value));
+  // Refonte : un exercice ouvert à la fois, on lit les champs de chacun.
+  const charges = [];
+  for (let i = 0; i < (await page.locator(".modal-panel [data-exercice]").count()); i++) {
+    await ouvrirExercice(page, i);
+    charges.push(...(await page.locator('.modal-panel input[type="number"], .modal-panel input[data-decimal]').evaluateAll((n) => n.map((x) => x.value))));
+  }
   verifier("les charges du Sheets pré-remplissent la séance", charges.includes("60"), charges.join(","));
   await page.context().close();
 
@@ -319,6 +334,7 @@ try {
   // LE DEMI-RPE, SAISI A LA MAIN. Le champ du constructeur refusait le
   // demi-point alors que celui du pointage l'acceptait : deux ecrans, deux
   // comportements, sans que rien ne le signale.
+  await page.getByRole("button", { name: /Noter la difficulté/ }).click().catch(() => {});
   const champRpe = page.locator('input[data-decimal][max="10"][step="0.5"]').first();
   verifier("le champ RPE accepte le demi-point", (await champRpe.count()) > 0);
   // Au clavier français : « 7,5 » s'affiche tel quel (champ décimal, 5/12/2026).
@@ -340,16 +356,14 @@ try {
   await selectTechnique.selectOption("degressive");
   await page.waitForTimeout(300);
   // La charge de depart est necessaire pour que les paliers se calculent.
-  await page.getByLabel("Charge (kg)").fill("60").catch(async () => {
-    const champs = page.locator('input[type="number"], input[data-decimal]');
-    await champs.nth(3).fill("60");
-  });
+  await page.locator("[data-serie-courante]").getByLabel("Charge (kg)", { exact: true }).fill("60");
   await page.waitForTimeout(400);
   texte = await corps(page);
   verifier("dégressive : les charges sont calculées", /47[.,]5 kg puis 37[.,]5 kg/.test(texte), texte.match(/Après la série[^\n]*/)?.[0] || "");
 
   await page.getByRole("button", { name: "Enregistrer la séance" }).click();
   await page.waitForTimeout(600);
+  await ouvrirSeanceFaite(page);
   texte = await corps(page);
   verifier("la technique remonte dans l'historique", /dégressive ×2/.test(texte));
   verifier("le demi-RPE s'affiche à la française", /RPE 7,5/.test(texte), (texte.match(/RPE [\d,]+/) || [])[0] || "");

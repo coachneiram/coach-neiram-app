@@ -188,6 +188,9 @@ export function brancherInvitationDefi(env = typeof window !== "undefined" ? win
   return codeRecu;
 }
 
+/** Une invitation attend-elle d'être prise ? (sans la prendre) */
+export const invitationEnAttente = (env) => Boolean(brancherInvitationDefi(env));
+
 /** La carte prend le code reçu une seule fois. */
 export function prendreCodeInvitation(env) {
   brancherInvitationDefi(env);
@@ -226,6 +229,33 @@ export async function appelerDefis(chemin, corps, env = globalThis) {
 export const creerDefi = (type, pseudo, env) => appelerDefis("/defis/creer", { type, pseudo }, env);
 export const rejoindreDefi = (code, pseudo, env) => appelerDefis("/defis/rejoindre", { code, pseudo }, env);
 export const progresDefis = (defis, env) => appelerDefis("/defis/progres", { defis }, env);
+
+/**
+ * Envoie mes totaux et recharge les classements des défis suivis.
+ *
+ * Appelée par la carte, et par le Journal à son ouverture : la carte vit
+ * dans une tuile depuis le 22 décembre 2026, et les amis ne doivent pas
+ * attendre qu'on l'ouvre pour voir mes pas. `connus` : les défis déjà
+ * reçus. Sans les dates d'un défi (premier passage), on demande seulement
+ * son état : aucun total n'est envoyé, donc rien n'est écrasé.
+ */
+export async function synchroniserDefis({ journal, seances, connus = [], env = globalThis }) {
+  const suivis = lireDefisAmis();
+  if (!suivis.length) return [];
+  const valeur = (e) => valeurDefi(e.type, e.debut, e.fin, { journal, seances });
+  const envoyer = suivis.map((d) => {
+    const e = connus.find((x) => x.code === d.code);
+    return e ? { code: d.code, valeur: valeur(e) } : { code: d.code };
+  });
+  let r = await progresDefis(envoyer, env);
+  if (r.defis.some((e) => !connus.some((x) => x.code === e.code))) {
+    r = await progresDefis(r.defis.map((e) => ({ code: e.code, valeur: valeur(e) })), env);
+  }
+  // Un défi effacé côté serveur (quitté ailleurs, accès révoqué) n'est plus suivi.
+  for (const d of suivis) if (!r.defis.some((e) => e.code === d.code)) oublierDefi(d.code);
+  noterVictoires(r.defis);
+  return r.defis;
+}
 export const quitterDefi = (code, env) => appelerDefis("/defis/quitter", { code }, env);
 
 /* ------------------------------------------------------------------ */
@@ -250,7 +280,7 @@ export const ERREURS_DEFIS_AMIS = {
 export const messageErreurDefi = (e) => ERREURS_DEFIS_AMIS[e && e.message] || "Service indisponible pour l'instant.";
 
 export const TEXTES_DEFIS_AMIS = {
-  titre: "⚔️ Défis entre amis",
+  titre: "Défis entre amis",
   intro: "Lance un défi de 7 jours entre clients du coach : le plus de pas, de séances ou de minutes de sport gagne.",
   sansAcces: "Les défis sont réservés aux clients du coach. Entre le code d'accès de ton coach dans les Réglages (« Accès de ton coach ») pour y participer.",
   accord: "Ton pseudo et ton total sont visibles des autres participants de ce défi",

@@ -12,7 +12,7 @@
  * mais pas si elle va dans le bon sens.
  */
 
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { addDays, fmtDateShort, todayISO } from "../lib/dates.js";
 import { moisLong } from "../lib/bilan-ia.js";
@@ -21,20 +21,27 @@ import { resumeNutritionSemaine } from "../lib/resume-semaine.js";
 import { CarteProgres, Parrainage } from "./CarteProgres.jsx";
 import { fmtL } from "../lib/score-jour.js";
 import { serieCorporelle, serieHebdomadaire } from "../lib/tendances.js";
-import { Btn, Card, LienTuto, ProgressRing, STYLE_ENTETE_TUTO, SectionTitle, StatChip } from "../ui/primitives.jsx";
+import { Btn, Card, LienTuto, ProgressRing, STYLE_ENTETE_TUTO, SectionTitle } from "../ui/primitives.jsx";
 import { Courbe, Histogramme } from "../ui/Courbe.jsx";
 import { BilanSections } from "../ui/BilanSections.jsx";
 import { HistoriqueBilans } from "../ui/HistoriqueBilans.jsx";
 import { EvolutionDuMois, ProgressionCorps } from "../ui/ProgressionCorps.jsx";
 import { progressionCorps } from "../lib/progression-corps.js";
 import { MonEvolution } from "../ui/Explorateur.jsx";
-import { Camera, Droplet, Dumbbell, Flame, Footprints, Loader2, Moon, Scale, Share, Sparkles } from "../ui/icones.jsx";
+import { Camera, Flame, Loader2, Scale, Send, Share, Sparkles, TrendingUp } from "../ui/icones.jsx";
+import { BarChart, Calendar, Flag, Lightbulb, Trophy } from "../ui/icones-refonte.jsx";
+import { ChiffresCles } from "../ui/ChiffresCles.jsx";
+import { SousPage, TuilesSousPages } from "../ui/SousPage.jsx";
+import { chiffresTendances, ecartSigne } from "../lib/chiffres-cles.js";
+import { fmtNombre } from "../lib/explorateur.js";
+import { EVENEMENT_INTENTION, intentionEnAttente } from "../lib/reception-raccourcis.js";
+import { TEXTES_TENDANCES as T } from "../lib/textes-ecrans.js";
 import { ComparateurPhotos } from "../ui/ComparateurPhotos.jsx";
 import { PhotosDuMois } from "../ui/PhotosDuMois.jsx";
 import { etatPhotosMois, semainesPhotographiees } from "../lib/photos-mensuelles.js";
 import { CarteDeclics } from "../ui/CarteDeclics.jsx";
 import { BilanPlateforme } from "../ui/BilanPlateforme.jsx";
-import { TEXTES_PLATEFORME } from "../lib/plateforme.js";
+import { TEXTES_PLATEFORME, envoiDeLaSemaine } from "../lib/plateforme.js";
 
 /** Attente et erreur de generation, communes aux deux bilans. */
 const styleAttente = {
@@ -65,14 +72,19 @@ const POSES = [
   { id: "dos", label: "Dos" }
 ];
 
-const styleEnTete = {
-  fontSize: 11.5,
-  fontWeight: 600,
-  color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
-  marginBottom: 10
-};
+const styleDates = { fontSize: 13, color: COLORS.textFaint, margin: "4px 0 0" };
+
+function LigneChiffre({ libelle, valeur, suite }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", gap: 12, fontSize: 14, padding: "12px 0" }}>
+      <span style={{ color: COLORS.textMuted }}>{libelle}</span>
+      <span style={{ color: COLORS.text, fontWeight: 600 }}>
+        {valeur}
+        {suite ? <span style={{ color: COLORS.textFaint, fontWeight: 400 }}>{suite}</span> : null}
+      </span>
+    </div>
+  );
+}
 
 /* TEXTE-NOUVEAU
    Resume nutrition des 7 derniers jours, ajoute apres la bascule d'apres
@@ -82,55 +94,50 @@ const styleEnTete = {
 function ResumeNutrition({ resume, objectifs }) {
   const m = resume.moyennes;
   const ligne = (libelle, valeur, cible, unite) => (
-    <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5, padding: "4px 0" }}>
-      <span style={{ color: COLORS.textMuted }}>{libelle}</span>
-      <span style={{ color: COLORS.text, fontFamily: "IBM Plex Mono" }}>
-        {valeur != null ? `${valeur}${unite}` : "—"}
-        {cible ? <span style={{ color: COLORS.textFaint }}> / {cible}{unite}</span> : null}
-      </span>
-    </div>
+    <LigneChiffre
+      libelle={libelle}
+      valeur={valeur != null ? `${fmtNombre(valeur, 1)}${unite}` : "—"}
+      suite={cible ? ` / ${fmtNombre(cible)}${unite}` : null}
+    />
   );
   return (
     <Card>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-        <SectionTitle>Ma nutrition — 7 derniers jours</SectionTitle>
-        <span style={{ fontSize: 11, color: COLORS.textFaint }}>
-          {fmtDateShort(resume.debut)} — {fmtDateShort(resume.fin)}
-        </span>
-      </div>
-      <div style={{ fontSize: 12.5, color: COLORS.textMuted, marginBottom: 8 }}>
+      <SectionTitle>Ma nutrition — 7 derniers jours</SectionTitle>
+      <p style={styleDates}>
+        {fmtDateShort(resume.debut)} — {fmtDateShort(resume.fin)}
+      </p>
+      <div style={{ fontSize: 14, color: COLORS.textMuted, margin: "12px 0 8px", lineHeight: 1.5 }}>
         {resume.joursSaisis} jour{resume.joursSaisis > 1 ? "s" : ""} noté{resume.joursSaisis > 1 ? "s" : ""} sur 7
         {resume.joursDansLaCible != null && resume.joursSaisis > 0
           ? ` · ${resume.joursDansLaCible} dans la cible calorique (±10 %)`
           : ""}
       </div>
       {resume.joursSaisis > 0 && (
-        <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 6 }}>
+        <div className="lignes-nues">
           {ligne("Calories moy./jour", m.kcal, objectifs?.calories, " kcal")}
           {ligne("Protéines moy./jour", m.p, objectifs?.protein, " g")}
           {ligne("Glucides moy./jour", m.c, objectifs?.carbs, " g")}
           {ligne("Lipides moy./jour", m.f, objectifs?.fat, " g")}
           {resume.avgFruitsVeg != null && ligne("Fruits & légumes moy./jour", resume.avgFruitsVeg, 5, "")}
           {resume.meilleurJour && (
-            <div style={{ fontSize: 12, color: COLORS.good, marginTop: 6 }}>
-              Meilleur jour : {fmtDateShort(resume.meilleurJour.date)} ({resume.meilleurJour.kcal} kcal)
+            <div style={{ fontSize: 14, color: COLORS.good, padding: "12px 0" }}>
+              Meilleur jour : {fmtDateShort(resume.meilleurJour.date)} ({fmtNombre(resume.meilleurJour.kcal)} kcal)
             </div>
           )}
         </div>
       )}
       <div
         style={{
-          marginTop: 12,
-          background: `${COLORS.gold}14`,
-          border: `1px solid ${COLORS.gold}44`,
-          borderRadius: 10,
-          padding: "10px 12px",
-          fontSize: 12.5,
+          marginTop: 20,
+          background: COLORS.bgAlt,
+          borderRadius: 12,
+          padding: "14px 16px",
+          fontSize: 14,
           color: COLORS.text,
           lineHeight: 1.5
         }}
       >
-        <strong style={{ color: COLORS.gold }}>À travailler : </strong>
+        <strong>À travailler : </strong>
         {resume.axe.texte}
       </div>
     </Card>
@@ -155,7 +162,7 @@ function CarteGraphique({ titre, children }) {
 function GenereLe({ bilan }) {
   if (!bilan || typeof bilan.generatedAt !== "string") return null;
   return (
-    <div style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 10 }}>
+    <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 10 }}>
       Généré le {fmtDateShort(bilan.generatedAt.slice(0, 10))}
     </div>
   );
@@ -165,11 +172,9 @@ function GenereLe({ bilan }) {
 const periodeSemaine = (r) => `${fmtDateShort(r.start || r.weekKey)} — ${fmtDateShort(r.end || addDays(r.weekKey, 6))}`;
 
 const styleEnTeteMois = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 600,
-  color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5
+  color: COLORS.textMuted
 };
 
 export function Tendances({
@@ -235,104 +240,48 @@ export function Tendances({
   const historique = historiqueHebdo(bilans, { aujourdhui: todayISO() });
   const historiqueDuMois = historiqueMensuel(bilansMensuels, { aujourdhui: todayISO() });
 
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-      {/* Mes déclics (repris de l'app Neiram, 24 octobre 2026) : ce qui va
-          avec les meilleures journées, en tête comme dans l'app Neiram. */}
-      <CarteDeclics journal={allData.dailyForm} seances={allData.sessions} />
-      {/* Ajout du 14 octobre 2026 : chaque donnee au jour, a la semaine, au mois, a l'annee. */}
-      <MonEvolution
-        donnees={allData}
-        profil={profile}
-        objectifs={targets}
-        aujourdhui={todayISO()}
-        routines={allData.routines || []}
-      />
+  // Le rappel du dimanche demande le bilan : la page « Envoyer à mon
+  // coach » s'ouvre d'elle-meme, BilanPlateforme prend ensuite l'intention.
+  const [envoiOuvert, setEnvoiOuvert] = useState(() => intentionEnAttente("bilan"));
+  useEffect(() => {
+    const ecoute = (e) => {
+      if (e.detail === "bilan") setEnvoiOuvert(true);
+    };
+    window.addEventListener(EVENEMENT_INTENTION, ecoute);
+    return () => window.removeEventListener(EVENEMENT_INTENTION, ecoute);
+  }, []);
 
-      <ResumeNutrition resume={resumeNutrition} objectifs={targets} />
+  const nbPhotos = POSES.filter((p) => photos?.[p.id]).length;
+  const periode = `${fmtDateShort(weekStats.start)} — ${fmtDateShort(weekStats.end)}`;
+  const sansDonnees = (
+    <p style={{ fontSize: 14, color: COLORS.textMuted, margin: 0, lineHeight: 1.5 }}>
+      Ajoute des données cette semaine pour débloquer ton bilan.
+    </p>
+  );
+  const chiffres = chiffresTendances({ corps: allData.bodyLogs, semaine: weekStats, prevues: profile.sessionsPerWeek, textes: T });
+  const courbePoids = seriePoids.length > 1;
 
-      <ProgressionCorps progression={progression} />
-
-      <CarteProgres
-        allData={allData}
-        profile={profile}
-        onDebutCoaching={onDebutCoaching}
-        onSeancesAvantApp={onSeancesAvantApp}
-      />
-      <Parrainage profile={profile} />
-
+  const pageSemaine = (
+    <>
       <Card>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-          <SectionTitle tuto="bilan-ia">Bilan de la semaine</SectionTitle>
-          <span style={{ fontSize: 11, color: COLORS.textFaint }}>
-            {fmtDateShort(weekStats.start)} — {fmtDateShort(weekStats.end)}
-          </span>
-        </div>
-
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 20, alignItems: "center", justifyContent: "center" }}>
+        <SectionTitle tuto="bilan-ia">Bilan de la semaine</SectionTitle>
+        <p style={styleDates}>{periode}</p>
+        <div style={{ display: "flex", justifyContent: "center", margin: "8px 0 20px" }}>
           <ProgressRing value={weekStats.adherence} label="Adhérence" />
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, flex: 1, minWidth: 220 }}>
-            <StatChip icon={Dumbbell} label="Séances" value={weekStats.workoutsCount} />
-            <StatChip icon={Moon} label="Sommeil moy." value={weekStats.avgSleepH ? `${weekStats.avgSleepH}h` : "—"} />
-            <StatChip
-              icon={Scale}
-              label="Poids"
-              value={
-                weekStats.weightDelta != null
-                  ? `${weekStats.weightDelta > 0 ? "+" : ""}${weekStats.weightDelta}kg`
-                  : "—"
-              }
-            />
-            <StatChip icon={Flame} label="Calories moy." value={weekStats.avgCalories ?? "—"} />
-            <StatChip
-              icon={Footprints}
-              label="Pas moy./jour"
-              value={weekStats.avgSteps != null ? Math.round(weekStats.avgSteps).toLocaleString("fr-FR") : "—"}
-            />
-            <StatChip
-              icon={Droplet}
-              label="Eau moy./jour"
-              value={weekStats.avgWaterMl != null ? fmtL(weekStats.avgWaterMl) : "—"}
-            />
-          </div>
         </div>
-
-        <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}>
-          <div style={STYLE_ENTETE_TUTO}>
-            <div style={styleEnTete}>Photos de progression</div>
-            <LienTuto id="photos-progression" />
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8 }}>
-            {POSES.map((pose) => (
-              <div key={pose.id}>
-                <button
-                  onClick={() => onUploadPhoto?.(pose.id)}
-                  style={{
-                    width: "100%",
-                    aspectRatio: "3/4",
-                    borderRadius: 10,
-                    border: `1px dashed ${COLORS.border}`,
-                    background: photos?.[pose.id] ? `url(${photos[pose.id]}) center/cover` : COLORS.bgAlt,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    cursor: "pointer",
-                    overflow: "hidden"
-                  }}
-                >
-                  {!photos?.[pose.id] && <Camera size={18} color={COLORS.textFaint} />}
-                </button>
-                <div style={{ fontSize: 10, color: COLORS.textFaint, textAlign: "center", marginTop: 4 }}>
-                  {pose.label}
-                </div>
-              </div>
-            ))}
-          </div>
-          {/* Comparateur avant / apres (repris de l'app Neiram, 24/10/2026). */}
-          <ComparateurPhotos version={JSON.stringify(Object.keys(photos || {}))} />
+        <div className="lignes-nues">
+          {[
+            ["Séances", weekStats.workoutsCount],
+            ["Sommeil moy.", weekStats.avgSleepH ? `${fmtNombre(weekStats.avgSleepH, 1)} h` : "—"],
+            ["Poids", weekStats.weightDelta != null ? `${ecartSigne(weekStats.weightDelta)} kg` : "—"],
+            ["Calories moy.", weekStats.avgCalories != null ? `${fmtNombre(weekStats.avgCalories)} kcal` : "—"],
+            ["Pas moy./jour", weekStats.avgSteps != null ? fmtNombre(weekStats.avgSteps) : "—"],
+            ["Eau moy./jour", weekStats.avgWaterMl != null ? fmtL(weekStats.avgWaterMl) : "—"]
+          ].map(([libelle, valeur]) => (
+            <LigneChiffre key={libelle} libelle={libelle} valeur={valeur} />
+          ))}
         </div>
-
-        <div style={{ marginTop: 20, paddingTop: 20, borderTop: `1px solid ${COLORS.border}` }}>
+        <div style={{ marginTop: 20 }}>
           {weekStats.hasAnyData ? (
             <div>
               {enGeneration ? (
@@ -350,34 +299,16 @@ export function Tendances({
 
               {erreurGeneration && <p style={styleErreur}>{erreurGeneration}</p>}
 
-              <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                 {iaDisponible && (
-                  <Btn icon={Sparkles} onClick={onGenerate} disabled={enGeneration}>
+                  <Btn icon={Sparkles} onClick={onGenerate} disabled={enGeneration} style={{ width: "100%" }}>
                     {bilanCourant ? "Régénérer" : "Bilan IA (optionnel)"}
                   </Btn>
                 )}
               </div>
-
-              <div style={{ marginTop: 14 }}>
-                <BilanPlateforme
-                  cleSemaine={weekStats.weekKey}
-                  construire={onConstruirePlateforme}
-                  onEnvoye={onEnvoyePlateforme}
-                  onReglages={onOuvrirReglages}
-                />
-              </div>
-
-              <div style={{ display: "flex", justifyContent: "center", marginTop: 14 }}>
-                <Btn variant="ghost" icon={Share} onClick={onPartager}>
-                  {TEXTES_PLATEFORME.partagerFichier}
-                </Btn>
-              </div>
-              <p style={{ fontSize: 11.5, color: COLORS.textFaint, textAlign: "center", margin: "6px 0 0" }}>{TEXTES_PLATEFORME.aideFichier}</p>
             </div>
           ) : (
-            <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: 0 }}>
-              Ajoute des données cette semaine pour débloquer ton bilan.
-            </p>
+            sansDonnees
           )}
         </div>
       </Card>
@@ -393,98 +324,285 @@ export function Tendances({
           />
         </Card>
       )}
+    </>
+  );
 
-      {monthStats && (
-        <Card>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              marginBottom: 14,
-              gap: 10,
-              flexWrap: "wrap"
-            }}
-          >
-            <SectionTitle tuto="bilan-mensuel">Bilan mensuel — {moisLong(monthStats.monthKey)}</SectionTitle>
-            <span style={{ fontSize: 11, color: COLORS.textFaint }}>
-              {monthStats.workoutsCount} séance{monthStats.workoutsCount > 1 ? "s" : ""}
-            </span>
+  const pageCoach = weekStats.hasAnyData ? (
+    <>
+      <BilanPlateforme
+        cleSemaine={weekStats.weekKey}
+        construire={onConstruirePlateforme}
+        onEnvoye={onEnvoyePlateforme}
+        onReglages={onOuvrirReglages}
+      />
+      <div style={{ borderTop: `1px solid ${COLORS.border}`, paddingTop: 24 }}>
+        <Btn variant="ghost" icon={Share} onClick={onPartager} style={{ width: "100%" }}>
+          {TEXTES_PLATEFORME.partagerFichier}
+        </Btn>
+        <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: "10px 0 0", lineHeight: 1.5 }}>
+          {TEXTES_PLATEFORME.aideFichier}
+        </p>
+      </div>
+    </>
+  ) : (
+    sansDonnees
+  );
+
+  const pageMois = monthStats ? (
+    <Card>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          marginBottom: 14,
+          gap: 10,
+          flexWrap: "wrap"
+        }}
+      >
+        <SectionTitle tuto="bilan-mensuel">Bilan mensuel — {moisLong(monthStats.monthKey)}</SectionTitle>
+        <span style={{ fontSize: 12, color: COLORS.textFaint }}>
+          {monthStats.workoutsCount} séance{monthStats.workoutsCount > 1 ? "s" : ""}
+        </span>
+      </div>
+      <EvolutionDuMois monthStats={monthStats} />
+      <PhotosDuMois etat={photosMois} onPrendre={onUploadPhoto} />
+      {enGenerationMensuelle ? (
+        <p style={styleAttente}>
+          <Loader2 size={16} /> Génération du bilan mensuel...
+        </p>
+      ) : (
+        bilanMensuelCourant && (
+          <div style={{ marginBottom: 16 }}>
+            <BilanSections sections={bilanMensuelCourant.sections} />
+            <GenereLe bilan={bilanMensuelCourant} />
           </div>
-          <EvolutionDuMois monthStats={monthStats} />
-          <PhotosDuMois etat={photosMois} onPrendre={onUploadPhoto} />
-          {enGenerationMensuelle ? (
-            <p style={styleAttente}>
-              <Loader2 size={16} /> Génération du bilan mensuel...
-            </p>
-          ) : (
-            bilanMensuelCourant && (
-              <div style={{ marginBottom: 16 }}>
-                <BilanSections sections={bilanMensuelCourant.sections} />
-                <GenereLe bilan={bilanMensuelCourant} />
-              </div>
-            )
-          )}
-
-          {erreurGenerationMensuelle && <p style={styleErreur}>{erreurGenerationMensuelle}</p>}
-
-          {/* Sans donnees du mois et sans bilan, pas de bouton : le texte
-              d'origine (index.html) explique comment debloquer le bilan. */}
-          {iaDisponible && (bilanMensuelCourant || monthStats.hasAnyData) && (
-            <div style={{ textAlign: "center" }}>
-              <Btn icon={Sparkles} onClick={onGenerateMonthly} disabled={enGenerationMensuelle || bloqueParPhotos}>
-                {bilanMensuelCourant ? "Régénérer" : "Générer le bilan mensuel"}
-              </Btn>
-            </div>
-          )}
-          {iaDisponible && !bilanMensuelCourant && !monthStats.hasAnyData && (
-            <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: 0 }}>
-              Ajoute des données ce mois-ci (mensurations comprises) pour débloquer le bilan mensuel.
-            </p>
-          )}
-
-          {historiqueDuMois.visibles.length > 0 && (
-            <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${COLORS.border}` }}>
-              <HistoriqueBilans
-                titre="mensuel"
-                historique={historiqueDuMois}
-                libelle={(r) => moisLong(r.monthKey)}
-                tailleChevron={16}
-                enTete={<span style={styleEnTeteMois}>Bilans mensuels précédents</span>}
-              />
-            </div>
-          )}
-        </Card>
+        )
       )}
 
-      {/*
-       * Calories : COURBE. C'est une grandeur continue dont on suit la
-       * tendance. Les trois suivantes se cumulent sur la semaine et se
-       * lisent mieux en barres.
-       */}
-      <CarteGraphique titre="Calories moyennes / semaine">
-        <Courbe data={points("calories")} color={COLORS.gold} refY={targets?.calories || null} />
-      </CarteGraphique>
+      {erreurGenerationMensuelle && <p style={styleErreur}>{erreurGenerationMensuelle}</p>}
 
-      <CarteGraphique titre="Sommeil / semaine">
-        <Histogramme data={points("sleep")} color={COLORS.gold} refY={profile.targetSleepHours || null} />
-      </CarteGraphique>
+      {/* Sans donnees du mois et sans bilan, pas de bouton : le texte
+          d'origine (index.html) explique comment debloquer le bilan. */}
+      {iaDisponible && (bilanMensuelCourant || monthStats.hasAnyData) && (
+        <div style={{ textAlign: "center" }}>
+          <Btn icon={Sparkles} onClick={onGenerateMonthly} disabled={enGenerationMensuelle || bloqueParPhotos}>
+            {bilanMensuelCourant ? "Régénérer" : "Générer le bilan mensuel"}
+          </Btn>
+        </div>
+      )}
+      {iaDisponible && !bilanMensuelCourant && !monthStats.hasAnyData && (
+        <p style={{ fontSize: 13, color: COLORS.textMuted, textAlign: "center", margin: 0 }}>
+          Ajoute des données ce mois-ci (mensurations comprises) pour débloquer le bilan mensuel.
+        </p>
+      )}
 
-      <CarteGraphique titre="Hydratation / semaine (L/jour)">
-        <Histogramme data={points("water")} color={COLORS.blue} refY={profile.targetWaterL || null} />
-      </CarteGraphique>
+      {historiqueDuMois.visibles.length > 0 && (
+        <div style={{ marginTop: 16, paddingTop: 14, borderTop: `1px solid ${COLORS.border}` }}>
+          <HistoriqueBilans
+            titre="mensuel"
+            historique={historiqueDuMois}
+            libelle={(r) => moisLong(r.monthKey)}
+            tailleChevron={16}
+            enTete={<span style={styleEnTeteMois}>Bilans mensuels précédents</span>}
+          />
+        </div>
+      )}
+    </Card>
+  ) : null;
 
-      <CarteGraphique titre="Pas / semaine (moyenne/jour)">
-        <Histogramme data={points("steps")} color={COLORS.gold} refY={profile.targetSteps || null} />
-      </CarteGraphique>
+  return (
+    <div className="pile" data-tendances>
+      <section>
+        <h2 className="titre-groupe" style={{ marginBottom: 18 }}>
+          {T.question}
+        </h2>
+        <ChiffresCles chiffres={chiffres} />
+      </section>
 
-      <CarteGraphique titre="Poids">
-        <Courbe data={seriePoids} color={COLORS.gold} />
-      </CarteGraphique>
+      <Card data-courbe-principale>
+        <SectionTitle>{courbePoids ? T.poids : T.calories}</SectionTitle>
+        <div style={{ marginTop: 12 }}>
+          {courbePoids ? (
+            <Courbe data={seriePoids} color={COLORS.gold} />
+          ) : (
+            <Courbe data={points("calories")} color={COLORS.gold} refY={targets?.calories || null} />
+          )}
+        </div>
+      </Card>
 
-      <CarteGraphique titre="Muscle (masse maigre)">
-        <Courbe data={serieMuscle} color={COLORS.amber} />
-      </CarteGraphique>
+      <div data-ouvrir-envoi>
+        <Btn icon={Send} onClick={() => setEnvoiOuvert(true)} style={{ width: "100%" }}>
+          {T.coach}
+        </Btn>
+      </div>
+      {envoiDeLaSemaine(weekStats.weekKey) && <p style={{ ...styleDates, textAlign: "center", marginTop: -12 }}>{T.coachFait}</p>}
+      <SousPage open={envoiOuvert} onClose={() => setEnvoiOuvert(false)} titre={T.coach}>
+        {pageCoach}
+      </SousPage>
+
+      <TuilesSousPages
+        titre={T.mon}
+        tuiles={[
+          {
+            id: "semaine",
+            icone: <Flag size={21} />,
+            titre: T.semaine,
+            detail: periode,
+            contenu: pageSemaine
+          },
+          {
+            id: "mois",
+            icone: <Calendar size={21} />,
+            titre: T.mois,
+            detail: monthStats ? `${moisLong(monthStats.monthKey)} · ${monthStats.workoutsCount} séance${monthStats.workoutsCount > 1 ? "s" : ""}` : "",
+            contenu: pageMois
+          },
+          {
+            id: "photos",
+            icone: <Camera size={21} />,
+            titre: T.photos,
+            detail: T.photosDetail(nbPhotos),
+            contenu: (
+              <div>
+                <div style={STYLE_ENTETE_TUTO}>
+                  <SectionTitle>Photos de progression</SectionTitle>
+                  <LienTuto id="photos-progression" />
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 8, marginTop: 14 }}>
+                  {POSES.map((pose) => (
+                    <div key={pose.id}>
+                      <button
+                        aria-label={`Photo : ${pose.label}`}
+                        onClick={() => onUploadPhoto?.(pose.id)}
+                        style={{
+                          width: "100%",
+                          aspectRatio: "3/4",
+                          borderRadius: 10,
+                          border: `1px dashed ${COLORS.border}`,
+                          background: photos?.[pose.id] ? `url(${photos[pose.id]}) center/cover` : COLORS.bgAlt,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          cursor: "pointer",
+                          overflow: "hidden"
+                        }}
+                      >
+                        {!photos?.[pose.id] && <Camera size={18} color={COLORS.textFaint} />}
+                      </button>
+                      <div style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", marginTop: 4 }}>
+                        {pose.label}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {/* Comparateur avant / apres (repris de l'app Neiram, 24/10/2026). */}
+                <ComparateurPhotos version={JSON.stringify(Object.keys(photos || {}))} />
+              </div>
+            )
+          },
+          {
+            id: "evolution",
+            icone: <TrendingUp size={21} />,
+            titre: T.evolution,
+            detail: T.evolutionDetail,
+            // Ajout du 14 octobre 2026 : chaque donnee au jour, a la semaine, au mois, a l'annee.
+            contenu: (
+              <MonEvolution
+                donnees={allData}
+                profil={profile}
+                objectifs={targets}
+                aujourdhui={todayISO()}
+                routines={allData.routines || []}
+              />
+            )
+          }
+        ]}
+      />
+
+      <TuilesSousPages
+        titre={T.detail}
+        disposition="lignes"
+        tuiles={[
+          progression && progression.lignes.length > 0 && {
+            id: "corps",
+            icone: <Scale size={20} />,
+            titre: T.corps,
+            detail: T.corpsDetail(progression.lignes.length),
+            contenu: <ProgressionCorps progression={progression} />
+          },
+          {
+            id: "nutrition",
+            icone: <Flame size={20} />,
+            titre: T.nutrition,
+            detail: T.nutritionDetail(resumeNutrition.joursSaisis),
+            contenu: <ResumeNutrition resume={resumeNutrition} objectifs={targets} />
+          },
+          {
+            id: "courbes",
+            icone: <BarChart size={20} />,
+            titre: T.courbes,
+            detail: T.courbesDetail,
+            contenu: (
+              <>
+                {/*
+                 * Calories : COURBE. C'est une grandeur continue dont on suit la
+                 * tendance. Les trois suivantes se cumulent sur la semaine et se
+                 * lisent mieux en barres.
+                 */}
+                <CarteGraphique titre="Calories moyennes / semaine">
+                  <Courbe data={points("calories")} color={COLORS.gold} refY={targets?.calories || null} />
+                </CarteGraphique>
+
+                <CarteGraphique titre="Sommeil / semaine">
+                  <Histogramme data={points("sleep")} color={COLORS.gold} refY={profile.targetSleepHours || null} />
+                </CarteGraphique>
+
+                <CarteGraphique titre="Hydratation / semaine (L/jour)">
+                  <Histogramme data={points("water")} color={COLORS.blue} refY={profile.targetWaterL || null} />
+                </CarteGraphique>
+
+                <CarteGraphique titre="Pas / semaine (moyenne/jour)">
+                  <Histogramme data={points("steps")} color={COLORS.gold} refY={profile.targetSteps || null} />
+                </CarteGraphique>
+
+                <CarteGraphique titre="Poids">
+                  <Courbe data={seriePoids} color={COLORS.gold} />
+                </CarteGraphique>
+
+                <CarteGraphique titre="Muscle (masse maigre)">
+                  <Courbe data={serieMuscle} color={COLORS.amber} />
+                </CarteGraphique>
+              </>
+            )
+          },
+          {
+            id: "declics",
+            icone: <Lightbulb size={20} />,
+            titre: T.declics,
+            detail: T.declicsDetail,
+            // Mes déclics (repris de l'app Neiram, 24 octobre 2026).
+            contenu: <CarteDeclics journal={allData.dailyForm} seances={allData.sessions} />
+          },
+          {
+            id: "progres",
+            icone: <Trophy size={20} />,
+            titre: T.progres,
+            detail: T.progresDetail,
+            contenu: (
+              <>
+                <CarteProgres
+                  allData={allData}
+                  profile={profile}
+                  onDebutCoaching={onDebutCoaching}
+                  onSeancesAvantApp={onSeancesAvantApp}
+                />
+                <Parrainage profile={profile} />
+              </>
+            )
+          }
+        ]}
+      />
     </div>
   );
 }

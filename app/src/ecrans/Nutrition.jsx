@@ -18,11 +18,20 @@ import { computeCalibration, etatCalibrage } from "../lib/nutrition.js";
 import { descriptionRegime } from "../lib/regimes.js";
 import { objectifFibres, totalFibres } from "../lib/fibres.js";
 import { todayISO } from "../lib/dates.js";
-import { Btn, Card, MacroTarget, SectionTitle } from "../ui/primitives.jsx";
+import { Btn, Card, SectionTitle } from "../ui/primitives.jsx";
+import { ChiffresCles } from "../ui/ChiffresCles.jsx";
+import { TuilesSousPages } from "../ui/SousPage.jsx";
+import { Scale } from "../ui/icones.jsx";
+import { Pill, Smile, Target } from "../ui/icones-refonte.jsx";
+import { fmtNombre } from "../lib/explorateur.js";
+import { TEXTES_NUTRITION as T } from "../lib/textes-ecrans.js";
 import { budgetSemaine, messageSemaine, reglesDieteFlexible } from "../lib/diete-flexible.js";
 import { enregistrerReglagesSurMesure, lireReglagesSurMesure } from "../lib/nutrition-perso.js";
 import { CarteObjectifsSurMesure } from "../ui/CarteObjectifsSurMesure.jsx";
 import { CarteComplements } from "../ui/CarteComplements.jsx";
+
+const styleCalories = { fontSize: 40, fontWeight: 700, lineHeight: 1.1, color: COLORS.text, margin: "14px 0 20px" };
+const styleUnite = { fontSize: 15, fontWeight: 500, color: COLORS.textMuted };
 
 /** Fenetre d'observation du calibrage, en jours. Valeur d'origine. */
 const FENETRE_CALIBRAGE = 28;
@@ -65,17 +74,22 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div className="pile" data-nutrition>
       <Card data-objectifs-coach>
         <SectionTitle tuto="regimes-allergies">Objectifs journaliers</SectionTitle>
         {targets?.calories ? (
           <>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10, marginTop: 12 }}>
-              <MacroTarget label="Calories" value={targets.calories} unit="kcal" />
-              <MacroTarget label="Protéines" value={targets.protein} unit="g" />
-              <MacroTarget label="Glucides" value={targets.carbs} unit="g" />
-              <MacroTarget label="Lipides" value={targets.fat} unit="g" />
+            <div data-calories-du-jour style={styleCalories}>
+              {fmtNombre(targets.calories)}
+              <span style={styleUnite}> {T.parJour}</span>
             </div>
+            <ChiffresCles
+              chiffres={[
+                { id: "proteines", valeur: fmtNombre(targets.protein), unite: "g", libelle: "Protéines" },
+                { id: "glucides", valeur: fmtNombre(targets.carbs), unite: "g", libelle: "Glucides" },
+                { id: "lipides", valeur: fmtNombre(targets.fat), unite: "g", libelle: "Lipides" }
+              ]}
+            />
             {/* TEXTE-NOUVEAU
                 Les fibres etaient absentes de l'application d'origine :
                 ni objectif, ni suivi, ni valeur au catalogue. Tout ce bloc
@@ -86,8 +100,8 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
             {fibres.objectif ? (
               <div
                 style={{
-                  marginTop: 12,
-                  paddingTop: 12,
+                  marginTop: 20,
+                  paddingTop: 16,
                   borderTop: `1px solid ${COLORS.borderLight}`,
                   display: "flex",
                   alignItems: "baseline",
@@ -95,23 +109,20 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
                   gap: 10
                 }}
               >
-                <span style={{ fontSize: 12, color: COLORS.textMuted }}>Fibres aujourd'hui</span>
-                <span style={{ fontFamily: "IBM Plex Mono", fontSize: 13, color: COLORS.text }}>
-                  {fibres.connus ? `${fibres.total} g` : "—"} / {fibres.objectif} g
+                <span style={{ fontSize: 14, color: COLORS.textMuted }}>Fibres aujourd'hui</span>
+                <span style={{ fontVariantNumeric: "tabular-nums", fontSize: 14, fontWeight: 600, color: COLORS.text }}>
+                  {fibres.connus ? `${fmtNombre(fibres.total, 1)} g` : "—"} / {fibres.objectif} g
                 </span>
               </div>
             ) : null}
             {fibres.objectif && fibres.partiel ? (
-              <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 6 }}>
+              <p style={{ fontSize: 12.5, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.5 }}>
                 Total partiel : {fibres.inconnus}{" "}
                 {fibres.inconnus > 1 ? "aliments n'ont pas" : "aliment n'a pas"} de teneur connue. Ton apport
                 réel est plus élevé.
               </p>
             ) : null}
             {/* FIN-TEXTE-NOUVEAU */}
-            <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 12 }}>
-              Base actuelle : {base}. Poids utilisé : {currentWeight ? `${currentWeight} kg` : "non renseigné"}.
-            </p>
             {/* TEXTE-NOUVEAU
                 C'est ici que le client lit ses macros du jour, et donc ici
                 qu'il se demande pourquoi ses glucides sont bas. Répéter la
@@ -120,86 +131,123 @@ export function Nutrition({ profile, targets, currentWeight, bodyLogs, logEntrie
                 et manger au jugé.
             */}
             {descriptionRegime(profile).map((phrase) => (
-              <p key={phrase} style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 6, lineHeight: 1.5 }}>
+              <p key={phrase} style={{ fontSize: 13, color: COLORS.textMuted, margin: "12px 0 0", lineHeight: 1.5 }}>
                 {phrase}
               </p>
             ))}
             {/* FIN-TEXTE-NOUVEAU */}
           </>
         ) : (
-          <p style={{ fontSize: 13, color: COLORS.textMuted, marginTop: 8 }}>
+          <p style={{ fontSize: 14, color: COLORS.textMuted, margin: "12px 0 0", lineHeight: 1.5 }}>
             Complète ton profil dans les réglages pour calculer tes objectifs.
           </p>
         )}
       </Card>
 
-      <CarteObjectifsSurMesure
-        profile={profile}
-        targets={targets}
-        currentWeight={currentWeight}
-        bodyLogs={bodyLogs}
-        seances={seances}
-        seancePrevue={seancePrevue}
-        reglages={reglagesSurMesure}
-        onReglages={majReglagesSurMesure}
+      <TuilesSousPages
+        titre={T.loin}
+        disposition="lignes"
+        tuiles={[
+          {
+            id: "diete-flexible",
+            icone: <Smile size={20} />,
+            titre: T.diete,
+            detail: T.dieteDetail,
+            contenu: <DieteFlexible semaine={semaine} regles={reglesDieteFlexible(targets?.calories)} />
+          },
+          {
+            id: "repere",
+            icone: <Target size={20} />,
+            titre: T.repere,
+            detail: T.repereDetail,
+            contenu: (
+              <CarteObjectifsSurMesure
+                profile={profile}
+                targets={targets}
+                currentWeight={currentWeight}
+                bodyLogs={bodyLogs}
+                seances={seances}
+                seancePrevue={seancePrevue}
+                reglages={reglagesSurMesure}
+                onReglages={majReglagesSurMesure}
+              />
+            )
+          },
+          {
+            id: "complements",
+            icone: <Pill size={20} />,
+            titre: T.complements,
+            detail: T.complementsDetail,
+            contenu: <CarteComplements profile={profile} seances={seances} reglages={reglagesSurMesure} />
+          },
+          {
+            id: "calcul",
+            icone: <Scale size={20} />,
+            titre: T.calcul,
+            detail: profile.calibratedMaintenanceKcal ? T.calibre(fmtNombre(profile.calibratedMaintenanceKcal)) : calibration ? T.calibrageDetail : T.formule,
+            contenu: (
+              <>
+                <p data-base-calcul style={{ fontSize: 14, color: COLORS.text, margin: 0, lineHeight: 1.55 }}>
+                  Base actuelle : {base}. Poids utilisé : {currentWeight ? `${fmtNombre(currentWeight, 1)} kg` : "non renseigné"}.
+                </p>
+                {calibration && (
+                  <Card>
+                    <SectionTitle>Calibrage calorique</SectionTitle>
+                    <p style={{ fontSize: 14, color: COLORS.text, marginTop: 10, lineHeight: 1.5 }}>
+                      Sur tes {calibration.days} derniers jours, ta maintenance réelle est estimée à ~
+                      {fmtNombre(calibration.estimate)} kcal, à partir de tes calories loguées et de l'évolution de ton poids.
+                    </p>
+
+                    {/* TEXTE-NOUVEAU
+                        Avertissement de couverture, et bouton de retrait. Ajoutes apres
+                        un incident reel : une pratiquante de force a six seances par
+                        semaine s'est retrouvee a 1320 kcal par jour, parce que le
+                        calibrage moyennait un journal incomplet — et rien ne permettait
+                        de revenir en arriere une fois l'estimation appliquee.
+                    */}
+                    {etatCal && etatCal.statut !== "appliquee" && (
+                      <p style={{ fontSize: 13, color: COLORS.warn, marginTop: 8, lineHeight: 1.5 }}>
+                        {etatCal.statut === "ignore"
+                          ? `Ton calibrage de ${etatCal.declaree} kcal n'est pas appliqué : il s'écarte trop de ce que ton profil laisse attendre (~${etatCal.formule} kcal). L'objectif repart de la formule.`
+                          : `Ton calibrage de ${etatCal.declaree} kcal est ramené à ${etatCal.retenue} kcal : l'écart avec ton profil (~${etatCal.formule} kcal) est trop grand pour venir du seul métabolisme. Le plus souvent, il manque des calories au journal — vérifie que tu pèses bien tes aliments dans l'état indiqué, cru ou cuit.`}
+                      </p>
+                    )}
+
+                    {calibration.fiable === false && (
+                      <p style={{ fontSize: 13, color: COLORS.warn, marginTop: 8, lineHeight: 1.5 }}>
+                        Journal rempli {Math.round(calibration.couverture * 100)} % des jours seulement. Cette
+                        estimation part de ce qui a été noté, pas de tout ce qui a été mangé : elle est donc
+                        trop basse. Complète ton journal avant de l'appliquer.
+                      </p>
+                    )}
+
+                    <Btn
+                      onClick={() => onApplyCalibration(calibration.estimate, calibration.couverture)}
+                      variant={calibration.fiable === false ? "ghost" : "primary"}
+                      style={{ marginTop: 16, width: "100%" }}
+                    >
+                      Appliquer cette estimation
+                    </Btn>
+
+                    {profile.calibratedMaintenanceKcal && (
+                      <>
+                        <p style={{ fontSize: 13, color: COLORS.textFaint, marginTop: 10 }}>
+                          Calibrage actif : {profile.calibratedMaintenanceKcal} kcal, appliqué le{" "}
+                          {fmtDateShort((profile.calibratedAt || "").slice(0, 10))}.
+                        </p>
+                        <Btn variant="ghost" onClick={() => onApplyCalibration(null)} style={{ marginTop: 8 }}>
+                          Revenir au calcul par formule
+                        </Btn>
+                      </>
+                    )}
+                    {/* FIN-TEXTE-NOUVEAU */}
+                  </Card>
+                )}
+              </>
+            )
+          }
+        ]}
       />
-      <CarteComplements profile={profile} seances={seances} reglages={reglagesSurMesure} />
-
-      <DieteFlexible semaine={semaine} regles={reglesDieteFlexible(targets?.calories)} />
-
-      {calibration && (
-        <Card>
-          <SectionTitle>Calibrage calorique</SectionTitle>
-          <p style={{ fontSize: 13, color: COLORS.text, marginTop: 10, lineHeight: 1.5 }}>
-            Sur tes {calibration.days} derniers jours, ta maintenance réelle est estimée à ~
-            {calibration.estimate} kcal, à partir de tes calories loguées et de l'évolution de ton poids.
-          </p>
-
-          {/* TEXTE-NOUVEAU
-              Avertissement de couverture, et bouton de retrait. Ajoutes apres
-              un incident reel : une pratiquante de force a six seances par
-              semaine s'est retrouvee a 1320 kcal par jour, parce que le
-              calibrage moyennait un journal incomplet — et rien ne permettait
-              de revenir en arriere une fois l'estimation appliquee.
-          */}
-          {etatCal && etatCal.statut !== "appliquee" && (
-            <p style={{ fontSize: 12, color: COLORS.warn, marginTop: 8, lineHeight: 1.5 }}>
-              {etatCal.statut === "ignore"
-                ? `Ton calibrage de ${etatCal.declaree} kcal n'est pas appliqué : il s'écarte trop de ce que ton profil laisse attendre (~${etatCal.formule} kcal). L'objectif repart de la formule.`
-                : `Ton calibrage de ${etatCal.declaree} kcal est ramené à ${etatCal.retenue} kcal : l'écart avec ton profil (~${etatCal.formule} kcal) est trop grand pour venir du seul métabolisme. Le plus souvent, il manque des calories au journal — vérifie que tu pèses bien tes aliments dans l'état indiqué, cru ou cuit.`}
-            </p>
-          )}
-
-          {calibration.fiable === false && (
-            <p style={{ fontSize: 12, color: COLORS.warn, marginTop: 8, lineHeight: 1.5 }}>
-              Journal rempli {Math.round(calibration.couverture * 100)} % des jours seulement. Cette
-              estimation part de ce qui a été noté, pas de tout ce qui a été mangé : elle est donc
-              trop basse. Complète ton journal avant de l'appliquer.
-            </p>
-          )}
-
-          <Btn
-            onClick={() => onApplyCalibration(calibration.estimate, calibration.couverture)}
-            variant={calibration.fiable === false ? "ghost" : "primary"}
-            style={{ marginTop: 10 }}
-          >
-            Appliquer cette estimation
-          </Btn>
-
-          {profile.calibratedMaintenanceKcal && (
-            <>
-              <p style={{ fontSize: 11, color: COLORS.textFaint, marginTop: 10 }}>
-                Calibrage actif : {profile.calibratedMaintenanceKcal} kcal, appliqué le{" "}
-                {fmtDateShort((profile.calibratedAt || "").slice(0, 10))}.
-              </p>
-              <Btn variant="ghost" onClick={() => onApplyCalibration(null)} style={{ marginTop: 8 }}>
-                Revenir au calcul par formule
-              </Btn>
-            </>
-          )}
-          {/* FIN-TEXTE-NOUVEAU */}
-        </Card>
-      )}
     </div>
   );
 }
@@ -221,28 +269,27 @@ function DieteFlexible({ semaine, regles }) {
       <SectionTitle tuto="diete-flexible">Ta semaine compte plus que ta journée</SectionTitle>
       {semaine && (
         <div data-diete-flexible style={{ marginTop: 12 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3 }}>
             {semaine.jours.map((j, i) => (
               <div
                 key={j.date}
                 style={{
                   textAlign: "center",
                   borderRadius: 8,
-                  padding: "6px 0",
-                  background: j.aujourdhui ? `${COLORS.gold}1A` : COLORS.bgAlt,
-                  border: `1px solid ${j.aujourdhui ? COLORS.gold : COLORS.border}`
+                  padding: "8px 0",
+                  background: j.aujourdhui ? COLORS.border : COLORS.bgAlt
                 }}
               >
-                <div style={{ fontSize: 10.5, color: j.aujourdhui ? COLORS.gold : COLORS.textFaint, fontWeight: 600 }}>
+                <div style={{ fontSize: 12, color: j.aujourdhui ? COLORS.text : COLORS.textFaint, fontWeight: 600 }}>
                   {JOURS[i]}
                 </div>
-                <div style={{ fontSize: 11, color: j.kcal != null ? COLORS.text : COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
+                <div style={{ fontSize: 12, color: j.kcal != null ? COLORS.text : COLORS.textFaint, fontVariantNumeric: "tabular-nums" }}>
                   {j.kcal != null ? j.kcal : "—"}
                 </div>
               </div>
             ))}
           </div>
-          <p style={{ fontSize: 11.5, color: COLORS.textMuted, margin: "8px 0 0" }}>
+          <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "8px 0 0" }}>
             Budget de la semaine : {semaine.budget.toLocaleString("fr-FR")} kcal ({semaine.cible.toLocaleString("fr-FR")}{" "}
             × 7)
             {semaine.joursSansSaisie > 0
@@ -251,7 +298,7 @@ function DieteFlexible({ semaine, regles }) {
           </p>
           <p
             style={{
-              fontSize: 13,
+              fontSize: 15,
               color: COLORS.text,
               margin: "10px 0 0",
               lineHeight: 1.5,
@@ -262,28 +309,26 @@ function DieteFlexible({ semaine, regles }) {
             {messageSemaine(semaine)}
           </p>
           {semaine.grasMaxG > 0 && (
-            <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "8px 0 0", lineHeight: 1.5 }}>
+            <p style={{ fontSize: 13, color: COLORS.textMuted, margin: "8px 0 0", lineHeight: 1.5 }}>
               La balance monte après un écart ? C'est surtout de l'eau et du sel. {semaine.ecart.toLocaleString("fr-FR")} kcal
               de trop, c'est au plus {semaine.grasMaxG} g de graisse.
             </p>
           )}
         </div>
       )}
-      <div style={{ marginTop: 14 }}>
+      <div style={{ marginTop: 28 }}>
         <div
           style={{
-            fontSize: 10.5,
-            color: COLORS.textMuted,
-            textTransform: "uppercase",
-            letterSpacing: 0.6,
+            fontSize: 16,
+            color: COLORS.text,
             fontWeight: 600,
-            marginBottom: 6
+            marginBottom: 12
           }}
         >
           Les règles de ta diète flexible
         </div>
         {regles.map(([titre, texte], i) => (
-          <p key={i} style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "0 0 8px", lineHeight: 1.5 }}>
+          <p key={i} style={{ fontSize: 14, color: COLORS.textMuted, margin: "0 0 14px", lineHeight: 1.55 }}>
             <b style={{ color: COLORS.text }}>{titre}</b> {texte}
           </p>
         ))}

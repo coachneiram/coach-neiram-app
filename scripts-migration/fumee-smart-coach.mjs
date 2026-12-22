@@ -26,6 +26,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -130,7 +131,7 @@ async function telephone(q, coachingMode, { vide = false } = {}) {
 }
 
 const alertes = (recus, type) => recus.filter((e) => e.type === type);
-const champPoids = (page) => page.locator('xpath=//label[normalize-space()="Poids (kg)"]/following-sibling::input').first();
+const champPoids = (page) => page.getByLabel("Poids (kg)", { exact: true }).first();
 
 try {
   const thomas = await clientActive("Thomas B.");
@@ -149,6 +150,7 @@ try {
 
   // 1. Poids : frappe touche par touche dans le champ du jour.
   const avantPoids = alertes(recus, "alerte_poids").length;
+  await ouvrirTuile(page, "corps");
   await champPoids(page).scrollIntoViewIfNeeded();
   await champPoids(page).click();
   await champPoids(page).pressSequentially("85", { delay: 250 });
@@ -190,6 +192,7 @@ try {
   const p = await telephone(lea, "presentiel");
   await p.page.goto(URL_APP, { waitUntil: "domcontentloaded" });
   await p.page.waitForTimeout(2500);
+  await ouvrirTuile(p.page, "corps");
   await champPoids(p.page).scrollIntoViewIfNeeded();
   await champPoids(p.page).pressSequentially("85", { delay: 250 });
   await p.page.waitForTimeout(4500);

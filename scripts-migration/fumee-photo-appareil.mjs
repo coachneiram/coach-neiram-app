@@ -16,7 +16,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, nomAppareil } from "./appareil.mjs";
+import { appareil, nomAppareil, ouvrirEcran, ouvrirRepli } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -96,10 +96,11 @@ try {
   await page.waitForTimeout(400);
   await page.getByRole("button", { name: "Courses", exact: true }).first().click();
   await page.waitForTimeout(500);
+  await ouvrirRepli(page, "courses-photo");
   await verifier("Repas → Courses");
 
   // 3. Photos de progression.
-  await page.getByRole("button", { name: "Tendances", exact: true }).first().click();
+  await ouvrirEcran(page, "Tendances", "photos");
   await page.waitForTimeout(600);
   const pose = page.locator("text=Photos de progression").locator("xpath=following::button[not(@data-lien-tuto-carte)][1]");
   await pose.click({ timeout: 4000 }).catch(() => {});

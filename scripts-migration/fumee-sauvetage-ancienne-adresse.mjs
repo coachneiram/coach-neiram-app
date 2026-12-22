@@ -35,6 +35,7 @@
 
 import { chromium } from "playwright";
 import { appareil } from "./appareil.mjs";
+import { ouvrirRepas } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -169,6 +170,7 @@ try {
     await page.getByRole("button", { name: "Journal", exact: true }).first().click();
     await page.waitForTimeout(600);
   }
+  await ouvrirRepas(page, "dejeuner");
   const retrouve = (await page.locator("body").innerText()).includes(ALIMENT_ANCIEN);
   console.log("   données conservées  :", retrouve ? "le journal saisi avant est là" : "*** JOURNAL PERDU ***");
 

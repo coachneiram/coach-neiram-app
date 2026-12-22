@@ -17,7 +17,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil } from "./appareil.mjs";
+import { appareil, ouvrirEcran } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -84,14 +84,14 @@ const texte = async () =>
     return t;
   })).replace(/\s+/g, " ");
 const onglet = async (re) => {
-  await page.getByRole("button", { name: re }).last().click();
+  await ouvrirEcran(page, re, re === "Mesures" ? "progression" : "evolution");
   await page.waitForTimeout(700);
 };
 
 try {
   await page.goto("http://localhost:4704/", { waitUntil: "domcontentloaded" });
   await page.waitForTimeout(1000);
-  await onglet(/^Tendances$/);
+  await onglet("Tendances");
 
   // 1. Pas de la semaine.
   const barres = await carte().locator("[data-barre]").count();
@@ -161,13 +161,13 @@ try {
   // 6. Choix retenu.
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.waitForTimeout(900);
-  await onglet(/^Tendances$/);
+  await onglet("Tendances");
   const retenu = await carte().locator("select").inputValue();
   const periode = await carte().getByRole("tab", { selected: true }).getAttribute("aria-label");
   console.log("6. CHOIX RETENU         :", retenu === "poids" && periode === "Année" ? "Poids, Année" : `*** ${retenu} ${periode} ***`);
 
   // 7. Mesures : carte limitee au corps, synchronisee avec les tuiles.
-  await onglet(/^(Mesures|Mensurations)$/);
+  await onglet("Mesures");
   const options = await carte().locator("option").evaluateAll((els) => els.map((e) => e.value));
   await page.locator('[data-tuile-progression="taille"]').click();
   await page.waitForTimeout(300);

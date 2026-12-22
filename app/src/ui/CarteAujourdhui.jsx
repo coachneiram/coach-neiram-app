@@ -4,7 +4,7 @@
  * l'écran ne fait qu'afficher les lignes et relayer les boutons.
  */
 
-import { COLORS, POLICES } from "../tokens.js";
+import { COLORS, ESPACE, POLICES } from "../tokens.js";
 import { TEXTES_AUJOURDHUI as T } from "../lib/aujourdhui.js";
 import { Btn, Card, SectionTitle } from "./primitives.jsx";
 
@@ -26,8 +26,10 @@ const styleLigne = {
 
 export function CarteAujourdhui({ lignes, onAction }) {
   if (!lignes || !lignes.length) return null;
+  // Une seule action doree : la premiere chose qui reste a faire.
+  const principale = lignes.find((l) => l.etat === "a-faire" && l.action);
   return (
-    <Card style={{ marginBottom: 16, borderColor: COLORS.borderLight }} data-carte="aujourdhui">
+    <Card style={{ marginBottom: ESPACE.entreCartes, borderColor: COLORS.borderLight }} data-carte="aujourdhui">
       <SectionTitle>{T.titre}</SectionTitle>
       <div style={{ marginTop: 8 }}>
         {lignes.map((l) => (
@@ -37,7 +39,7 @@ export function CarteAujourdhui({ lignes, onAction }) {
               style={{ width: 10, height: 10, borderRadius: 5, background: COULEUR_ETAT[l.etat] || COLORS.textFaint, flexShrink: 0 }}
             />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ fontSize: 11, fontWeight: 600, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5 }}>
+              <div style={{ fontSize: 13, color: COLORS.textMuted }}>
                 {l.libelle}
               </div>
               <div style={{ fontFamily: POLICES.titre, fontSize: 14.5, fontWeight: 600, color: COLORS.text, marginTop: 2 }}>
@@ -46,7 +48,7 @@ export function CarteAujourdhui({ lignes, onAction }) {
               {l.detail && <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2, lineHeight: 1.4 }}>{l.detail}</div>}
             </div>
             {l.action && (
-              <Btn variant="ghost" style={{ padding: "8px 12px", fontSize: 13, flexShrink: 0 }} onClick={() => onAction(l.action)}>
+              <Btn variant={l === principale ? "primary" : "ghost"} style={{ padding: "8px 12px", fontSize: 13, flexShrink: 0 }} onClick={() => onAction(l.action)}>
                 {l.action.libelle}
               </Btn>
             )}

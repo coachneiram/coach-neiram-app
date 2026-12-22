@@ -14,7 +14,7 @@ export const ecartTemps = (e) => (e < 60 ? `${String(Math.round(e * 100) / 100).
 const categorie = (c) => `−${c.replace("+", "")} kg${c.endsWith("+") ? " et plus" : ""}`;
 
 export const TEXTES_PERF = {
-  titre: "🏆 Mes performances",
+  titre: "Mes performances",
   intro:
     "Note tes meilleures performances : l'appli te donne ton niveau face aux grilles des fédérations. Elles partent dans le bilan que tu envoies à ton coach.",
   tonNiveau: "Ton niveau",

@@ -137,12 +137,12 @@ const STYLE_ATHLETE_LIGNE = {
   marginTop: 4
 };
 const STYLE_ATHLETE_SOUS = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.textMuted,
   marginTop: 8
 };
 const STYLE_ATHLETE_REGLE = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   marginTop: 8,
   lineHeight: 1.4
@@ -333,12 +333,12 @@ export function OngletClassements({ profil, onAccord, envoi, onToast, donnees, d
             {typeAccord && cat && cat.filtres && (
               <div style={STYLE_FILTRES} data-filtres-classement>
                 {optionsSexe.map((o) => (
-                  <button key={o.id} type="button" data-filtre-sexe={o.id} aria-pressed={sexeFiltre === o.id} onClick={() => setSexeFiltre(o.id)} style={{ ...puce(sexeFiltre === o.id), fontSize: 11.5 }}>
+                  <button key={o.id} type="button" data-filtre-sexe={o.id} aria-pressed={sexeFiltre === o.id} onClick={() => setSexeFiltre(o.id)} style={{ ...puce(sexeFiltre === o.id), fontSize: 12 }}>
                     {o.libelle}
                   </button>
                 ))}
                 {champCategorie && (
-                  <button type="button" data-filtre-categorie aria-pressed={maCategorie} onClick={() => setMaCategorie(!maCategorie)} style={{ ...puce(maCategorie), fontSize: 11.5 }}>
+                  <button type="button" data-filtre-categorie aria-pressed={maCategorie} onClick={() => setMaCategorie(!maCategorie)} style={{ ...puce(maCategorie), fontSize: 12 }}>
                     {libelleCategorie(moi[champCategorie])}
                   </button>
                 )}
@@ -374,7 +374,7 @@ export function OngletClassements({ profil, onAccord, envoi, onToast, donnees, d
                             .catch((e) => setErreur(messageErreurCommunaute(e)))
                             .finally(() => setMenu(null))
                         }
-                        style={{ ...puce(false), fontSize: 11 }}
+                        style={{ ...puce(false), fontSize: 12 }}
                       >
                         {T.signaler}
                       </button>

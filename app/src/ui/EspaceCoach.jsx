@@ -23,7 +23,7 @@ import {
   presenceClients,
   revoquerClient,
   clientFormule,
-  FORMULES_CLIENT,
+  formulesPourClient,
   trierPresence,
   ERREURS_ESPACE_COACH
 } from "../lib/espace-coach.js";
@@ -497,7 +497,7 @@ function FormuleClient({ client, onEnregistrer }) {
   return (
     <div data-formule-client={client.libelle} style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center", marginTop: 6 }}>
       <select aria-label={T.formule} value={formule} onChange={(e) => setFormule(e.target.value)} style={{ fontSize: 12.5 }}>
-        {FORMULES_CLIENT.map((f) => (
+        {formulesPourClient(client.formule || "").map((f) => (
           <option key={f.id || "aucune"} value={f.id}>{f.libelle}</option>
         ))}
       </select>

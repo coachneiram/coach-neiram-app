@@ -148,6 +148,13 @@ describe("champs du profil", () => {
     }
   });
 
+  test("le mode en ligne n'est plus propose a un nouveau client", () => {
+    // Coaching en ligne : plateforme seule depuis le 22/12/2026. Un client
+    // deja en ligne garde son choix et ses creneaux.
+    assert.match(CHAMPS, /const \[dejaEnLigne\] = useState\(enLigne \|\| creneaux\.length > 0\)/);
+    assert.match(CHAMPS, /if \(!dejaEnLigne\) return null;/);
+  });
+
   test("un creneau ajoute porte sa date de creation", () => {
     // Sans elle, un creneau cree aujourd'hui serait compte comme manque
     // sur toutes les semaines passees du client.

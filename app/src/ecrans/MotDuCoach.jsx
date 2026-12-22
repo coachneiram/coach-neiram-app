@@ -17,10 +17,10 @@ export function MotDuCoach({ mot, contexte }) {
       style={{
         borderLeft: `3px solid ${COLORS.gold}`,
         padding: "4px 0 4px 12px",
-        marginBottom: 16
+        marginBottom: 24
       }}
     >
-      <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: 1.2, color: COLORS.gold, textTransform: "uppercase" }}>
+      <div style={{ fontSize: 13, fontWeight: 600, color: COLORS.textMuted }}>
         Le mot du coach
       </div>
       <div style={{ fontSize: 14, fontStyle: "italic", color: COLORS.text, lineHeight: 1.45, marginTop: 4 }}>

@@ -88,7 +88,7 @@ export const clientFormule = ({ client, formule, appliJusqu, finAcces }, secret,
  */
 export const FORMULES_CLIENT = [
   { id: "", libelle: "Formule non renseignée (accès inchangé)", appli: true },
-  { id: "hebdo3", libelle: "Hebdo 3 mois · appli + plateforme", appli: true },
+  { id: "hebdo3", libelle: "Hebdo 3 mois · appli + plateforme", appli: true, ancienne: true },
   { id: "hebdo6", libelle: "Hebdo 6 mois · appli + plateforme", appli: true },
   { id: "hebdo12", libelle: "Hebdo 12 mois · appli + plateforme", appli: true },
   { id: "autonome90", libelle: "AUTONOME 90 · appli + plateforme", appli: true },
@@ -104,6 +104,11 @@ export const FORMULES_CLIENT = [
   { id: "pack5", libelle: "Pack 5 séances · plateforme", appli: false },
   { id: "pack10", libelle: "Pack 10 séances · plateforme", appli: false }
 ];
+/**
+ * Formules a proposer pour un client. `ancienne` : plus vendue (hebdo 3 mois,
+ * retire du site le 22/12/2026), visible seulement chez un client qui l'a deja.
+ */
+export const formulesPourClient = (actuelle) => FORMULES_CLIENT.filter((f) => !f.ancienne || f.id === actuelle);
 export const presenceClients = (secret, env) => appelerAdmin("/admin/presence", {}, secret, env);
 // Feu Vert (14 novembre 2026) : inscription des membres et Passeport.
 export const feuVertListe = (secret, env) => appelerAdmin("/admin/feuvert", { action: "liste" }, secret, env);
@@ -142,7 +147,6 @@ export const TEXTES_DECLIC_COACH = {
   statut: { "non-active": "pas encore activée", actif: "active", expire: "terminée", converti: "convertie" },
   ligne: (c) => c.libelle + " · " + (TEXTES_DECLIC_COACH.statut[c.statut] || c.statut) + (c.statut === "actif" ? " · " + c.jours_restants + " j" : "") + " · " + (Number(c.seances) || 0) + "/8",
   terminer: "Terminer",
-  enLigne: "Convertir : en ligne",
   presentiel: "Convertir : présentiel",
   confirmerFin: (l) => "Terminer maintenant la carte DÉCLIC de " + l + " ? Son application passera à l'écran de fin.",
   confirmerConversion: (l, t) => "Convertir la carte de " + l + " en suivi " + t + " ? Son application redevient complète, historique gardé.",

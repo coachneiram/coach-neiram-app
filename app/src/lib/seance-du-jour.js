@@ -177,9 +177,9 @@ export const TEXTES_DEBUTANT = {
   rotation: "À faire aujourd'hui",
   derniereFois: "Dernière fois",
   jamaisFaite: "Jamais faite : c'est parti",
-  demarrer: "Démarrer",
+  demarrer: "Commencer",
   faite: "Séance faite aujourd'hui ✓",
-  faiteDetail: "Récupère bien. Tu peux la modifier dans ton historique, plus bas.",
+  faiteDetail: "Récupère bien. Tu peux la modifier dans « Mes dernières séances ».",
   autre: "Faire une autre séance",
   repos: "Repos aujourd'hui",
   prochaine: "Prochaine séance",
@@ -206,7 +206,7 @@ export const TEXTES_DEBUTANT = {
   masquerOptions: "Masquer les options",
   aideRpe: "RPE = difficulté de la série sur 10. 10 : impossible d'en faire une de plus. 8 : il t'en restait 2. 7 : il t'en restait 3.",
   details: "Détails de la séance",
-  chercher: "Cherche ou tape ton exercice",
+  chercher: "Exercice ou nom de la machine",
   rienTrouve: "Aucun exercice de la liste ne correspond : appuie sur Ajouter pour le créer."
 };
 

@@ -136,6 +136,7 @@ try {
     console.log("   sur la fiche        :", /ultra-transformé/.test(fiche) ? "« NOVA 4 · ultra-transformé »" : "*** SENS NOVA ABSENT ***");
 
     // Scan (numero tape) : meme badge.
+    await modale.getByRole("button", { name: "Choisir un autre aliment" }).click();
     await modale.getByRole("button", { name: "Code-barres", exact: true }).click();
     await page.waitForTimeout(200);
     await modale.getByPlaceholder(/tape le numéro/).fill("3000000000017");

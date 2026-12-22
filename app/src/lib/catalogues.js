@@ -5388,6 +5388,599 @@ export const EXERCISE_LIBRARY = [
         }
       }
     ]
+  },
+  {
+    "group": "Machines à charge libre — haut du corps",
+    "note": "Machines à disques et bras indépendants. Même charge des deux côtés, réglage du siège avant tout.",
+    "items": [
+      {
+        "name": "Écarté convergent",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Écarté convergent haut de poitrine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Écarté convergent bas de poitrine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Viking press",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Tirage haut convergent (high row)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Tirage bas convergent (low row)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Tirage supination convergent",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Tirage vertical large convergent",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "T-bar avec appui poitrine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Shrug assis machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Curl au pupitre alterné machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Extension triceps nuque machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      }
+    ]
+  },
+  {
+    "group": "Machines à charge libre — bas du corps",
+    "note": "Squats guidés, presses et machines fessiers à disques. Mets les sécurités et commence léger.",
+    "items": [
+      {
+        "name": "V Squat inversé",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Squat machine à levier",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Presse à cuisses verticale",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Presse à cuisses une jambe",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Fentes machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Power runner",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Leg extension debout",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Leg curl à genoux",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Nordic curl assisté",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 6
+        }
+      },
+      {
+        "name": "Glute ham raise",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 8
+        }
+      },
+      {
+        "name": "Reverse hyper",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Tibia raise machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Mollets donkey machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Hip thrust debout machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      }
+    ]
+  },
+  {
+    "group": "Machines guidées — hanches, tronc et cou",
+    "note": "Machines à pile de poids ou à disques, une articulation à la fois.",
+    "items": [
+      {
+        "name": "Abduction debout machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Adduction debout machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Flexion de hanche machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Extension de hanche machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Kickback fessier à genoux machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Crunch oblique machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Crunch complet machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Flexion du cou machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Extension du cou machine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      }
+    ]
+  },
+  {
+    "group": "Haltères & barre — bancs et barres spéciales",
+    "note": "Bancs dédiés et barres particulières de la zone charges libres.",
+    "items": [
+      {
+        "name": "Développé décliné barre",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Seal row barre",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Curl au pupitre barre EZ",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Flexion des poignets barre",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 15
+        }
+      },
+      {
+        "name": "Squat safety bar",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 8
+        }
+      }
+    ]
+  },
+  {
+    "group": "Force athlétique / haltérophilie",
+    "note": "Barre et disques en caoutchouc, sur plateau. Technique d'abord : charge légère, idéalement avec un coach.",
+    "items": [
+      {
+        "name": "Épaulé debout (power clean)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Épaulé (squat clean)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Épaulé suspendu (hang clean)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Arraché debout (power snatch)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Arraché (snatch)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 2
+        }
+      },
+      {
+        "name": "Arraché suspendu (hang snatch)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Tirage d'épaulé (clean pull)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 4
+        }
+      },
+      {
+        "name": "Tirage d'arraché (snatch pull)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 4
+        }
+      },
+      {
+        "name": "Développé poussé (push press)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 5
+        }
+      },
+      {
+        "name": "Jeté fendu (split jerk)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 3
+        }
+      },
+      {
+        "name": "Épaulé-jeté (clean & jerk)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 2
+        }
+      },
+      {
+        "name": "Squat bras tendus (overhead squat)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 5
+        }
+      }
+    ]
+  },
+  {
+    "group": "Poids du corps / équipement de salle",
+    "note": "Barres, bancs et accessoires de la zone fonctionnelle.",
+    "items": [
+      {
+        "name": "Tractions supination",
+        "mode": "pdc",
+        "defaults": {
+          "sets": 3,
+          "reps": 6
+        }
+      },
+      {
+        "name": "Tractions prise neutre",
+        "mode": "pdc",
+        "defaults": {
+          "sets": 3,
+          "reps": 6
+        }
+      },
+      {
+        "name": "Rowing aux sangles (TRX)",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Dips",
+        "mode": "pdc",
+        "defaults": {
+          "sets": 3,
+          "reps": 8
+        }
+      },
+      {
+        "name": "Sissy squat",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Sit-up au GHD",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Crunch banc décliné",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Relevé de jambes suspendu",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 10
+        }
+      },
+      {
+        "name": "Relevé de genoux à la chaise romaine",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Roue abdominale",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 8
+        }
+      },
+      {
+        "name": "Extension lombaires au banc 45°",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Marche du fermier",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 30,
+          "repUnit": "sec"
+        }
+      },
+      {
+        "name": "Battle rope",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 30,
+          "repUnit": "sec"
+        }
+      },
+      {
+        "name": "Slam ball",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      },
+      {
+        "name": "Wall ball",
+        "mode": "muscu",
+        "defaults": {
+          "sets": 3,
+          "reps": 12
+        }
+      }
+    ]
+  },
+  {
+    "group": "Cardio / ergomètre de tirage",
+    "note": "Indique la durée, la résistance et la distance.",
+    "items": [
+      {
+        "name": "SkiErg",
+        "mode": "cardio",
+        "fields": [
+          "durationMin",
+          "level",
+          "distanceM"
+        ],
+        "defaults": {
+          "durationMin": 10,
+          "level": 4
+        }
+      }
+    ]
   }
 ];
 
@@ -5505,7 +6098,6 @@ export const EXERCISE_VIDEOS = {
   "rowing supination elastique": "https://youtube.com/shorts/QkdIIh8TCT8",
   "rowing unilateral elastique": "https://youtube.com/shorts/OElmXDpBXp8",
   "triceps unilateral elastique": "https://youtube.com/shorts/-AnzncmbBt0",
-  // Videos de la chaine Coach Neiram (non repertoriees), ajoutees le 12/11/2026
   "developpe poitrine machine": "https://youtube.com/shorts/CyjgJsHLEE0",
   "mollets debout machine": "https://youtube.com/shorts/LPDTpK2ZD9Q",
   "developpe incline barre": "https://youtube.com/shorts/iom04ZCTDmU",

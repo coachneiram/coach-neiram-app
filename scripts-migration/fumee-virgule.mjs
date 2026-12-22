@@ -19,7 +19,8 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirReglages } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -72,6 +73,7 @@ try {
   // 1. Journal : poids et masse grasse.
   await page.getByRole("button", { name: "Journal", exact: true }).first().click();
   await page.waitForTimeout(400);
+  await ouvrirTuile(page, "corps");
   const poids = champ(page, "Poids (kg)");
   await poids.scrollIntoViewIfNeeded();
   await poids.click();
@@ -84,6 +86,7 @@ try {
   const affMg = await mg.inputValue();
   const corps = (await lire("coach_body_logs")) || [];
   const jour = corps[corps.length - 1] || {};
+  await fermerTuiles(page);
   ligne("1. JOURNAL", affPoids === "70,4" && affMg === "18,5" && jour.weightKg === 70.4 && jour.bodyFatPct === 18.5, `affiché « ${affPoids} » / « ${affMg} », enregistré ${jour.weightKg} kg / ${jour.bodyFatPct} %`);
 
   // 2. Séances : RPE au demi-point.
@@ -102,7 +105,7 @@ try {
   ligne("2. SÉANCE RPE", affRpe === "6,5" && derniere.rpe === 6.5 && derniere.durationMin === 50, `affiché « ${affRpe} », séance enregistrée RPE ${derniere.rpe}, ${derniere.durationMin} min`);
 
   // 3. Réglages : poids de départ.
-  await page.getByRole("button", { name: "Réglages" }).first().click();
+  await ouvrirReglages(page);
   await page.waitForTimeout(500);
   const fenetre = page.locator(".modal-panel").last();
   const depart = champ(fenetre, "Poids de départ (kg)");

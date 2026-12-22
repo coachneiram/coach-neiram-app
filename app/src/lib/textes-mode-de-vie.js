@@ -12,7 +12,7 @@
 const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? "s" : ""}`;
 
 export const TEXTES_HABITUDES = {
-  titre: "🌱 Mes habitudes",
+  titre: "Mes habitudes",
   modifier: "Modifier",
   choisir: "Choisir",
   vide:
@@ -39,8 +39,8 @@ export const TEXTES_HABITUDES = {
 };
 
 export const TEXTES_LECONS = {
-  titre: "🎓 La leçon du jour",
-  titreFin: "🎓 L'école Neiram",
+  titre: "La leçon du jour",
+  titreFin: "L'école Neiram",
   bravo: (n) => `Bravo : tu as suivi les ${n} leçons !`,
   themes: { habitudes: "Habitudes", nutrition: "Nutrition", mouvement: "Mouvement", sommeil: "Sommeil", mental: "Mental" },
   position: (jour, total, theme) => `${jour}/${total} · ${theme}`,
@@ -62,7 +62,7 @@ export const TEXTES_DECLICS = {
 };
 
 export const TEXTES_BILAN_ANNEE = {
-  titre: (a) => `🎁 Mon année Neiram ${a}`,
+  titre: (a) => `Mon année Neiram ${a}`,
   saison: (a) => `Ton bilan ${a} est prêt : tes séances, tes sports, tes records, ta transformation.`,
   horsSaison: "Ton année jusqu'ici, en quelques écrans à partager.",
   voir: "Voir mon année",

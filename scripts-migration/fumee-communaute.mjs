@@ -37,6 +37,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -140,6 +141,7 @@ async function telephone({ prenom, sexe = "homme", acces, maxis = null, corps = 
 const fenetre = (page) => page.locator(".modal-panel");
 async function ouvrirCommunaute(page) {
   const carte = page.locator("[data-carte-communaute]");
+  if (!(await carte.count())) await ouvrirTuile(page, "communaute");
   await carte.scrollIntoViewIfNeeded();
   await carte.getByRole("button", { name: "Ouvrir la communauté" }).click();
   await page.waitForTimeout(700);
@@ -364,6 +366,7 @@ try {
 
   // 9. Sans code d'acces.
   const D = await telephone({ prenom: "Nina", sexe: "femme", acces: null });
+  await ouvrirTuile(D.page, "communaute");
   const texteCarte = net(await D.page.locator("[data-carte-communaute]").innerText().catch(() => ""));
   await ouvrirCommunaute(D.page);
   const sansAcces = await fenetre(D.page).locator('[data-communaute="sans-acces"]').count();

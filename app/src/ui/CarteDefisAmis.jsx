@@ -17,20 +17,17 @@ import {
   defisGagnes,
   defisPossibles,
   lienInvitation,
-  lireDefisAmis,
   messageErreurDefi,
-  noterVictoires,
   oublierDefi,
   prendreCodeInvitation,
-  progresDefis,
   pseudoParDefaut,
   quitterDefi,
   rejoindreDefi,
   retenirDefi,
   retenirPseudo,
   texteInvitation,
-  typeDefi,
-  valeurDefi
+  synchroniserDefis,
+  typeDefi
 } from "../lib/defis-amis.js";
 import { partagerTexte } from "../lib/partage-texte.js";
 import { Btn, Card, SectionTitle, TextInput } from "./primitives.jsx";
@@ -78,7 +75,7 @@ const STYLE_CODE = {
   color: COLORS.gold
 };
 const STYLE_LIEN = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textMuted,
   wordBreak: "break-all",
   marginTop: 2
@@ -133,28 +130,11 @@ export function CarteDefisAmis({ seances, journal }) {
   const [envoi, setEnvoi] = useState(false);
   const [gagnes, setGagnes] = useState(() => defisGagnes());
 
-  const valeur = (e) => valeurDefi(e.type, e.debut, e.fin, { journal, seances });
-
-  // Envoie mes totaux et recharge les classements.
+  // Envoie mes totaux et recharge les classements (lib/defis-amis.js).
   const synchroniser = async (connus = defis) => {
-    const suivis = lireDefisAmis();
-    if (!suivis.length) return setDefis([]);
-    // Sans les dates d'un défi (premier passage), on demande seulement son
-    // état : aucun total n'est envoyé, donc rien n'est écrasé.
-    const envoyer = suivis.map((d) => {
-      const e = connus.find((x) => x.code === d.code);
-      return e ? { code: d.code, valeur: valeur(e) } : { code: d.code };
-    });
     try {
-      let r = await progresDefis(envoyer);
-      if (r.defis.some((e) => !connus.some((x) => x.code === e.code))) {
-        r = await progresDefis(r.defis.map((e) => ({ code: e.code, valeur: valeur(e) })));
-      }
-      // Un défi effacé côté serveur (quitté ailleurs, accès révoqué) n'est plus suivi.
-      for (const d of suivis) if (!r.defis.some((e) => e.code === d.code)) oublierDefi(d.code);
-      noterVictoires(r.defis);
+      setDefis(await synchroniserDefis({ journal, seances, connus }));
       setGagnes(defisGagnes());
-      setDefis(r.defis);
     } catch (e) {
       setErreur(messageErreurDefi(e));
     }
@@ -227,7 +207,7 @@ export function CarteDefisAmis({ seances, journal }) {
                 <span>
                   {t.emoji} {t.label}
                 </span>
-                <span style={{ color: d.termine ? COLORS.textFaint : COLORS.gold, fontWeight: 500, fontSize: 11.5 }}>
+                <span style={{ color: d.termine ? COLORS.textFaint : COLORS.gold, fontWeight: 500, fontSize: 12 }}>
                   {d.termine ? T.termineLe(fmtDateShort(d.fin)) : restant <= 0 ? T.dernierJour : T.encore(restant)}
                 </span>
               </div>
@@ -242,10 +222,10 @@ export function CarteDefisAmis({ seances, journal }) {
                   </div>
                 ))}
               </div>
-              {d.participants.length < 2 && !d.termine && <div style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 4 }}>{T.seul}</div>}
+              {d.participants.length < 2 && !d.termine && <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 4 }}>{T.seul}</div>}
               {!d.termine && (
                 <div style={{ marginTop: 8 }}>
-                  <div style={{ fontSize: 11, color: COLORS.textMuted }}>
+                  <div style={{ fontSize: 12, color: COLORS.textMuted }}>
                     {T.codeDuDefi} : <span data-code-defi-ami style={STYLE_CODE}>{d.code}</span>
                   </div>
                   <div data-lien-defi={lien} style={STYLE_LIEN}>

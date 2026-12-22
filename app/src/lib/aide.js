@@ -102,7 +102,7 @@ export const AIDE = [
         id: "portions",
         question: "Comment compter mes portions de fruits, légumes et protéines ?",
         reponse: [
-          "Dans le Journal, carte « Portions du jour » : un appui sur « + » par portion, « − » pour en retirer une.",
+          "En bas du Journal, tuile « Portions du jour » : un appui sur « + » par portion, « − » pour en retirer une.",
           "1 portion de fruit : 1 pomme, 1 banane, 1 poignée de fruits rouges. De légumes : 1 poignée, crus ou cuits, ou un bol de soupe. De protéines : 1 paume de main de viande ou de poisson, 2 œufs, 1 portion de tofu.",
           "Tes repères : 5 fruits et légumes par jour, 3 portions de protéines (une à chaque repas)."
         ],
@@ -123,7 +123,7 @@ export const AIDE = [
         question: "Puis-je dicter un plat, une recette ou une séance ?",
         reponse: [
           "Oui. Onglet Repas : « Dicter un plat » pour un plat habituel, ou « Nouvelle recette » puis « Dicter toute la recette » (nom, nombre de parts, ingrédients avec leurs quantités).",
-          "Pour une séance : ouvre ta séance du jour, puis « Dicter ma séance » sous les exercices. Dis chaque exercice avec ses séries, ses répétitions et sa charge. Un exercice déjà dans la séance est mis à jour, pas doublé.",
+          "Pour une séance : ouvre ta séance du jour, puis, sous les exercices, « Ajouter un exercice » et « Dicter ma séance ». Dis chaque exercice avec ses séries, ses répétitions et sa charge. Un exercice déjà dans la séance est mis à jour, pas doublé.",
           "Touche « Remplir avec l'IA », puis vérifie les champs : rien n'est enregistré tant que tu n'as pas validé. Tu peux dicter en plusieurs fois, chaque dictée s'ajoute au texte."
         ],
         libelles: ["Dicter un plat", "Dicter toute la recette", "Dicter ma séance", "Remplir avec l'IA"]
@@ -132,7 +132,7 @@ export const AIDE = [
         id: "ecart",
         question: "J'ai fait un écart (raclette, resto) : je fais quoi ?",
         reponse: [
-          "Rien de grave, et surtout pas de jeûne le lendemain. Ce qui compte, c'est ton total de la semaine, pas une journée. Onglet Nutrition, carte « Ta semaine compte plus que ta journée » : l'appli te dit combien viser chaque jour qui reste pour lisser l'écart, sans jamais descendre sous 80 % de ton objectif.",
+          "Rien de grave, et surtout pas de jeûne le lendemain. Ce qui compte, c'est ton total de la semaine, pas une journée. Onglet Nutrition, « Manger flexible » : l'appli te dit combien viser chaque jour qui reste pour lisser l'écart, sans jamais descendre sous 80 % de ton objectif.",
           "Exemple : un repas de fête qui ajoute un tiers de ta journée (1 000 kcal pour un objectif de 3 000) se lisse avec environ 7 % de moins sur les 5 jours suivants (200 kcal). La carte fait le calcul avec ton objectif. La balance qui monte le lendemain, c'est surtout de l'eau et du sel.",
           "Ton total de la journée compte plus que la répartition par repas, et un plaisir prévu de 7 à 10 % de tes calories (200 à 300 kcal pour 3 000) aide à ne pas craquer."
         ],
@@ -167,7 +167,7 @@ export const AIDE = [
         id: "importer-programme",
         question: "Puis-je importer mon programme depuis une photo ou un PDF ?",
         reponse: [
-          "Oui. Séances → carte « Importer mon programme » → « Photo, PDF ou dictée ». Photographie chaque page (6 au maximum), choisis un PDF dans tes fichiers, ou dicte ou tape le programme, puis touche « Lire mon programme ».",
+          "Oui. Séances → Programmes et idées → « Importer mon programme » → « Photo, PDF ou dictée ». Photographie chaque page (6 au maximum), choisis un PDF dans tes fichiers, ou dicte ou tape le programme, puis touche « Lire mon programme ».",
           "Vérifie chaque séance avant d'enregistrer : tu peux écarter celles en trop et corriger leur nom. Les séances arrivent dans tes séances types, que tu peux ensuite lancer et modifier.",
           "Le document est envoyé à l'IA pour la lecture, puis n'est pas conservé. Au plus 5 lectures par jour."
         ],
@@ -177,7 +177,7 @@ export const AIDE = [
         id: "suivi-coach",
         question: "Comment indiquer depuis quand je suis suivi(e) ?",
         reponse: [
-          "Séances → Mes trophées → « Ton suivi avec le coach » → Ajouter. Indique la date de ton premier rendez-vous et le nombre total de séances faites ensemble. Tu ne connais pas le jour exact ? Mets le 1er du mois.",
+          "Séances → Mes progrès → Mes trophées → « Ton suivi avec le coach » → Ajouter. Indique la date de ton premier rendez-vous et le nombre total de séances faites ensemble. Tu ne connais pas le jour exact ? Mets le 1er du mois.",
           "Ensuite, chaque séance que tu notes s'ajoute toute seule au total."
         ],
         libelles: ["Mes trophées", "Ton suivi avec le coach"]
@@ -186,7 +186,7 @@ export const AIDE = [
         id: "trophees",
         question: "Comment fonctionnent les trophées ?",
         reponse: [
-          "Séances → Mes trophées. Trois familles : tes séances (de la première jusqu'au Club des 1000), tes semaines tenues d'affilée, et ton ancienneté (de 1 mois à 5 ans de suivi).",
+          "Séances → Mes progrès → Mes trophées. Trois familles : tes séances (de la première jusqu'au Club des 1000), tes semaines tenues d'affilée, et ton ancienneté (de 1 mois à 5 ans de suivi).",
           "Tout ton historique compte : si tu es suivi(e) depuis 2022, tu débloques tout de suite les trophées gagnés."
         ],
         libelles: ["Mes trophées", "Club des 1000"]
@@ -195,7 +195,7 @@ export const AIDE = [
         id: "exercice-perso",
         question: "Un exercice manque dans la liste ?",
         reponse: [
-          "Dans ta séance, ouvre la Bibliothèque puis « Ton exercice n'est pas dans la liste ? ». Tape son nom : il s'ajoute à ta séance et reste dans « Mes exercices » pour la prochaine fois."
+          "Dans ta séance, touche « Ajouter un exercice », cherche-le, puis « Ton exercice n'est pas dans la liste ? ». Tape son nom : il s'ajoute à ta séance et reste dans « Mes exercices » pour la prochaine fois."
         ],
         libelles: ["Bibliothèque", "Ton exercice n'est pas dans la liste", "Mes exercices"]
       }
@@ -218,9 +218,9 @@ export const AIDE = [
         id: "mon-evolution",
         question: "Comment voir mon évolution sur une semaine, un mois ou une année ?",
         reponse: [
-          "Tendances, carte « Mon évolution » : choisis une donnée (pas, calories, protéines, sommeil, stress, séances, poids, mensurations…), puis J, S, M ou A pour le jour, la semaine, le mois ou l'année. Les flèches remontent aux périodes précédentes.",
+          "Tendances, page « Mon évolution » : choisis une donnée (pas, calories, protéines, sommeil, stress, séances, poids, mensurations…), puis J, S, M ou A pour le jour, la semaine, le mois ou l'année. Les flèches remontent aux périodes précédentes.",
           "Touche une barre ou un point pour voir sa valeur. En dessous, les « Points clés » comparent avec la période d'avant et comptent tes jours à l'objectif.",
-          "Un jour sans saisie reste vide : la moyenne ne compte que les jours notés. Dans Mesures, la même carte montre ton poids et tes mensurations."
+          "Un jour sans saisie reste vide : la moyenne ne compte que les jours notés. Dans Mesures, la page « Depuis le début » montre ton poids et tes mensurations."
         ],
         libelles: ["Mon évolution", "Points clés"]
       },
@@ -228,7 +228,7 @@ export const AIDE = [
         id: "resume-semaine",
         question: "Où voir le résumé de ma semaine ?",
         reponse: [
-          "Tendances, carte « Ma nutrition — 7 derniers jours » : jours notés, jours dans ta cible, moyennes par jour, ton meilleur jour et le point à travailler.",
+          "Tendances, page « Mon alimentation » : jours notés, jours dans ta cible, moyennes par jour, ton meilleur jour et le point à travailler.",
           "Les moyennes ne comptent que les jours où tu as noté tes repas : note au moins 4 jours sur 7."
         ],
         libelles: ["Ma nutrition — 7 derniers jours"]
@@ -245,7 +245,7 @@ export const AIDE = [
         id: "partager",
         question: "Comment partager mes progrès ?",
         reponse: [
-          "Tendances → « Partager mes progrès » : une image prête pour ta story Instagram ou WhatsApp, avec tes semaines de suivi et tes séances. Ton poids n'y apparaît que si tu le choisis."
+          "Tendances → « Ma carte de progrès » : une image prête pour ta story Instagram ou WhatsApp, avec tes semaines de suivi et tes séances. Ton poids n'y apparaît que si tu le choisis."
         ],
         libelles: ["Partager mes progrès"]
       }
@@ -259,16 +259,16 @@ export const AIDE = [
         id: "bilan",
         question: "Comment envoyer mon bilan de la semaine ?",
         reponse: [
-          "Le dimanche, dans Tendances, carte « Bilan de la semaine » : ajoute tes photos si tu veux (et génère le bilan IA si tu le souhaites), puis touche « Envoyer à mon coach » : le bilan part directement sur la plateforme Coach Neiram, après avoir collé une seule fois ton « Code plateforme Coach Neiram » (reçu dans ton invitation) dans les Réglages.",
+          "Le dimanche, dans Tendances : ajoute tes photos dans « Mes photos » si tu veux (et génère le bilan IA dans « Ma semaine »), puis touche « Envoyer à mon coach » : le bilan part directement sur la plateforme Coach Neiram, après avoir collé une seule fois ton « Code plateforme Coach Neiram » (reçu dans ton invitation) dans les Réglages.",
           "Tu peux aussi « Partager le fichier du bilan » par WhatsApp ou par mail."
         ],
-        libelles: ["Bilan de la semaine", "Envoyer à mon coach", "Code plateforme Coach Neiram", "Partager le fichier du bilan"]
+        libelles: ["Ma semaine", "Envoyer à mon coach", "Code plateforme Coach Neiram", "Partager le fichier du bilan"]
       },
       {
         id: "parrainage",
         question: "Comment fonctionne le parrainage ?",
         reponse: [
-          `Tendances → Parrainage → « Inviter un ami ». ${PARRAINAGE.condition} Tu gagnes alors, ${PARRAINAGE.precision} : ${PARRAINAGE.paliers
+          `Tendances → « Ma carte de progrès » → « Inviter un ami ». ${PARRAINAGE.condition} Tu gagnes alors, ${PARRAINAGE.precision} : ${PARRAINAGE.paliers
             .map((p) => `${p.formule.toLowerCase()} : ${p.gain.toLowerCase()}`)
             .join(" ; ")}.`
         ],

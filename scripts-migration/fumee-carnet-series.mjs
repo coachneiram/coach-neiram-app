@@ -19,6 +19,8 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { ouvrirExercice } from "./parcours.mjs";
+import { ouvrirSeanceFaite } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -73,8 +75,7 @@ await page.addInitScript(() => {
 /** Etat des lignes de series du premier exercice (Squat). */
 const lignesSquat = () =>
   page.evaluate(() => {
-    const champ = [...document.querySelectorAll('input[placeholder="Exercice"]')].find((x) => x.value === "Squat");
-    const carte = champ && champ.closest("[data-exercice]");
+    const carte = [...document.querySelectorAll("[data-exercice][data-ouvert]")].find((x) => x.querySelector("h4").textContent.trim() === "Squat");
     if (!carte) return null;
     const charges = [...carte.querySelectorAll('input[data-decimal][step="0.5"]:not([max])')].map((x) => x.value);
     const reps = [...carte.querySelectorAll('input[inputmode="numeric"]')].map((x) => x.value);
@@ -135,6 +136,7 @@ try {
       : `*** « ${c1} » puis « ${c2} », fermé : ${disparu} ***`
   );
 
+  await page.getByRole("button", { name: "Options", exact: true }).click();
   // Repos regle a 30 s, puis -15 s deux fois : la fin arrive.
   await page.getByLabel("Temps de repos entre les séries").first().selectOption("30");
   await page.locator('[aria-label="Série faite"]').nth(1).click();
@@ -153,6 +155,8 @@ try {
 
   // 3c. Gainage : repos libre de 7 min, puis chronometre.
   const gainage = page.locator('[data-exercice="2"]');
+  await ouvrirExercice(page, 2);
+  await gainage.getByRole("button", { name: "Options", exact: true }).click();
   await gainage.getByLabel("Temps de repos entre les séries").selectOption("autre");
   await page.waitForTimeout(200);
   await gainage.getByLabel("Durée du repos en minutes").fill("7");
@@ -180,6 +184,7 @@ try {
   await page.waitForTimeout(1200);
   await page.getByRole("button", { name: /^(Séances|Entraînements)$/ }).last().click().catch(() => {});
   await page.waitForTimeout(500);
+  await ouvrirExercice(page, 0);
   const l4 = await lignesSquat();
   console.log(
     "4. RECHARGEMENT         :",
@@ -191,6 +196,7 @@ try {
   // 5. Enregistrer.
   await page.getByRole("button", { name: /^Enregistrer la séance$/ }).click();
   await page.waitForTimeout(800);
+  await ouvrirSeanceFaite(page);
   const t5 = net(await page.locator("body").innerText());
   const stockees = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_sessions") || "[]"));
   const brouillon = await page.evaluate(() => localStorage.getItem("brouillon_seance_neiram"));

@@ -18,7 +18,7 @@
  */
 
 import { chromium } from "playwright";
-import { appareil, sansAides } from "./appareil.mjs";
+import { appareil, sansAides, ouvrirTuile } from "./appareil.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -158,6 +158,7 @@ try {
   await page.waitForTimeout(300);
   const graineAvant = (await lirePlan()).graine;
   await page.waitForTimeout(20);
+  await ouvrirTuile(page, "options-menu");
   await page.getByRole("button", { name: "Nouveau menu" }).click();
   await page.waitForTimeout(300);
   const nouveau = await lirePlan();

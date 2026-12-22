@@ -85,7 +85,7 @@ describe("aucun champ décimal en type=number", () => {
 
   test("les champs décimaux connus sont bien décimaux", () => {
     const attendus = [
-      ["ecrans/ConstructeurSeances.jsx", /aria-label="Charge \(kg\)"/],
+      ["ecrans/ExerciceEnCours.jsx", /aria-label="Charge \(kg\)"/],
       ["ecrans/ForceAthletique.jsx", /step="0\.5"/],
       ["ui/CartePerformances.jsx", /step="0\.5"/],
       ["ui/ChoixRepos.jsx", /step="0\.25"/],

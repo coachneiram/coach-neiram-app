@@ -9,7 +9,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { COLORS, POLICES } from "../tokens.js";
+import { COLORS } from "../tokens.js";
 import { uid } from "../lib/semaine.js";
 import { articleCoursesOk } from "../lib/aliments.js";
 import { num } from "../lib/dates.js";
@@ -20,8 +20,12 @@ import { analyserPhotoRepas, lireCodeBarres } from "../lib/photo-aliment.js";
 import { chercherParCodeBarres } from "../lib/recherche-aliments.js";
 import { messageErreur } from "../lib/ia.js";
 import { charger, enregistrer } from "../lib/stockage.js";
-import { Btn, Card, Field, IconBtn, LienTuto, Modal, NumberInput, TextInput } from "../ui/primitives.jsx";
-import { Loader2, Pencil, X } from "../ui/icones.jsx";
+import { Btn, Card, Field, IconBtn, LienTuto, Modal, NumberInput, STYLE_ENTETE_TUTO, TextInput } from "../ui/primitives.jsx";
+import { Repli } from "../ui/SousPage.jsx";
+import { Camera, Loader2, Pencil, Settings, Star, X } from "../ui/icones.jsx";
+import { fmtNombre } from "../lib/explorateur.js";
+import { titreRayon } from "../lib/rayons.js";
+import { TEXTES_COURSES as T } from "../lib/textes-ecrans.js";
 import {
   entreeCorrigee,
   saisieDepuis,
@@ -39,16 +43,6 @@ const CLE_FREQUENCE = "coach_shopping_freq";
 /** A partir de combien de cochages un article devient « regulier ». */
 const SEUIL_REGULIER = 2;
 const MAX_REGULIERS = 10;
-
-const styleTitreRayon = {
-  fontFamily: POLICES.titre,
-  fontSize: 12.5,
-  fontWeight: 700,
-  color: COLORS.gold,
-  textTransform: "uppercase",
-  letterSpacing: 0.6,
-  marginBottom: 10
-};
 
 const MSG_FORMAT_PHOTO = "Photo illisible par ce navigateur. Choisis une image JPEG ou PNG.";
 
@@ -321,203 +315,61 @@ export function Courses({ profile }) {
   };
 
   const Ligne = ({ id, item, onRetirer, onCorriger, enAttente }) => (
-    <label
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        padding: "8px 10px",
-        background: COLORS.bgAlt,
-        borderRadius: 8,
-        cursor: "pointer"
-      }}
-    >
-      <input
-        type="checkbox"
-        checked={!!coches[id]}
-        onChange={() => basculer(id, item)}
-        style={{ width: 16, height: 16, accentColor: COLORS.gold, flexShrink: 0 }}
-      />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div
-          style={{
-            fontSize: 13,
-            color: coches[id] ? COLORS.textFaint : COLORS.text,
-            textDecoration: coches[id] ? "line-through" : "none"
-          }}
-        >
-          {item.n}
-        </div>
-        {item.kcal != null && (
-          <div style={{ fontSize: 9.5, color: COLORS.textFaint, fontFamily: "IBM Plex Mono", marginTop: 1 }}>
-            {item.kcal} kcal · P{item.p} G{item.c} L{item.f} /100g
-          </div>
-        )}
-        {enAttente && (
-          <div style={{ fontSize: 9.5, color: COLORS.textFaint, marginTop: 1 }}>estimation des macros…</div>
-        )}
-      </div>
+    <div style={{ display: "flex", alignItems: "center" }}>
+      <label className="ligne-course">
+        <input
+          type="checkbox"
+          checked={!!coches[id]}
+          onChange={() => basculer(id, item)}
+          style={{ width: 20, height: 20, accentColor: COLORS.gold, flexShrink: 0 }}
+        />
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span
+            style={{
+              display: "block",
+              fontSize: 14.5,
+              color: coches[id] ? COLORS.textFaint : COLORS.text,
+              textDecoration: coches[id] ? "line-through" : "none"
+            }}
+          >
+            {item.n}
+          </span>
+          {item.kcal != null && (
+            <span style={{ display: "block", fontSize: 12.5, color: COLORS.textFaint, marginTop: 2 }}>
+              {item.kcal} kcal · P {fmtNombre(item.p, 1)} · G {fmtNombre(item.c, 1)} · L {fmtNombre(item.f, 1)}
+            </span>
+          )}
+          {enAttente && (
+            <span style={{ display: "block", fontSize: 12.5, color: COLORS.textFaint, marginTop: 2 }}>estimation des macros…</span>
+          )}
+        </span>
+      </label>
       {onCorriger && (
-        <IconBtn
-          libelle="Corriger"
-          onClick={(e) => {
-            e.preventDefault();
-            onCorriger();
-          }}
-        >
-          <Pencil size={13} />
+        <IconBtn libelle="Corriger" onClick={onCorriger}>
+          <Pencil size={16} />
         </IconBtn>
       )}
       {onRetirer && (
-        <button
-          onClick={(e) => {
-            e.preventDefault();
-            onRetirer();
-          }}
-          style={{
-            background: "none",
-            border: "none",
-            color: COLORS.textFaint,
-            cursor: "pointer",
-            padding: 2,
-            display: "flex"
-          }}
-        >
-          <X size={13} />
-        </button>
+        <IconBtn libelle={T.retirer} onClick={onRetirer}>
+          <X size={17} />
+        </IconBtn>
       )}
-    </label>
+    </div>
   );
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span style={{ fontSize: 12, color: COLORS.textMuted }}>
-          {totalCoches} coché{totalCoches > 1 ? "s" : ""} · {totalArticles} article{totalArticles > 1 ? "s" : ""}
-        </span>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <label
-            style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 11.5, color: COLORS.textMuted, cursor: "pointer" }}
-          >
-            <input
-              type="checkbox"
-              checked={adapter}
-              onChange={(e) => setAdapter(e.target.checked)}
-              style={{ width: 14, height: 14, accentColor: COLORS.gold }}
-            />
-            Adapter à mon profil
-          </label>
-          <Btn variant="ghost" onClick={toutDecocher} style={{ padding: "7px 12px", fontSize: 12 }}>
-            Réinitialiser
-          </Btn>
+    <div className="pile" data-courses>
+      <div>
+        <div style={{ ...STYLE_ENTETE_TUTO, marginBottom: 14 }}>
+          <span style={{ fontSize: 14, color: COLORS.textMuted }}>
+            {totalCoches} coché{totalCoches > 1 ? "s" : ""} · {totalArticles} article{totalArticles > 1 ? "s" : ""}
+          </span>
           <LienTuto id="courses" />
-        </div>
-      </div>
-
-      {idee && (
-        <Card style={{ padding: 14, borderColor: COLORS.gold + "66" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-            <div style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.gold }}>
-              🍽️ Idée avec {idee.base.n}
-            </div>
-            <button
-              onClick={() => setIdee(null)}
-              style={{
-                background: "none",
-                border: "none",
-                color: COLORS.textFaint,
-                cursor: "pointer",
-                padding: 2,
-                display: "flex"
-              }}
-            >
-              <X size={14} />
-            </button>
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
-            {idee.picks.map((p) => (
-              <div
-                key={p.item.n}
-                style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 12.5 }}
-              >
-                <span style={{ color: COLORS.text }}>
-                  + {p.item.n}{" "}
-                  <span style={{ color: COLORS.textFaint, fontSize: 10.5 }}>
-                    ({ROLE_LABELS[p.role]}, ~{p.portion} g)
-                  </span>
-                </span>
-                <span
-                  style={{
-                    color: COLORS.textFaint,
-                    fontFamily: "IBM Plex Mono",
-                    fontSize: 10.5,
-                    flexShrink: 0
-                  }}
-                >
-                  {Math.round((p.item.kcal * p.portion) / 100)} kcal
-                </span>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: 11, color: COLORS.textMuted, margin: "8px 0 10px" }}>
-            ≈ {idee.totalKcal} kcal · P {idee.totalP} g — {idee.phrase}, adaptée à ton objectif
-            {resumeRegime(profile) || (profile.allergies || []).length
-              ? " et ton régime"
-              : ""}
-            .
-          </p>
-          <Btn variant="ghost" onClick={cocherArticlesIdee} style={{ width: "100%", padding: "8px 12px", fontSize: 12.5 }}>
-            Cocher ces articles
-          </Btn>
-        </Card>
-      )}
-
-      {reguliers.length > 0 && (
-        <Card style={{ padding: 14 }}>
-          <div style={{ ...styleTitreRayon, marginBottom: 4 }}>⭐ Achats réguliers</div>
-          <p style={{ fontSize: 10, color: COLORS.textFaint, margin: "0 0 10px" }}>
-            Tes articles les plus cochés — pour faire tes courses plus vite.
-          </p>
-          <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-            {reguliers.map((r) => (
-              <Ligne key={r.id} id={r.id} item={r.item} />
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {SHOPPING_LIST.map((rayon) => {
-        const articles = articlesVisibles(rayon);
-        if (!articles.length) return null;
-        return (
-          <Card key={rayon.id} style={{ padding: 14 }}>
-            <div style={styleTitreRayon}>{rayon.label}</div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-              {articles.map((it) => (
-                <Ligne key={it.n} id={cle(rayon.id, it.n)} item={it} />
-              ))}
-            </div>
-          </Card>
-        );
-      })}
-
-      <Card style={{ padding: 14 }}>
-        <div style={styleTitreRayon}>➕ Mes ajouts</div>
-        <div style={{ display: "flex", flexDirection: "column", gap: 5, marginBottom: 10 }}>
-          {ajouts.map((c) => (
-            <Ligne
-              key={c.id}
-              id={c.id}
-              item={{ n: c.name, kcal: c.kcal, p: c.p, c: c.c, f: c.f }}
-              enAttente={c.pending}
-              onRetirer={() => retirer(c.id)}
-              onCorriger={c.pending ? null : () => ouvrirCorrection(c)}
-            />
-          ))}
         </div>
         <div style={{ display: "flex", gap: 8 }}>
           <TextInput
             placeholder="Ajouter un article..."
+            aria-label={T.ajouter}
             value={brouillon}
             onChange={(e) => setBrouillon(e.target.value)}
             onKeyDown={(e) => {
@@ -525,11 +377,11 @@ export function Courses({ profile }) {
             }}
             style={{ flex: 1 }}
           />
-          <Btn onClick={() => ajouter()} disabled={!brouillon.trim()} style={{ padding: "10px 14px" }}>
+          <Btn onClick={() => ajouter()} disabled={!brouillon.trim()}>
             OK
           </Btn>
         </div>
-
+        <Repli icone={<Camera size={19} />} titre={T.photo} detail={T.photoDetail} attribut="courses-photo" ouvertParDefaut={outilEnCours != null}>
         {/* TEXTE-NOUVEAU
             « Depuis la galerie », « Scanner un code-barres » et les
             messages d'attente accompagnent le choix explicite entre
@@ -559,18 +411,134 @@ export function Courses({ profile }) {
           />
         </div>
         {/* FIN-TEXTE-NOUVEAU */}
-
+        </Repli>
         {outilMsg && (
-          <p style={{ fontSize: 11, color: outilEnCours ? COLORS.textMuted : COLORS.gold, margin: "8px 0 0" }}>
+          <p role="status" style={{ fontSize: 13, color: outilEnCours ? COLORS.textMuted : COLORS.text, margin: "4px 0 0" }}>
             {outilMsg}
           </p>
         )}
-      </Card>
+      </div>
 
-      <p style={{ fontSize: 9.5, color: COLORS.textFaint, margin: "0 2px" }}>
-        Macros pour 100 g. « Adapter à mon profil » masque les articles incompatibles avec ton régime et tes
-        allergies.
-      </p>
+      {idee && (
+        <Card data-idee-courses="">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginRight: -12 }}>
+            <div style={{ fontSize: 15, fontWeight: 600, color: COLORS.text }}>
+              Idée avec {idee.base.n}
+            </div>
+            <IconBtn libelle="Fermer" onClick={() => setIdee(null)}>
+              <X size={18} />
+            </IconBtn>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: 8 }}>
+            {idee.picks.map((p) => (
+              <div
+                key={p.item.n}
+                style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13.5 }}
+              >
+                <span style={{ color: COLORS.text }}>
+                  + {p.item.n}{" "}
+                  <span style={{ color: COLORS.textFaint, fontSize: 12 }}>
+                    ({ROLE_LABELS[p.role]}, ~{p.portion} g)
+                  </span>
+                </span>
+                <span
+                  style={{
+                    color: COLORS.textFaint,
+                    fontVariantNumeric: "tabular-nums",
+                    fontSize: 12,
+                    flexShrink: 0
+                  }}
+                >
+                  {Math.round((p.item.kcal * p.portion) / 100)} kcal
+                </span>
+              </div>
+            ))}
+          </div>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "8px 0 10px" }}>
+            ≈ {idee.totalKcal} kcal · P {idee.totalP} g — {idee.phrase}, adaptée à ton objectif
+            {resumeRegime(profile) || (profile.allergies || []).length
+              ? " et ton régime"
+              : ""}
+            .
+          </p>
+          <Btn variant="ghost" onClick={cocherArticlesIdee} style={{ width: "100%" }}>
+            Cocher ces articles
+          </Btn>
+        </Card>
+      )}
+
+      {ajouts.length > 0 && (
+        <section data-mes-ajouts>
+          <h2 className="titre-groupe" style={{ marginBottom: 4 }}>
+            Mes ajouts
+          </h2>
+          <div className="lignes-nues">
+            {ajouts.map((c) => (
+              <Ligne
+                key={c.id}
+                id={c.id}
+                item={{ n: c.name, kcal: c.kcal, p: c.p, c: c.c, f: c.f }}
+                enAttente={c.pending}
+                onRetirer={() => retirer(c.id)}
+                onCorriger={c.pending ? null : () => ouvrirCorrection(c)}
+              />
+            ))}
+          </div>
+        </section>
+      )}
+
+      <section>
+        <h2 className="titre-groupe" style={{ marginBottom: 4 }}>
+          {T.parRayon}
+        </h2>
+        {reguliers.length > 0 && (
+          <Repli
+            icone={<Star size={19} />}
+            titre="Achats réguliers"
+            detail="Tes articles les plus cochés — pour faire tes courses plus vite."
+            attribut="courses-reguliers"
+          >
+            <div className="lignes-nues">
+              {reguliers.map((r) => (
+                <Ligne key={r.id} id={r.id} item={r.item} />
+              ))}
+            </div>
+          </Repli>
+        )}
+        {SHOPPING_LIST.map((rayon) => {
+          const articles = articlesVisibles(rayon);
+          if (!articles.length) return null;
+          const { nom, icone } = titreRayon(rayon.label);
+          const faits = articles.filter((it) => coches[cle(rayon.id, it.n)]).length;
+          return (
+            <Repli key={rayon.id} icone={icone} titre={nom} detail={T.rayon(faits, articles.length)} attribut={`rayon-${rayon.id}`}>
+              <div className="lignes-nues">
+                {articles.map((it) => (
+                  <Ligne key={it.n} id={cle(rayon.id, it.n)} item={it} />
+                ))}
+              </div>
+            </Repli>
+          );
+        })}
+        <Repli titre={T.options} detail={adapter ? T.optionsAdaptee : T.optionsComplete} icone={<Settings size={19} />} attribut="courses-options">
+          <label style={{ display: "flex", alignItems: "center", gap: 12, minHeight: 44, fontSize: 14, color: COLORS.text, cursor: "pointer" }}>
+            <input
+              type="checkbox"
+              checked={adapter}
+              onChange={(e) => setAdapter(e.target.checked)}
+              style={{ width: 20, height: 20, accentColor: COLORS.gold }}
+            />
+            Adapter à mon profil
+          </label>
+          <p style={{ fontSize: 12.5, color: COLORS.textMuted, margin: "0 0 12px", lineHeight: 1.5 }}>
+            Macros pour 100 g. « Adapter à mon profil » masque les articles incompatibles avec ton régime et tes
+            allergies.
+          </p>
+          <Btn variant="ghost" onClick={toutDecocher} disabled={!totalCoches} style={{ width: "100%" }}>
+            Réinitialiser
+          </Btn>
+        </Repli>
+      </section>
 
       {/* TEXTE-NOUVEAU
           Cet écran n'existe pas dans l'application d'origine : un article
