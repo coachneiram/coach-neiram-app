@@ -56,13 +56,20 @@ float ombre(vec4 l, float r){
   s += texture(uOmbre, c + vec3(0.0));
   return s * 0.2;
 }
+// Sur le corps : un bras qui passe devant le buste ne doit pas y laisser une tache dure.
+float ombreDouce(vec4 l){
+  vec3 c = l.xyz * 0.5 + 0.5; if (c.z > 1.0) return 1.0;
+  float s = 0.0; c.z -= 0.0022;
+  for (int i=0;i<12;i++){ float a = float(i)*2.39996, r = sqrt((float(i)+0.5)/12.0)*7.5*uPixel; s += texture(uOmbre, c + vec3(cos(a)*r, sin(a)*r, 0.0)); }
+  return mix(0.42, 1.0, s/12.0);
+}
 vec3 ton(vec3 c){ c = (c*(2.51*c+0.03))/(c*(2.43*c+0.59)+0.14); return pow(clamp(c,0.0,1.0), vec3(1.0/2.2)); }
-vec3 eclairer(vec3 n, vec3 v, vec3 alb, float creux, float o, float brillance, float force){
+vec3 eclairer(vec3 n, vec3 v, vec3 alb, float creux, float o, float brillance, float force, float lisere){
   float c = max(dot(n,uCle),0.0), a = max(dot(n,uAppoint)*0.6+0.4,0.0), ciel = n.y*0.5+0.5;
   vec3 l = vec3(1.0,0.97,0.93)*c*o*2.05 + vec3(0.72,0.80,1.0)*a*a*0.42 + mix(vec3(0.075,0.072,0.07), vec3(0.23,0.24,0.27), ciel);
   vec3 h = normalize(uCle+v); float s = pow(max(dot(n,h),0.0), brillance)*o;
   float fr = pow(1.0-max(dot(n,v),0.0), 3.2), rim = fr*max(dot(n,uContre)+0.35,0.0);
-  return alb*l*creux + force*s*vec3(1.0,0.98,0.95)*creux + vec3(0.80,0.88,1.0)*rim*0.55*creux;
+  return alb*l*creux + force*s*vec3(1.0,0.98,0.95)*creux + vec3(0.80,0.88,1.0)*rim*0.55*creux*lisere;
 }`;
 const FS_CORPS = COMMUN + `
 in vec3 vP, vN; in vec4 vM, vL; in float vV; out vec4 o;` + LUMIERE + `
@@ -85,8 +92,8 @@ void main(){
   float bord = smoothstep(0.5, 0.80, t);
   cible *= mix(0.74, 1.0, bord);
   alb = mix(alb, cible, dansZone); force = mix(force, 0.10, dansZone); bril = mix(bril, 30.0, dansZone);
-  float om = ombre(vL, 2.2);
-  vec3 c = eclairer(n, v, alb, creux, om, bril, force);
+  float om = ombreDouce(vL);
+  vec3 c = eclairer(n, v, alb, creux, om, bril, force, 1.0);
   c += dansZone * prin * uRouge * 0.12 * mix(0.6, 1.0, bord) * creux;
   if (uDebug > 0.5) c = mix(vec3(0.5), alb, 1.0) * (0.35 + 0.65*max(dot(n,v),0.0));
   o = vec4(ton(c), 1.0);
@@ -97,7 +104,7 @@ uniform vec4 uCouleur; uniform float uAlpha;
 void main(){
   vec3 n = normalize(vN), v = normalize(uOeil - vP); if (!gl_FrontFacing) n = -n;
   float metal = uCouleur.a;
-  vec3 c = eclairer(n, v, uCouleur.rgb, 1.0, ombre(vL, 1.4), mix(12.0, 60.0, metal), mix(0.03, 0.55, metal));
+  vec3 c = eclairer(n, v, uCouleur.rgb, 1.0, ombre(vL, 1.4), mix(12.0, 60.0, metal), mix(0.02, 0.55, metal), mix(0.10, 0.6, metal));
   if (metal > 0.4) { vec3 r = reflect(-v, n); c += uCouleur.rgb * (0.35 + 0.9*smoothstep(-0.1, 0.9, r.y)) * metal * 0.5; }
   o = vec4(ton(c), uAlpha);
 }`;
@@ -236,7 +243,7 @@ export function creerMoteur(canvas, { conserver = false } = {}) {
       commun(PC); gl.uniform4fv(PC.u.uOs, os); gl.uniform3fv(PC.u.uRouge, [0.66, 0.012, 0.014]); gl.uniform3fv(PC.u.uRose, [0.46, 0.150, 0.135]); gl.uniform1f(PC.u.uDebug, debug);
       gl.enable(gl.CULL_FACE); gl.bindVertexArray(corps.vao); gl.drawElements(gl.TRIANGLES, corps.nb, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE);
       commun(PO); gl.uniform1f(PO.u.uAlpha, 1);
-      for (const o of objets) { const g = geos.get(o.cle); gl.bindVertexArray(g.vao); gl.uniformMatrix4fv(PO.u.uM, false, o.m); gl.uniform4fv(PO.u.uCouleur, o.c); gl.drawElements(gl.TRIANGLES, g.nb, gl.UNSIGNED_SHORT, 0); }
+      for (const o of objets) { if (o.face && (oeil[2] - o.m[14]) * o.face < 0) continue; const g = geos.get(o.cle); gl.bindVertexArray(g.vao); gl.uniformMatrix4fv(PO.u.uM, false, o.m); gl.uniform4fv(PO.u.uCouleur, o.c); gl.drawElements(gl.TRIANGLES, g.nb, gl.UNSIGNED_SHORT, 0); }
       if (oeil[1] > 0) { commun(PS); gl.uniform3fv(PS.u.uCentre, [C[0], 0, C[2]]); gl.bindVertexArray(sol); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
       gl.bindVertexArray(null);
     },

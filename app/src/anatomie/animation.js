@@ -61,8 +61,25 @@ export function preparer(S, id) {
     for (let i = 0; i < N; i++) { [y, z] = equilibrer(A, poseBrute(A, (i / N) * A.duree), y, z); dec.push([y, z]); }
     A.dec = dec;
   }
+  else {
+    // Mains posees au sol ou au mur : un corps aux bras plus courts s'en rapproche d'autant.
+    const T = M.dyn ? 24 : 0, essais = M.dyn ? Array.from({ length: T }, (_, i) => poseBrute(A, (i / T) * A.duree)) : A.cles.map((c) => c.p);
+    if (essais.some((p) => (p.mondeG || p.mondeD) && recul(S, p, [0, 0]).e > 0.003)) A.dec = Array.from({ length: N }, (_, i) => { const p = poseBrute(A, (i / N) * A.duree); let v = [0, 0]; for (let k = 0; k < 5; k++) { const x = recul(S, p, v); if (x.e < 5e-4) break; v = x.v; } return v; });
+  }
   cadrer(A);
   return A;
+}
+
+function recul(S, p, v) {
+  const J = poser(S, { ...p, b: [p.b[0], p.b[1] + v[0], p.b[2] + v[1]] });
+  let e = 0, w = v;
+  for (const [c, o] of [["G", "L"], ["D", "R"]]) {
+    const m = J.prise[c]; if (!p["monde" + c] || !m.cible) continue;
+    const x = dist(m.p, m.cible); if (x <= e) continue;
+    const a = J.p["UpperArm_" + o], l = dist(m.cible, a) || 1;
+    e = x; w = [clamp(v[0] + (x * (m.cible[1] - a[1])) / l, -0.09, 0.09), clamp(v[1] + (x * (m.cible[2] - a[2])) / l, -0.09, 0.09)];
+  }
+  return { e, v: w };
 }
 
 function equilibrer(A, p, y, z) {
@@ -95,7 +112,10 @@ function poseBrute(A, t) {
   const P = [K[i].p, K[j].p], W = [a, b];
   if (n > 2 && !K[i].h) { const q = K[(i + n - 1) % n], k = (m0 * d) / (K[i].d + d); W[1] += k; P.push(q.p); W.push(-k); }
   if (n > 2 && !K[j].h) { const q = K[(j + 1) % n], k = (m1 * d) / (d + q.d); P.push(q.p); W.push(k); W[0] -= k; }
-  return combiner(P, W);
+  const o = combiner(P, W);
+  // L'elan de la courbe ne doit jamais enfoncer un pied sous le sol.
+  for (const c of COTES) if (o["p" + c]) o["p" + c][1] = Math.max(o["p" + c][1], Math.min(K[i].p["p" + c]?.[1] ?? 0, K[j].p["p" + c]?.[1] ?? 0));
+  return o;
 }
 
 /** Etat du corps a l'instant t (secondes). */

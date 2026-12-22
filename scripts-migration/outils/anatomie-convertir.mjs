@@ -213,6 +213,41 @@ function poids(corps, V) {
   return { Jo, Wo };
 }
 
+/* ───────────── Mains ───────────── */
+/**
+ * Le modele n'a que deux os pour quatre doigts, places au milieu des
+ * phalanges : le petit doigt, plus court et ecarte, se repliait de travers.
+ * On resserre l'eventail, on aligne le petit doigt, on ramene les pivots aux
+ * vraies jointures, puis on recalcule les poids des doigts en consequence.
+ */
+function refaireMains(c) {
+  const n = c.P.length / 3, pos = Object.fromEntries(c.os.map((o) => [o.nom, o.p])), noms = c.os.map((o) => o.nom);
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], moins = (a, b) => a.map((x, i) => x - b[i]), unit = (a) => { const l = Math.hypot(...a); return a.map((x) => x / l); };
+  const doux = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (const s of ["L", "R"]) {
+    const O = pos["Hand_" + s], hd = unit(moins(pos["Fingers_Proximal_" + s], O)), k = dot(moins(pos["Fingers_Proximal_" + s], O), hd) / 0.1135;
+    const t0 = moins(pos["Thumb_" + s], O), t = unit(moins(t0, hd.map((x) => x * dot(t0, hd))));
+    const iP = noms.indexOf("Fingers_Proximal_" + s), iD = noms.indexOf("Fingers_Distal_" + s), iH = noms.indexOf("Hand_" + s), iT = noms.indexOf("Thumb_" + s);
+    for (let i = 0; i < n; i++) {
+      let main = 0, pouce = 0;
+      for (let q = 0; q < 4; q++) { const j = c.J[4 * i + q], w = c.W[4 * i + q]; if (j === iP || j === iD || j === iH || j === iT) main += w; if (j === iT) pouce += w; }
+      if (main < 0.5) continue;
+      const p = moins([c.P[3 * i], c.P[3 * i + 1], c.P[3 * i + 2]], O);
+      let a = dot(p, hd) / k, l = dot(p, t) / k;
+      if (pouce > 0.35 || (l > 0.047 && a < 0.125)) continue;
+      const petit = doux(-0.041, -0.049, l + 0.10 * Math.max(0, a - 0.13)) * doux(0.03, 0.10, a);
+      const a2 = a + 0.013 * petit, l2 = l * (1 - 0.20 * doux(0.095, 0.18, a2)) + 0.003 * petit;
+      for (let d = 0; d < 3; d++) c.P[3 * i + d] += k * ((a2 - a) * hd[d] + (l2 - l) * t[d]);
+      const wd = doux(0.129, 0.149, a2), wp = doux(0.086, 0.110, a2) * (1 - wd);
+      if (wd + wp > 0) { c.J.set([iH, iP, iD, iH], 4 * i); c.W.set([1 - wd - wp, wp, wd, 0], 4 * i); }
+      else { c.J.set([iH, iH, iH, iH], 4 * i); if (main > 0.98) c.W.set([1, 0, 0, 0], 4 * i); }
+    }
+    const milieu = moins(pos["Fingers_Distal_" + s], pos["Fingers_Proximal_" + s]), lm = Math.hypot(...milieu);
+    pos["Fingers_Proximal_" + s].forEach((x, d, v) => { v[d] = O[d] + hd[d] * 0.099 * k; });
+    pos["Fingers_Distal_" + s].forEach((x, d, v) => { v[d] = pos["Fingers_Proximal_" + s][d] + (milieu[d] / lm) * 0.041 * k; });
+  }
+}
+
 /* ───────────── Relief : occlusion de proximite et courbure ───────────── */
 function relief(P, N, V, I, n) {
   // Courbure moyenne a deux echelles : creux sombres, bosses claires.
@@ -317,6 +352,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   sculpter(Fe, lisse, n, force, 0.45);
   ecrire(join(sortie, "maillage.bin"), { version: 1, sommets: n, groupes: GROUPES, os: OS }, { index: deltasIndex(H.I), champs: deltaPlans(champs, GROUPES.length), vetements: deltaPlans(vet, 2) });
   for (const [nom, c, total] of [["homme", H, n], ["femme", Fe, nTot]]) {
+    refaireMains(c);
     const Vc = total === n ? V : voisinage(c.I, total);
     const min = [0, 1, 2].map((d) => Math.min(...Array.from({ length: total }, (_, i) => c.P[3 * i + d])));
     const max = [0, 1, 2].map((d) => Math.max(...Array.from({ length: total }, (_, i) => c.P[3 * i + d])));

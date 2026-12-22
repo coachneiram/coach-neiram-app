@@ -12,7 +12,7 @@ import { creerSquelette, palette } from "/src/anatomie/squelette.js";
 import { preparer, etat, objets, camera, instants } from "/src/anatomie/animation.js";
 import { mouvementPour, musclesDe } from "/src/anatomie/correspondance.js";
 let S;
-window.planche = (ids, w, h, { vues = null, temps = null, sexe = "homme", zoom = 1 } = {}) => {
+window.planche = (ids, w, h, { vues = null, temps = null, sexe = "homme", zoom = 1, suivre = "" } = {}) => {
   S = creerSquelette(corpsCourant);
   const out = document.createElement("canvas"), n = temps ? temps.length : 3; out.width = w * n * 2; out.height = h * ids.length; const g = out.getContext("2d"); g.font = "14px sans-serif"; g.fillStyle = "#fff";
   M.redimensionner(w, h, 1);
@@ -20,7 +20,7 @@ window.planche = (ids, w, h, { vues = null, temps = null, sexe = "homme", zoom =
     const A = preparer(S, id), mu = musclesDe(id); M.cibler(mu[0], mu[1], sexe === "femme");
     const V = vues || [A.lacet, Math.abs(A.lacet) > 60 && Math.abs(A.lacet) < 120 ? 20 : A.lacet > 100 || A.lacet < -100 ? 90 : 90];
     const T = temps ? temps.map((x) => x * A.duree) : instants(A);
-    V.forEach((lac, v) => T.forEach((t, k) => { const J = etat(A, t), cam = camera(A, lac, A.tangage, w / h); cam.distance /= zoom; M.dessiner({ os: palette(S, J), objets: objets(A, J, t), camera: cam }); g.drawImage(cv, (v * n + k) * w, l * h, w, h); }));
+    V.forEach((lac, v) => T.forEach((t, k) => { const J = etat(A, t), cam = camera(A, lac, A.tangage, w / h); cam.distance /= zoom; if (suivre) cam.cible = suivre === "main" ? (J.prise.L || J.prise.G).p : J.p[suivre]; M.dessiner({ os: palette(S, J), objets: objets(A, J, t), camera: cam }); g.drawImage(cv, (v * n + k) * w, l * h, w, h); }));
     g.fillText(id, 6, l * h + 16);
   });
   return out.toDataURL("image/jpeg", 0.85);

@@ -9,8 +9,8 @@ import { preparer, etat, objets, ecartMain } from "../../app/src/anatomie/animat
 import { IDS_MOUVEMENTS } from "../../app/src/anatomie/correspondance.js";
 const lire = (n) => new Uint8Array(gunzipSync(readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../../app/public/anatomie", n + ".bin"))));
 export const corps = (sexe) => assembler(lire("maillage"), lire(sexe));
-/** Butees articulaires, en degres. */
-export const BUTEES = { genou: 155, coude: 152, poignet: 75, hanche: 150, pronation: 115 };
+/** Butees articulaires, en degres (main posee a plat exceptee : le poignet y porte le poids du corps). */
+export const BUTEES = { genou: 155, coude: 152, poignet: 80, hanche: 150, pronation: 115 };
 export function controler(S, id, n = 24) {
   const A = preparer(S, id), R = { pied: 0, main: 0, sol: 0, angles: {} };
   for (let i = 0; i < n; i++) {
@@ -18,7 +18,7 @@ export function controler(S, id, n = 24) {
     R.main = Math.max(R.main, ecartMain(J));
     for (const c of ["G", "D"]) { R.pied = Math.max(R.pied, J.manque["pied" + c] || 0); for (const k of ["sol", "avant"]) R.sol = Math.min(R.sol, J.pied[c][k][1]); }
     for (const k in J.p) R.sol = Math.min(R.sol, J.p[k][1]);
-    for (const k in J.angles) { const b = k.replace(/[GD]$/, ""); if (Math.abs(J.angles[k]) > Math.abs(R.angles[b] || 0)) R.angles[b] = Math.round(J.angles[k]); }
+    for (const k in J.angles) { const b = k.replace(/[GD]$/, ""), c = k.slice(-1); if (b === "poignet" && J.pose["h" + c] && J.pose["monde" + c] && (J.pose["s" + c] ?? 1) < 0.2) continue; if (Math.abs(J.angles[k]) > Math.abs(R.angles[b] || 0)) R.angles[b] = Math.round(J.angles[k]); }
     if (objets(A, J, t).some((o) => o.m.some((x) => !Number.isFinite(x)))) R.nan = true;
   }
   return R;

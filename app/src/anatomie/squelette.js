@@ -58,7 +58,7 @@ export function creerSquelette({ nomsOs, repos, mesures }) {
       u, f, h, hd, pn, pouce, cu, ti,
       iBras: qInv(qAxePlan(u, h)), iAv: qInv(qAxePlan(f, h)), iMain: qInv(qAxePlan(hd, pouce)),
       iCu: qInv(qAxePlan(cu, av(cu))), iTi: qInv(qAxePlan(ti, av(ti))),
-      prise: add(mul(hd, 0.092), mul(pn, 0.034)),
+      prise: add(mul(hd, 0.083), mul(pn, 0.036)),
       pivot: [0, -J("Foot")[1], 0.118]
     };
   }
@@ -77,6 +77,7 @@ function deuxSegments(A, B, l1, l2, pole) {
   return { M, F, h: norm(cross(k, n)), manque: Math.abs(d0 - d) };
 }
 
+const NB = 20;
 export function poser(S, pose0) {
   const o = pose0, { P, R, L, m } = S, q = {}, p = {};
   // ── Tronc
@@ -122,6 +123,13 @@ export function poser(S, pose0) {
       h = ortho(lat, cu); h = qRot(qAxe(cu, -(rot || 0) * s), h);
       ti = qRot(qAxe(h, fg), cu);
       p[nom("Shin")] = aller(H, cu, L.cuisse); p[nom("Foot")] = aller(p[nom("Shin")], ti, L.tibia);
+      // Jambe libre : le genou plie juste assez pour que le pied ne traverse jamais le sol.
+      for (let k = 0; k < 3; k++) {
+        const C = p[nom("Foot")], qp = qMul(qAxe(h, cle(o, "a", c) || 0), qMul(qAxePlan(ti, h), r.iTi)), leve = Math.max(0.045 - C[1], -add(C, qRot(qp, [0, -L.cheville, 0]))[1], -add(C, qRot(qp, r.pivot))[1]);
+        if (leve < 1e-4) break;
+        const g = deuxSegments(H, add(C, [0, leve, 0]), L.cuisse, L.tibia, fg > 4 ? sub(p[nom("Shin")], H) : cross(h, cu));
+        p[nom("Shin")] = g.M; p[nom("Foot")] = g.F; h = g.h; cu = norm(sub(g.M, H)); ti = norm(sub(g.F, g.M));
+      }
     }
     const qCu = qMul(qAxePlan(cu, h), r.iCu), qTi = qMul(qAxePlan(ti, h), r.iTi);
     if (!qPied) qPied = qMul(qAxe(h, cle(o, "a", c) || 0), qTi);
@@ -140,7 +148,7 @@ export function poser(S, pose0) {
     const lm = cle(o, "l", c) || [0, 0];
     const uv = cle(o, "u", c), hv = cle(o, "h", c);
     let u = ik ? norm(sub(cible, J.versBuste([s * L.epaule, 0, 0]))) : qRot(QT, dir(ee[0], ee[1], s)), f = u, hc, E, Wr, qMain, A;
-    for (let it = 0; it < 7; it++) {
+    for (let it = 0; it < NB; it++) {
       // Rythme scapulo-humeral : la clavicule monte et avance avec le bras.
       const loc = qRot(qInv(QT), u), leve = Math.acos(clamp(-loc[1], -1, 1)) / D, av = loc[2];
       const el = clamp((leve - 40) * 0.24, 0, 30) + lm[0], pr = clamp(av * 14 * Math.sin(leve * D), -14, 16) + lm[1];
@@ -152,7 +160,7 @@ export function poser(S, pose0) {
         const g = deuxSegments(A, Wr || aller(cible, u, -0.09), L.bras, L.avbras, qRot(QT, cote(cle(o, "k", c), s)));
         E = g.M; hc = g.h; J.manque["main" + c] = g.manque;
         u = norm(sub(E, A)); f = norm(sub(g.F, E));
-        if (it === 6) Wr = g.F;
+        if (it === NB - 1) Wr = g.F;
       } else {
         const pli = ortho(qRot(QT, cote(cle(o, "f", c), s)), u), n = (cle(o, "n", c) || 0) * D;
         hc = norm(cross(u, pli)); f = add(mul(u, Math.cos(n)), mul(pli, Math.sin(n)));
@@ -164,7 +172,11 @@ export function poser(S, pose0) {
       else if (uv) { const g = norm(vd(uv)); qMain = qMul(qAxePlan(ortho(f, g), g), r.iMain); }
       else if (cle(o, "pr", c) !== undefined) { const a = cle(o, "pr", c) * D; qMain = qMul(qAxePlan(f, add(mul(cross(hc, f), Math.cos(a)), mul(hc, s * Math.sin(a)))), r.iMain); }
       else qMain = qMul(qAv, qVers(r.hd, norm(add(mul(r.f, 0.75), mul(r.hd, 0.25)))));
-      if (ik && it < 6) Wr = sub(cible, qRot(qMain, r.prise));
+      if (ik && it < NB - 1) {
+        // Point fixe amorti : main et omoplate dependent du poignet, et inversement.
+        const w = sub(cible, qRot(qMain, r.prise));
+        Wr = Wr && it > 1 ? aller(Wr, sub(w, Wr), 0.5) : w;
+      }
     }
     p[nom("ForeArm")] = E; p[nom("Hand")] = Wr;
     const qBr = qMul(qAxePlan(u, hc), r.iBras), qAv = qMul(qAxePlan(f, hc), r.iAv), qc = q[nom("Clavicle")];
@@ -179,10 +191,13 @@ export function poser(S, pose0) {
     J.angles["poignet" + c] = Math.acos(clamp(dot(f, hf), -1, 1)) / D;
     // Doigts
     const serre = cle(o, "s", c) ?? 0.25, pouce = qRot(qMain, r.pouce), pn = qRot(qMain, r.pn), ax = norm(cross(hf, pn));
+    // Pouce : ouvert au repos, il passe devant la barre et la referme quand le poing serre.
+    const vPouce = (e) => norm(add(add(mul(hf, 0.64 + 0.10 * e), mul(pouce, 0.64 - 0.44 * e)), mul(pn, 0.41 + (e < 0 ? 0.9 : 0.11) * e)));
     suite(nom("Fingers_Proximal"), nom("Hand")); q[nom("Fingers_Proximal")] = qMul(qAxe(ax, 72 * serre), qMain);
-    suite(nom("Fingers_Distal"), nom("Fingers_Proximal")); q[nom("Fingers_Distal")] = qMul(qAxe(ax, 150 * serre), qMain);
-    suite(nom("Thumb"), nom("Hand")); q[nom("Thumb")] = qMul(qAxe(hf, -s * 28 * serre), qMul(qAxe(ax, 30 * serre), qMain));
-    J.prise[c] = { p: add(Wr, qRot(qMain, r.prise)), axe: pouce, h: hf, n: pn, cible };
+    suite(nom("Fingers_Distal"), nom("Fingers_Proximal")); q[nom("Fingers_Distal")] = qMul(qAxe(ax, (serre < 0 ? 100 : 150) * serre), qMain);
+    suite(nom("Thumb"), nom("Hand")); q[nom("Thumb")] = qMul(qVers(vPouce(0), vPouce(serre)), qMain);
+    if (ik) J.manque["main" + c] = dist(add(Wr, qRot(qMain, r.prise)), cible);
+    J.prise[c] = { p: add(Wr, qRot(qMain, r.prise)), axe: pouce, h: hf, n: pn, cible, poignet: cible && sub(cible, qRot(qMain, r.prise)) };
   }
   J.pose = o;
   return J;
