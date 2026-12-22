@@ -13,10 +13,13 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, ESPACE } from "../tokens.js";
 import { clamp, todayISO } from "../lib/dates.js";
 import { META_PLAN, bilanPlanSemaine, etatPlanSemaine } from "../lib/plan-semaine.js";
+import { phraseSemaine, TEXTES_SEANCES as T } from "../lib/textes-seances.js";
+import { ChevronRight } from "../ui/icones.jsx";
 import { Card, SectionTitle } from "../ui/primitives.jsx";
+import { SousPage } from "../ui/SousPage.jsx";
 
 const champCompact = {
   width: "100%",
@@ -25,13 +28,14 @@ const champCompact = {
   borderRadius: 10,
   padding: "8px 8px",
   color: COLORS.text,
-  fontFamily: "Inter",
+  fontFamily: "inherit",
   fontSize: 13,
   outline: "none"
 };
 
 export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }) {
   const [modification, setModification] = useState(false);
+  const [ouvert, setOuvert] = useState(false);
   const aujourdhui = todayISO();
 
   const lignes = useMemo(
@@ -42,8 +46,10 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
 
   if (!routines.length) return null;
 
-  return (
-    <Card style={{ marginBottom: 22 }}>
+  // L'onglet ne montre que la semaine en une ligne ; le programme complet
+  // (choisir ses jours, rattraper une seance) s'ouvre en la touchant.
+  const programme = (
+    <Card>
       <div
         style={{
           display: "flex",
@@ -61,9 +67,10 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
             background: "none",
             border: `1px solid ${COLORS.border}`,
             borderRadius: 8,
-            padding: "5px 11px",
+            padding: "5px 14px",
+            minHeight: 44,
             color: COLORS.gold,
-            fontSize: 11.5,
+            fontSize: 12,
             fontWeight: 600,
             cursor: "pointer"
           }}
@@ -74,7 +81,7 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
 
       {bilan.prevus > 0 ? (
         <>
-          <p style={{ fontSize: 11.5, color: COLORS.textMuted, margin: "0 0 10px" }}>
+          <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "0 0 10px" }}>
             {bilan.faits}/{bilan.prevus} séance{bilan.prevus > 1 ? "s" : ""} réalisée
             {bilan.faits > 1 ? "s" : ""}
             {bilan.restants > 0 ? ` · ${bilan.restants} à venir` : ""}
@@ -101,7 +108,7 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
           </div>
         </>
       ) : (
-        <p style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "0 0 12px", lineHeight: 1.5 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 12px", lineHeight: 1.5 }}>
           Aucune séance programmée. Appuie sur Modifier pour attribuer tes séances types aux jours de la
           semaine.
         </p>
@@ -182,7 +189,7 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
                         {r.routine ? r.routine.name : "Repos"}
                       </span>
                     </div>
-                    <div style={{ fontSize: 10, color: COLORS[st.couleur], marginTop: 2 }}>
+                    <div style={{ fontSize: 12, color: COLORS[st.couleur], marginTop: 2 }}>
                       {st.marque} {st.texte}
                     </div>
                   </div>
@@ -196,9 +203,10 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
                         background: "none",
                         border: `1px solid ${COLORS.gold}66`,
                         borderRadius: 8,
-                        padding: "6px 11px",
+                        padding: "6px 14px",
+                        minHeight: 44,
                         color: COLORS.gold,
-                        fontSize: 11.5,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
                         flexShrink: 0
@@ -214,5 +222,28 @@ export function PlanSemaine({ plan, onAssigner, routines, sessions, onDemarrer }
         })}
       </div>
     </Card>
+  );
+
+  return (
+    <div style={{ marginBottom: ESPACE.entreCartes }}>
+      <button type="button" data-ma-semaine onClick={() => setOuvert(true)} className="ma-semaine" aria-label={`${T.semaine} : ${phraseSemaine(lignes)}`}>
+        <span className="ma-semaine-entete">
+          <span className="ligne-titre">{T.semaine}</span>
+          <ChevronRight size={18} style={{ color: COLORS.textFaint }} />
+        </span>
+        <span className="ma-semaine-jours" aria-hidden="true">
+          {lignes.map((l) => (
+            <span key={l.id} className={`jour jour-${l.status}${l.isToday ? " jour-actuel" : ""}`}>
+              <span>{l.short}</span>
+              <span>{l.status === "rest" ? "" : l.status === "bonus" ? META_PLAN.done.marque : META_PLAN[l.status].marque}</span>
+            </span>
+          ))}
+        </span>
+        <span className="ligne-detail">{phraseSemaine(lignes)}</span>
+      </button>
+      <SousPage open={ouvert} onClose={() => setOuvert(false)} titre={T.semaine}>
+        {programme}
+      </SousPage>
+    </div>
   );
 }

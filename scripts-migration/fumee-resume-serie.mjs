@@ -17,6 +17,7 @@
 
 import { chromium } from "playwright";
 import { appareil, ouvrirEcran } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -76,8 +77,13 @@ async function ouvrir({ jours, decalage }) {
   return { ctx, page };
 }
 
-const bandeau = async (page) =>
-  (await page.locator("[data-serie]").count()) ? (await page.locator("[data-serie]").innerText()).replace(/\s+/g, " ") : "";
+const bandeau = async (page) => {
+  await ouvrirTuile(page, "score");
+  const texte =
+    (await page.locator("[data-serie]").count()) ? (await page.locator("[data-serie]").innerText()).replace(/\s+/g, " ") : "";
+  await fermerTuiles(page);
+  return texte;
+};
 
 try {
   // ── 1. Palier des 7 jours ───────────────────────────────────────

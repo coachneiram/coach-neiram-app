@@ -25,8 +25,8 @@ import { Send } from "../ui/icones.jsx";
 import { COLORS, POLICES } from "../tokens.js";
 import { todayISO } from "../lib/dates.js";
 import { charger, enregistrer } from "../lib/stockage.js";
-import { messageSemaine, nouveauxTrophees, trophees, tropheesAffiches, vusAvecModeDeVie } from "../lib/trophees.js";
-import { compteursTrophees } from "../lib/compteurs-trophees.js";
+import { messageSemaine, nouveauxTrophees, tropheesAffiches } from "../lib/trophees.js";
+import { CLE_TROPHEES_VUS, etatTrophees, lireTropheesVus } from "../lib/trophees-vus.js";
 import { debutSaisi, seancesAvant } from "../lib/carte-progres.js";
 import { DebutCoaching, LIBELLE_CHAMP, ListesDate, SeancesTotales } from "./CarteProgres.jsx";
 import { FORMULES_CONTRAT, contratDuProfil, dateCourte, echeanceContrat, etatContrat, messageFinContrat } from "../lib/contrat.js";
@@ -37,34 +37,19 @@ import { inviterUnAmi } from "../lib/partage-carte.js";
 import { CLE_RELANCE_PARRAINAGE, PHRASE_PARRAINAGE, afficherRelanceParrainage } from "../lib/relance-parrainage.js";
 import { Btn, Card, MiniBar, SectionTitle } from "../ui/primitives.jsx";
 
-const CLE_VUS = "cn_trophees_vus";
 const ICONES_FAMILLE = { seances: "🏅", semaines: "🔥", anciennete: "🎖️", contrat: "🤝" };
 
 /* TEXTE-NOUVEAU
    Trophees et serie de semaines tenues, ajoutes a la demande du coach pour
    que les clients restent actifs, d'apres Peloton, Orangetheory et Duolingo.
    Aucun de ces libelles n'existe dans index.html. */
-export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDebutCoaching, onSeancesAvantApp, onContrat, maxisForce, poidsKg }) {
+export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDebutCoaching, onSeancesAvantApp, onContrat, maxisForce, poidsKg, onVus }) {
   const date = todayISO();
   const etat = useMemo(
-    () =>
-      trophees({
-        seances,
-        profil: profile,
-        semainesDifficiles,
-        date,
-        compteurs: compteursTrophees({ seances, profil: profile, maxisForce, poidsKg, date })
-      }),
+    () => etatTrophees({ seances, profile, semainesDifficiles, maxisForce, poidsKg, date }),
     [seances, profile, semainesDifficiles, date, maxisForce, poidsKg]
   );
-  const [vus, setVus] = useState(() => {
-    const v = charger(CLE_VUS, []);
-    const lus = Array.isArray(v) ? v : [];
-    const migres = vusAvecModeDeVie(etat.liste, lus);
-    if (!migres) return lus;
-    enregistrer(CLE_VUS, migres);
-    return migres;
-  });
+  const [vus, setVus] = useState(() => lireTropheesVus(etat.liste));
   const nouveaux = nouveauxTrophees(etat.liste, vus);
   const { serie, meilleure, enCours } = etat.series;
   const message = messageSemaine(etat.series);
@@ -93,7 +78,8 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
   const marquerVus = () => {
     const suivant = [...new Set([...vus, ...nouveaux.map((t) => t.id)])];
     setVus(suivant);
-    enregistrer(CLE_VUS, suivant);
+    enregistrer(CLE_TROPHEES_VUS, suivant);
+    if (onVus) onVus();
   };
 
   return (
@@ -137,8 +123,8 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                   position: "absolute",
                   top: 4,
                   right: 4,
-                  width: 28,
-                  height: 28,
+                  width: 44,
+                  height: 44,
                   border: "none",
                   background: "transparent",
                   color: COLORS.textMuted,
@@ -183,7 +169,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
 
       {tropheesAffiches(etat.liste).map((famille) => (
         <div key={famille.id} data-famille-trophees={famille.id} style={{ marginTop: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
             {famille.titre}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
@@ -205,10 +191,10 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                 <div style={{ fontSize: 22, filter: t.obtenu ? "none" : "grayscale(1)" }}>
                   {ICONES_FAMILLE[t.famille] || t.icone}
                 </div>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: t.obtenu ? COLORS.gold : COLORS.textMuted, marginTop: 4 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: t.obtenu ? COLORS.gold : COLORS.textMuted, marginTop: 4 }}>
                   {t.titre}
                 </div>
-                <div style={{ fontSize: 10, color: COLORS.textFaint, marginTop: 2 }}>{t.obtenu ? t.detail : t.progression}</div>
+                <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>{t.obtenu ? t.detail : t.progression}</div>
               </div>
             ))}
           </div>
@@ -255,7 +241,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                   />
                   {contrat && (
                     <div style={{ marginTop: 8 }}>
-                      <div style={{ fontSize: 11, color: COLORS.textMuted, marginBottom: 4 }}>Début du contrat en cours</div>
+                      <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 4 }}>Début du contrat en cours</div>
                       <ListesDate
                         valeur={contrat.debut}
                         date={date}
@@ -265,7 +251,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                       />
                     </div>
                   )}
-                  <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+                  <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
                     En cas de renouvellement, mets la date de début du nouveau contrat.
                   </p>
                 </div>
@@ -305,7 +291,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
         </div>
       )}
 
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.45 }}>
         Une semaine est tenue quand tu atteins ton objectif de séances. Tes séances d'avant l'application et ta
         date de début comptent pour les trophées de séances et d'ancienneté.
         {avecJoker && " Semaine difficile déclarée : une seule séance maintien suffit, ta série est protégée."}

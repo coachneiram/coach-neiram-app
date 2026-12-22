@@ -35,6 +35,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil, sansAides } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile, texteComplet } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -82,11 +83,11 @@ const lire = (page, k) => page.evaluate((c) => JSON.parse(localStorage.getItem(c
 const corps = (page) => page.locator("body").innerText();
 
 /** Cherche une section par son titre et rend les lignes qui suivent. */
-async function section(page, titre, lignes = 6) {
+async function section(page, titre, lignes = 6, texte = null) {
   // Le titre doit être une ligne à lui seul : depuis le 1er décembre, la
   // carte « Ton bilan 2026 est prêt : … tes records … » contient le mot
   // « records » plus haut dans la page et faisait lire la mauvaise carte.
-  const t = (await corps(page)).split("\n");
+  const t = (texte || (await corps(page))).split("\n");
   const i = t.findIndex((l) => l.trim().toUpperCase() === titre.toUpperCase());
   return i < 0 ? null : t.slice(i, i + lignes).join(" | ").slice(0, 500);
 }
@@ -122,18 +123,23 @@ try {
   let page = await ouvrir(profil("presentiel", "prise"));
 
   // 10 lignes : le bouton « ? » du titre en prend une (tutos sur chaque carte).
-  const rec = await section(page, "Records", 10);
+  // Refonte : les cartes sont derrière des tuiles, on les lit toutes.
+  const tout = await texteComplet(page);
+  const rec = await section(page, "Records", 10, tout);
   console.log("  Records            :", rec ? rec.slice(0, 120) : "*** SECTION ABSENTE ***");
   console.log("   charge max 65 kg  :", /65/.test(rec || "") ? "présente" : "*** ABSENTE ***");
 
-  const prog = await section(page, "Progression des charges", 5);
+  const prog = await section(page, "Progression des charges", 5, tout);
   console.log("  Progression        :", prog ? prog.slice(0, 120) : "*** SECTION ABSENTE ***");
 
+  await page.locator("[data-ma-semaine]").click();
+  await page.waitForTimeout(350);
   const plan = await section(page, "Programme de la semaine", 4);
+  await fermerTuiles(page);
   console.log("  Plan de semaine    :", plan ? "affiché" : "*** SECTION ABSENTE ***");
 
   // Ces trois-la ne doivent PAS apparaitre pour une cliente en salle.
-  let t = await corps(page);
+  let t = tout;
   console.log("  Créneaux           :", marque(/mes créneaux/i.test(t), false));
   console.log("  Semaine difficile  :", marque(/semaine difficile/i.test(t), false));
   // La carte « Force athlétique — maxis & progression » (objectif performance) ;
@@ -149,12 +155,13 @@ try {
   const lundi = "mon";
   const creneaux = [{ id: "c1", day: lundi, time: "18:00", place: "Salle" }];
   page = await ouvrir(profil("enligne", "performance", creneaux));
-  t = await corps(page);
+  t = await texteComplet(page);
   console.log("  Créneaux           :", marque(/mes créneaux/i.test(t), true));
   console.log("  Semaine difficile  :", marque(/semaine difficile/i.test(t), true));
   console.log("  Force athlétique   :", marque(/force athlétique — maxis/i.test(t), true));
 
   // ── Force athletique : saisir un maxi, verifier qu'il est retenu ──
+  await ouvrirTuile(page, "progres", "force");
   const champMaxi = page.getByPlaceholder("1RM kg").first();
   if (!(await champMaxi.count())) {
     console.log("  Maxi 1RM           : *** CHAMP ABSENT ***");
@@ -166,6 +173,8 @@ try {
   }
 
   // ── Semaine difficile : le declencheur d'alerte coach ─────────────
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "organiser");
   const bouton = page.getByRole("button", { name: /passer en mode maintien/i }).first();
   if (!(await bouton.count())) {
     console.log("  Mode maintien      : *** BOUTON ABSENT ***");

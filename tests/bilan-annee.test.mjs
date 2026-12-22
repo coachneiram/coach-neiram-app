@@ -50,6 +50,7 @@ test("la carte ne dépend ni des badges, ni du palmarès, ni des partages de l'a
     assert.doesNotMatch(source, /badges|palmares|partages\.js|SiPremium|usePremium/, f);
   }
   const ecran = readFileSync(new URL("../app/src/ecrans/Entrainements.jsx", import.meta.url), "utf8");
-  const sports = ecran.slice(ecran.indexOf("const sports = ("), ecran.indexOf("const actionsActivite"));
-  assert.match(sports, /<CarteCalendrier[\s\S]*<CarteBilanAnnee/, "à côté du calendrier");
+  // Depuis la refonte du 22 décembre 2026 : une tuile de « Mes progrès ».
+  const progres = ecran.slice(ecran.indexOf('id: "progres"'), ecran.indexOf('id: "programmes"'));
+  assert.match(progres, /id: "annee"[\s\S]*<CarteBilanAnnee/, "dans « Mes progrès »");
 });

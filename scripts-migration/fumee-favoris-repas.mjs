@@ -27,6 +27,7 @@
 
 import { chromium } from "playwright";
 import { appareil, nomAppareil } from "./appareil.mjs";
+import { ouvrirRepas } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -113,6 +114,7 @@ try {
 
   // ── 1. Enregistrer un repas complet ──────────────────────────────
   page.on("dialog", (d) => d.accept());
+  await ouvrirRepas(page, "petit-dejeuner");
   await page.getByRole("button", { name: /Enregistrer ce repas/ }).first().click();
   await page.waitForTimeout(500);
   const dlg = page.locator(".modal-panel").last();

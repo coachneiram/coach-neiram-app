@@ -39,23 +39,25 @@ const TUTOS_BASE = [
       },
       {
         titre: "Eau, portions et pas",
-        texte: "Dans « Hydratation », un appui sur +250 ml par verre. « Portions du jour » compte tes fruits, légumes et protéines. Tes pas vont dans « Activité — pas du jour »."
+        texte: "Dans « Hydratation », un appui sur +250 ml par verre. La tuile « Portions du jour » compte tes fruits, légumes et protéines. Tes pas vont dans « Pas du jour », juste en dessous."
       },
       {
         titre: "Poids et sommeil",
-        texte: "Ton poids se note dans « Corps & composition », champ « Poids (kg) ». Plus bas, indique tes heures de « Coucher » et de « Lever » : la durée se calcule toute seule."
+        texte: "En bas, la tuile « Poids et corps » contient le champ « Poids (kg) ». La tuile « Sommeil et forme » demande tes heures de « Coucher » et de « Lever » : la durée se calcule toute seule."
       },
       {
         titre: "Ton score du jour",
-        texte: "L'anneau en haut résume ta journée : nutrition, entraînement, hydratation, pas et bien-être. Il se remplit au fil de tes saisies."
+        texte: "La tuile « Ma progression », en bas, résume ta journée : nutrition, entraînement, hydratation, pas et bien-être. Il se remplit au fil de tes saisies."
       }
     ],
     libelles: [
       "+ ajouter",
       "Hydratation",
       "Portions du jour",
-      "Activité — pas du jour",
-      "Corps & composition",
+      "Pas du jour",
+      "Poids et corps",
+      "Sommeil et forme",
+      "Ma progression",
       "Poids (kg)",
       "Coucher",
       "Lever"
@@ -492,7 +494,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Ta séance du jour",
-        texte: "En haut, « Ta séance du jour » te dit quoi faire aujourd'hui : « Démarrer », repos ou séance faite. Pour débuter, « Prendre le programme débutant du coach » ajoute 2 séances en salle prêtes."
+        texte: "En haut, « Ta séance du jour » te dit quoi faire aujourd'hui : « Commencer », repos ou séance faite. Pour débuter, « Prendre le programme débutant du coach » ajoute 2 séances en salle prêtes."
       },
       {
         titre: "Tes séances types",
@@ -500,23 +502,23 @@ const TUTOS_BASE = [
       },
       {
         titre: "Ta semaine",
-        texte: "« Programme de la semaine » → « Modifier » : une séance type par jour, ou repos. La séance du jour suit ce programme."
+        texte: "Touche la ligne « Ma semaine », puis « Modifier » : une séance type par jour, ou repos. La séance du jour suit ce programme."
       },
       {
         titre: "Tes progrès",
-        texte: "« Progression des charges » et les records suivent tes charges séance après séance. « Mes trophées » compte tes semaines tenues."
+        texte: "La tuile « Mes progrès » montre tes charges séance après séance et tes records. « Mes trophées » compte tes semaines tenues."
       }
     ],
     libelles: [
       "Ta séance du jour",
-      "Démarrer",
+      "Commencer",
       "Prendre le programme débutant du coach",
       "Nouvelle séance type",
       "Ajouter un exercice",
       "Enregistrer",
-      "Programme de la semaine",
+      "Ma semaine",
       "Modifier",
-      "Progression des charges",
+      "Mes progrès",
       "Mes trophées"
     ]
   },
@@ -529,15 +531,15 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Lance la séance",
-        texte: "« Démarrer » dans « Ta séance du jour », ou touche une séance type."
+        texte: "« Commencer » dans « Ta séance du jour », ou touche une séance type."
       },
       {
         titre: "Ajoute tes exercices",
-        texte: "« Ajouter un exercice » ouvre la liste : tape le nom pour le trouver. Le tien n'y est pas ? Tape-le et touche « Ajouter »."
+        texte: "En bas de la séance, « Ajouter un exercice » ouvre la liste : tape le nom pour le trouver. Le tien n'y est pas ? Tape-le et touche « Ajouter »."
       },
       {
         titre: "Note chaque série",
-        texte: "Charges et répétitions sont déjà remplies : change-les si tu as fait autrement, puis touche ✓ : le repos se lance tout seul. Un exercice fini passe au vert et le suivant arrive à l'écran. « Dernière fois » rappelle ce que tu avais fait."
+        texte: "Charges et répétitions sont déjà remplies : change-les si besoin, puis touche « Valider la série » : le repos se lance tout seul. Un exercice fini se replie et le suivant s'ouvre. « Dernière fois » rappelle ce que tu avais fait."
       },
       {
         titre: "Termine",
@@ -545,11 +547,11 @@ const TUTOS_BASE = [
       }
     ],
     libelles: [
-      "Démarrer",
+      "Commencer",
       "Ta séance du jour",
       "Ajouter un exercice",
       "Ajouter",
-      "+ Série",
+      "Valider la série",
       "Dernière fois",
       "Durée (min)",
       "RPE (1-10)",
@@ -565,7 +567,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Trouve la bibliothèque",
-        texte: "Onglet Séances, carte « Bibliothèque de séances (sans matériel) »."
+        texte: "Onglet Séances, tuile « Programmes et idées », carte « Bibliothèque de séances (sans matériel) »."
       },
       {
         titre: "Ajoute-les",
@@ -577,6 +579,7 @@ const TUTOS_BASE = [
       }
     ],
     libelles: [
+      "Programmes et idées",
       "Bibliothèque de séances (sans matériel)",
       " à mes séances types"
     ]
@@ -590,7 +593,7 @@ const TUTOS_BASE = [
     etapes: [
       {
         titre: "Active le mode maintien",
-        texte: "Carte « Semaine difficile ? », un motif si tu veux, puis « Passer en mode maintien cette semaine »."
+        texte: "Tuile « M'organiser », carte « Semaine difficile ? » : un motif si tu veux, puis « Passer en mode maintien cette semaine »."
       },
       {
         titre: "Le minimum qui compte",

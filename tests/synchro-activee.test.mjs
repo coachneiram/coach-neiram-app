@@ -248,7 +248,7 @@ describe("seance du constructeur : pointage pour le coach", () => {
     const src = readFileSync(new URL("../app/src/ecrans/ConstructeurSeances.jsx", import.meta.url), "utf8");
     assert.match(src, /else \{\s*await sessionsApi\.add\(donnees\);[\s\S]*?pointageDepuisSeance\(profile, donnees/);
     const ent = readFileSync(new URL("../app/src/ecrans/Entrainements.jsx", import.meta.url), "utf8");
-    assert.equal((ent.match(/<ConstructeurSeances[\s\S]*?profile=\{profile\}/g) || []).length, 2);
+    assert.equal((ent.match(/<ConstructeurSeances[\s\S]*?profile=\{profile\}/g) || []).length, 1, "un seul constructeur, commun aux modes app et sheets");
   });
 });
 

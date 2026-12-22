@@ -152,8 +152,13 @@ describe("célébration des nouvelles familles", () => {
 
   test("l'écran applique la règle et passe les compteurs", () => {
     const ecran = readFileSync(new URL("../app/src/ecrans/Trophees.jsx", import.meta.url), "utf8");
-    assert.match(ecran, /vusAvecModeDeVie\(etat\.liste/);
-    assert.match(ecran, /compteurs: compteursTrophees\(/);
+    // Refonte du 22 décembre 2026 : la règle vit dans lib/trophees-vus.js,
+    // partagée par la carte et par la ligne d'état de sa tuile.
+    const regle = readFileSync(new URL("../app/src/lib/trophees-vus.js", import.meta.url), "utf8");
+    assert.match(ecran, /lireTropheesVus\(etat\.liste/);
+    assert.match(ecran, /etatTrophees\(\{/);
+    assert.match(regle, /vusAvecModeDeVie\(liste/);
+    assert.match(regle, /compteurs: compteursTrophees\(/);
   });
 });
 

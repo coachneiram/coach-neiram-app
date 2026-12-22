@@ -59,7 +59,7 @@ const NOM = {
   minWidth: 0
 };
 const DETAIL = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const INTRO = {
@@ -72,7 +72,7 @@ const CARTE_CATEGORIE = {
   marginBottom: 12
 };
 const CATEGORIE = {
-  fontSize: 11,
+  fontSize: 12,
   fontWeight: 700,
   color: COLORS.gold,
   textTransform: "uppercase",
@@ -90,7 +90,7 @@ const LIBELLE_CHOIX = {
 };
 const POURQUOI = {
   display: "block",
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const LIGNE_PERSO = {
@@ -99,7 +99,7 @@ const LIGNE_PERSO = {
   marginBottom: 12
 };
 const MAXIMUM = {
-  fontSize: 11.5,
+  fontSize: 12,
   color: COLORS.warn,
   margin: "0 0 8px"
 };
@@ -131,13 +131,14 @@ const styleChoix = (bloque) => ({
   opacity: bloque ? 0.5 : 1
 });
 
-export function CarteHabitudes({ date = todayISO() }) {
+export function CarteHabitudes({ date = todayISO(), onChange }) {
   const [etat, setEtat] = useState(() => normaliserHabitudes(charger(CLE_HABITUDES, null)));
   const [choix, setChoix] = useState(false);
   const [libre, setLibre] = useState("");
   const changer = (suivant) => {
     setEtat(suivant);
     enregistrer(CLE_HABITUDES, suivant);
+    if (onChange) onChange();
   };
   const actives = habitudesActives(etat, date);
   const aujourdhui = todayISO();

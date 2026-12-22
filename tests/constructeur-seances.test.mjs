@@ -426,7 +426,7 @@ describe("type de serie en mode Force (retour client du 18 octobre 2026)", () =>
 
   test("l'ecran de la seance propose le menu en mode Force", async () => {
     const { readFileSync } = await import("node:fs");
-    const ecran = readFileSync(new URL("../app/src/ecrans/ConstructeurSeances.jsx", import.meta.url), "utf8");
+    const ecran = readFileSync(new URL("../app/src/ecrans/ExerciceEnCours.jsx", import.meta.url), "utf8");
     assert.match(ecran, /mode === "powerlifting" && \(/);
     assert.match(ecran, /CHOIX_TYPE_SERIE\.map/);
     assert.match(ecran, /setType: e\.target\.value \|\| undefined/);

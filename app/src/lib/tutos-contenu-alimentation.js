@@ -142,7 +142,7 @@ export const TUTOS_ALIMENTATION = [
     titre: "Portions du jour",
     resume: "Fruits, légumes et protéines comptés à la main, sans peser.",
     etapes: [
-      { titre: "Trouve la carte", texte: "Dans le Journal, carte « Portions du jour »." },
+      { titre: "Trouve la carte", texte: "En bas du Journal, tuile « Portions du jour »." },
       { titre: "Compte avec ta main", texte: "Un fruit, une poignée de légumes, une paume de viande, de poisson, d'œufs ou de tofu : 1 portion. Touche + ou − à chaque fois." },
       { titre: "Suis tes barres", texte: "Les barres montrent où tu en es pour les fruits et légumes, et pour les protéines (une portion par repas)." }
     ],
@@ -155,12 +155,12 @@ export const TUTOS_ALIMENTATION = [
     titre: "Mes habitudes",
     resume: "1 à 3 petites habitudes à cocher chaque jour, avec ta série.",
     etapes: [
-      { titre: "Choisis-les", texte: "Journal → « 🌱 Mes habitudes » → « Choisir ». Coche 1 à 3 habitudes (bouger, manger, dormir, mental), ou écris la tienne puis « Ajouter »." },
-      { titre: "Lance-toi", texte: "« C'est parti » : elles apparaissent dans le Journal. Coche chaque habitude le jour où tu la tiens." },
+      { titre: "Choisis-les", texte: "Journal → « Mes habitudes » → « Choisir ». Coche 1 à 3 habitudes (bouger, manger, dormir, mental), ou écris la tienne puis « Ajouter »." },
+      { titre: "Lance-toi", texte: "« C'est parti » : elles restent dans la tuile « Mes habitudes » du Journal. Coche chaque habitude le jour où tu la tiens." },
       { titre: "Ta série et tes jokers", texte: "🔥 compte tes jours d'affilée. Tous les 7 jours tenus, tu gagnes un joker 🛡️ qui pardonne un oubli." },
       { titre: "Ton coach suit tes progrès", texte: "Jusqu'à 10 habitudes, avec ton taux de réussite sur 30 jours pour chacune. Elles figurent dans le bilan que tu envoies à ton coach." }
     ],
-    libelles: ["🌱 Mes habitudes", "Choisir", "Ajouter", "C'est parti"]
+    libelles: ["Mes habitudes", "Choisir", "Ajouter", "C'est parti"]
   },
   {
     id: "lecons",
@@ -169,12 +169,12 @@ export const TUTOS_ALIMENTATION = [
     titre: "La leçon du jour",
     resume: "Une micro-leçon de 2 minutes par jour : une idée, une question, une action.",
     etapes: [
-      { titre: "Ta leçon du jour", texte: "Dans le Journal, carte « 🎓 La leçon du jour » : habitudes, nutrition, mouvement, sommeil ou mental." },
+      { titre: "Ta leçon du jour", texte: "En bas du Journal, tuile « Mes habitudes », carte « La leçon du jour » : habitudes, nutrition, mouvement, sommeil ou mental." },
       { titre: "Lis-la", texte: "« Lire (2 min) », puis retiens la phrase « À retenir »." },
       { titre: "Réponds", texte: "Touche ta réponse à la question : l'explication et la source s'affichent." },
       { titre: "Passe à l'action", texte: "« Ton action du jour » te donne une chose simple à faire aujourd'hui. Une nouvelle leçon arrive demain." }
     ],
-    libelles: ["🎓 La leçon du jour", "Lire (2 min)", "À retenir", "Ton action du jour"]
+    libelles: ["La leçon du jour", "Lire (2 min)", "À retenir", "Ton action du jour"]
   },
   {
     id: "defis",
@@ -183,7 +183,7 @@ export const TUTOS_ALIMENTATION = [
     titre: "Les défis de 30 jours",
     resume: "Une règle simple chaque jour pendant 30 jours.",
     etapes: [
-      { titre: "Choisis ton défi", texte: "Dans le Journal, carte « Défi 30 jours » → « Choisir un défi » : 8 000 pas, 2 L d'eau, 5 fruits et légumes, 7 h de sommeil, tes protéines…" },
+      { titre: "Choisis ton défi", texte: "En bas du Journal, tuile « Mes défis », carte « Défi 30 jours » → « Choisir un défi » : 8 000 pas, 2 L d'eau, 5 fruits et légumes, 7 h de sommeil, tes protéines…" },
       { titre: "Rien de plus à noter", texte: "Chaque jour se valide tout seul avec ce que tu notes déjà. Une case dorée par jour réussi. Objectif : 25 jours sur 30." },
       { titre: "Recommence", texte: "Un défi réussi s'ajoute à tes « défis réussis ». « Abandonner le défi » te laisse en choisir un autre." }
     ],

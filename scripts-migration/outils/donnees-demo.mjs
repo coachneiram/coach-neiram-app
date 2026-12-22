@@ -79,7 +79,7 @@ export function remplirDemo(jour) {
   const repasTypes = [
     { meal: "petit-dejeuner", name: "Flocons d'avoine, banane, skyr", calories: 455, protein: 28, carbs: 66, fat: 8, fiber: 7 },
     { meal: "dejeuner", name: "Poulet, riz basmati, brocolis", calories: 640, protein: 52, carbs: 72, fat: 14, fiber: 6 },
-    { meal: "gouter", name: "Pomme et amandes", calories: 210, protein: 6, carbs: 22, fat: 12, fiber: 5 },
+    { meal: "collation", name: "Pomme et amandes", calories: 210, protein: 6, carbs: 22, fat: 12, fiber: 5 },
     { meal: "diner", name: "Saumon, patate douce, haricots verts", calories: 590, protein: 40, carbs: 48, fat: 24, fiber: 8 }
   ];
   const entrees = [];
@@ -88,7 +88,7 @@ export function remplirDemo(jour) {
       if (i === 0 && r.meal === "diner") return;
       const f = i === 0 ? 1 : 0.9 + hasard() * 0.25;
       entrees.push({
-        id: "e" + i + "_" + n, date: d(i), meal: r.meal, name: r.name,
+        id: "e" + i + "_" + n, date: d(i), mealType: r.meal, name: r.name,
         calories: Math.round(r.calories * f), protein: Math.round(r.protein * f),
         carbs: Math.round(r.carbs * f), fat: Math.round(r.fat * f), fiber: Math.round(r.fiber * f)
       });

@@ -59,7 +59,7 @@ const STYLE_AUTEUR = {
 const STYLE_QUAND = {
   fontWeight: 400,
   color: COLORS.textFaint,
-  fontSize: 11.5
+  fontSize: 12
 };
 const STYLE_MESSAGE = {
   fontSize: 12.5,
@@ -73,12 +73,12 @@ const STYLE_ACTIONS = {
   gap: 6
 };
 const STYLE_NOTE = {
-  fontSize: 11,
+  fontSize: 12,
   color: COLORS.textFaint,
   lineHeight: 1.45,
   margin: "8px 0 0"
 };
-const etiquette = { ...puce(true), cursor: "default", fontSize: 11.5 };
+const etiquette = { ...puce(true), cursor: "default", fontSize: 12 };
 
 export function OngletTransformations({ profil, onAccord, envoi, onToast, donnees }) {
   const [periode, setPeriode] = useState("j90");
@@ -188,7 +188,7 @@ export function OngletTransformations({ profil, onAccord, envoi, onToast, donnee
                       <span data-bravos={x.bravos} style={STYLE_QUAND}>
                         {T.bravos(x.bravos)}
                       </span>
-                      <button type="button" data-supprimer-publication={x.id} onClick={() => supprimerTransformation(x.id).then(recharger).catch(() => null)} style={{ ...puce(false), fontSize: 11 }}>
+                      <button type="button" data-supprimer-publication={x.id} onClick={() => supprimerTransformation(x.id).then(recharger).catch(() => null)} style={{ ...puce(false), fontSize: 12 }}>
                         {T.supprimerPublication}
                       </button>
                     </>
@@ -203,7 +203,7 @@ export function OngletTransformations({ profil, onAccord, envoi, onToast, donnee
                             .then(recharger)
                             .catch((e) => setErreur(messageErreurCommunaute(e)))
                         }
-                        style={{ ...puce(x.monBravo), fontSize: 11.5 }}
+                        style={{ ...puce(x.monBravo), fontSize: 12 }}
                       >
                         {T.bravo}
                         {x.bravos ? ` (${x.bravos})` : ""}
@@ -219,7 +219,7 @@ export function OngletTransformations({ profil, onAccord, envoi, onToast, donnee
                             })
                             .catch((e) => setErreur(messageErreurCommunaute(e)))
                         }
-                        style={{ ...puce(false), fontSize: 11 }}
+                        style={{ ...puce(false), fontSize: 12 }}
                       >
                         {T.signaler}
                       </button>

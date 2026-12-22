@@ -16,6 +16,7 @@
 
 import { chromium } from "playwright";
 import { appareil, sansAides } from "./appareil.mjs";
+import { fermerTuiles, ouvrirTuile } from "./parcours.mjs";
 import { createServer } from "node:http";
 import { readFileSync, existsSync } from "node:fs";
 import { join, extname, dirname } from "node:path";
@@ -69,6 +70,7 @@ try {
   await page.waitForTimeout(600);
 
   // 1. Activite.
+  await ouvrirTuile(page, "bouger");
   await page.locator("[data-semaine-active]").getByRole("button", { name: "Activité" }).click();
   await page.waitForTimeout(300);
   await panneau().getByPlaceholder("Course, padel, yoga, randonnée…").fill("course");
@@ -108,6 +110,8 @@ try {
   );
 
   // 3. Programme guide.
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "programmes");
   await page.locator('[data-programme="0-5km"]').getByRole("button", { name: "Commencer" }).click();
   await page.waitForTimeout(300);
   await page.getByRole("button", { name: "Je l'ai faite : noter" }).click();
@@ -125,6 +129,8 @@ try {
   );
 
   // 4. Mes sports.
+  await fermerTuiles(page);
+  await ouvrirTuile(page, "bouger");
   const mesSports = net(await page.locator("[data-mes-sports]").innerText().catch(() => ""));
   console.log("4. MES SPORTS           :", /Course à pied/.test(mesSports) ? "carte affichée avec la course" : `*** « ${mesSports.slice(0, 120)} » ***`);
 } catch (e) {

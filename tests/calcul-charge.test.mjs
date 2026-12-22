@@ -146,11 +146,11 @@ describe("branchement a l'ecran", () => {
   const lire = (c) => readFileSync(join(process.cwd(), c), "utf8");
 
   test("le constructeur affiche le calcul en mode Force, sans restriction", () => {
-    const src = lire("app/src/ecrans/ConstructeurSeances.jsx");
+    const src = lire("app/src/ecrans/ExerciceEnCours.jsx");
     assert.match(src, /import \{ CalculCharge \} from "\.\/CalculCharge\.jsx";/);
     assert.match(src, /mode === "powerlifting" && \(\s*<div[^>]*>\s*<CalculCharge/);
     assert.match(src, /maxis=\{maxisForce\}/);
-    assert.match(src, /onModifier=\{\(correctif\) => modifierExercice\(i, correctif\)\}/);
+    assert.match(src, /onModifier=\{modifier\}/);
     assert.doesNotMatch(src, /estPremium|VerrouPremium/, "l'app coach n'a pas de Premium");
     // Juste apres le bloc « Type de série ».
     assert.ok(src.indexOf("<CalculCharge") > src.indexOf("Type de série"));

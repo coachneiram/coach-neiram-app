@@ -61,6 +61,8 @@ import {
 import { TEXTES_FEU_VERT as T } from "../lib/textes-feu-vert.js";
 import { Btn, Card, Field, Modal, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
 import { Send } from "../ui/icones.jsx";
+import { EXERCICE_DU_GESTE, exerciceDuComplement } from "../lib/fiches-exercices.js";
+import { BoutonMouvement, CorpsExercice, FicheExercice } from "../ui/FicheExercice.jsx";
 import { Coche, FeuTricolore } from "../ui/icones-feu-vert.jsx";
 
 const COULEUR_ETAT = { rouge: COLORS.bad, orange: COLORS.orange, vert: COLORS.good };
@@ -68,10 +70,10 @@ const VUES = ["programme", "passeport", "missions", "checkin", "regularite"];
 
 const sAide = { fontSize: 12.5, color: COLORS.textMuted, lineHeight: 1.55, margin: "6px 0 0" };
 const sTexte = { ...sAide, color: COLORS.text };
-const sPetit = { fontSize: 11.5, color: COLORS.textFaint, lineHeight: 1.5, margin: "6px 0 0" };
+const sPetit = { fontSize: 12, color: COLORS.textFaint, lineHeight: 1.5, margin: "6px 0 0" };
 const sListe = { margin: "6px 0 0", paddingLeft: 18, fontSize: 13, color: COLORS.text, lineHeight: 1.55 };
 const sSousTitre = {
-  fontSize: 11.5,
+  fontSize: 12,
   fontWeight: 700,
   color: COLORS.textMuted,
   textTransform: "uppercase",
@@ -132,19 +134,20 @@ const sBarreGestes = {
   gap: 6,
   margin: "12px 0 6px"
 };
-// Les cinq sections tiennent sur une ligne en 360 px : aucune n'est cachée hors écran.
+// Chaque section garde son nom entier ; sur un petit téléphone, elles passent
+// sur deux lignes plutôt que d'être coupées ou cachées hors écran.
 const sGrilleVues = {
-  display: "grid",
-  gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+  display: "flex",
+  flexWrap: "wrap",
   gap: 4
 };
 const sVue = {
-  padding: "9px 2px",
-  fontSize: 11,
+  flex: "1 0 auto",
+  maxWidth: "33%",
+  padding: "9px 3px",
+  fontSize: 12,
   textAlign: "center",
-  whiteSpace: "nowrap",
-  overflow: "hidden",
-  textOverflow: "ellipsis"
+  whiteSpace: "nowrap"
 };
 const sLienMarien = {
   ...sEncadre,
@@ -180,7 +183,7 @@ export function PastilleEtat({ etat }) {
         display: "inline-flex",
         alignItems: "center",
         gap: 6,
-        fontSize: 11.5,
+        fontSize: 12,
         fontWeight: 700,
         color: c,
         whiteSpace: "nowrap"
@@ -214,6 +217,7 @@ function FicheGeste({ geste, etat, date, semaine, onClose }) {
           <strong>{T.objectif}</strong>
           {maj(geste.objectif)}
         </p>
+        <CorpsExercice exercice={EXERCICE_DU_GESTE[geste.id]} />
 
         {geste.video ? (
           <a href={geste.video} target="_blank" rel="noreferrer" style={{ display: "inline-block", marginTop: 10, color: COLORS.gold, fontSize: 13, fontWeight: 600 }}>
@@ -279,7 +283,7 @@ function FicheGeste({ geste, etat, date, semaine, onClose }) {
 /* Vue Programme                                                       */
 /* ------------------------------------------------------------------ */
 
-function LigneExercice({ e, passeport, charge, onCharge, onFiche }) {
+function LigneExercice({ e, passeport, charge, onCharge, onFiche, onVoir }) {
   const g = e.geste ? gesteParId(e.geste) : null;
   const etat = g ? etatGeste(passeport, g.id) : null;
   return (
@@ -293,6 +297,7 @@ function LigneExercice({ e, passeport, charge, onCharge, onFiche }) {
           <span style={{ fontSize: 14, fontWeight: 600, color: COLORS.text }}>{e.libelle}</span>
         )}
         {etat && <PastilleEtat etat={etat} />}
+        {!g && <BoutonMouvement nom={exerciceDuComplement(e.libelle)} onVoir={onVoir} court />}
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", marginTop: 6, fontSize: 12.5, color: COLORS.textMuted }}>
         <span style={{ ...sChiffre, color: COLORS.text }}>{e.series}</span>
@@ -311,7 +316,7 @@ function LigneExercice({ e, passeport, charge, onCharge, onFiche }) {
             style={{ width: 64, padding: "7px 9px", fontSize: 13 }}
           />
           <span style={{ fontSize: 12, color: COLORS.textMuted }}>{T.chargeUnite}</span>
-          <span style={{ fontSize: 11.5, color: chargeBloquee(etat) ? COLORS.warn : COLORS.good, lineHeight: 1.35 }}>
+          <span style={{ fontSize: 12, color: chargeBloquee(etat) ? COLORS.warn : COLORS.good, lineHeight: 1.35 }}>
             {chargeBloquee(etat) ? T.chargeBloquee : T.chargeLibre}
           </span>
         </div>
@@ -324,6 +329,7 @@ function VueProgramme({ reglages, info, passeport, serveur, seances, local, onPo
   const [semaine, setSemaine] = useState(info.numero);
   const [lettre, setLettre] = useState("A");
   const [alternatives, setAlternatives] = useState(false);
+  const [mouvement, setMouvement] = useState(null);
   const contenu = semaineContenu(semaine);
   const dispo = seancesDisponibles(semaine);
   const lettreAffichee = dispo.includes(lettre) ? lettre : "A";
@@ -336,6 +342,7 @@ function VueProgramme({ reglages, info, passeport, serveur, seances, local, onPo
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <FicheExercice nom={mouvement} onFermer={() => setMouvement(null)} />
       <div style={sDefilant}>
         {Array.from({ length: NB_SEMAINES }, (_, i) => i + 1).map((n) => (
           <button key={n} type="button" data-semaine={n} onClick={() => setSemaine(n)} style={puce(n === semaine)}>
@@ -380,7 +387,7 @@ function VueProgramme({ reglages, info, passeport, serveur, seances, local, onPo
         <SectionTitle>{seance.titre}</SectionTitle>
         <p style={sPetit}>{T.structure(libelleParcours(reglages.parcours))}</p>
         {(seance.exercices || []).map((e) => (
-          <LigneExercice key={e.libelle} e={e} passeport={passeport} charge={e.geste && local.charges[e.geste]} onCharge={onCharge} onFiche={onFiche} />
+          <LigneExercice key={e.libelle} e={e} passeport={passeport} charge={e.geste && local.charges[e.geste]} onCharge={onCharge} onFiche={onFiche} onVoir={setMouvement} />
         ))}
         {(seance.blocs || []).map((b) => (
           <div key={b.bloc} style={{ ...sLigneSeparee, display: "flex", justifyContent: "space-between", gap: 10 }}>
@@ -477,7 +484,7 @@ function VuePasseport({ passeport, serveur, erreur, enCours, onActualiser, onFic
                 <span style={{ display: "block" }}>
                   {g.numero}. {nomCourt(g)}
                 </span>
-                <span style={{ display: "block", fontSize: 11.5, fontWeight: 400, color: COLORS.textFaint, marginTop: 2 }}>{date ? T.corrigeLe(date) : T.pasCorrige}</span>
+                <span style={{ display: "block", fontSize: 12, fontWeight: 400, color: COLORS.textFaint, marginTop: 2 }}>{date ? T.corrigeLe(date) : T.pasCorrige}</span>
               </span>
               <PastilleEtat etat={etatGeste(passeport, g.id)} />
             </button>
@@ -509,7 +516,7 @@ function CarteMission({ m, validee, faite, cetteSemaine, onMission }) {
           <SectionTitle>{m.titre}</SectionTitle>
         </div>
         {validee && (
-          <span data-mission-validee style={{ fontSize: 11.5, fontWeight: 700, color: COLORS.good, whiteSpace: "nowrap", marginTop: 4 }}>
+          <span data-mission-validee style={{ fontSize: 12, fontWeight: 700, color: COLORS.good, whiteSpace: "nowrap", marginTop: 4 }}>
             {T.missionValidee}
           </span>
         )}
@@ -702,7 +709,7 @@ function TableauCohorte({ lignes, moi, n }) {
     display: "grid",
     gridTemplateColumns: GRILLE_TABLEAU,
     gap: 6,
-    fontSize: 10.5,
+    fontSize: 12,
     color: COLORS.textFaint,
     textTransform: "uppercase",
     letterSpacing: 0.5,
@@ -764,7 +771,7 @@ function VueRegularite({ info, mesCompteurs, validees, local, tableau, erreurTab
           {T.compteurCases(moi.semaine, n ? pointsMax(n) : 0, moi.cumul, moi.serie).map(([l, v]) => (
             <div key={l} style={{ background: COLORS.bgAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "10px 8px", textAlign: "center" }}>
               <div style={{ ...sChiffre, fontSize: 18, color: COLORS.gold }}>{v}</div>
-              <div style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 2 }}>{l}</div>
+              <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2 }}>{l}</div>
             </div>
           ))}
         </div>
@@ -882,13 +889,13 @@ export function FeuVert({ profile, sessionsApi, onToast, onOuvrirReglages, onReg
   const etatCycle = info.etat === "avant" ? T.avant(reglages.debut, info.joursAvant) : info.etat === "termine" ? T.termine : T.enCours(info.numero, semaineContenu(info.numero).titre);
 
   return (
-    <div data-ecran-feu-vert style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+    <div data-ecran-feu-vert className="zone-seances" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <Card style={{ background: `linear-gradient(160deg, ${COLORS.surface}, ${COLORS.bgAlt})` }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <FeuTricolore size={26} color={COLORS.gold} />
           <div>
             <div style={{ fontFamily: POLICES.titre, fontSize: 19, fontWeight: 800, color: COLORS.text, lineHeight: 1.1 }}>{T.titre}</div>
-            <div style={{ fontSize: 11.5, color: COLORS.textMuted, marginTop: 2 }}>{T.sousTitre(reglages.cohorte, libelleParcours(reglages.parcours))}</div>
+            <div style={{ fontSize: 12, color: COLORS.textMuted, marginTop: 2 }}>{T.sousTitre(reglages.cohorte, libelleParcours(reglages.parcours))}</div>
           </div>
         </div>
         <p data-etat-cycle={info.etat} style={{ ...sTexte, marginTop: 12 }}>

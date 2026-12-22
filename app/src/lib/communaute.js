@@ -291,7 +291,7 @@ export function erreurPseudo(p) {
 
 export const TEXTES_COMMUNAUTE = {
   titre: "Communauté",
-  carteTitre: "🏆 Team Neiram",
+  carteTitre: "Team Neiram",
   carteIntro: "Classements entre clients du coach, athlète du mois et mur des transformations. Tu n'y apparais que si tu le choisis.",
   ouvrir: "Ouvrir la communauté",
   sansAcces: "La communauté est réservée aux clients du coach. Entre le code d'accès de ton coach dans les Réglages (« Accès de ton coach ») pour la rejoindre.",

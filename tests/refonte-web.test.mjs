@@ -98,3 +98,20 @@ describe("accueil par etapes", () => {
     assert.equal((accueil.match(/disabled=\{!peutEnregistrer\}/g) || []).length, 2);
   });
 });
+
+describe("feuille de styles", () => {
+  // Une accolade perdue dans une fusion enferme la suite dans une regle
+  // « petit ecran » sans que la construction echoue.
+  test("les accolades s'equilibrent et rien d'autre qu'une @regle n'en contient", () => {
+    const css = readFileSync(new URL("../app/src/styles.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const pile = [];
+    for (const m of css.matchAll(/([^{};]*)([{};])/g)) {
+      if (m[2] === "{") {
+        const parent = pile[pile.length - 1];
+        assert.ok(!parent || parent.startsWith("@"), `« ${m[1].trim()} » imbriqué dans « ${parent} »`);
+        pile.push(m[1].trim());
+      } else if (m[2] === "}") assert.ok(pile.pop() !== undefined, "accolade en trop");
+    }
+    assert.deepEqual(pile, []);
+  });
+});

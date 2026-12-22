@@ -12,7 +12,7 @@
  */
 
 import { useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
 import { creneauPourDate, enLigne, getWeekKey, nowHHMM, slotDayLabel } from "../lib/semaine.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
@@ -126,7 +126,7 @@ export function Seances({ sessionsApi, profile }) {
           {objectif ? (
             <span
               style={{
-                fontFamily: "IBM Plex Mono",
+                fontFamily: POLICES.chiffres,
                 fontSize: 12.5,
                 color: semaine.length >= objectif ? COLORS.good : COLORS.textMuted
               }}
@@ -199,7 +199,7 @@ export function Seances({ sessionsApi, profile }) {
         </Field>
 
         {dejaPointeeCeJour && (
-          <p style={{ fontSize: 11.5, color: COLORS.warn, margin: "0 0 10px" }}>
+          <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 10px" }}>
             Une séance est déjà pointée à cette date.
           </p>
         )}
@@ -239,9 +239,9 @@ export function Seances({ sessionsApi, profile }) {
                     <div style={{ fontSize: 13.5, color: COLORS.text, fontWeight: 600 }}>{fmtDateShort(x.date)}</div>
                     <div
                       style={{
-                        fontSize: 11.5,
+                        fontSize: 12,
                         color: COLORS.textFaint,
-                        fontFamily: "IBM Plex Mono",
+                        fontFamily: POLICES.chiffres,
                         marginTop: 2
                       }}
                     >
