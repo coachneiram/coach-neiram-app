@@ -87,6 +87,9 @@ for (const [i, v] of [[0, "42"], [1, "165"], [2, "72"]]) {
 await page2.waitForTimeout(300);
 await page2.getByRole("button", { name: "Commencer le suivi" }).click();
 await page2.waitForTimeout(600);
+// Le tuto du Journal s'ouvre tout seul au premier lancement, plus ou moins
+// vite selon la machine : on l'attend et on le ferme, comme un client.
+await page2.locator(".modal-panel").getByRole("button", { name: "Fermer" }).click({ timeout: 5000 }).catch(() => {});
 await page2.getByRole("button", { name: /Mon profil/ }).first().click();
 await page2.waitForTimeout(400);
 await page2.locator('input[type="file"][accept*="json"]').setInputFiles(await fichier.path());
