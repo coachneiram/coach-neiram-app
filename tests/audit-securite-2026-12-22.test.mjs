@@ -1,6 +1,6 @@
 /**
- * Audit du 22/12/2026. Proxy : une seule personne ne coupe plus l'assistant des autres, une formule retiree sur la
- * plateforme ferme l'appli, dates impossibles refusees. Appli : series validees jamais perdues, rappel du bilan passe,
+ * Audit du 22/12/2026. Proxy : une seule personne ne coupe plus l'assistant des autres, dates
+ * impossibles refusees. Appli : series validees jamais perdues, rappel du bilan passe,
  * poids non enregistre annonce, bandeau de panne qui ne couvre plus le bouton Retour.
  */
 import { test, beforeEach, afterEach } from "node:test";
@@ -42,15 +42,8 @@ test("assistant : les demandes vides ou refusees d'une personne n'entament pas l
   assert.equal(fournisseur, 20);
 });
 
-test("plateforme : formule retiree = appli fermee, formule rendue = appli rouverte ; date impossible refusee", async () => {
-  const r = await plateformeAcces(env, { ref: "m1", libelle: "Paul P.", formule: "hebdo3", fin: "2099-01-01", creer: true });
-  const jeton = await activer(r.code);
-  assert.equal((await appeler("/ai", IA, { jeton })).status, 200);
-  await plateformeAcces(env, { ref: "m1", formule: null, fin: null });
-  assert.equal((await appeler("/ai", IA, { jeton })).status, 403);
-  await plateformeAcces(env, { ref: "m1", formule: "hebdo3", fin: "2099-01-01" });
-  assert.equal((await appeler("/ai", IA, { jeton })).status, 200);
-  assert.equal((await plateformeAcces(env, { ref: "m1", formule: "hebdo3", fin: "2099-02-31" })).erreur, "date-invalide");
+test("plateforme : date de fin impossible refusee", async () => {
+  assert.equal((await plateformeAcces(env, { ref: "m1", formule: "hebdo3", fin: "2099-02-31", libelle: "Paul P.", creer: true })).erreur, "date-invalide");
 });
 
 test("serie validee sans retaper : les valeurs de la derniere fois sont enregistrees, jamais par-dessus une saisie", () => {

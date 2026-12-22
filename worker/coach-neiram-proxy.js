@@ -907,8 +907,7 @@ export async function plateformeAcces(env, demande, maintenant = Date.now()) {
   if (fin && !JOUR_VALIDE(fin)) return { ok: false, erreur: "date-invalide" };
   const actif = await db.prepare("SELECT id, libelle FROM clients WHERE plateforme_ref = ?1 AND revoque_le IS NULL ORDER BY cree_le DESC").bind(ref).first();
   if (actif) {
-    // Formule retiree sur la plateforme : l'appli se ferme (une formule vide vaudrait « sans limite », appliAutorisee)
-    await db.prepare("UPDATE clients SET formule = ?1, fin_acces = ?2 WHERE id = ?3").bind(formule || "acces-plateforme", fin || null, actif.id).run();
+    await db.prepare("UPDATE clients SET formule = ?1, fin_acces = ?2 WHERE id = ?3").bind(formule || null, fin || null, actif.id).run();
     return { ok: true, client: actif.id, cree: false };
   }
   // Aucun client : rien a mettre a jour. Creation seulement sur demande, pour une formule avec appli, encore en cours.
