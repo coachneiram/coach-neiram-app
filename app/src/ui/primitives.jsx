@@ -10,7 +10,7 @@
  *    changer pour en profiter.
  */
 
-import { useEffect, useRef, useState } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState } from "react";
 import { afficherDecimal, brouillonDecimal, memeValeur, pasDecimal, saisieDecimale } from "../lib/saisie-decimale.js";
 import { CIBLE, COLORS, ESPACE, POLICES } from "../tokens.js";
 import { addDays, clamp, fmtDateLong, todayISO } from "../lib/dates.js";
@@ -239,14 +239,20 @@ const styleChamp = {
  * ne se voit donc que la ou le probleme existait.
  */
 export function Field({ label, children }) {
+  // Le libelle est relie au champ : toucher le mot ouvre le champ, et un
+  // lecteur d'ecran l'annonce. Un champ qui a deja son id le garde.
+  const auto = useId();
+  const champ = isValidElement(children) ? children : null;
+  const id = champ ? champ.props.id || auto : undefined;
   return (
     <div style={{ display: "flex", flexDirection: "column", justifyContent: "flex-end", gap: 6, marginBottom: 14 }}>
       <label
+        htmlFor={id}
         style={STYLE_LIBELLE}
       >
         {label}
       </label>
-      {children}
+      {champ ? cloneElement(champ, { id }) : children}
     </div>
   );
 }
