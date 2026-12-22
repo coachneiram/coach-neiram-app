@@ -1291,6 +1291,9 @@ button:not(:disabled):active {
 }
 
 /* --- Journal --- */
+.journal > * {
+  margin-bottom: 18px !important;
+}
 .en-tete-carte {
   display: flex;
   flex-wrap: wrap;

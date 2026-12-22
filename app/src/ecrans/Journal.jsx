@@ -673,7 +673,7 @@ export function Journal({
   const objectif = (valeur) => (valeur != null ? valeur : "—");
 
   return (
-    <div className="zone-seances">
+    <div className="zone-seances journal">
       <DateNav date={date} onChange={setDate} iconePrecedent={ChevronLeft} iconeSuivant={ChevronRight} />
 
       {/* Carte « Aujourd'hui » (idée reprise de Fallen, 25 octobre 2026) :

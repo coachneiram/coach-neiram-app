@@ -39,7 +39,8 @@ const styleNiveau = { fontSize: 12, fontWeight: 700, color: COLORS.gold, textTra
 
 function puce(actif) {
   return {
-    padding: "6px 10px",
+    padding: "6px 14px",
+    minHeight: 44,
     borderRadius: 999,
     border: `1px solid ${actif ? COLORS.gold : COLORS.border}`,
     background: actif ? `${COLORS.gold}22` : "transparent",

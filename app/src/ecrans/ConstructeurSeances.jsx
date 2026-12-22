@@ -49,8 +49,8 @@ import { ZoneDictee } from "../ui/Dictee.jsx";
 import { BibliothequeExercices } from "../ui/BibliothequeExercices.jsx";
 import { BoutonMouvement, FicheExercice } from "../ui/FicheExercice.jsx";
 import { Repli, SousPage, TuilesSousPages } from "../ui/SousPage.jsx";
-import { Btn, EmptyState, Field, IconBtn, Modal, NumberInput, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
-import { Dumbbell, Pencil, Plus, Search, X } from "../ui/icones.jsx";
+import { Btn, Field, IconBtn, Modal, NumberInput, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
+import { Pencil, Plus, Search, X } from "../ui/icones.jsx";
 import { ExerciceEnCours } from "./ExerciceEnCours.jsx";
 import { Historique } from "./Historique.jsx";
 import { PlanSemaine } from "./PlanSemaine.jsx";
@@ -577,19 +577,13 @@ export function ConstructeurSeances({
           </button>
         )}
         {routinesApi.items.length === 0 && (
-          <EmptyState
-            icon={Dumbbell}
-            message="Crée tes séances types (ex. Haut du corps, Circuit cardio) pour les réutiliser à chaque entraînement."
-            ctaLabel="Nouvelle séance type"
-            onCta={nouvelleRoutine}
-            iconeCta={Plus}
-          />
+          <p className="texte-doux">
+            Crée tes séances types (ex. Haut du corps, Circuit cardio) pour les réutiliser à chaque entraînement.
+          </p>
         )}
-        {routinesApi.items.length > 0 && (
-          <Btn variant="ghost" icon={Plus} onClick={nouvelleRoutine} style={{ width: "100%", marginTop: 12 }}>
-            Nouvelle séance type
-          </Btn>
-        )}
+        <Btn variant="ghost" icon={Plus} onClick={nouvelleRoutine} style={{ width: "100%", marginTop: 12 }}>
+          Nouvelle séance type
+        </Btn>
         {/* Programme debutant du coach, propose aux clients qui ont deja une
             ou deux seances types a eux mais ne l'ont pas encore pris. */}
         {routinesApi.items.length > 0 && routinesApi.items.length < 3 && programmeManquant.length === 2 && (

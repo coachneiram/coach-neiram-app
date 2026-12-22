@@ -58,7 +58,9 @@ test("portion d'un plat a la francaise : ×1,5", () => {
 });
 
 test("icone « + » sur les boutons d'ecran vide", () => {
-  for (const f of ["Mensurations", "ConstructeurSeances", "Plats"]) {
+  // Séances : bouton discret depuis le 22 décembre 2026, l'action jaune est dans « Ta séance du jour ».
+  assert.match(lire("app/src/ecrans/ConstructeurSeances.jsx"), /icon=\{Plus\} onClick=\{nouvelleRoutine\}/);
+  for (const f of ["Mensurations", "Plats"]) {
     assert.match(lire(`app/src/ecrans/${f}.jsx`), /iconeCta=\{Plus\}/, f);
   }
 });
