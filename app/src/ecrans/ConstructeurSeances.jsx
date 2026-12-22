@@ -15,92 +15,46 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { COLORS } from "../tokens.js";
-import { fmtDateShort, num, todayISO } from "../lib/dates.js";
+import { COLORS, ESPACE, POLICES } from "../tokens.js";
+import { todayISO } from "../lib/dates.js";
 import { uid } from "../lib/semaine.js";
-import {
-  CARDIO_FIELD_DEFS,
-  DEFAULT_CARDIO_FIELDS,
-  EXERCISE_LIBRARY,
-  PAIN_ZONES,
-  ROUTINE_COLORS
-} from "../lib/catalogues.js";
+import { EXERCISE_LIBRARY, PAIN_ZONES, ROUTINE_COLORS } from "../lib/catalogues.js";
 import {
   ajouterDepuisBibliotheque,
-  remplacerExercice,
-  CHOIX_TYPE_SERIE,
   cleExercice,
   DEGRESSIVE_PAR_DEFAUT,
   derniereFois,
   exercicePourProgramme,
-  filtrerBibliotheque,
   exerciceTape,
   exerciceVide,
   fusionnerExercicesPerso,
   GROUPES_SUPERSET,
-  paliersDegressifs,
-  preparerSeance,
-  resumeExercice,
-  TECHNIQUES_SERIE,
-  FAMILLES_TECHNIQUE,
-  chargeBackoff,
   parametresParDefaut,
-  techniqueParId,
-  videoExercice
+  preparerSeance,
+  remplacerExercice
 } from "../lib/constructeur-seances.js";
 import { charger, enregistrer } from "../lib/stockage.js";
 import { envoyerEvenement, pointageDepuisSeance } from "../lib/synchro-coach.js";
 import { CHAMP_RPE } from "../lib/force.js";
-import {
-  aDesSeries,
-  avecSeries,
-  estChrono,
-  finaliserSeries,
-  garderCharge,
-  MAX_SERIES,
-  reposDe,
-  resumeDerniereFois,
-  seriesDe,
-  serieSuivante,
-  TEXTES_SERIES
-} from "../lib/series.js";
+import { aDesSeries, avecSeries, estChrono, finaliserSeries, MAX_SERIES, reposDe, seriesDe, serieSuivante, TEXTES_SERIES } from "../lib/series.js";
+import { afficherGuide, dureeAuto, progressionSeance, TEXTES_GUIDE } from "../lib/guide-seance.js";
+import { enchaineSansRepos, exerciceSuivant, premierAFaire, serieAValider, TEXTES_SEANCE } from "../lib/seance-en-cours.js";
+import { seanceDuJour, seancesProgrammeDebutant, TEXTES_DEBUTANT, TEXTES_PROGRAMME } from "../lib/seance-du-jour.js";
+import { detailSeanceType, MAX_DERNIERES, MAX_SEANCES_VISIBLES, TEXTES_SEANCES } from "../lib/textes-seances.js";
+import { EVENEMENT_INTENTION, prendreIntention } from "../lib/reception-raccourcis.js";
+import { completerSeance } from "../lib/dictee-saisie.js";
 import { MinuteurRepos, preparerSon } from "../ui/MinuteurRepos.jsx";
 import { ChoixRepos } from "../ui/ChoixRepos.jsx";
-import { OutilsBarre } from "../ui/OutilsBarre.jsx";
-import { resumeActivite, resumeDetails } from "../lib/activites.js";
-import { TEXTES_SPORTS } from "../lib/textes-sports.js";
-import {
-  afficherGuide,
-  dureeAuto,
-  exerciceTermine,
-  phraseCharge,
-  progressionSeance,
-  TEXTES_GUIDE
-} from "../lib/guide-seance.js";
-import { seanceDuJour, seancesProgrammeDebutant, TEXTES_DEBUTANT, TEXTES_PROGRAMME } from "../lib/seance-du-jour.js";
-import { EVENEMENT_INTENTION, prendreIntention } from "../lib/reception-raccourcis.js";
-import { SeanceDuJour } from "./SeanceDuJour.jsx";
-import { ForceAthletique } from "./ForceAthletique.jsx";
-import { CalculCharge } from "./CalculCharge.jsx";
 import { ZoneDictee } from "../ui/Dictee.jsx";
-import { completerSeance } from "../lib/dictee-saisie.js";
+import { BibliothequeExercices } from "../ui/BibliothequeExercices.jsx";
+import { BoutonMouvement, FicheExercice } from "../ui/FicheExercice.jsx";
+import { Repli, SousPage, TuilesSousPages } from "../ui/SousPage.jsx";
+import { Btn, EmptyState, Field, IconBtn, Modal, NumberInput, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
+import { Dumbbell, Pencil, Plus, Search, X } from "../ui/icones.jsx";
+import { ExerciceEnCours } from "./ExerciceEnCours.jsx";
+import { Historique } from "./Historique.jsx";
 import { PlanSemaine } from "./PlanSemaine.jsx";
-import {
-  Btn,
-  Card,
-  EmptyState,
-  Field,
-  IconBtn,
-  LienTuto,
-  Modal,
-  NumberInput,
-  STYLE_ENTETE_TUTO,
-  STYLE_LIEN_TUTO_PETIT,
-  STYLE_LIGNE_TUTO,
-  SectionTitle,
-  TextArea,
-  TextInput, ChampDecimal } from "../ui/primitives.jsx";
-import { Dumbbell, Pencil, Plus, Search, Trash2, X } from "../ui/icones.jsx";
+import { SeanceDuJour } from "./SeanceDuJour.jsx";
 
 const CLE_EXERCICES_PERSO = "cn_custom_exercises";
 
@@ -123,25 +77,22 @@ const champCompact = {
   borderRadius: 10,
   padding: "8px 8px",
   color: COLORS.text,
-  fontFamily: "Inter",
+  fontFamily: "inherit",
   fontSize: 13,
   outline: "none"
 };
 
-/** Serie cochee : ses champs passent au vert pale, on voit d'un coup d'oeil ou on en est. */
-const champFait = { ...champCompact, border: `1px solid ${COLORS.good}55`, color: COLORS.textMuted };
-
 /** Note sous les champs de technique : elle explique ce qui va etre fait. */
 const styleNoteTechnique = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
-  fontFamily: "IBM Plex Mono",
+  fontFamily: POLICES.chiffres,
   margin: "5px 0 0",
   lineHeight: 1.4
 };
 
 const styleEtiquette = {
-  fontSize: 9,
+  fontSize: 12,
   color: COLORS.textFaint,
   marginBottom: 3,
   textTransform: "uppercase",
@@ -157,59 +108,6 @@ const styleGuide = {
   margin: "0 0 10px"
 };
 const styleEtapes = { margin: "6px 0 0", paddingLeft: 18, fontSize: 12.5, color: COLORS.text, lineHeight: 1.5 };
-const styleEnteteExercice = { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 };
-const styleLigneUnite = { display: "flex", alignItems: "center", marginBottom: 8, gap: 8 };
-const styleTermine = { fontSize: 11, fontWeight: 700, color: COLORS.good };
-const styleCharge = { display: "flex", alignItems: "center", justifyContent: "space-between", margin: "6px 0 2px", gap: 8, fontSize: 12, lineHeight: 1.4 };
-const styleBoutonGarder = {
-  background: "none",
-  border: `1px solid ${COLORS.border}`,
-  borderRadius: 8,
-  color: COLORS.textMuted,
-  fontSize: 11.5,
-  cursor: "pointer",
-  padding: "4px 8px",
-  flexShrink: 0
-};
-const styleBoutonRemplacer = {
-  background: "none",
-  border: `1px solid ${COLORS.border}`,
-  borderRadius: 8,
-  color: COLORS.textMuted,
-  fontSize: 11.5,
-  cursor: "pointer",
-  padding: "0 10px",
-  minHeight: 36,
-  flexShrink: 0
-};
-const styleBarreEnregistrer = {
-  position: "sticky",
-  bottom: 0,
-  zIndex: 2,
-  background: COLORS.surface,
-  borderTop: `1px solid ${COLORS.border}`,
-  padding: "10px 0 4px",
-  marginTop: 8,
-  // Couvre la marge du bas de la fenetre : rien ne depasse sous le bouton.
-  boxShadow: `0 40px 0 0 ${COLORS.surface}`
-};
-const styleProgression = { height: 5, borderRadius: 3, background: COLORS.bgAlt, overflow: "hidden", margin: "0 0 8px" };
-
-/** Consigne du coach sous le nom de l'exercice : elle se lit d'un coup d'oeil. */
-const styleConsigne = { fontSize: 12, color: COLORS.gold, margin: "6px 0 0", lineHeight: 1.4 };
-
-const styleLienOptions = {
-  background: "none",
-  border: "none",
-  padding: "8px 0 0",
-  color: COLORS.textFaint,
-  fontSize: 11.5,
-  cursor: "pointer",
-  textDecoration: "underline"
-};
-
-const styleLigneBoutonsSeries = { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginTop: 6 };
-
 const styleBoutonPointille = {
   flex: 1,
   background: "none",
@@ -260,12 +158,11 @@ export function ConstructeurSeances({
   planSemaine,
   onAssignerJour,
   maxisForce,
-  onDefinirMaxiForce,
   avecSeanceDuJour = true,
-  poidsKg,
   onModifierActivite,
   onRefaireActivite,
-  children
+  avant,
+  tuiles
 }) {
   const exercicesPerso = useExercicesPerso();
   const [modaleRoutine, setModaleRoutine] = useState(false);
@@ -278,8 +175,12 @@ export function ConstructeurSeances({
   // Ou va l'exercice choisi dans la bibliotheque : la seance en cours, ou
   // le programme de la seance type en cours d'edition.
   const [cibleBibliotheque, setCibleBibliotheque] = useState("seance");
-  // Exercices dont le client a deplie les options (type, technique).
-  const [optionsOuvertes, setOptionsOuvertes] = useState(() => new Set());
+  // Seance en cours : un seul exercice ouvert a la fois.
+  const [exerciceOuvert, setExerciceOuvert] = useState(0);
+  const [avecRpe, setAvecRpe] = useState(false);
+  const [ficheOuverte, setFicheOuverte] = useState(null);
+  const [toutesSeances, setToutesSeances] = useState(false);
+  const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
   const refSeancesTypes = useRef(null);
 
   // Une seance laissee ouverte (application rechargee) se rouvre telle quelle.
@@ -287,6 +188,7 @@ export function ConstructeurSeances({
     const brouillon = charger(CLE_BROUILLON_SEANCE, null);
     if (brouillon && Array.isArray(brouillon.exercises)) {
       setSeanceEditee(brouillon);
+      setExerciceOuvert(premierAFaire(brouillon.exercises));
       setModaleSeance(true);
     }
   }, []);
@@ -377,19 +279,32 @@ export function ConstructeurSeances({
     if (refSeancesTypes.current) refSeancesTypes.current.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const basculerOptions = (id) =>
-    setOptionsOuvertes((o) => {
-      const n = new Set(o);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  /** Fait defiler la fenetre jusqu'a un element, une fois l'ecran redessine. */
+  const amener = (selecteur, block) =>
+    setTimeout(() => {
+      const el = document.querySelector(selecteur);
+      if (!el || !el.scrollIntoView) return;
+      const doux = !window.matchMedia || !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: doux ? "smooth" : "auto", block });
+    }, 60);
+
+  /** Ouvre un exercice et l'amene en haut de la fenetre. */
+  const ouvrirExercice = (i) => {
+    setExerciceOuvert(i);
+    amener(`.modal-panel [data-exercice="${i}"]`, "start");
+  };
+
+  /** Toute entree dans la fenetre de seance passe par ici. */
+  const ouvrirSeance = (seance) => {
+    setSeanceEditee(seance);
+    setExerciceOuvert(premierAFaire(seance.exercises));
+    setModaleSeance(true);
+  };
 
   const demarrerSeance = (routine, dateImposee) => {
     const seance = preparerSeance(routine, sessionsApi.items, dateImposee);
     // Heure de demarrage : la duree se calcule seule si le client la laisse vide.
-    setSeanceEditee(seance.date === todayISO() ? { ...seance, debutLe: Date.now() } : seance);
-    setModaleSeance(true);
+    ouvrirSeance(seance.date === todayISO() ? { ...seance, debutLe: Date.now() } : seance);
   };
 
   // Raccourci « Lancer ma séance » (lib/raccourcis.js) : la séance du jour
@@ -410,8 +325,7 @@ export function ConstructeurSeances({
   }, []);
 
   const modifierSeance = (s) => {
-    setSeanceEditee({ ...s, exercises: s.exercises?.length ? s.exercises : [exerciceVide()] });
-    setModaleSeance(true);
+    ouvrirSeance({ ...s, exercises: s.exercises?.length ? s.exercises : [exerciceVide()] });
   };
 
   const enregistrerSeance = async () => {
@@ -493,27 +407,31 @@ export function ConstructeurSeances({
     modifierExercice(i, avecSeries(series.slice(0, -1)));
   };
 
-  /** Cocher une serie lance le repos de l'exercice. */
+  /**
+   * Cocher une serie lance le repos et ouvre l'exercice suivant quand il
+   * faut : fini, ou enchaine (superset). Dans un tour de superset, pas de
+   * repos avant le dernier exercice du groupe : c'est le principe.
+   */
   const cocherSerie = (i, k) => {
     const ex = seanceEditee.exercises[i];
-    const fait = !seriesDe(ex)[k].fait;
-    modifierSerie(i, k, { fait });
-    // Derniere serie de l'exercice cochee : l'exercice suivant vient a l'ecran.
-    const toutes = seriesDe(ex).every((x, j) => (j === k ? fait : x.fait));
-    if (fait && toutes && i + 1 < seanceEditee.exercises.length) {
-      setTimeout(() => {
-        const suivant = typeof document !== "undefined" && document.querySelector(`.modal-panel [data-exercice="${i + 1}"]`);
-        if (suivant && suivant.scrollIntoView) suivant.scrollIntoView({ behavior: "smooth", block: "start" });
-      }, 400);
-    }
-    if (fait) {
-      preparerSon();
-      if (estChrono(ex)) {
-        setMinuteur({ chrono: true, debut: Date.now() });
-      } else {
-        const duree = reposDe(ex);
-        setMinuteur({ fin: Date.now() + duree * 1000, duree });
-      }
+    const series = seriesDe(ex);
+    const fait = !series[k].fait;
+    series[k] = { ...series[k], fait };
+    const correctif = avecSeries(series);
+    modifierExercice(i, correctif);
+    if (!fait) return;
+    const apres = seanceEditee.exercises.map((e, j) => (j === i ? { ...e, ...correctif } : e));
+    const suivant = exerciceSuivant(apres, i);
+    if (suivant !== i) setTimeout(() => ouvrirExercice(suivant), 350);
+    else amener("[data-serie-courante]", "center");
+    preparerSon();
+    if (enchaineSansRepos(apres, i, suivant)) {
+      setMinuteur(null);
+    } else if (estChrono(ex)) {
+      setMinuteur({ chrono: true, debut: Date.now() });
+    } else {
+      const duree = reposDe(ex);
+      setMinuteur({ fin: Date.now() + duree * 1000, duree });
     }
   };
 
@@ -527,6 +445,7 @@ export function ConstructeurSeances({
     // La seance garde toujours au moins une ligne : un formulaire vide n'a
     // pas d'endroit ou saisir.
     setSeanceEditee({ ...seanceEditee, exercises: restants.length ? restants : [exerciceVide()] });
+    setExerciceOuvert(Math.max(0, Math.min(i, restants.length - 1)));
   };
 
   const ajouterDeLaBibliotheque = (item) => {
@@ -547,11 +466,10 @@ export function ConstructeurSeances({
       setBibliothequeOuverte(false);
       return;
     }
-    setSeanceEditee({
-      ...seanceEditee,
-      exercises: ajouterDepuisBibliotheque(seanceEditee.exercises, item)
-    });
+    const exercises = ajouterDepuisBibliotheque(seanceEditee.exercises, item);
+    setSeanceEditee({ ...seanceEditee, exercises });
     setBibliothequeOuverte(false);
+    ouvrirExercice(exercises.length - 1);
   };
 
   // Exercice absent de la bibliotheque : range tout de suite dans « Mes
@@ -567,6 +485,13 @@ export function ConstructeurSeances({
 
   const seancesTriees = [...sessionsApi.items].sort((a, b) => b.date.localeCompare(a.date));
 
+  const historique = {
+    routines: routinesApi.items,
+    onModifier: (x) => (x.activite && onModifierActivite ? onModifierActivite(x) : modifierSeance(x)),
+    onRefaire: onRefaireActivite,
+    onSupprimer: (x) => sessionsApi.remove(x.id)
+  };
+
   const groupesBibliotheque = [
     ...(exercicesPerso.items.length
       ? [
@@ -581,8 +506,24 @@ export function ConstructeurSeances({
     ...EXERCISE_LIBRARY.filter((g) => !g.plOnly || plOn)
   ];
 
+  const exercicesSeance = (modaleSeance && seanceEditee?.exercises) || [];
+  const rangOuvert = Math.min(exerciceOuvert, Math.max(0, exercicesSeance.length - 1));
+  const seanceSansNom = exercicesSeance.length === 1 && !String(exercicesSeance[0].name || "").trim();
+  const progression = progressionSeance(exercicesSeance);
+  // L'action doree de la barre : la serie a valider, sinon l'exercice
+  // suivant (cardio), sinon rien et « Enregistrer » devient l'action. Une
+  // seance deja enregistree se modifie : il n'y a rien a valider.
+  const actionSerie = (() => {
+    const ex = exercicesSeance[rangOuvert];
+    if (!ex || seanceEditee.id || seanceSansNom) return null;
+    const k = serieAValider(ex);
+    if (k >= 0) return { libelle: TEXTES_SEANCE.valider(k + 1), faire: () => cocherSerie(rangOuvert, k) };
+    const suivant = exerciceSuivant(exercicesSeance, rangOuvert);
+    return suivant !== rangOuvert ? { libelle: TEXTES_SEANCE.suivant, faire: () => ouvrirExercice(suivant) } : null;
+  })();
+
   return (
-    <div>
+    <div className="zone-seances">
       {avecSeanceDuJour && (
         <SeanceDuJour
           routines={routinesApi.items}
@@ -594,7 +535,7 @@ export function ConstructeurSeances({
           onPrendreProgramme={prendreProgramme}
         />
       )}
-      {children}
+      {avant}
 
       <PlanSemaine
         plan={planSemaine}
@@ -604,195 +545,78 @@ export function ConstructeurSeances({
         onDemarrer={demarrerSeance}
       />
 
-      {plOn && (
-        <ForceAthletique
-          maxis={maxisForce}
-          onDefinirMaxi={onDefinirMaxiForce}
-          sessions={sessionsApi.items}
-          profil={profile}
-          poidsKg={poidsKg}
-        />
-      )}
-
-      <div
-        ref={refSeancesTypes}
-        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, scrollMarginTop: 80 }}
-      >
-        <SectionTitle tuto="noter-seance">Séances types</SectionTitle>
-        <Btn variant="ghost" icon={Plus} onClick={nouvelleRoutine}>
-          Nouvelle séance type
-        </Btn>
-      </div>
-
-      {routinesApi.items.length === 0 ? (
-        <EmptyState
-          icon={Dumbbell}
-          message="Crée tes séances types (ex. Haut du corps, Circuit cardio) pour les réutiliser à chaque entraînement."
-          ctaLabel="Nouvelle séance type"
-          onCta={nouvelleRoutine}
-          iconeCta={Plus}
-        />
-      ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(140px,1fr))",
-            gap: 10,
-            marginBottom: 26
-          }}
-        >
-          {routinesApi.items.map((r) => (
-            <Card key={r.id} data-seance-type={r.id} style={{ padding: 14, cursor: "pointer" }} onClick={() => demarrerSeance(r)}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <div style={{ width: 14, height: 14, borderRadius: 4, background: r.color }} />
-                <button
-                  onClick={(e) => {
-                    // Sans cela, le clic ouvrirait aussi une nouvelle seance.
-                    e.stopPropagation();
+      <section ref={refSeancesTypes} data-mes-seances style={{ marginBottom: ESPACE.entreCartes, scrollMarginTop: 80 }}>
+        <SectionTitle tuto="noter-seance">{TEXTES_SEANCES.mesSeances}</SectionTitle>
+        {routinesApi.items.length > 0 && (
+          <div className="liste-seances">
+            {(toutesSeances ? routinesApi.items : routinesApi.items.slice(0, MAX_SEANCES_VISIBLES)).map((r) => (
+              <div key={r.id} data-seance-type={r.id} className="ligne-seance">
+                <button type="button" className="ligne-principale" onClick={() => demarrerSeance(r)} aria-label={TEXTES_SEANCES.commencer(r.name)}>
+                  <span className="pastille" style={{ background: r.color }} />
+                  <span className="ligne-textes">
+                    <span className="ligne-titre">{r.name}</span>
+                    <span className="ligne-detail">{detailSeanceType(r)}</span>
+                  </span>
+                </button>
+                <IconBtn
+                  libelle={TEXTES_SEANCES.modifier(r.name)}
+                  onClick={() => {
                     setRoutineEditee(r);
                     setModaleRoutine(true);
                   }}
-                  style={{ background: "none", border: "none", color: COLORS.textFaint, cursor: "pointer" }}
                 >
-                  <Pencil size={13} />
-                </button>
+                  <Pencil size={16} />
+                </IconBtn>
               </div>
-              <div
-                style={{
-                  fontFamily: "Poppins",
-                  fontSize: 15,
-                  fontWeight: 700,
-                  color: COLORS.text,
-                  marginTop: 8,
-                  textTransform: "uppercase"
-                }}
-              >
-                {r.name}
-              </div>
-              <div style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 2 }}>{r.description}</div>
-            </Card>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        )}
+        {!toutesSeances && routinesApi.items.length > MAX_SEANCES_VISIBLES && (
+          <button type="button" data-toutes-seances className="lien-options" onClick={() => setToutesSeances(true)}>
+            {TEXTES_SEANCES.voirToutes(routinesApi.items.length)}
+          </button>
+        )}
+        {routinesApi.items.length === 0 && (
+          <EmptyState
+            icon={Dumbbell}
+            message="Crée tes séances types (ex. Haut du corps, Circuit cardio) pour les réutiliser à chaque entraînement."
+            ctaLabel="Nouvelle séance type"
+            onCta={nouvelleRoutine}
+            iconeCta={Plus}
+          />
+        )}
+        {routinesApi.items.length > 0 && (
+          <Btn variant="ghost" icon={Plus} onClick={nouvelleRoutine} style={{ width: "100%", marginTop: 12 }}>
+            Nouvelle séance type
+          </Btn>
+        )}
+        {/* Programme debutant du coach, propose aux clients qui ont deja une
+            ou deux seances types a eux mais ne l'ont pas encore pris. */}
+        {routinesApi.items.length > 0 && routinesApi.items.length < 3 && programmeManquant.length === 2 && (
+          <Btn variant="ghost" icon={Plus} style={{ width: "100%", marginTop: 10 }} onClick={prendreProgramme}>
+            {TEXTES_PROGRAMME.bouton}
+          </Btn>
+        )}
+      </section>
 
-      {/* Programme debutant du coach, propose aux clients qui ont deja une
-          ou deux seances types a eux mais ne l'ont pas encore pris. */}
-      {routinesApi.items.length > 0 && routinesApi.items.length < 3 && programmeManquant.length === 2 && (
-        <Btn variant="ghost" icon={Plus} style={{ width: "100%", marginBottom: 26 }} onClick={prendreProgramme}>
-          {TEXTES_PROGRAMME.bouton}
-        </Btn>
-      )}
+      <section data-dernieres-seances style={{ marginBottom: ESPACE.entreCartes }}>
+        <SectionTitle tuto="autres-sports">{TEXTES_SEANCES.dernieres}</SectionTitle>
+        {seancesTriees.length === 0 ? (
+          <p className="texte-doux">{TEXTES_SEANCES.aucune}</p>
+        ) : (
+          <Historique {...historique} seances={seancesTriees.slice(0, MAX_DERNIERES)} />
+        )}
+        {seancesTriees.length > MAX_DERNIERES && (
+          <button type="button" data-tout-historique className="lien-options" onClick={() => setHistoriqueOuvert(true)}>
+            {TEXTES_SEANCES.toutHistorique(seancesTriees.length)}
+          </button>
+        )}
+      </section>
 
-      <SectionTitle tuto="autres-sports">Historique des séances</SectionTitle>
-      {seancesTriees.length === 0 ? (
-        <p style={{ fontSize: 13, color: COLORS.textMuted, marginTop: 10 }}>
-          Aucune séance loguée. Choisis une séance type ci-dessus pour démarrer.
-        </p>
-      ) : (
-        <div style={{ display: "flex", flexDirection: "column", gap: 10, marginTop: 12 }}>
-          {seancesTriees.map((s) => {
-            const routine = routinesApi.items.find((r) => r.id === s.routineId);
-            return (
-              <Card key={s.id}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                  <div>
-                    <div style={{ fontSize: 12, color: COLORS.textMuted }}>{fmtDateShort(s.date)}</div>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 2 }}>
-                      {routine && (
-                        <div style={{ width: 9, height: 9, borderRadius: 3, background: routine.color }} />
-                      )}
-                      <span
-                        style={{
-                          fontFamily: "Poppins",
-                          fontSize: 15,
-                          fontWeight: 700,
-                          color: COLORS.text,
-                          textTransform: "uppercase"
-                        }}
-                      >
-                        {s.activite
-                          ? `${s.activite.emoji || ""} ${s.activite.label}`.trim()
-                          : routine?.name || (s.pointage ? TEXTES_SPORTS.nomSeance(s) : "Séance")}
-                      </span>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 6 }}>
-                    {s.activite && onRefaireActivite && (
-                      <IconBtn libelle={TEXTES_SPORTS.refaire} onClick={() => onRefaireActivite(s)}>
-                        <Plus size={14} />
-                      </IconBtn>
-                    )}
-                    <IconBtn onClick={() => (s.activite && onModifierActivite ? onModifierActivite(s) : modifierSeance(s))}>
-                      <Pencil size={14} />
-                    </IconBtn>
-                    <IconBtn danger onClick={() => sessionsApi.remove(s.id)}>
-                      <Trash2 size={14} />
-                    </IconBtn>
-                  </div>
-                </div>
-
-                {s.activite && (
-                  <div data-resume-activite style={{ marginTop: 8, fontSize: 12.5, color: COLORS.text, fontFamily: "IBM Plex Mono" }}>
-                    {resumeActivite(s.activite)}
-                    {resumeDetails(s.activite) ? ` · ${resumeDetails(s.activite)}` : ""}
-                  </div>
-                )}
-                {s.exercises?.length > 0 && (
-                  <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 4 }}>
-                    {s.exercises.map((ex) => (
-                      <div
-                        key={ex.id}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          gap: 10,
-                          fontSize: 13,
-                          color: COLORS.textMuted
-                        }}
-                      >
-                        <span style={{ minWidth: 0 }}>
-                          {(ex.mode || "muscu") === "cardio" ? "🏃 " : ""}
-                          {ex.name}
-                        </span>
-                        <span
-                          style={{
-                            fontFamily: "IBM Plex Mono",
-                            color: COLORS.text,
-                            flexShrink: 0,
-                            fontSize: 12
-                          }}
-                        >
-                          {resumeExercice(ex)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                <div
-                  style={{
-                    display: "flex",
-                    gap: 14,
-                    marginTop: 8,
-                    fontSize: 12,
-                    color: COLORS.textFaint,
-                    flexWrap: "wrap"
-                  }}
-                >
-                  {s.durationMin && <span>{s.durationMin} min</span>}
-                  {s.rpe && <span>RPE {s.rpe}/10</span>}
-                  {s.deload && <span style={{ color: COLORS.gold }}>déload</span>}
-                  {(s.pains || []).length > 0 && (
-                    <span style={{ color: COLORS.warn }}>
-                      ⚠ {s.pains.map((pn) => `${pn.zone} ${num(pn.level)}/10`).join(", ")}
-                    </span>
-                  )}
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      <TuilesSousPages titre={TEXTES_SEANCES.explorer} tuiles={tuiles || []} />
+      <SousPage open={historiqueOuvert} onClose={() => setHistoriqueOuvert(false)} titre="Historique des séances">
+        <Historique {...historique} seances={seancesTriees} />
+      </SousPage>
 
       <Modal
         open={modaleRoutine}
@@ -849,7 +673,7 @@ export function ConstructeurSeances({
                     }}
                   >
                     <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                      <span style={{ fontFamily: "IBM Plex Mono", fontSize: 11, color: COLORS.textFaint, width: 16 }}>
+                      <span style={{ fontFamily: POLICES.chiffres, fontSize: 12, color: COLORS.textFaint, width: 16 }}>
                         {k + 1}
                       </span>
                       <span style={{ flex: 1, fontSize: 13.5, fontWeight: 600, color: COLORS.text, minWidth: 0 }}>
@@ -900,6 +724,7 @@ export function ConstructeurSeances({
                         </span>
                       </div>
                     )}
+                    <BoutonMouvement nom={ex.name} onVoir={setFicheOuverte} style={{ margin: "8px 0 0 22px" }} />
                     <input
                       aria-label={TEXTES_DEBUTANT.consigne}
                       placeholder={TEXTES_DEBUTANT.exempleConsigne}
@@ -946,7 +771,6 @@ export function ConstructeurSeances({
       >
         {seanceEditee && (
           <div>
-            <Field label="Exercices">
               {afficherGuide(sessionsApi.items.length) && (
                 <div data-guide-seance style={styleGuide}>
                   <div style={{ fontSize: 12.5, fontWeight: 700, color: COLORS.gold }}>{TEXTES_GUIDE.titre}</div>
@@ -957,473 +781,40 @@ export function ConstructeurSeances({
                   </ol>
                 </div>
               )}
-              <p style={{ fontSize: 11.5, color: COLORS.textFaint, lineHeight: 1.45, margin: "0 0 8px" }}>
-                {TEXTES_GUIDE.rpe}
-              </p>
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-                {seanceEditee.exercises.map((ex, i) => {
-                  const mode = ex.mode || "muscu";
-                  const champsCardio =
-                    mode === "cardio" ? (ex.fields?.length ? ex.fields : DEFAULT_CARDIO_FIELDS) : [];
-                  const sug = ex.suggested;
-                  const series = aDesSeries(ex) ? seriesDe(ex) : [];
-                  const precedent = aDesSeries(ex) ? derniereFois(sessionsApi.items, ex.name, seanceEditee) : null;
-                  const seriesPrecedentes = precedent ? seriesDe(precedent.exercice) : [];
-                  const resumePrecedent = precedent ? resumeDerniereFois(precedent.exercice) : "";
-                  const avecCharge = mode !== "pdc" && mode !== "warmup";
-                  // Mode simple : type d'exercice et technique restent replies
-                  // tant que le client ne s'en sert pas. Ouverts d'office en
-                  // mode Force ou quand une technique est deja posee.
-                  const optionsForcees = mode === "powerlifting" || !!ex.technique;
-                  const optionsVisibles = optionsForcees || optionsOuvertes.has(ex.id);
-                  const colonnes = avecCharge ? "20px 1fr 1fr 0.8fr 40px" : "20px 1fr 0.8fr 40px";
-                  const termine = exerciceTermine(ex);
-
-                  return (
-                    <div
-                      key={ex.id}
-                      data-exercice={i}
-                      data-termine={termine ? "oui" : undefined}
-                      style={{
-                        background: COLORS.bgAlt,
-                        border: `1px solid ${termine ? COLORS.good : COLORS.border}`,
-                        borderRadius: 10,
-                        padding: 10
-                      }}
-                    >
-                      <div style={styleEnteteExercice}>
-                        <span style={{ ...styleEtiquette, marginBottom: 0 }}>
-                          {TEXTES_GUIDE.exercice(i + 1, seanceEditee.exercises.length)}
-                        </span>
-                        {termine && <span data-exercice-termine style={styleTermine}>{TEXTES_GUIDE.termine}</span>}
-                      </div>
-
-                      <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                        <input
-                          placeholder="Exercice"
-                          value={ex.name}
-                          onChange={(e) => modifierExercice(i, { name: e.target.value })}
-                          style={{ ...champCompact, flex: 1, minWidth: 0 }}
-                        />
-                        {String(ex.name || "").trim() && (
-                          <button
-                            data-remplacer-exercice
-                            onClick={() => ouvrirBibliotheque({ remplacer: i })}
-                            aria-label={TEXTES_GUIDE.ariaRemplacer(ex.name)}
-                            style={styleBoutonRemplacer}
-                          >
-                            {TEXTES_GUIDE.remplacer}
-                          </button>
-                        )}
-                        <button
-                          onClick={() => retirerExercice(i)}
-                          aria-label={TEXTES_GUIDE.ariaRetirer}
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: COLORS.textFaint,
-                            cursor: "pointer",
-                            display: "flex",
-                            justifyContent: "center",
-                            flexShrink: 0
-                          }}
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                      {String(ex.consigne || "").trim() && (
-                        <p data-consigne style={styleConsigne}>
-                          {`💬 ${ex.consigne}`}
-                        </p>
-                      )}
-                      {sug && (
-                        <div data-charge-proposee style={styleCharge}>
-                          <span style={{ color: sug.delta > 0 ? COLORS.good : sug.delta < 0 ? COLORS.warn : COLORS.textMuted }}>
-                            {phraseCharge(sug, ex.weight)}
-                          </span>
-                          {num(sug.from) > 0 && num(sug.from) !== num(ex.weight) && (
-                            <button onClick={() => modifierExercice(i, garderCharge(ex))} style={styleBoutonGarder}>
-                              {TEXTES_GUIDE.garder(sug.from)}
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      <div style={{ marginTop: 8 }}>
-                        {mode === "cardio" ? (
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: `repeat(${champsCardio.length}, 1fr)`,
-                              gap: 6
-                            }}
-                          >
-                            {champsCardio.map((f) => (
-                              <div key={f}>
-                                <div style={styleEtiquette}>{CARDIO_FIELD_DEFS[f].label}</div>
-                                <ChampDecimal
-                                  step="0.5"
-                                  placeholder={CARDIO_FIELD_DEFS[f].ph}
-                                  value={ex[f] ?? ""}
-                                  onChange={(e) =>
-                                    modifierExercice(i, {
-                                      [f]: e.target.value === "" ? null : parseFloat(e.target.value)
-                                    })
-                                  }
-                                  style={champCompact}
-                                />
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <>
-                          {resumePrecedent && (
-                            <div
-                              data-derniere-fois
-                              style={{
-                                fontSize: 11.5,
-                                color: COLORS.textMuted,
-                                marginBottom: 6,
-                                lineHeight: 1.4
-                              }}
-                            >
-                              {`${TEXTES_SERIES.derniereFois} (${fmtDateShort(precedent.date)}) : ${resumePrecedent}`}
-                            </div>
-                          )}
-                          {avecCharge && (
-                            <OutilsBarre
-                              charge={series.reduce((m, s) => Math.max(m, Number(String(s.weight || "").replace(",", ".")) || 0), 0) || ex.weight}
-                            />
-                          )}
-                          <div
-                            style={{
-                              display: "grid",
-                              gridTemplateColumns: colonnes,
-                              gap: 6,
-                              alignItems: "end"
-                            }}
-                          >
-                            <div style={styleEtiquette}>{TEXTES_SERIES.colonneNumero}</div>
-                            {avecCharge && <div style={styleEtiquette}>Charge (kg)</div>}
-                            {/* L'unite (repetitions ou secondes) se change dans « Options » :
-                                l'etiquette-bouton se touchait par erreur (24 octobre 2026). */}
-                            <div style={styleEtiquette}>
-                              {(ex.repUnit || "reps") === "sec" ? TEXTES_GUIDE.colonneSecondes : TEXTES_GUIDE.colonneReps}
-                            </div>
-                            <div style={styleEtiquette}>RPE</div>
-                            <div style={{ ...styleEtiquette, textAlign: "center" }}>{TEXTES_SERIES.colonneFait}</div>
-
-                            {series.map((serie, k) => {
-                              const avant = seriesPrecedentes[k] || {};
-                              return [
-                                <div
-                                  key={`n${k}`}
-                                  style={{
-                                    fontFamily: "IBM Plex Mono",
-                                    fontSize: 12,
-                                    color: serie.fait ? COLORS.good : COLORS.textFaint,
-                                    alignSelf: "center"
-                                  }}
-                                >
-                                  {k + 1}
-                                </div>,
-                                avecCharge && (
-                                  <ChampDecimal
-                                    key={`w${k}`}
-                                    aria-label="Charge (kg)"
-                                    step="0.5"
-                                    placeholder={avant.weight ? String(avant.weight) : ""}
-                                    value={serie.weight ?? ""}
-                                    onChange={(e) => modifierSerie(i, k, { weight: e.target.value })}
-                                    style={serie.fait ? champFait : champCompact}
-                                  />
-                                ),
-                                <input
-                                  key={`r${k}`}
-                                  type="number"
-                                  inputMode="numeric"
-                                  placeholder={avant.reps ? String(avant.reps) : ""}
-                                  value={serie.reps ?? ""}
-                                  onChange={(e) => modifierSerie(i, k, { reps: e.target.value })}
-                                  style={serie.fait ? champFait : champCompact}
-                                />,
-                                <ChampDecimal
-                                  key={`p${k}`}
-                                  {...CHAMP_RPE}
-                                  value={serie.rpe ?? ""}
-                                  onChange={(e) => modifierSerie(i, k, { rpe: e.target.value })}
-                                  style={serie.fait ? champFait : champCompact}
-                                />,
-                                <button
-                                  key={`f${k}`}
-                                  aria-label={TEXTES_SERIES.ariaFait}
-                                  aria-pressed={!!serie.fait}
-                                  onClick={() => cocherSerie(i, k)}
-                                  style={{
-                                    height: 34,
-                                    borderRadius: 9,
-                                    border: `1px solid ${serie.fait ? COLORS.good : COLORS.border}`,
-                                    background: serie.fait ? `${COLORS.good}22` : "none",
-                                    color: serie.fait ? COLORS.good : COLORS.textFaint,
-                                    fontSize: 15,
-                                    fontWeight: 700,
-                                    cursor: "pointer"
-                                  }}
-                                >
-                                  ✓
-                                </button>
-                              ];
-                            })}
-                          </div>
-                          <div style={styleLigneBoutonsSeries}>
-                            <button onClick={() => ajouterSerie(i)} style={{ ...styleBoutonPointille, flex: "none", padding: "7px 10px" }}>
-                              {TEXTES_SERIES.ajouter}
-                            </button>
-                            {series.length > 1 && (
-                              <button
-                                onClick={() => retirerSerie(i)}
-                                style={{ ...styleBoutonPointille, flex: "none", padding: "7px 10px", color: COLORS.textFaint }}
-                              >
-                                {TEXTES_SERIES.retirer}
-                              </button>
-                            )}
-                            <div style={{ flex: 1 }} />
-                            <span style={{ ...styleEtiquette, marginBottom: 0 }}>{TEXTES_SERIES.repos}</span>
-                            <ChoixRepos ex={ex} onChange={(c) => modifierExercice(i, c)} />
-                            <LienTuto id="minuteur-repos" style={STYLE_LIEN_TUTO_PETIT} />
-                          </div>
-                          </>
-                        )}
-                      </div>
-
-                      {!optionsForcees && (
-                        <button onClick={() => basculerOptions(ex.id)} style={styleLienOptions}>
-                          {optionsVisibles ? TEXTES_DEBUTANT.masquerOptions : TEXTES_DEBUTANT.options}
-                        </button>
-                      )}
-                      {optionsVisibles && (
-                        <div style={{ marginTop: 8 }}>
-                          {mode !== "cardio" && (
-                            <label style={styleLigneUnite}>
-                              <span style={{ ...styleEtiquette, marginBottom: 0 }}>{TEXTES_GUIDE.compterEn}</span>
-                              <select
-                                aria-label={TEXTES_GUIDE.compterEn}
-                                value={(ex.repUnit || "reps") === "sec" ? "sec" : "reps"}
-                                onChange={(e) => modifierExercice(i, { repUnit: e.target.value })}
-                                style={{ ...champCompact, padding: "8px 4px", flex: 1 }}
-                              >
-                                <option value="reps">{TEXTES_GUIDE.enReps}</option>
-                                <option value="sec">{TEXTES_GUIDE.enSecondes}</option>
-                              </select>
-                            </label>
-                          )}
-                          <select
-                            value={mode}
-                            onChange={(e) => modifierExercice(i, { mode: e.target.value })}
-                            style={{ ...champCompact, padding: "8px 4px", width: "100%" }}
-                          >
-                            <option value="muscu">Muscu</option>
-                            <option value="pdc">PDC</option>
-                            <option value="cardio">Cardio</option>
-                            <option value="warmup">Warm-up</option>
-                            {/* Force proposee a tous (coach, 3 octobre 2026) : elle
-                                n'apparaissait qu'avec l'objectif « performance ». */}
-                            <option value="powerlifting">Force</option>
-                          </select>
-                          {mode === "powerlifting" && (
-                            <div style={{ marginTop: 8 }}>
-                              <div style={styleEtiquette}>Type de série</div>
-                              <select
-                                value={ex.setType || ""}
-                                onChange={(e) => modifierExercice(i, { setType: e.target.value || undefined })}
-                                style={{ ...champCompact, padding: "8px 4px", width: "100%" }}
-                              >
-                                {CHOIX_TYPE_SERIE.map((t) => (
-                                  <option key={t.id} value={t.id}>
-                                    {t.label}
-                                  </option>
-                                ))}
-                              </select>
-                            </div>
-                          )}
-                          {/* Rebranche le 22 octobre 2026 (index.html, PowerliftingFields) :
-                              les maxis de « Force athletique » servent de nouveau a
-                              calculer la charge. Sans restriction dans l'app coach. */}
-                          {mode === "powerlifting" && (
-                            <div style={{ marginTop: 8 }}>
-                              <CalculCharge
-                                ex={ex}
-                                maxis={maxisForce}
-                                onModifier={(correctif) => modifierExercice(i, correctif)}
-                                champ={champCompact}
-                                etiquette={styleEtiquette}
-                              />
-                            </div>
-                          )}
-                      {/* TEXTE-NOUVEAU
-                          Superset et dégressive n'existaient nulle part dans
-                          l'application : ils ne pouvaient s'écrire que dans les
-                          notes libres de la séance, donc rien n'en remontait au
-                          coach ni d'une semaine sur l'autre. Ces libellés sont
-                          nouveaux par construction, aucun n'a d'équivalent dans
-                          index.html.
-                      */}
-                      {mode !== "cardio" && (
-                        <div style={{ marginTop: 8 }}>
-                          <div style={{ ...styleEtiquette, ...STYLE_LIGNE_TUTO }}>
-                            Technique <LienTuto id="techniques-serie" style={STYLE_LIEN_TUTO_PETIT} />
-                          </div>
-                          <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                            <select
-                              value={ex.technique || ""}
-                              onChange={(e) => changerTechnique(i, e.target.value)}
-                              style={{ ...champCompact, padding: "8px 4px", flex: 1, minWidth: 130 }}
-                            >
-                              <option value="">Série classique</option>
-                              {FAMILLES_TECHNIQUE.map((f) => (
-                                <optgroup key={f.id} label={f.label}>
-                                  {TECHNIQUES_SERIE.filter((t) => t.famille === f.id).map((t) => (
-                                    <option key={t.id} value={t.id}>
-                                      {t.label}
-                                    </option>
-                                  ))}
-                                </optgroup>
-                              ))}
-                            </select>
-
-                            {(techniqueParId(ex.technique)?.params || []).map((r) =>
-                              r.type === "choix" ? (
-                                <select
-                                  key={r.cle}
-                                  aria-label={r.label}
-                                  value={ex.techniqueParams?.[r.cle] ?? r.defaut}
-                                  onChange={(e) => modifierExercice(i, { techniqueParams: { ...ex.techniqueParams, [r.cle]: e.target.value } })}
-                                  style={{ ...champCompact, padding: "8px 4px", width: 120, flexShrink: 0 }}
-                                >
-                                  {r.options.map(([v, l]) => (
-                                    <option key={v} value={v}>
-                                      {l}
-                                    </option>
-                                  ))}
-                                </select>
-                              ) : (
-                                <label key={r.cle} style={{ display: "flex", flexDirection: "column", flexShrink: 0 }}>
-                                  <span style={{ ...styleEtiquette, marginBottom: 2 }}>{r.label}</span>
-                                  <input
-                                    type={r.type === "texte" ? "text" : "number"}
-                                    data-param-technique={r.cle}
-                                    min={r.min}
-                                    max={r.max}
-                                    step={r.pas || 1}
-                                    placeholder={String(r.defaut)}
-                                    value={ex.techniqueParams?.[r.cle] ?? ""}
-                                    onChange={(e) => modifierExercice(i, { techniqueParams: { ...ex.techniqueParams, [r.cle]: e.target.value } })}
-                                    style={{ ...champCompact, width: r.type === "texte" ? 84 : 70, textAlign: "center" }}
-                                  />
-                                </label>
-                              )
-                            )}
-
-                            {["superset", "triset", "circuit"].includes(ex.technique) && (
-                              <select
-                                aria-label="Groupe de superset"
-                                value={ex.supersetGroupe || GROUPES_SUPERSET[0]}
-                                onChange={(e) => modifierExercice(i, { supersetGroupe: e.target.value })}
-                                style={{ ...champCompact, padding: "8px 4px", width: 96, flexShrink: 0 }}
-                              >
-                                {GROUPES_SUPERSET.map((g) => (
-                                  <option key={g} value={g}>
-                                    Groupe {g}
-                                  </option>
-                                ))}
-                              </select>
-                            )}
-
-                            {ex.technique === "degressive" && (
-                              <>
-                                <input
-                                  type="number"
-                                  min="1"
-                                  max="6"
-                                  aria-label="Nombre de baisses"
-                                  placeholder="2"
-                                  value={ex.degressivePaliers ?? ""}
-                                  onChange={(e) => modifierExercice(i, { degressivePaliers: e.target.value })}
-                                  style={{ ...champCompact, width: 62, flexShrink: 0, textAlign: "center" }}
-                                />
-                                <input
-                                  type="number"
-                                  min="5"
-                                  max="90"
-                                  step="5"
-                                  aria-label="Baisse de charge en pourcentage"
-                                  placeholder="20"
-                                  value={ex.degressiveBaissePct ?? ""}
-                                  onChange={(e) => modifierExercice(i, { degressiveBaissePct: e.target.value })}
-                                  style={{ ...champCompact, width: 70, flexShrink: 0, textAlign: "center" }}
-                                />
-                                <span style={{ fontSize: 11, color: COLORS.textFaint, flexShrink: 0 }}>
-                                  baisses de %
-                                </span>
-                              </>
-                            )}
-                          </div>
-
-                          {["superset", "triset", "circuit"].includes(ex.technique) && (
-                            <p style={styleNoteTechnique}>
-                              Enchaîné sans repos avec les autres exercices marqués groupe{" "}
-                              {ex.supersetGroupe || GROUPES_SUPERSET[0]}.
-                            </p>
-                          )}
-
-                          {ex.technique === "top-set" && chargeBackoff(ex.weight, ex.techniqueParams?.baissePct) && (
-                            <p style={styleNoteTechnique}>
-                              Back-off : {ex.techniqueParams?.backoff || "?"} séries à{" "}
-                              {chargeBackoff(ex.weight, ex.techniqueParams?.baissePct)} kg.
-                            </p>
-                          )}
-
-                          {techniqueParId(ex.technique) && (
-                            <details data-preuve-technique={ex.technique} style={{ marginTop: 4 }}>
-                              <summary style={{ ...styleNoteTechnique, cursor: "pointer", margin: 0 }}>
-                                {techniqueParId(ex.technique).description}
-                              </summary>
-                              <p style={styleNoteTechnique}>Preuves : {techniqueParId(ex.technique).preuve}</p>
-                            </details>
-                          )}
-
-                          {ex.technique === "degressive" &&
-                            (paliersDegressifs(ex.weight, ex.degressivePaliers, ex.degressiveBaissePct).length ? (
-                              <p style={styleNoteTechnique}>
-                                Après la série :{" "}
-                                {paliersDegressifs(ex.weight, ex.degressivePaliers, ex.degressiveBaissePct)
-                                  .map((kg) => kg + " kg")
-                                  .join(" puis ")}
-                                , sans repos.
-                              </p>
-                            ) : (
-                              <p style={styleNoteTechnique}>
-                                Saisis la charge de départ pour voir les charges de chaque baisse.
-                              </p>
-                            ))}
-                        </div>
-                      )}
-                      {/* FIN-TEXTE-NOUVEAU */}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="exos">
+                {seanceEditee.exercises.map((ex, i) => (
+                  <ExerciceEnCours
+                    key={ex.id}
+                    ex={ex}
+                    i={i}
+                    total={seanceEditee.exercises.length}
+                    ouvert={i === rangOuvert}
+                    onOuvrir={() => ouvrirExercice(i)}
+                    modifier={(c) => modifierExercice(i, c)}
+                    modifierSerie={(k, c) => modifierSerie(i, k, c)}
+                    cocherSerie={(k) => cocherSerie(i, k)}
+                    ajouterSerie={() => ajouterSerie(i)}
+                    retirerSerie={() => retirerSerie(i)}
+                    retirer={() => retirerExercice(i)}
+                    remplacer={() => ouvrirBibliotheque({ remplacer: i })}
+                    changerTechnique={(t) => changerTechnique(i, t)}
+                    precedent={aDesSeries(ex) ? derniereFois(sessionsApi.items, ex.name, seanceEditee) : null}
+                    maxisForce={maxisForce}
+                    onVoir={setFicheOuverte}
+                    avecRpe={avecRpe}
+                    onRpe={() => setAvecRpe(true)}
+                  />
+                ))}
               </div>
 
-              <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+              <Repli titre={TEXTES_SEANCE.ajouter} detail={TEXTES_SEANCE.ajouterDetail} attribut="ajouter-exercice" ouvertParDefaut={seanceSansNom}>
+              <div style={{ display: "flex", gap: 8 }}>
                 <button
-                  onClick={() =>
-                    setSeanceEditee({
-                      ...seanceEditee,
-                      exercises: [...seanceEditee.exercises, exerciceVide()]
-                    })
-                  }
+                  onClick={() => {
+                    const exercises = [...seanceEditee.exercises, exerciceVide()];
+                    setSeanceEditee({ ...seanceEditee, exercises });
+                    ouvrirExercice(exercises.length - 1);
+                  }}
                   style={styleBoutonPointille}
                 >
                   <Plus size={14} /> Exercice libre
@@ -1439,9 +830,9 @@ export function ConstructeurSeances({
                   onResultat={(dictee) => setSeanceEditee((sx) => completerSeance(sx, dictee))}
                 />
               </div>
-            </Field>
+              </Repli>
 
-            <div style={{ ...styleEtiquette, fontSize: 11, margin: "6px 0 10px" }}>{TEXTES_DEBUTANT.details}</div>
+            <Repli titre={TEXTES_SEANCE.details} detail={TEXTES_SEANCE.detailsDetail} attribut="fin-seance" ouvertParDefaut={!!seanceEditee.id}>
             <Field label="Date">
               <TextInput
                 type="date"
@@ -1477,7 +868,7 @@ export function ConstructeurSeances({
               >
                 <span
                   style={{
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     color: COLORS.textMuted,
                     textTransform: "uppercase",
@@ -1499,7 +890,7 @@ export function ConstructeurSeances({
                     borderRadius: 8,
                     padding: "4px 10px",
                     color: COLORS.gold,
-                    fontSize: 11.5,
+                    fontSize: 12,
                     fontWeight: 600,
                     cursor: "pointer"
                   }}
@@ -1571,7 +962,7 @@ export function ConstructeurSeances({
               </div>
 
               {!(seanceEditee.pains || []).length && (
-                <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "6px 0 0" }}>
+                <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0" }}>
                   Aucune douleur signalée. Ajoute une zone si quelque chose a gêné pendant la séance.
                 </p>
               )}
@@ -1596,7 +987,7 @@ export function ConstructeurSeances({
                   marginBottom: 12
                 }}
               >
-                <span style={{ fontFamily: "IBM Plex Mono" }}>{seanceEditee.deload ? "■" : "□"}</span>
+                <span style={{ fontFamily: POLICES.chiffres }}>{seanceEditee.deload ? "■" : "□"}</span>
                 Semaine de déload
               </button>
             )}
@@ -1608,203 +999,61 @@ export function ConstructeurSeances({
               />
             </Field>
 
-            {/* Barre collee en bas (24 octobre 2026) : l'avancement et
-                « Enregistrer » restent a portee de pouce, sans tout faire defiler. */}
-            <div data-barre-enregistrer style={styleBarreEnregistrer}>
-              {(() => {
-                const { faites, total } = progressionSeance(seanceEditee.exercises);
-                if (!total) return null;
-                return (
-                  <>
-                    <div data-progression-seance style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 5 }}>
-                      {TEXTES_GUIDE.progression(faites, total)}
-                    </div>
-                    <div style={styleProgression}>
-                      <div style={{ width: `${Math.round((faites / total) * 100)}%`, height: "100%", background: faites === total ? COLORS.good : COLORS.gold }} />
-                    </div>
-                  </>
-                );
-              })()}
-              <Btn onClick={enregistrerSeance} style={{ width: "100%" }}>
-                Enregistrer la séance
-              </Btn>
+            </Repli>
+
+            {/* Barre collee en bas : valider la serie au pouce, le repos au
+                meme endroit, et « Enregistrer » toujours a portee. Une seule
+                action doree a la fois : valider, puis enregistrer. */}
+            <div data-barre-enregistrer className="barre-seance">
+              {minuteur && (
+                <MinuteurRepos
+                  integre
+                  chrono={!!minuteur.chrono}
+                  debut={minuteur.debut}
+                  fin={minuteur.fin}
+                  duree={minuteur.duree}
+                  onAjuster={ajusterMinuteur}
+                  onFermer={() => setMinuteur(null)}
+                />
+              )}
+              {progression.total > 0 && (
+                <>
+                  <div data-progression-seance className="barre-texte">
+                    {TEXTES_GUIDE.progression(progression.faites, progression.total)}
+                  </div>
+                  <div className="barre-avancement">
+                    <div style={{ width: `${Math.round((progression.faites / progression.total) * 100)}%` }} />
+                  </div>
+                </>
+              )}
+              <div className="barre-boutons">
+                <Btn variant={actionSerie ? "ghost" : "primary"} onClick={enregistrerSeance} style={{ flex: 1 }}>
+                  Enregistrer la séance
+                </Btn>
+                {actionSerie && (
+                  <Btn onClick={actionSerie.faire} style={{ flex: 1.3 }}>
+                    {actionSerie.libelle}
+                  </Btn>
+                )}
+              </div>
             </div>
           </div>
         )}
       </Modal>
 
-      {modaleSeance && minuteur && (
-        <MinuteurRepos
-          chrono={!!minuteur.chrono}
-          debut={minuteur.debut}
-          fin={minuteur.fin}
-          duree={minuteur.duree}
-          onAjuster={ajusterMinuteur}
-          onFermer={() => setMinuteur(null)}
-        />
-      )}
-
-      <Modal
+      <BibliothequeExercices
         open={bibliothequeOuverte}
         onClose={() => setBibliothequeOuverte(false)}
-        title="Bibliothèque d'exercices"
-      >
-        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-          {/* TEXTE-NOUVEAU
-              Ajout d'un exercice absent de la bibliotheque directement depuis
-              celle-ci, demande du coach du 2 octobre 2026 ; avant, il fallait
-              passer par « Exercice libre » puis enregistrer la seance. Aucun
-              de ces libelles n'existe dans index.html. */}
-          <form
-            data-exercice-tape=""
-            onSubmit={(e) => {
-              e.preventDefault();
-              ajouterExerciceTape();
-            }}
-            style={{ border: `1px dashed ${COLORS.border}`, borderRadius: 10, padding: 11 }}
-          >
-            <div style={{ ...STYLE_ENTETE_TUTO, fontSize: 12.5, fontWeight: 600, color: COLORS.text, marginBottom: 6 }}>
-              Ton exercice n'est pas dans la liste ?
-              <LienTuto id="bibliotheque-exercices" />
-            </div>
-            <div style={{ display: "flex", gap: 8 }}>
-              <TextInput
-                aria-label="Nom de ton exercice"
-                placeholder={TEXTES_DEBUTANT.chercher}
-                value={exerciceLibre}
-                maxLength={80}
-                onChange={(e) => setExerciceLibre(e.target.value)}
-                style={{ flex: 1, minWidth: 0 }}
-              />
-              <Btn icon={Plus} disabled={!exerciceLibre.trim()} style={{ flexShrink: 0 }}>
-                Ajouter
-              </Btn>
-            </div>
-            <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
-              Il s'ajoute à ta séance et reste dans « Mes exercices » pour la prochaine fois.
-            </p>
-          </form>
-          {/* FIN-TEXTE-NOUVEAU */}
-          {exerciceLibre.trim() && !filtrerBibliotheque(groupesBibliotheque, exerciceLibre).length && (
-            <p style={{ ...styleNoteTechnique, margin: 0 }}>{TEXTES_DEBUTANT.rienTrouve}</p>
-          )}
-          {filtrerBibliotheque(groupesBibliotheque, exerciceLibre).map((groupe) => (
-            <div key={groupe.group}>
-              <div
-                style={{
-                  fontFamily: "Poppins",
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: COLORS.gold,
-                  textTransform: "uppercase",
-                  letterSpacing: 0.6
-                }}
-              >
-                {groupe.group}
-              </div>
-              {groupe.note && (
-                <p style={{ fontSize: 10, color: COLORS.textFaint, margin: "3px 0 8px" }}>{groupe.note}</p>
-              )}
-              <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-                {groupe.items.map((item) => {
-                  const detail =
-                    item.mode === "cardio"
-                      ? (item.fields || []).map((f) => CARDIO_FIELD_DEFS[f].label).join(" · ")
-                      : // Exercice perso sans repetitions connues : pas de « 3× » orphelin.
-                        item.defaults?.reps
-                        ? `${item.defaults?.sets || 3}×${item.defaults.reps}${item.defaults?.repUnit === "sec" ? " s" : ""}`
-                        : "";
-                  const video = videoExercice(item.name);
+        groupes={groupesBibliotheque}
+        recherche={exerciceLibre}
+        onRecherche={setExerciceLibre}
+        onChoisir={ajouterDeLaBibliotheque}
+        onCreer={ajouterExerciceTape}
+        onOublier={exercicesPerso.oublier}
+        onVoir={setFicheOuverte}
+      />
 
-                  const choisir = (
-                    <button
-                      onClick={() => ajouterDeLaBibliotheque(item)}
-                      style={{
-                        flex: 1,
-                        minWidth: 0,
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: 8,
-                        background: "none",
-                        border: "none",
-                        borderRadius: 8,
-                        padding: "9px 11px",
-                        cursor: "pointer",
-                        textAlign: "left",
-                        width: "100%"
-                      }}
-                    >
-                      <span style={{ fontSize: 13, color: COLORS.text }}>{item.name}</span>
-                      <span
-                        style={{
-                          fontSize: 10,
-                          color: COLORS.textFaint,
-                          fontFamily: "IBM Plex Mono",
-                          flexShrink: 0
-                        }}
-                      >
-                        {detail}
-                      </span>
-                    </button>
-                  );
-
-                  return (
-                    <div
-                      key={item.name}
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: 2,
-                        background: COLORS.bgAlt,
-                        border: `1px solid ${COLORS.border}`,
-                        borderRadius: 8,
-                        paddingRight: groupe.custom ? 6 : video ? 4 : 0
-                      }}
-                    >
-                      {choisir}
-                      {groupe.custom ? (
-                        <button
-                          onClick={() => exercicesPerso.oublier(item.name)}
-                          aria-label="Oublier cet exercice"
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: COLORS.textFaint,
-                            cursor: "pointer",
-                            padding: 6,
-                            display: "flex",
-                            flexShrink: 0
-                          }}
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      ) : video ? (
-                        <button
-                          onClick={() => window.open(video, "_blank", "noopener")}
-                          aria-label="Voir la démo"
-                          style={{
-                            background: "none",
-                            border: "none",
-                            color: COLORS.gold,
-                            cursor: "pointer",
-                            padding: 6,
-                            display: "flex",
-                            flexShrink: 0,
-                            fontSize: 13
-                          }}
-                        >
-                          ▶
-                        </button>
-                      ) : null}
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Modal>
+      <FicheExercice nom={ficheOuverte} onFermer={() => setFicheOuverte(null)} />
     </div>
   );
 }

@@ -13,7 +13,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtChrono, fmtEcoule, PAS_MINUTEUR, TEXTES_SERIES } from "../lib/series.js";
 
 let contexteAudio = null;
@@ -62,11 +62,22 @@ const RETARD_MAX_SIGNAL_MS = 5000;
 /** Duree d'affichage de « Repos terminé » avant que le bandeau disparaisse. */
 const AFFICHAGE_FIN_MS = 5000;
 
+const STYLE_FLOTTANT = {
+  position: "fixed",
+  left: 12,
+  right: 12,
+  bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
+  maxWidth: 456,
+  margin: "0 auto",
+  zIndex: 60
+};
+
 const styleBouton = {
   background: "none",
   border: `1px solid ${COLORS.border}`,
   borderRadius: 9,
   padding: "8px 10px",
+  minHeight: 44,
   color: COLORS.text,
   fontSize: 12.5,
   fontWeight: 600,
@@ -79,7 +90,7 @@ const styleBouton = {
  * sans fin ni signal, jusqu'a ce que le client l'arrete ou coche la serie
  * suivante.
  */
-export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, onFermer }) {
+export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, onFermer, integre = false }) {
   const [maintenant, setMaintenant] = useState(() => Date.now());
   const signale = useRef(false);
 
@@ -111,25 +122,21 @@ export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, on
       role="timer"
       aria-live="polite"
       style={{
-        position: "fixed",
-        left: 12,
-        right: 12,
-        bottom: "calc(env(safe-area-inset-bottom, 0px) + 12px)",
-        maxWidth: 456,
-        margin: "0 auto",
-        zIndex: 60,
+        // Dans la seance, il vit dans la barre du bas : flottant, il
+        // cachait le bouton « Valider la série ».
+        ...(integre ? { marginBottom: 10 } : STYLE_FLOTTANT),
         background: "#111114",
         border: `1px solid ${termine ? COLORS.good : COLORS.gold}`,
         borderRadius: 14,
         padding: "10px 12px",
-        boxShadow: "0 8px 24px rgba(0,0,0,0.45)"
+        boxShadow: integre ? "none" : "0 8px 24px rgba(0,0,0,0.45)"
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div
             style={{
-              fontSize: 10,
+              fontSize: 12,
               color: termine ? COLORS.good : COLORS.textFaint,
               textTransform: "uppercase",
               letterSpacing: 0.5
@@ -139,8 +146,8 @@ export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, on
           </div>
           <div
             style={{
-              fontFamily: "IBM Plex Mono",
-              fontSize: 26,
+              fontFamily: POLICES.chiffres,
+              fontSize: 28,
               fontWeight: 600,
               color: termine ? COLORS.good : COLORS.text,
               lineHeight: 1.1
@@ -159,7 +166,7 @@ export function MinuteurRepos({ chrono = false, debut, fin, duree, onAjuster, on
             </button>
           </>
         )}
-        <button onClick={onFermer} style={{ ...styleBouton, color: COLORS.gold, borderColor: COLORS.gold }}>
+        <button onClick={onFermer} style={{ ...styleBouton, color: COLORS.text }}>
           {chrono ? TEXTES_SERIES.arreter : TEXTES_SERIES.passer}
         </button>
       </div>

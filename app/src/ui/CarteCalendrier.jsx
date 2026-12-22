@@ -9,7 +9,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
 import { basculerJour, grilleMois, MOIS, niveauCase, seancesParJour, statsAnnee } from "../lib/calendrier.js";
 import { dessinerCalendrier } from "../lib/dessin-calendrier.js";
@@ -22,27 +22,28 @@ import { X } from "./icones.jsx";
 const TEINTES = [COLORS.bgAlt, `${COLORS.gold}66`, `${COLORS.gold}AA`, COLORS.gold];
 const enTete = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 };
 const ligneTotal = { display: "flex", alignItems: "baseline", margin: "4px 0 10px", gap: 8 };
-const grosChiffre = { fontFamily: "Poppins", fontWeight: 800, fontSize: 26, color: COLORS.gold };
+const grosChiffre = { fontFamily: POLICES.titre, fontWeight: 800, fontSize: 26, color: COLORS.gold };
 const navAnnee = { display: "flex", justifyContent: "center", alignItems: "center", marginBottom: 10, gap: 14 };
 const ligneChiffres = { display: "flex", justifyContent: "space-around", textAlign: "center", marginBottom: 14 };
 const grilleMoisAnnee = { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(118px, 1fr))", marginBottom: 14, gap: 12 };
 
 function Mois({ annee, mois, par, onJour, grand }) {
   const aujourdhui = todayISO();
-  const cote = grand ? 30 : 15;
+  const cote = grand ? 44 : 15;
+  const colonnes = grand ? "repeat(7, minmax(0, 1fr))" : `repeat(7, ${cote}px)`;
   return (
     <div>
       <div style={{ fontSize: grand ? 12 : 10, fontWeight: 700, color: COLORS.textMuted, marginBottom: 4, textTransform: "uppercase" }}>{MOIS[mois]}</div>
       {grand && (
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(7, ${cote}px)`, gap: 4, marginBottom: 3 }}>
+        <div style={{ display: "grid", gridTemplateColumns: colonnes, gap: 4, marginBottom: 3 }}>
           {T.joursCourts.map((j, i) => (
-            <div key={i} style={{ fontSize: 9.5, color: COLORS.textFaint, textAlign: "center" }}>
+            <div key={i} style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center" }}>
               {j}
             </div>
           ))}
         </div>
       )}
-      <div style={{ display: "grid", gridTemplateColumns: `repeat(7, ${cote}px)`, gap: grand ? 4 : 2 }}>
+      <div style={{ display: "grid", gridTemplateColumns: colonnes, gap: grand ? 4 : 2 }}>
         {grilleMois(annee, mois).map((date, i) =>
           date ? (
             <button
@@ -52,14 +53,14 @@ function Mois({ annee, mois, par, onJour, grand }) {
               disabled={date > aujourdhui}
               onClick={() => onJour(date)}
               style={{
-                width: cote,
+                width: grand ? "100%" : cote,
                 height: cote,
                 padding: 0,
                 borderRadius: grand ? 7 : 3,
                 border: date === aujourdhui ? `1.5px solid ${COLORS.gold}` : "none",
                 background: TEINTES[niveauCase(par[date])],
                 color: niveauCase(par[date]) >= 1 ? "#111" : COLORS.textFaint,
-                fontSize: 10,
+                fontSize: 12,
                 cursor: date > aujourdhui ? "default" : "pointer",
                 opacity: date > aujourdhui ? 0.35 : 1
               }}
@@ -133,16 +134,16 @@ export function CarteCalendrier({ seances, objectifParSemaine, onAjouter, onReti
           </span>
         </div>
         <Mois annee={anneeCourante} mois={moisCourant} par={parCourant} onJour={surJour} grand />
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0" }}>{info || T.toucheJour}</p>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>{info || T.toucheJour}</p>
       </div>
 
-      <Modal open={ouvert} onClose={() => setOuvert(false)} title={T.monAnnee(annee).replace("📅 ", "")} iconeFermer={X}>
+      <Modal open={ouvert} onClose={() => setOuvert(false)} title={T.monAnnee(annee)} iconeFermer={X}>
         <div data-calendrier-annee={annee}>
           <div style={navAnnee}>
             <Btn variant="ghost" onClick={() => setAnnee(annee - 1)}>
               ‹
             </Btn>
-            <span style={{ fontFamily: "Poppins", fontWeight: 700, fontSize: 18, color: COLORS.text }}>{annee}</span>
+            <span style={{ fontFamily: POLICES.titre, fontWeight: 700, fontSize: 18, color: COLORS.text }}>{annee}</span>
             <Btn variant="ghost" disabled={annee >= anneeCourante} onClick={() => setAnnee(annee + 1)}>
               ›
             </Btn>
@@ -150,8 +151,8 @@ export function CarteCalendrier({ seances, objectifParSemaine, onAjouter, onReti
           <div style={ligneChiffres}>
             {T.chiffresAnnee.map(([cle, l]) => (
               <div key={l}>
-                <div style={{ fontFamily: "Poppins", fontWeight: 800, fontSize: 22, color: COLORS.gold }}>{stats[cle]}</div>
-                <div style={{ fontSize: 11, color: COLORS.textMuted }}>{l}</div>
+                <div style={{ fontFamily: POLICES.titre, fontWeight: 800, fontSize: 22, color: COLORS.gold }}>{stats[cle]}</div>
+                <div style={{ fontSize: 12, color: COLORS.textMuted }}>{l}</div>
               </div>
             ))}
           </div>
@@ -160,7 +161,7 @@ export function CarteCalendrier({ seances, objectifParSemaine, onAjouter, onReti
               <Mois key={m} annee={annee} mois={m} par={par} onJour={surJour} />
             ))}
           </div>
-          {info && <p style={{ fontSize: 11.5, color: COLORS.textMuted, margin: "0 0 10px" }}>{info}</p>}
+          {info && <p style={{ fontSize: 12, color: COLORS.textMuted, margin: "0 0 10px" }}>{info}</p>}
           <Btn style={{ width: "100%" }} disabled={!stats.total} onClick={partager}>
             {T.partagerAnnee}
           </Btn>

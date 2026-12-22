@@ -16,9 +16,9 @@ import { LienTuto, STYLE_LIEN_TUTO_PETIT, STYLE_LIGNE_TUTO } from "./primitives.
 const CLE_BARRE = "cn_barre";
 const COULEURS_DISQUES = { 25: "#E63E11", 20: "#2F6FDB", 15: "#F5B942", 10: "#4ADE80", 5: "#F5F5F2", 2.5: "#9C9C94", 1.25: "#9C9C94" };
 
-const styleBouton = { background: "none", border: "none", padding: 0, color: COLORS.gold, fontSize: 11.5, cursor: "pointer", fontFamily: "inherit" };
+const styleBouton = { minHeight: 44, background: "none", border: "none", padding: 0, color: COLORS.gold, fontSize: 12, cursor: "pointer", fontFamily: "inherit" };
 const styleSelect = { width: "100%", padding: "6px 8px", borderRadius: 8, border: `1px solid ${COLORS.border}`, background: COLORS.bgAlt, color: COLORS.text, fontFamily: "inherit", fontSize: 12 };
-const styleLegende = { fontSize: 11.5, color: COLORS.textMuted, margin: "8px 0 4px" };
+const styleLegende = { fontSize: 12, color: COLORS.textMuted, margin: "8px 0 4px" };
 
 export function OutilsBarre({ charge }) {
   const [ouvert, setOuvert] = useState(false);
@@ -72,7 +72,7 @@ export function OutilsBarre({ charge }) {
             <div style={{ fontSize: 12, color: COLORS.text }}>{T.barreSeule}</div>
           )}
           {d.reste !== 0 && (
-            <div style={{ fontSize: 11, color: COLORS.warn, marginTop: 4 }}>
+            <div style={{ fontSize: 12, color: COLORS.warn, marginTop: 4 }}>
               {`${fmtKg(c)} ${T.pasFaisable} ${fmtKg(d.total)} ${T.avecDisques}`}
             </div>
           )}

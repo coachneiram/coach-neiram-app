@@ -26,7 +26,7 @@ const champ = {
   border: `1px solid ${COLORS.border}`,
   borderRadius: 10,
   color: COLORS.text,
-  fontFamily: "Inter",
+  fontFamily: "inherit",
   fontSize: 13,
   outline: "none",
   padding: "7px 4px",
@@ -63,7 +63,7 @@ export function ChoixRepos({ ex, onChange, largeur = 132 }) {
             }}
             style={{ ...champ, width: 54, textAlign: "center", padding: "7px 2px" }}
           />
-          <span style={{ fontSize: 11, color: COLORS.textFaint }}>{TEXTES_SERIES.minutes}</span>
+          <span style={{ fontSize: 12, color: COLORS.textFaint }}>{TEXTES_SERIES.minutes}</span>
         </span>
       )}
     </>

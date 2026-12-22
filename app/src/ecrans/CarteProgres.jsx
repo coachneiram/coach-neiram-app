@@ -67,7 +67,7 @@ export function ListesDate({ valeur, date, onChange, etiquettes, messageFutur })
         <SelectInput aria-label={etiquettes.annee} value={String(parties.annee)} onChange={(e) => choisir("annee", e.target.value)} options={annees} />
       </div>
       {futur && (
-        <p data-date-future="" style={{ fontSize: 11.5, color: COLORS.bad, margin: "6px 0 0" }}>
+        <p data-date-future="" style={{ fontSize: 12, color: COLORS.bad, margin: "6px 0 0" }}>
           {messageFutur}
         </p>
       )}
@@ -76,7 +76,7 @@ export function ListesDate({ valeur, date, onChange, etiquettes, messageFutur })
 }
 
 const ETIQUETTES_DEBUT = { jour: "Jour de début", mois: "Mois de début", annee: "Année de début" };
-export const LIBELLE_CHAMP = { fontSize: 11.5, fontWeight: 600, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5 };
+export const LIBELLE_CHAMP = { fontSize: 12, fontWeight: 600, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5 };
 
 /** Date de debut du coaching (premier rendez-vous avec le coach). */
 export function DebutCoaching({ valeur, manuel, date, onChange }) {
@@ -90,7 +90,7 @@ export function DebutCoaching({ valeur, manuel, date, onChange }) {
         etiquettes={ETIQUETTES_DEBUT}
         messageFutur="Cette date est dans le futur : choisis le jour de ton premier rendez-vous."
       />
-      <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
         Suivi(e) par le coach avant l'application ? Mets la date de ton premier rendez-vous : tes semaines de suivi se
         calculent toutes seules.
         {manuel && (
@@ -99,7 +99,7 @@ export function DebutCoaching({ valeur, manuel, date, onChange }) {
             <button
               type="button"
               onClick={() => onChange("")}
-              style={{ background: "none", border: "none", padding: 0, color: COLORS.gold, fontSize: 11, cursor: "pointer", textDecoration: "underline" }}
+              style={{ background: "none", border: "none", padding: 0, color: COLORS.gold, fontSize: 12, cursor: "pointer", textDecoration: "underline" }}
             >
               Revenir au calcul automatique
             </button>
@@ -159,11 +159,11 @@ export function SeancesTotales({ total, seancesApp, avant, onChange }) {
         </Btn>
       </div>
       {erreur ? (
-        <p data-seances-erreur="" style={{ fontSize: 11.5, color: COLORS.bad, margin: "6px 0 0" }}>
+        <p data-seances-erreur="" style={{ fontSize: 12, color: COLORS.bad, margin: "6px 0 0" }}>
           Écris un nombre entier entre 0 et {SEANCES_MAX}, par exemple 980.
         </p>
       ) : (
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
           Toutes tes séances avec le coach depuis le début, y compris avant l'application
           {seancesApp > 0 ? ` (dont ${seancesApp} notée${seancesApp > 1 ? "s" : ""} dans l'application)` : ""}. Les
           prochaines s'ajoutent toutes seules.
@@ -315,7 +315,7 @@ export function Parrainage({ profile }) {
             borderRadius: 20,
             background: COLORS.gold,
             color: "#1A1503",
-            fontSize: 10.5,
+            fontSize: 12,
             fontWeight: 800,
             letterSpacing: 2
           }}
@@ -333,19 +333,19 @@ export function Parrainage({ profile }) {
               data-palier-parrainage={p.formule}
               style={{ background: COLORS.bgAlt, border: `1px solid ${COLORS.border}`, borderRadius: 10, padding: "10px 12px" }}
             >
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.textMuted, letterSpacing: 0.5, textTransform: "uppercase" }}>
                 {p.formule}
               </div>
               <div style={{ fontSize: 18, fontWeight: 800, color: COLORS.gold, marginTop: 2 }}>{p.gain}</div>
-              <div style={{ fontSize: 11.5, color: COLORS.text }}>{PARRAINAGE.precision}</div>
+              <div style={{ fontSize: 12, color: COLORS.text }}>{PARRAINAGE.precision}</div>
             </div>
           ))}
         </div>
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "10px 0 12px", lineHeight: 1.45 }}>{PARRAINAGE.condition}</p>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 12px", lineHeight: 1.45 }}>{PARRAINAGE.condition}</p>
         <Btn icon={Send} onClick={inviter} style={{ width: "100%" }}>
           Inviter un ami
         </Btn>
-        <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0", lineHeight: 1.45 }}>
           Ton ami reçoit un lien pour écrire directement à ton coach sur WhatsApp, avec ton prénom déjà indiqué.
         </p>
       </div>

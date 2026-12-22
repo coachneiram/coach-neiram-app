@@ -24,7 +24,7 @@ export const TUTOS_SEANCES = [
     titre: "Importer mon programme",
     resume: "Ton programme est sur une photo, un PDF ou dans ta tête : il devient des séances types.",
     etapes: [
-      { titre: "Ouvre l'import", texte: "Dans Séances, carte « Importer mon programme », touche « Photo, PDF ou dictée »." },
+      { titre: "Ouvre l'import", texte: "Dans Séances, tuile « Programmes et idées », carte « Importer mon programme » : touche « Photo, PDF ou dictée »." },
       { titre: "Donne ton programme", texte: "Photographie chaque page, choisis un PDF dans tes fichiers, ou dicte et tape le texte. Tu peux mélanger, jusqu'à 6 pages." },
       { titre: "Lance la lecture", texte: "Touche « Lire mon programme ». Compte jusqu'à une minute pour un programme de plusieurs séances." },
       { titre: "Vérifie avant d'enregistrer", texte: "Décoche les séances en trop, corrige leur nom, lis les avertissements : rien n'est enregistré avant d'avoir touché le bouton d'ajout, en bas." }
@@ -38,12 +38,12 @@ export const TUTOS_SEANCES = [
     titre: "Le minuteur de repos",
     resume: "Il démarre tout seul quand tu coches une série, et te prévient quand c'est reparti.",
     etapes: [
-      { titre: "Règle le repos", texte: "Dans la séance, à côté de « Repos », choisis la durée de chaque exercice : « Autre durée » pour une valeur à toi, ou « Chronomètre » pour compter le temps sans fin." },
-      { titre: "Coche ta série", texte: "Touche la case de la colonne « Fait » : le bandeau du minuteur apparaît en bas de l'écran et décompte ton repos." },
+      { titre: "Règle le repos", texte: "Dans la séance, ouvre « Options » sous l'exercice. À côté de « Repos », choisis la durée de chaque exercice : « Autre durée » pour une valeur à toi, ou « Chronomètre » pour compter le temps sans fin." },
+      { titre: "Coche ta série", texte: "Touche « Valider la série » en bas, ou la coche de la série : le minuteur s'affiche et décompte ton repos." },
       { titre: "Ajuste en direct", texte: "« −15 s » ou « +15 s » pour raccourcir ou rallonger, « Passer » pour repartir tout de suite. En mode chrono, « Arrêter » le coupe." },
       { titre: "C'est reparti", texte: "« Repos terminé » s'affiche à la fin du décompte : enchaîne ta série suivante." }
     ],
-    libelles: ["Repos", "Autre durée", "Chronomètre", "Fait", "−15 s", "+15 s", "Passer", "Arrêter", "Repos terminé"]
+    libelles: ["Options", "Repos", "Autre durée", "Chronomètre", "Valider la série", "−15 s", "+15 s", "Passer", "Arrêter", "Repos terminé"]
   },
   {
     id: "techniques-serie",
@@ -66,8 +66,8 @@ export const TUTOS_SEANCES = [
     titre: "Disques et échauffement",
     resume: "Les bons disques et tes séries d'approche, sans calcul de tête.",
     etapes: [
-      { titre: "Ta dernière fois", texte: "Sous chaque exercice, « Dernière fois » rappelle les charges et répétitions de ta séance précédente." },
-      { titre: "Charge les disques", texte: "Sous un exercice avec charge, touche « Disques & échauffement » : choisis ta barre, et l'app affiche les disques à mettre de chaque côté." },
+      { titre: "Ta dernière fois", texte: "Sous le nom de l'exercice, « Dernière fois » rappelle les charges et répétitions de ta séance précédente." },
+      { titre: "Charge les disques", texte: "Dans « Options », sous un exercice avec charge, touche « Disques & échauffement » : choisis ta barre, et l'app affiche les disques à mettre de chaque côté." },
       { titre: "Sans barre", texte: "Pour des haltères ou une machine, choisis « Sans barre (machine) » : le calcul s'adapte." },
       { titre: "Échauffe-toi juste", texte: "« Échauffement conseillé » détaille tes séries d'approche, charges et répétitions, avant ta charge de travail." }
     ],
@@ -78,14 +78,14 @@ export const TUTOS_SEANCES = [
     onglet: "entrainements",
     emoji: "📚",
     titre: "La bibliothèque d'exercices",
-    resume: "Trouve un exercice, regarde la démo, ou ajoute le tien.",
+    resume: "Trouve un exercice, regarde le mouvement, ou ajoute le tien.",
     etapes: [
-      { titre: "Ouvre la bibliothèque", texte: "Dans une séance ou une séance type, touche « Ajouter un exercice » : la « Bibliothèque d'exercices » s'ouvre, rangée par muscle." },
+      { titre: "Ouvre la bibliothèque", texte: "Dans une séance ou une séance type, touche « Ajouter un exercice » : la « Bibliothèque d'exercices » s'ouvre, rangée par muscle. Filtre par matériel ou par muscle." },
       { titre: "Cherche", texte: "Tape le nom dans le champ (“développé”, “tirage”…) puis touche l'exercice pour l'ajouter." },
-      { titre: "Regarde la démo", texte: "Le bouton « Voir la démo » ouvre la vidéo de l'exercice : la bonne exécution avant la charge." },
+      { titre: "Regarde le mouvement", texte: "« Voir le mouvement » ouvre la fiche : les muscles qui travaillent, comment faire, les erreurs à éviter, et la vidéo de Marien quand elle existe." },
       { titre: "Ton exercice n'existe pas ?", texte: "Sous « Ton exercice n'est pas dans la liste ? », tape son nom puis « Ajouter ». Il reste dans « Mes exercices » pour la prochaine fois." }
     ],
-    libelles: ["Ajouter un exercice", "Bibliothèque d'exercices", "Voir la démo", "Ton exercice n'est pas dans la liste ?", "Ajouter", "Mes exercices"]
+    libelles: ["Ajouter un exercice", "Bibliothèque d'exercices", "Voir le mouvement", "Ton exercice n'est pas dans la liste ?", "Ajouter", "Mes exercices"]
   },
   {
     id: "programme-semaine",
@@ -94,12 +94,12 @@ export const TUTOS_SEANCES = [
     titre: "Le programme de la semaine",
     resume: "Décide quel jour tu fais quelle séance : c'est ce qui fait passer à l'acte.",
     etapes: [
-      { titre: "Organise ta semaine", texte: "Carte « Programme de la semaine », touche « Modifier » : pour chaque jour, choisis une de tes séances types, ou « Repos »." },
+      { titre: "Organise ta semaine", texte: "Touche la ligne « Ma semaine », puis « Modifier » : pour chaque jour, choisis une de tes séances types, ou « Repos »." },
       { titre: "Valide", texte: "Touche « Terminé » pour revenir à ta semaine. « Ta séance du jour », en haut de l'onglet, suit ce programme." },
-      { titre: "Le jour venu", texte: "« Démarrer » ouvre la séance prévue. Une séance manquée reste démarrable : elle se note à sa date d'origine." },
+      { titre: "Le jour venu", texte: "« Commencer » ouvre la séance prévue. Une séance manquée peut encore se faire : elle se note à sa date d'origine." },
       { titre: "Ta semaine en un coup d'œil", texte: "La barre compte les séances réalisées, à venir et manquées de la semaine." }
     ],
-    libelles: ["Programme de la semaine", "Modifier", "Repos", "Terminé", "Ta séance du jour", "Démarrer"]
+    libelles: ["Ma semaine", "Modifier", "Repos", "Terminé", "Ta séance du jour", "Commencer"]
   },
   {
     id: "forme-du-jour",
@@ -108,11 +108,11 @@ export const TUTOS_SEANCES = [
     titre: "Ta forme du jour",
     resume: "Pousser ou y aller doucement aujourd'hui, d'après ce que tu notes.",
     etapes: [
-      { titre: "Nourris ta forme", texte: "Note ton sommeil, ton « Énergie » et ton « Stress » dans le Journal, carte du sommeil et de la forme. La carte « Ta forme du jour » apparaît dans Séances avec un score sur 100." },
+      { titre: "Nourris ta forme", texte: "Note ton sommeil, ton « Énergie » et ton « Stress » dans le Journal, tuile « Sommeil et forme ». Dans Séances, la tuile « Récupérer » affiche « Ta forme du jour », sur 100." },
       { titre: "Lis le conseil", texte: "« Feu vert » : jour pour viser le haut de ta fourchette. « Séance normale » : comme prévu. « Récupération faible » : reste dans le bas de ta fourchette." },
       { titre: "Ton coach décide", texte: "C'est indicatif, pas un avis médical. Tu préfères décaler ta séance ? Préviens ton coach." }
     ],
-    libelles: ["Énergie", "Stress", "Ta forme du jour", "Feu vert", "Séance normale", "Récupération faible"]
+    libelles: ["Sommeil et forme", "Récupérer", "Énergie", "Stress", "Ta forme du jour", "Feu vert", "Séance normale", "Récupération faible"]
   },
   {
     id: "autres-sports",
@@ -121,13 +121,13 @@ export const TUTOS_SEANCES = [
     titre: "Noter un autre sport",
     resume: "Course, padel, yoga, match, randonnée : plus de 70 sports, ou le tien.",
     etapes: [
-      { titre: "Ajoute l'activité", texte: "Onglet Séances, carte « Semaine active » : touche « Activité ». Dans « Quel sport ? », cherche le tien ou reprends-le dans « Récents »." },
+      { titre: "Ajoute l'activité", texte: "Onglet Séances, tuile « Bouger autrement », carte « Semaine active » : touche « Activité ». Dans « Quel sport ? », cherche le tien ou reprends-le dans « Récents »." },
       { titre: "Ton sport n'existe pas ?", texte: "Touche « Créer mon sport », donne-lui un nom et une intensité, puis « Créer et noter ». Il reste dans ta liste." },
       { titre: "Les détails", texte: "Indique la « Durée (min) » et l'« Effort ressenti (RPE) », puis la distance ou le dénivelé. Certains sports ont leurs champs, comme « Type de sortie » pour la course." },
       { titre: "Enregistre", texte: "« Enregistrer l'activité » : ton coach la voit dans son suivi. Elle compte pour ta semaine active et tes trophées, pas pour tes créneaux de coaching." },
-      { titre: "Refaire en un geste", texte: "Dans « Historique des séances », le bouton ↻ (« Refaire cette activité aujourd'hui ») recopie une sortie habituelle à la date du jour." }
+      { titre: "Refaire en un geste", texte: "Dans « Mes dernières séances », touche une sortie puis « Refaire cette activité aujourd'hui » : elle est recopiée à la date du jour." }
     ],
-    libelles: ["Semaine active", "Activité", "Quel sport ?", "Récents", "Créer mon sport", "Créer et noter", "Durée (min)", "Effort ressenti (RPE)", "Type de sortie", "Enregistrer l'activité", "Historique des séances", "Refaire cette activité aujourd'hui"]
+    libelles: ["Semaine active", "Activité", "Quel sport ?", "Récents", "Créer mon sport", "Créer et noter", "Durée (min)", "Effort ressenti (RPE)", "Type de sortie", "Enregistrer l'activité", "Bouger autrement", "Mes dernières séances", "Refaire cette activité aujourd'hui"]
   },
   {
     id: "mes-sports",
@@ -136,7 +136,7 @@ export const TUTOS_SEANCES = [
     titre: "Mes sports : temps et records",
     resume: "Où passe ton temps d'entraînement, et tes meilleures sorties.",
     etapes: [
-      { titre: "Trouve la carte", texte: "Onglet Séances, carte « Mes sports ». Elle apparaît dès ta première activité notée avec « Activité »." },
+      { titre: "Trouve la carte", texte: "Onglet Séances, tuile « Bouger autrement », carte « Mes sports ». Elle apparaît dès ta première activité notée avec « Activité »." },
       { titre: "Tes 30 derniers jours", texte: "« 30 derniers jours » répartit ton temps par sport : tu vois d'un coup d'œil si tu équilibres bien." },
       { titre: "Tes records", texte: "« Records » garde ta plus longue distance, tes meilleures allures sur 5 et 10 km, ton plus gros dénivelé et ta plus longue séance." }
     ],
@@ -149,7 +149,7 @@ export const TUTOS_SEANCES = [
     titre: "Ta semaine active",
     resume: "Tes minutes d'activité face au repère de l'OMS.",
     etapes: [
-      { titre: "Le repère", texte: "La carte « Semaine active » compte tes minutes sur 7 jours face aux 150 min d'activité modérée conseillées par l'OMS. Une minute soutenue compte double." },
+      { titre: "Le repère", texte: "Séances → « Bouger autrement ». La carte « Semaine active » compte tes minutes sur 7 jours face aux 150 min d'activité modérée conseillées par l'OMS. Une minute soutenue compte double." },
       { titre: "Ajoute une activité", texte: "Une marche rapide, du vélo, un match : touche « Activité » sur la carte pour la noter." },
       { titre: "Le renforcement", texte: "La ligne « Renforcement » compte tes jours de musculation : 2 par semaine au moins. Tes pas moyens s'affichent aussi." },
       { titre: "Le conseil", texte: "Sous les barres, un conseil te dit quoi faire pour atteindre le repère cette semaine." }
@@ -163,7 +163,7 @@ export const TUTOS_SEANCES = [
     titre: "Les programmes guidés",
     resume: "Un plan semaine par semaine pour bouger, en plus des séances de ton coach.",
     etapes: [
-      { titre: "Choisis ton programme", texte: "Carte « Programmes guidés », touche « Commencer » sous celui qui te correspond." },
+      { titre: "Choisis ton programme", texte: "Séances → « Programmes et idées ». Carte « Programmes guidés », touche « Commencer » sous celui qui te correspond." },
       { titre: "Suis la séance", texte: "La carte affiche la prochaine séance (semaine et numéro) avec ce qu'il faut faire." },
       { titre: "Note-la", texte: "Une fois faite, « Je l'ai faite : noter » l'enregistre et passe à la suivante. La barre montre ton avancement." },
       { titre: "Changer de programme", texte: "« Arrêter » met fin au programme en cours : tes séances déjà notées sont gardées." }
@@ -177,7 +177,7 @@ export const TUTOS_SEANCES = [
     titre: "Le calendrier de l'année",
     resume: "Toutes tes séances de l'année, d'un coup d'œil.",
     etapes: [
-      { titre: "Coche un jour", texte: "Sur la carte « Mon année », touche un jour pour cocher une séance faite, ou la décocher. Pratique pour une séance oubliée." },
+      { titre: "Coche un jour", texte: "Séances → « Bouger autrement ». Sur la carte « Mon année », touche un jour pour cocher une séance faite, ou la décocher. Pratique pour une séance oubliée." },
       { titre: "Tes chiffres", texte: "Séances, jours actifs, meilleure série de semaines et objectif de l'année s'affichent sous le calendrier." },
       { titre: "Vois plus grand", texte: "« Voir l'année » ouvre le calendrier complet, mois par mois." },
       { titre: "Partage", texte: "« Partager mon année en story » crée l'image de ton année, à publier où tu veux." }
@@ -191,11 +191,11 @@ export const TUTOS_SEANCES = [
     titre: "Le bilan de ton année",
     resume: "Ton année en quelques écrans, à partager en story.",
     etapes: [
-      { titre: "Ouvre ton bilan", texte: "Carte « Mon année », touche « Voir mon année ». Elle est mise en avant en décembre et janvier, et disponible toute l'année." },
+      { titre: "Ouvre ton bilan", texte: "Séances → « Mes progrès » → « Bilan de l'année », puis « Voir mon année ». Elle est mise en avant en décembre et janvier, et disponible toute l'année." },
       { titre: "Fais défiler", texte: "« Suivant » passe d'un écran à l'autre : séances, sport favori, régularité, charge la plus lourde, transformation, pas et sommeil." },
       { titre: "Partage", texte: "Au dernier écran, « Partager mon année en story » crée une image à publier. Tout est calculé sur ton téléphone." }
     ],
-    libelles: ["Mon année", "Voir mon année", "Suivant", "Partager mon année en story"]
+    libelles: ["Mes progrès", "Bilan de l'année", "Voir mon année", "Suivant", "Partager mon année en story"]
   },
   {
     id: "performances",
@@ -204,7 +204,7 @@ export const TUTOS_SEANCES = [
     titre: "Mes performances et mon niveau",
     resume: "Regarde où tu te situes face aux grilles des fédérations.",
     etapes: [
-      { titre: "Choisis ta discipline", texte: "Carte « Mes performances » : « Force athlétique », « Haltérophilie », « Course à pied » ou « Natation »." },
+      { titre: "Choisis ta discipline", texte: "Séances → « Mes progrès » → « Mes performances » : « Force athlétique », « Haltérophilie », « Course à pied » ou « Natation »." },
       { titre: "Note tes meilleures perfs", texte: "Tes maxis en kilos (champ « 1RM kg »), ou tes chronos comme “24:35” ou “1:42:10”." },
       { titre: "Ton niveau officiel", texte: "« Ton niveau » te situe sur les grilles FFForce, FFHM, FFA ou FFN, avec ce qu'il te manque pour le niveau suivant." },
       { titre: "Ton coach les voit", texte: "Tes performances et ton niveau partent dans le bilan que tu envoies à ton coach." }
@@ -218,12 +218,12 @@ export const TUTOS_SEANCES = [
     titre: "Force athlétique : % 1RM, RIR et table RPE",
     resume: "Tes charges calculées depuis tes maxis.",
     etapes: [
-      { titre: "Note tes maxis", texte: "Avec l'objectif « Performance » (Réglages), la carte « Force athlétique — maxis & progression » apparaît : entre ton 1RM en squat, développé couché et soulevé de terre." },
+      { titre: "Note tes maxis", texte: "Avec l'objectif « Performance » (Réglages), « Mes progrès » → « Force athlétique » apparaît dans Séances : entre ton 1RM en squat, développé couché et soulevé de terre." },
       { titre: "Passe un exercice en Force", texte: "Dans la séance, « Options », puis choisis « Force » dans le menu du type d'exercice. Le menu « Type de série » apparaît." },
       { titre: "Calcule la charge", texte: "Indique le « % 1RM » ou le « RIR » (répétitions en réserve) : la charge se calcule depuis ton maxi." },
       { titre: "La table RPE", texte: "« Table RPE → % du 1RM » relie répétitions et effort au pourcentage de ton maxi. Ton niveau FFForce s'affiche aussi sur la carte." }
     ],
-    libelles: ["Performance", "Force athlétique — maxis & progression", "Options", "Force", "Type de série", "% 1RM", "RIR", "Table RPE → % du 1RM"]
+    libelles: ["Performance", "Mes progrès", "Force athlétique", "Options", "Force", "Type de série", "% 1RM", "RIR", "Table RPE → % du 1RM"]
   },
   {
     id: "progression-records",
@@ -232,10 +232,10 @@ export const TUTOS_SEANCES = [
     titre: "Progression des charges et records",
     resume: "Tes charges séance après séance, tes records et ton 1RM estimé.",
     etapes: [
-      { titre: "Ta progression", texte: "Dans l'onglet Séances, « Progression des charges » montre l'évolution de tes derniers exercices, séance après séance." },
-      { titre: "Tes records", texte: "« Records » liste, pour chaque exercice, ta charge la plus lourde, ton meilleur volume et ton 1RM estimé." },
+      { titre: "Ta progression", texte: "Séances → « Mes progrès » : « Progression des charges » montre l'évolution de tes derniers exercices, séance après séance." },
+      { titre: "Tes records", texte: "« Mes records » liste, pour chaque exercice, ta charge la plus lourde, ton meilleur volume et ton 1RM estimé." },
       { titre: "Toujours à jour", texte: "Rien à saisir : tout se calcule à partir des séries que tu coches pendant tes séances." }
     ],
-    libelles: ["Progression des charges", "Records"]
+    libelles: ["Mes progrès", "Progression des charges", "Mes records"]
   }
 ];

@@ -15,7 +15,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { addDays, todayISO } from "../lib/dates.js";
 import { getWeekKey, normaliserCreneaux, slotDayIndex, slotDayLabel } from "../lib/semaine.js";
 import { heureCourante } from "../lib/creneaux.js";
@@ -161,7 +161,7 @@ export function SemaineDifficile({
         }}
       >
         <SectionTitle tuto="semaine-difficile">Mode maintien activé</SectionTitle>
-        <span style={{ fontSize: 11.5, color: COLORS.textFaint }}>
+        <span style={{ fontSize: 12, color: COLORS.textFaint }}>
           {(RAISONS_SEMAINE_DIFFICILE.find((r) => r.id === (entree.reason || motif)) || {}).label || ""}
         </span>
       </div>
@@ -184,9 +184,9 @@ export function SemaineDifficile({
             <div style={{ fontSize: 13, color: COLORS.text, fontWeight: 600 }}>{it.name}</div>
             <div
               style={{
-                fontSize: 11.5,
+                fontSize: 12,
                 color: COLORS.textFaint,
-                fontFamily: "IBM Plex Mono",
+                fontFamily: POLICES.chiffres,
                 marginTop: 2
               }}
             >
@@ -196,7 +196,7 @@ export function SemaineDifficile({
         ))}
       </div>
 
-      <p style={{ fontSize: 11.5, color: COLORS.textMuted, lineHeight: 1.5, margin: "10px 0 14px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textMuted, lineHeight: 1.5, margin: "10px 0 14px" }}>
         {maintien.note}
       </p>
 

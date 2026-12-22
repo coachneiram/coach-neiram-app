@@ -14,7 +14,7 @@
  */
 
 import { useMemo, useState } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtWeekShort, round } from "../lib/dates.js";
 import { MOUVEMENTS_FORCE, PALIERS_RPE, RPE_CHART, meilleursMaxis, totalForce } from "../lib/force.js";
 import { Card, SectionTitle, ChampDecimal } from "../ui/primitives.jsx";
@@ -23,7 +23,7 @@ import { maxisRetenus } from "../lib/performances.js";
 import { TEXTES_PERF } from "../lib/textes-performances.js";
 
 const styleBlocNiveau = { marginTop: 14, paddingTop: 12, borderTop: `1px solid ${COLORS.border}` };
-const styleTitreNiveau = { fontSize: 11.5, fontWeight: 600, color: COLORS.gold, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 };
+const styleTitreNiveau = { fontSize: 12, fontWeight: 600, color: COLORS.gold, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 2 };
 
 /** Nombre de repetitions couvertes par la table. */
 const MAX_REPS_TABLE = 12;
@@ -44,7 +44,7 @@ const champCompact = {
   borderRadius: 10,
   padding: "8px 8px",
   color: COLORS.text,
-  fontFamily: "Inter",
+  fontFamily: "inherit",
   fontSize: 13,
   outline: "none",
   textAlign: "center"
@@ -62,7 +62,7 @@ function TableRPE() {
           border: "none",
           padding: 0,
           color: COLORS.gold,
-          fontSize: 11.5,
+          fontSize: 12,
           fontWeight: 600,
           cursor: "pointer",
           textTransform: "uppercase",
@@ -74,7 +74,7 @@ function TableRPE() {
 
       {ouverte && (
         <div style={{ overflowX: "auto", marginTop: 10, WebkitOverflowScrolling: "touch" }}>
-          <table style={{ borderCollapse: "collapse", fontFamily: "IBM Plex Mono", fontSize: 10 }}>
+          <table style={{ borderCollapse: "collapse", fontFamily: POLICES.chiffres, fontSize: 12 }}>
             <thead>
               <tr>
                 {/* La colonne RPE reste visible pendant le defilement
@@ -129,7 +129,7 @@ function TableRPE() {
       )}
 
       {ouverte && (
-        <p style={{ fontSize: 10, color: COLORS.textFaint, margin: "8px 0 0" }}>
+        <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>
           Lecture : 5 répétitions à RPE 8 correspondent à 81,1 % du 1RM. Utilisée pour proposer la charge et
           pour estimer le 1RM à partir des séries réalisées.
         </p>
@@ -150,13 +150,13 @@ export function ForceAthletique({ maxis, onDefinirMaxi, sessions, profil, poidsK
       >
         <SectionTitle tuto="force-athletique">Force athlétique — maxis & progression</SectionTitle>
         {total > 0 && (
-          <span style={{ fontFamily: "IBM Plex Mono", fontSize: 12, fontWeight: 700, color: COLORS.gold }}>
+          <span style={{ fontFamily: POLICES.chiffres, fontSize: 12, fontWeight: 700, color: COLORS.gold }}>
             Total {round(total, 1)} kg
           </span>
         )}
       </div>
 
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "0 0 12px" }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "0 0 12px" }}>
         Maxis de référence utilisés pour calculer les charges à partir du %1RM.
       </p>
 
@@ -173,9 +173,9 @@ export function ForceAthletique({ maxis, onDefinirMaxi, sessions, profil, poidsK
                 {b ? (
                   <div
                     style={{
-                      fontSize: 10.5,
+                      fontSize: 12,
                       color: COLORS.textFaint,
-                      fontFamily: "IBM Plex Mono",
+                      fontFamily: POLICES.chiffres,
                       marginTop: 2
                     }}
                   >
@@ -183,7 +183,7 @@ export function ForceAthletique({ maxis, onDefinirMaxi, sessions, profil, poidsK
                     {fmtWeekShort(b.date)})
                   </div>
                 ) : (
-                  <div style={{ fontSize: 10.5, color: COLORS.textFaint, marginTop: 2 }}>
+                  <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>
                     Aucune série enregistrée pour l'instant.
                   </div>
                 )}

@@ -102,7 +102,7 @@ export const AIDE = [
         id: "portions",
         question: "Comment compter mes portions de fruits, légumes et protéines ?",
         reponse: [
-          "Dans le Journal, carte « Portions du jour » : un appui sur « + » par portion, « − » pour en retirer une.",
+          "En bas du Journal, tuile « Portions du jour » : un appui sur « + » par portion, « − » pour en retirer une.",
           "1 portion de fruit : 1 pomme, 1 banane, 1 poignée de fruits rouges. De légumes : 1 poignée, crus ou cuits, ou un bol de soupe. De protéines : 1 paume de main de viande ou de poisson, 2 œufs, 1 portion de tofu.",
           "Tes repères : 5 fruits et légumes par jour, 3 portions de protéines (une à chaque repas)."
         ],
@@ -123,7 +123,7 @@ export const AIDE = [
         question: "Puis-je dicter un plat, une recette ou une séance ?",
         reponse: [
           "Oui. Onglet Repas : « Dicter un plat » pour un plat habituel, ou « Nouvelle recette » puis « Dicter toute la recette » (nom, nombre de parts, ingrédients avec leurs quantités).",
-          "Pour une séance : ouvre ta séance du jour, puis « Dicter ma séance » sous les exercices. Dis chaque exercice avec ses séries, ses répétitions et sa charge. Un exercice déjà dans la séance est mis à jour, pas doublé.",
+          "Pour une séance : ouvre ta séance du jour, puis, sous les exercices, « Ajouter un exercice » et « Dicter ma séance ». Dis chaque exercice avec ses séries, ses répétitions et sa charge. Un exercice déjà dans la séance est mis à jour, pas doublé.",
           "Touche « Remplir avec l'IA », puis vérifie les champs : rien n'est enregistré tant que tu n'as pas validé. Tu peux dicter en plusieurs fois, chaque dictée s'ajoute au texte."
         ],
         libelles: ["Dicter un plat", "Dicter toute la recette", "Dicter ma séance", "Remplir avec l'IA"]
@@ -167,7 +167,7 @@ export const AIDE = [
         id: "importer-programme",
         question: "Puis-je importer mon programme depuis une photo ou un PDF ?",
         reponse: [
-          "Oui. Séances → carte « Importer mon programme » → « Photo, PDF ou dictée ». Photographie chaque page (6 au maximum), choisis un PDF dans tes fichiers, ou dicte ou tape le programme, puis touche « Lire mon programme ».",
+          "Oui. Séances → Programmes et idées → « Importer mon programme » → « Photo, PDF ou dictée ». Photographie chaque page (6 au maximum), choisis un PDF dans tes fichiers, ou dicte ou tape le programme, puis touche « Lire mon programme ».",
           "Vérifie chaque séance avant d'enregistrer : tu peux écarter celles en trop et corriger leur nom. Les séances arrivent dans tes séances types, que tu peux ensuite lancer et modifier.",
           "Le document est envoyé à l'IA pour la lecture, puis n'est pas conservé. Au plus 5 lectures par jour."
         ],
@@ -177,7 +177,7 @@ export const AIDE = [
         id: "suivi-coach",
         question: "Comment indiquer depuis quand je suis suivi(e) ?",
         reponse: [
-          "Séances → Mes trophées → « Ton suivi avec le coach » → Ajouter. Indique la date de ton premier rendez-vous et le nombre total de séances faites ensemble. Tu ne connais pas le jour exact ? Mets le 1er du mois.",
+          "Séances → Mes progrès → Mes trophées → « Ton suivi avec le coach » → Ajouter. Indique la date de ton premier rendez-vous et le nombre total de séances faites ensemble. Tu ne connais pas le jour exact ? Mets le 1er du mois.",
           "Ensuite, chaque séance que tu notes s'ajoute toute seule au total."
         ],
         libelles: ["Mes trophées", "Ton suivi avec le coach"]
@@ -186,7 +186,7 @@ export const AIDE = [
         id: "trophees",
         question: "Comment fonctionnent les trophées ?",
         reponse: [
-          "Séances → Mes trophées. Trois familles : tes séances (de la première jusqu'au Club des 1000), tes semaines tenues d'affilée, et ton ancienneté (de 1 mois à 5 ans de suivi).",
+          "Séances → Mes progrès → Mes trophées. Trois familles : tes séances (de la première jusqu'au Club des 1000), tes semaines tenues d'affilée, et ton ancienneté (de 1 mois à 5 ans de suivi).",
           "Tout ton historique compte : si tu es suivi(e) depuis 2022, tu débloques tout de suite les trophées gagnés."
         ],
         libelles: ["Mes trophées", "Club des 1000"]
@@ -195,7 +195,7 @@ export const AIDE = [
         id: "exercice-perso",
         question: "Un exercice manque dans la liste ?",
         reponse: [
-          "Dans ta séance, ouvre la Bibliothèque puis « Ton exercice n'est pas dans la liste ? ». Tape son nom : il s'ajoute à ta séance et reste dans « Mes exercices » pour la prochaine fois."
+          "Dans ta séance, touche « Ajouter un exercice », cherche-le, puis « Ton exercice n'est pas dans la liste ? ». Tape son nom : il s'ajoute à ta séance et reste dans « Mes exercices » pour la prochaine fois."
         ],
         libelles: ["Bibliothèque", "Ton exercice n'est pas dans la liste", "Mes exercices"]
       }

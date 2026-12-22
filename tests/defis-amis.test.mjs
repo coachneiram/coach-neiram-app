@@ -142,8 +142,8 @@ describe("appels au Worker du coach", () => {
 describe("branchements dans l'app", () => {
   test("carte dans le Journal, près du défi de 30 jours, avec son tuto", () => {
     const journal = lire("app/src/ecrans/Journal.jsx");
-    const i30 = journal.indexOf("<CarteDefi\n");
-    const iAmis = journal.indexOf("<CarteDefisAmis");
+    const i30 = journal.indexOf("<CarteDefi ");
+    const iAmis = journal.indexOf("<CarteDefisAmis", i30);
     assert.ok(i30 > 0 && iAmis > i30 && iAmis - i30 < 600, "juste après la carte « Défi 30 jours »");
     assert.match(lire("app/src/ui/CarteDefisAmis.jsx"), /<SectionTitle tuto="defis-amis">/);
     assert.match(lire("app/src/App.jsx"), /brancherInvitationDefi\(\)/);

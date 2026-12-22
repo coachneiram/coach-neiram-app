@@ -31,11 +31,11 @@ const PHRASE = {
   lineHeight: 1.45
 };
 const DETAIL = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint
 };
 const PRUDENCE = {
-  fontSize: 10.5,
+  fontSize: 12,
   color: COLORS.textFaint,
   margin: "4px 0 0"
 };

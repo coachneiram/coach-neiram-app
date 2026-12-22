@@ -49,7 +49,7 @@ const STYLE_CHOIX = {
   cursor: "pointer"
 };
 
-export function CarteDefi({ journal, repas, seances, objectifs }) {
+export function CarteDefi({ journal, repas, seances, objectifs, onChange }) {
   const aujourdhui = todayISO();
   const [etatBrut, setEtatBrut] = useState(lire);
   const [choix, setChoix] = useState(false);
@@ -68,6 +68,7 @@ export function CarteDefi({ journal, repas, seances, objectifs }) {
   const modifier = (fn) => {
     const suivant = fn(lire());
     enregistrer(CLE_DEFIS, suivant);
+    if (onChange) onChange();
     setEtatBrut(suivant);
   };
 

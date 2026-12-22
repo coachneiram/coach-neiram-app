@@ -76,7 +76,7 @@ export const fmtKg = (v) => `${String(Math.round(Number(v) * 100) / 100).replace
  * coach, tout est ouvert : l'echauffement n'est pas reserve a un abonnement.
  */
 export const TEXTES_BARRE = {
-  ouvrir: "🧮 Disques & échauffement pour",
+  ouvrir: "Disques & échauffement pour",
   barre: "Barre",
   chaqueCoteBarre: "De chaque côté de la barre :",
   chaqueCote: "Disques de chaque côté :",

@@ -199,8 +199,8 @@ export function ImporterProgramme({ ouvert, onFermer, perso = [], nbRoutines = 0
                   {ecoute ? "⏹ Arrêter" : "🎤 Dicter"}
                 </Btn>
               )}
-              {ecoute && <p style={{ fontSize: 11.5, color: COLORS.gold, margin: "8px 0 0" }}>Je t'écoute… une séance après l'autre, puis touche « Arrêter ».</p>}
-              {!peutDicter && <p style={{ fontSize: 11.5, color: COLORS.textFaint, margin: "8px 0 0" }}>Pour dicter, touche le micro de ton clavier.</p>}
+              {ecoute && <p style={{ fontSize: 12, color: COLORS.gold, margin: "8px 0 0" }}>Je t'écoute… une séance après l'autre, puis touche « Arrêter ».</p>}
+              {!peutDicter && <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>Pour dicter, touche le micro de ton clavier.</p>}
             </div>
 
             {erreur && (
@@ -211,7 +211,7 @@ export function ImporterProgramme({ ouvert, onFermer, perso = [], nbRoutines = 0
             <Btn icon={Sparkles} onClick={lancer} disabled={!texte.trim() && !fichiers.length}>
               Lire mon programme
             </Btn>
-            <p style={{ fontSize: 11, color: COLORS.textFaint, margin: 0, lineHeight: 1.45 }}>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, margin: 0, lineHeight: 1.45 }}>
               Tu vérifies tout avant d'enregistrer. La photo, le PDF ou le texte est envoyé à l'IA pour la lecture, puis n'est pas conservé.
             </p>
           </div>

@@ -5,7 +5,7 @@
  * repos, déjà faite) vit dans lib/seance-du-jour.js et y est testée.
  */
 
-import { COLORS } from "../tokens.js";
+import { COLORS, ESPACE, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
 import {
   apercuExercices,
@@ -19,26 +19,24 @@ import { Btn, Card } from "../ui/primitives.jsx";
 import { Dumbbell, Plus } from "../ui/icones.jsx";
 
 const styleSurtitre = {
-  fontSize: 11,
+  fontSize: 13.5,
   fontWeight: 600,
-  color: COLORS.gold,
-  textTransform: "uppercase",
-  letterSpacing: 0.6
+  color: COLORS.textMuted
 };
 
 const styleNom = {
-  fontFamily: "Poppins",
-  fontSize: 19,
+  fontFamily: POLICES.titre,
+  fontSize: 22,
   fontWeight: 700,
+  lineHeight: 1.2,
   color: COLORS.text,
-  textTransform: "uppercase",
   marginTop: 6,
   display: "flex",
   alignItems: "center",
   gap: 8
 };
 
-const styleDetail = { fontSize: 12.5, color: COLORS.textMuted, lineHeight: 1.5, margin: "6px 0 0" };
+const styleDetail = { fontSize: 13.5, color: COLORS.textMuted, lineHeight: 1.5, margin: "8px 0 0" };
 
 const pastille = (couleur) => ({ width: 12, height: 12, borderRadius: 4, background: couleur, flexShrink: 0 });
 
@@ -47,13 +45,13 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
 
   if (jour.etat === "vide") {
     return (
-      <Card style={{ marginBottom: 20, borderColor: COLORS.gold }}>
+      <Card style={{ marginBottom: ESPACE.entreCartes, borderColor: COLORS.gold }}>
         <div style={styleSurtitre}>{T.titre}</div>
         <p style={{ ...styleDetail, color: COLORS.text, fontSize: 14 }}>{T.vide}</p>
-        <Btn icon={Dumbbell} style={{ width: "100%", marginTop: 12 }} onClick={onPrendreProgramme}>
+        <Btn icon={Dumbbell} style={{ width: "100%", marginTop: 16, minHeight: 52 }} onClick={onPrendreProgramme}>
           {TEXTES_PROGRAMME.prendre}
         </Btn>
-        <p style={{ ...styleDetail, fontSize: 11.5, color: COLORS.textFaint }}>{TEXTES_PROGRAMME.detail}</p>
+        <p style={{ ...styleDetail, fontSize: 13 }}>{TEXTES_PROGRAMME.detail}</p>
         <Btn variant="ghost" icon={Plus} style={{ width: "100%", marginTop: 10 }} onClick={onCreer}>
           {TEXTES_PROGRAMME.creerMienne}
         </Btn>
@@ -63,7 +61,7 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
 
   if (jour.etat === "faite") {
     return (
-      <Card style={{ marginBottom: 20 }}>
+      <Card style={{ marginBottom: ESPACE.entreCartes }}>
         <div style={{ ...styleSurtitre, color: COLORS.good }}>{T.faite}</div>
         {jour.routine && (
           <div style={styleNom}>
@@ -82,7 +80,7 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
   if (jour.etat === "repos") {
     const { routine, jour: nomJour } = jour.prochaine;
     return (
-      <Card style={{ marginBottom: 20 }}>
+      <Card style={{ marginBottom: ESPACE.entreCartes }}>
         <div style={styleSurtitre}>{T.repos}</div>
         <p style={styleDetail}>
           {`${T.prochaine} : ${nomJour} — ${routine.name}`}
@@ -113,7 +111,7 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
   const duree = dureeEstimee(routine);
   return (
     <Card
-      style={{ marginBottom: 20, borderColor: COLORS.gold, cursor: "pointer" }}
+      style={{ marginBottom: ESPACE.entreCartes, borderColor: COLORS.gold, cursor: "pointer" }}
       onClick={() => onDemarrer(routine)}
     >
       <div style={styleSurtitre}>{jour.etat === "prevue" ? T.prevue : T.rotation}</div>
@@ -121,18 +119,18 @@ export function SeanceDuJour({ routines, sessions, plan, onDemarrer, onCreer, on
         <span style={pastille(routine.color)} />
         {routine.name}
         {duree && (
-          <span data-duree-estimee style={{ marginLeft: "auto", fontSize: 12, fontWeight: 600, color: COLORS.textMuted, textTransform: "none" }}>
+          <span data-duree-estimee style={{ marginLeft: "auto", flexShrink: 0, fontSize: 13, fontWeight: 600, color: COLORS.textMuted }}>
             {T.duree(duree)}
           </span>
         )}
       </div>
       {apercu && <p style={styleDetail}>{apercu}</p>}
-      <p style={{ ...styleDetail, fontSize: 11.5, color: COLORS.textFaint }}>
+      <p style={{ ...styleDetail, fontSize: 13 }}>
         {derniere ? `${T.derniereFois} : ${fmtDateShort(derniere)}` : T.jamaisFaite}
       </p>
       <Btn
         icon={Dumbbell}
-        style={{ width: "100%", marginTop: 12 }}
+        style={{ width: "100%", marginTop: 16, minHeight: 52, fontSize: 16 }}
         onClick={(e) => {
           e.stopPropagation();
           onDemarrer(routine);

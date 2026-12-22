@@ -20,8 +20,8 @@ import { lignesAujourdhui } from "../lib/aujourdhui.js";
 import { CLE_BILAN_ENVOYE } from "../lib/rappel-dimanche.js";
 import { charger } from "../lib/stockage.js";
 import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
-import { useEffect, useMemo, useState } from "react";
-import { COLORS, POLICES } from "../tokens.js";
+import { useEffect, useMemo, useReducer, useState } from "react";
+import { COLORS, ESPACE, POLICES } from "../tokens.js";
 import { num, todayISO } from "../lib/dates.js";
 import { getMonday } from "../lib/semaine.js";
 import { SECTIONS_REPAS } from "../lib/onglets.js";
@@ -30,7 +30,7 @@ import { EVENEMENT_INTENTION, poserIntention, prendreIntention } from "../lib/re
 import { composantesDuScore, fmtL, libelleDuScore, scoreDuJour, totauxDuJour } from "../lib/score-jour.js";
 import { choisirSuggestions } from "../lib/suggestions.js";
 import { basisMacros, fmtPortion } from "../lib/portions.js";
-import { construireMotivation, serieDeJours } from "../lib/motivation.js";
+import { construireMotivation } from "../lib/motivation.js";
 import { contexteDuJour, motDuCoach } from "../lib/mot-du-coach.js";
 import { MotDuCoach } from "./MotDuCoach.jsx";
 import { dureeDeSommeil } from "../lib/sommeil.js";
@@ -53,6 +53,13 @@ import {
   lirePortion
 } from "../lib/portions-jour.js";
 import { serieDuJour } from "../lib/resume-semaine.js";
+import { CLE_DEFIS } from "../lib/defis.js";
+import { defisPossibles, invitationEnAttente, synchroniserDefis } from "../lib/defis-amis.js";
+import { CLE_HABITUDES } from "../lib/habitudes.js";
+import { CLE_LECONS } from "../lib/lecons.js";
+import { ligneCorps, ligneDefi, ligneHabitudes, lignePortions, ligneProgression, ligneRepas, ligneSommeil, TEXTES_JOURNAL as T } from "../lib/textes-journal.js";
+import { Cible, ListeCochee } from "../ui/icones-seances.jsx";
+import { Repli, TuilesSousPages } from "../ui/SousPage.jsx";
 import { AjoutAliment } from "./AjoutAliment.jsx";
 
 import {
@@ -73,7 +80,7 @@ import {
   TextArea,
   TextInput
 } from "../ui/primitives.jsx";
-import { ChevronLeft, ChevronRight, Droplet, Flame, Footprints, Pencil, Plus, Star, Trash2 } from "../ui/icones.jsx";
+import { Apple, ChevronDown, ChevronLeft, ChevronRight, Flame, Moon, Pencil, Plus, Scale, Star, Trash2, TrendingUp } from "../ui/icones.jsx";
 import {
   CHAMPS_MACROS,
   ajusterQuantite,
@@ -93,15 +100,6 @@ const VOLUMES_ML = [250, 330, 500, 750];
 
 /** En deca, proposer une collation n'a pas de sens. */
 const SEUIL_SUGGESTIONS_KCAL = 150;
-
-const styleSousTitre = {
-  fontSize: 11,
-  fontWeight: 600,
-  color: COLORS.textMuted,
-  textTransform: "uppercase",
-  letterSpacing: 0.5,
-  marginBottom: 8
-};
 
 /* TEXTE-NOUVEAU
    Fonctions ajoutees au Journal apres la bascule, a la demande du coach,
@@ -131,7 +129,7 @@ function RepriseVeille({ journee = false, resume, deLaVeille, onReprendre }) {
         border: "none",
         padding: "6px 0 0",
         color: COLORS.gold,
-        fontSize: 11,
+        fontSize: 12,
         fontWeight: 600,
         cursor: "pointer",
         display: "flex",
@@ -161,12 +159,12 @@ export function PortionsDuJour({ form, onChanger }) {
         disabled={inactif}
         onClick={() => onChanger(cle, ajusterPortion(valeur, delta))}
         style={{
-          width: 34,
-          height: 34,
-          borderRadius: 9,
+          width: 44,
+          height: 44,
+          borderRadius: 12,
           border: `1px solid ${COLORS.border}`,
           background: delta > 0 ? COLORS.bgAlt : "transparent",
-          color: delta > 0 ? COLORS.gold : COLORS.textMuted,
+          color: delta > 0 ? COLORS.text : COLORS.textMuted,
           fontSize: 18,
           fontWeight: 700,
           cursor: inactif ? "default" : "pointer",
@@ -180,7 +178,7 @@ export function PortionsDuJour({ form, onChanger }) {
   return (
     <Card style={{ marginBottom: 16 }}>
       <SectionTitle tuto="portions">Portions du jour</SectionTitle>
-      <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 12px", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 12px", lineHeight: 1.45 }}>
         Un fruit, une poignée de légumes, une paume de viande, poisson, œufs ou tofu = 1 portion.
       </p>
       <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
@@ -282,6 +280,16 @@ export function Journal({
 }) {
   const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
+  const [repasOuvert, setRepasOuvert] = useState(null);
+  // Habitudes, leçon et défi gardent leur état chez eux : ce compteur
+  // redessine les lignes d'état des tuiles quand ils changent.
+  const [, rafraichir] = useReducer((n) => n + 1, 0);
+  const [invitation] = useState(() => invitationEnAttente());
+  useEffect(() => {
+    // Défis entre amis : mes totaux partent à l'ouverture du Journal, même
+    // si la tuile reste fermée. Hors ligne, la prochaine ouverture s'en charge.
+    if (!invitation && defisPossibles()) synchroniserDefis({ journal: formApi.items, seances: sessionsApi.items }).catch(() => null);
+  }, []);
   // Raccourci « Noter un repas » (lib/raccourcis.js) : l'ajout s'ouvre sur
   // le repas de l'heure, aujourd'hui.
   useEffect(() => {
@@ -536,12 +544,8 @@ export function Journal({
       stepsLeft: pasObjectif - pas,
       stepsDone: pas,
       stepsTarget: pasObjectif,
-      streakDays: serieDeJours({
-        date,
-        repas: logEntriesApi.items,
-        journal: formApi.items,
-        seances: sessionsApi.items
-      }),
+      // La série a son bandeau juste au-dessus : pas deux fois.
+      streakDays: 0,
       weightGapKg:
         profile.targetWeightKg && corps.weightKg != null
           ? Math.abs(corps.weightKg - profile.targetWeightKg)
@@ -577,10 +581,99 @@ export function Journal({
     formApi.upsert(date, { [champ]: valeur, sleepHours: heures });
   };
 
+  const carteCorps = (
+    <Card style={{ marginBottom: 16 }}>
+          <SectionTitle>Corps &amp; composition</SectionTitle>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 12 }}>
+            <Field label="Poids (kg)">
+              <NumberInput
+                step="0.1"
+                value={corps.weightKg ?? ""}
+                onChange={(e) => bodyApi.upsert(date, { weightKg: e.target.value === "" ? null : num(e.target.value) })}
+              />
+            </Field>
+            <Field label="Masse grasse (%)">
+              <NumberInput
+                step="0.1"
+                value={corps.bodyFatPct ?? ""}
+                onChange={(e) => bodyApi.upsert(date, { bodyFatPct: e.target.value === "" ? null : num(e.target.value) })}
+              />
+            </Field>
+            <Field label="Muscle (kg)">
+              <NumberInput
+                step="0.1"
+                value={corps.muscleKg ?? ""}
+                onChange={(e) => bodyApi.upsert(date, { muscleKg: e.target.value === "" ? null : num(e.target.value) })}
+              />
+            </Field>
+          </div>
+        </Card>
+  );
+
+  const carteSommeil = (
+    <Card data-echelles="">
+          <SectionTitle>Sommeil &amp; forme</SectionTitle>
+          {/* minmax(0, 1fr) et non 1fr : un champ horaire ne se retrecit pas
+              sous sa largeur naturelle. Sur un ecran de 320 px, « Coucher » et
+              « Lever » poussaient la page a 362 px — tout le Journal glissait
+              sur le cote et la barre d'onglets sortait de l'ecran. */}
+          <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 10, marginTop: 12 }}>
+            <Field label="Coucher">
+              <TextInput type="time" value={form.bedTime ?? ""} onChange={majSommeil("bedTime")} />
+            </Field>
+            <Field label="Lever">
+              <TextInput type="time" value={form.wakeTime ?? ""} onChange={majSommeil("wakeTime")} />
+            </Field>
+          </div>
+  
+          {form.sleepHours != null && (
+            <p
+              style={{
+                fontSize: 12.5,
+                color: COLORS.gold,
+                fontFamily: POLICES.chiffres,
+                margin: "0 0 12px",
+                fontWeight: 600
+              }}
+            >
+              = {String(form.sleepHours).replace(".", ",")} h de sommeil
+            </p>
+          )}
+  
+          <ScaleField
+            label="Qualité du sommeil"
+            max={5}
+            value={form.sleepQuality}
+            onChange={(v) => formApi.upsert(date, { sleepQuality: v })}
+          />
+  
+          <Field label="Pourquoi bien / mal dormi ? (optionnel)">
+            <TextArea
+              rows={2}
+              placeholder="Ex : couché tard, réveils, café tardif, sport le soir..."
+              value={form.sleepNote ?? ""}
+              onChange={(e) => formApi.upsert(date, { sleepNote: e.target.value || null })}
+            />
+          </Field>
+  
+          <ScaleField label="Énergie" max={5} value={form.energy} onChange={(v) => formApi.upsert(date, { energy: v })} />
+          <ScaleField label="Stress" max={10} value={form.stress} onChange={(v) => formApi.upsert(date, { stress: v })} />
+  
+          <Field label="Raison du stress (optionnel)">
+            <TextArea
+              rows={2}
+              placeholder="Ex : deadline au travail, examen, conflit, fatigue..."
+              value={form.stressNote ?? ""}
+              onChange={(e) => formApi.upsert(date, { stressNote: e.target.value || null })}
+            />
+          </Field>
+        </Card>
+  );
+
   const objectif = (valeur) => (valeur != null ? valeur : "—");
 
   return (
-    <div>
+    <div className="zone-seances">
       <DateNav date={date} onChange={setDate} iconePrecedent={ChevronLeft} iconeSuivant={ChevronRight} />
 
       {/* Carte « Aujourd'hui » (idée reprise de Fallen, 25 octobre 2026) :
@@ -603,15 +696,6 @@ export function Journal({
 
       <MotDuCoach mot={mot} contexte={contexteMot} />
 
-      <MotivationCard text={motivation} icone={Flame} />
-
-      <BandeauSerie serie={serie} />
-
-      {/* Mes habitudes et la leçon du jour (repris de l'app Neiram, 24
-          octobre 2026). La leçon ne s'affiche que le jour même. */}
-      <CarteHabitudes date={date} />
-      {date === todayISO() && <CarteLecon />}
-
       {/* Rappel de sauvegarde (repris de l'app Neiram, 24 octobre 2026) : le
           suivi ne vit que sur le telephone. */}
       {date === todayISO() && (
@@ -621,195 +705,74 @@ export function Journal({
         />
       )}
 
-      {score != null && (
-        <Card style={{ marginBottom: 16 }}>
-          <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
-            <ProgressRing value={score} size={96} stroke={9} label={libelleDuScore(score)} />
-            <div style={{ flex: 1, minWidth: 160 }}>
-              {composantes.map((p) => (
-                <MiniBar key={p.key} label={p.label} pct={p.value} valueLabel={`${Math.round(p.value)}%`} />
-              ))}
-            </div>
-          </div>
-        </Card>
-      )}
+      {/* Un ami vient d'inviter : la carte s'affiche ici, sans la chercher. */}
+      {invitation && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
 
-      {/* Defi 30 jours (repris de l'app Neiram, 24 octobre 2026). */}
-      {date === todayISO() && (
-        <CarteDefi
-          journal={formApi.items}
-          repas={logEntriesApi.items}
-          seances={sessionsApi.items}
-          objectifs={targets}
-        />
-      )}
-
-      {/* Defis entre amis, reserves aux clients du coach (24 octobre 2026). */}
-      {date === todayISO() && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
-
-      <Card style={{ marginBottom: 16 }}>
-        <SectionTitle>Nutrition — mes repas du jour</SectionTitle>
-
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-            marginTop: 12,
-            marginBottom: 14
-          }}
-        >
-          <div>
-            <span style={{ fontFamily: POLICES.titre, fontSize: 25, fontWeight: 600, color: COLORS.text }}>
-              {Math.round(totaux.calories)}
-            </span>
-            <span style={{ fontSize: 13, color: COLORS.textMuted }}>
-              {" / "}
-              {objectif(targets?.calories)} kcal
-            </span>
-          </div>
-          <span style={{ fontSize: 11.5, color: COLORS.textFaint }}>
-            {entreesDuJour.length} aliment{entreesDuJour.length > 1 ? "s" : ""}
+      <Card style={{ marginBottom: ESPACE.entreCartes }} data-carte="repas">
+        <div className="en-tete-carte">
+          <SectionTitle>{T.repas}</SectionTitle>
+          <span style={{ fontSize: 14, color: COLORS.textMuted }}>
+            <strong style={{ color: COLORS.text }}>{Math.round(totaux.calories)}</strong>
+            {" / "}
+            {objectif(targets?.calories)} kcal
           </span>
+        </div>
+
+        <div className="macros">
+          {[
+            ["Protéines", totaux.protein, targets?.protein, COLORS.gold],
+            ["Glucides", totaux.carbs, targets?.carbs, COLORS.blue],
+            ["Lipides", totaux.fat, targets?.fat, COLORS.orange]
+          ].map(([nom, fait, but, couleur]) => (
+            <div key={nom}>
+              <span>{nom}</span>
+              <strong>
+                {Math.round(fait)} / {objectif(but)} g
+              </strong>
+              <div className="macros-barre">
+                <div style={{ width: `${but ? Math.min(100, (fait / but) * 100) : 0}%`, background: couleur }} />
+              </div>
+            </div>
+          ))}
         </div>
 
         {journeeVeille && journeeVeille.aliments > 0 && (
           <RepriseVeille journee resume={journeeVeille} deLaVeille={deLaVeille} onReprendre={() => copierLaVeille()} />
         )}
-        <MiniBar
-          label="Protéines"
-          pct={targets?.protein ? (totaux.protein / targets.protein) * 100 : 0}
-          valueLabel={`${Math.round(totaux.protein)} / ${objectif(targets?.protein)} g`}
-          color={COLORS.gold}
-        />
-        <MiniBar
-          label="Glucides"
-          pct={targets?.carbs ? (totaux.carbs / targets.carbs) * 100 : 0}
-          valueLabel={`${Math.round(totaux.carbs)} / ${objectif(targets?.carbs)} g`}
-          color={COLORS.blue}
-        />
-        <MiniBar
-          label="Lipides"
-          pct={targets?.fat ? (totaux.fat / targets.fat) * 100 : 0}
-          valueLabel={`${Math.round(totaux.fat)} / ${objectif(targets?.fat)} g`}
-          color={COLORS.orange}
-        />
 
-        {suggestions.length > 0 && (
-          <div style={{ marginTop: 14, paddingTop: 12, borderTop: `1px solid ${COLORS.border}` }}>
-            <div style={styleSousTitre}>
-              Pour compléter ta journée — reste {Math.round(restantAujourdhui.kcal)} kcal (P{" "}
-              {Math.round(restantAujourdhui.p)} · G {Math.round(restantAujourdhui.c)} · L{" "}
-              {Math.round(restantAujourdhui.f)})
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-              {suggestions.map((it, i) => (
-                <div
-                  key={i}
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 8,
-                    background: COLORS.bgAlt,
-                    borderRadius: 8,
-                    padding: "8px 10px"
-                  }}
-                >
-                  <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 12.5, color: COLORS.text }}>{it.name}</div>
-                    <div style={{ fontSize: 10, color: COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
-                      {it.kcal} kcal · P{it.p} G{it.c} L{it.f}
-                    </div>
-                  </div>
-                  <button
-                    onClick={() =>
-                      logEntriesApi.add({
-                        date,
-                        mealType: repasSelonHeure(new Date().getHours()),
-                        dishId: null,
-                        name: it.name,
-                        calories: it.kcal,
-                        protein: it.p,
-                        carbs: it.c,
-                        fat: it.f
-                      })
-                    }
-                    style={{
-                      flexShrink: 0,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 4,
-                      background: "none",
-                      border: `1px solid ${COLORS.border}`,
-                      borderRadius: 8,
-                      padding: "5px 10px",
-                      color: COLORS.gold,
-                      fontSize: 11.5,
-                      fontWeight: 600,
-                      cursor: "pointer"
-                    }}
-                  >
-                    <Plus size={12} />
-                    Ajouter
-                  </button>
-                </div>
-              ))}
-            </div>
-            <p style={{ fontSize: 9.5, color: COLORS.textFaint, margin: "8px 0 0" }}>
-              Suggestions filtrées selon ton régime et tes allergies (réglables dans le profil).
-            </p>
-          </div>
-        )}
-
-
-        <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 14 }}>
+        <div>
           {SECTIONS_REPAS.map((section) => {
             const items = entreesDuJour.filter((e) => e.mealType === section.id);
             const repasVeille = items.length === 0 ? resumeCopie(copieDeLaVeille(section.id)) : null;
+            const ouvrable = items.length > 0 || repasVeille.aliments > 0;
+            const ouvert = ouvrable && repasOuvert === section.id;
             return (
-              <div key={section.id}>
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: 6
-                  }}
-                >
-                  <span style={{ fontSize: 13, fontWeight: 600, color: COLORS.text }}>
-                    {section.icon} {section.label}
-                  </span>
+              <div key={section.id} data-repas={section.id} className="repas">
+                <div className="repas-ligne">
                   <button
-                    onClick={() => setAjoutPour({ mealType: section.id, label: section.label })}
-                    style={{
-                      background: "none",
-                      border: `1px solid ${COLORS.border}`,
-                      borderRadius: 8,
-                      padding: "4px 10px",
-                      color: COLORS.gold,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: "pointer"
-                    }}
+                    type="button"
+                    className="repas-titre"
+                    disabled={!ouvrable}
+                    aria-expanded={ouvert}
+                    aria-label={T.ouvrirRepas(section.label)}
+                    onClick={() => setRepasOuvert(ouvert ? null : section.id)}
                   >
+                    <span className="ligne-textes">
+                      <span className="ligne-titre">{section.label}</span>
+                      <span className="ligne-detail">{ligneRepas(items)}</span>
+                    </span>
+                    {ouvrable && <ChevronDown size={18} style={{ color: COLORS.textFaint, transform: ouvert ? "rotate(180deg)" : "none" }} />}
+                  </button>
+                  <button type="button" onClick={() => setAjoutPour({ mealType: section.id, label: section.label })} className="bouton-discret">
                     + ajouter
                   </button>
                 </div>
 
-                {items.length === 0 ? (
-                  <>
-                    <p style={{ fontSize: 12, color: COLORS.textFaint, margin: 0 }}>Rien enregistré.</p>
-                    {repasVeille.aliments > 0 && (
-                      <RepriseVeille
-                        resume={repasVeille}
-                        deLaVeille={deLaVeille}
-                        onReprendre={() => copierLaVeille(section.id)}
-                      />
-                    )}
-                  </>
-                ) : (
-                  <>
+                {ouvert && items.length === 0 && (
+                  <RepriseVeille resume={repasVeille} deLaVeille={deLaVeille} onReprendre={() => copierLaVeille(section.id)} />
+                )}
+                {ouvert && items.length > 0 && (
+                  <div style={{ paddingBottom: 12 }}>
                     <button
                       onClick={() =>
                         setInviteEnregistrement({ mealType: section.id, nom: section.label, portions: "1" })
@@ -819,7 +782,7 @@ export function Journal({
                         border: "none",
                         padding: "0 0 6px",
                         color: COLORS.gold,
-                        fontSize: 11,
+                        fontSize: 12,
                         fontWeight: 600,
                         cursor: "pointer",
                         display: "flex",
@@ -846,7 +809,7 @@ export function Journal({
                         >
                           <div>
                             <div style={{ fontSize: 12.5, color: COLORS.text }}>{it.name}</div>
-                            <div style={{ fontSize: 10, color: COLORS.textFaint, fontFamily: "IBM Plex Mono" }}>
+                            <div style={{ fontSize: 12, color: COLORS.textFaint, fontFamily: POLICES.chiffres }}>
                               {Math.round(num(it.calories))} kcal · P{num(it.protein)} G{num(it.carbs)} L
                               {num(it.fat)}
                             </div>
@@ -862,202 +825,180 @@ export function Journal({
                         </div>
                       ))}
                     </div>
-                  </>
+                  </div>
                 )}
               </div>
             );
           })}
         </div>
+
+        {suggestions.length > 0 && (
+          <Repli titre="Pour compléter ta journée" detail={`Reste ${Math.round(restantAujourdhui.kcal)} kcal`} attribut="idees">
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              {suggestions.map((it, i) => (
+                <div
+                  key={i}
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    gap: 8,
+                    background: COLORS.bgAlt,
+                    borderRadius: 8,
+                    padding: "8px 10px"
+                  }}
+                >
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontSize: 12.5, color: COLORS.text }}>{it.name}</div>
+                    <div style={{ fontSize: 12, color: COLORS.textFaint, fontFamily: POLICES.chiffres }}>
+                      {it.kcal} kcal · P{it.p} G{it.c} L{it.f}
+                    </div>
+                  </div>
+                  <button
+                    onClick={() =>
+                      logEntriesApi.add({
+                        date,
+                        mealType: repasSelonHeure(new Date().getHours()),
+                        dishId: null,
+                        name: it.name,
+                        calories: it.kcal,
+                        protein: it.p,
+                        carbs: it.c,
+                        fat: it.f
+                      })
+                    }
+                    style={{
+                      flexShrink: 0,
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      background: "none",
+                      border: `1px solid ${COLORS.border}`,
+                      borderRadius: 8,
+                      padding: "5px 10px",
+                      color: COLORS.gold,
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: "pointer"
+                    }}
+                  >
+                    <Plus size={12} />
+                    Ajouter
+                  </button>
+                </div>
+              ))}
+            </div>
+            <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "8px 0 0" }}>
+              Suggestions filtrées selon ton régime et tes allergies (réglables dans le profil).
+            </p>
+          </Repli>
+        )}
       </Card>
 
-      <Card style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+      <Card style={{ marginBottom: ESPACE.entreCartes }} data-carte="eau-pas">
+        <div className="en-tete-carte">
           <SectionTitle>Hydratation</SectionTitle>
-          <span
-            style={{
-              fontFamily: POLICES.titre,
-              fontSize: 15,
-              fontWeight: 700,
-              color: eauMl >= eauObjectifMl ? COLORS.good : COLORS.text
-            }}
-          >
-            {fmtL(eauMl)}{" "}
-            <span style={{ fontSize: 11, color: COLORS.textMuted, fontWeight: 500 }}>/ {fmtL(eauObjectifMl)}</span>
+          <span style={{ fontSize: 14, color: COLORS.textMuted }}>
+            <strong style={{ color: eauMl >= eauObjectifMl ? COLORS.good : COLORS.text }}>{fmtL(eauMl)}</strong> / {fmtL(eauObjectifMl)}
           </span>
         </div>
-
-        <div style={{ marginTop: 12 }}>
-          <MiniBar
-            label={eauMl >= eauObjectifMl ? "Objectif atteint 💪" : `Reste ${fmtL(eauObjectifMl - eauMl)}`}
-            pct={eauObjectifMl ? (eauMl / eauObjectifMl) * 100 : 0}
-            valueLabel={`${Math.round(eauObjectifMl ? (eauMl / eauObjectifMl) * 100 : 0)}%`}
-            color={COLORS.blue}
-          />
+        <div className="macros-barre" style={{ margin: "12px 0" }}>
+          <div style={{ width: `${eauObjectifMl ? Math.min(100, (eauMl / eauObjectifMl) * 100) : 0}%`, background: COLORS.blue }} />
         </div>
-
-        <div style={{ display: "flex", gap: 7, flexWrap: "wrap", marginTop: 6 }}>
+        <div className="eau">
+          <button type="button" aria-label={T.retirerEau} onClick={() => ajouterEau(-250)} disabled={eauMl <= 0}>
+            −
+          </button>
           {VOLUMES_ML.map((ml) => (
-            <button
-              key={ml}
-              onClick={() => ajouterEau(ml)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 5,
-                padding: "8px 12px",
-                borderRadius: 9,
-                border: `1px solid ${COLORS.border}`,
-                background: COLORS.bgAlt,
-                color: COLORS.text,
-                fontSize: 12.5,
-                fontWeight: 600,
-                cursor: "pointer"
-              }}
-            >
-              <Droplet size={13} color={COLORS.blue} />+{ml} ml
+            <button key={ml} type="button" onClick={() => ajouterEau(ml)}>
+              +{ml} ml
             </button>
           ))}
-          <button
-            onClick={() => ajouterEau(-250)}
-            disabled={eauMl <= 0}
-            style={{
-              padding: "8px 12px",
-              borderRadius: 9,
-              border: `1px solid ${COLORS.border}`,
-              background: "transparent",
-              color: COLORS.textMuted,
-              fontSize: 12.5,
-              fontWeight: 600,
-              cursor: eauMl <= 0 ? "default" : "pointer",
-              opacity: eauMl <= 0 ? 0.4 : 1
-            }}
-          >
-            −250 ml
-          </button>
-        </div>
-      </Card>
-
-      <PortionsDuJour form={form} onChanger={(cle, valeur) => formApi.upsert(date, { [cle]: valeur })} />
-
-      <Card style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <SectionTitle>Activité — pas du jour</SectionTitle>
-          <span style={{ fontSize: 11.5, color: COLORS.textFaint }}>
-            obj. {pasObjectif.toLocaleString("fr-FR")}
-          </span>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 12 }}>
-          <Footprints size={20} color={COLORS.gold} style={{ flexShrink: 0 }} />
+        <div className="pas">
+          <label htmlFor="pas-du-jour" className="ligne-textes">
+            <span className="ligne-titre">{T.pasDuJour}</span>
+            <span className="ligne-detail" style={{ color: pas >= pasObjectif ? COLORS.good : undefined }}>
+              {pas >= pasObjectif ? "Objectif atteint 💪" : `Objectif : ${pasObjectif.toLocaleString("fr-FR")}`}
+            </span>
+          </label>
           <NumberInput
+            id="pas-du-jour"
             step="500"
             placeholder="Nombre de pas"
             value={form.steps ?? ""}
             onChange={(e) => formApi.upsert(date, { steps: e.target.value ? parseInt(e.target.value) : null })}
-            style={{ flex: 1 }}
+            style={{ width: 140, minHeight: 48, textAlign: "center" }}
           />
-        </div>
-
-        {pas > 0 && (
-          <div style={{ marginTop: 10 }}>
-            <MiniBar
-              label={
-                pas >= pasObjectif
-                  ? "Objectif atteint 💪"
-                  : `Reste ${(pasObjectif - pas).toLocaleString("fr-FR")} pas`
-              }
-              pct={(pas / pasObjectif) * 100}
-              valueLabel={`${Math.round((pas / pasObjectif) * 100)}%`}
-              color={COLORS.gold}
-            />
-          </div>
-        )}
-      </Card>
-
-      <Card style={{ marginBottom: 16 }}>
-        <SectionTitle>Corps &amp; composition</SectionTitle>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginTop: 12 }}>
-          <Field label="Poids (kg)">
-            <NumberInput
-              step="0.1"
-              value={corps.weightKg ?? ""}
-              onChange={(e) => bodyApi.upsert(date, { weightKg: e.target.value === "" ? null : num(e.target.value) })}
-            />
-          </Field>
-          <Field label="Masse grasse (%)">
-            <NumberInput
-              step="0.1"
-              value={corps.bodyFatPct ?? ""}
-              onChange={(e) => bodyApi.upsert(date, { bodyFatPct: e.target.value === "" ? null : num(e.target.value) })}
-            />
-          </Field>
-          <Field label="Muscle (kg)">
-            <NumberInput
-              step="0.1"
-              value={corps.muscleKg ?? ""}
-              onChange={(e) => bodyApi.upsert(date, { muscleKg: e.target.value === "" ? null : num(e.target.value) })}
-            />
-          </Field>
         </div>
       </Card>
 
-      <Card style={{ marginBottom: 16 }}>
-        <SectionTitle>Sommeil &amp; forme</SectionTitle>
-        {/* minmax(0, 1fr) et non 1fr : un champ horaire ne se retrecit pas
-            sous sa largeur naturelle. Sur un ecran de 320 px, « Coucher » et
-            « Lever » poussaient la page a 362 px — tout le Journal glissait
-            sur le cote et la barre d'onglets sortait de l'ecran. */}
-        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)", gap: 10, marginTop: 12 }}>
-          <Field label="Coucher">
-            <TextInput type="time" value={form.bedTime ?? ""} onChange={majSommeil("bedTime")} />
-          </Field>
-          <Field label="Lever">
-            <TextInput type="time" value={form.wakeTime ?? ""} onChange={majSommeil("wakeTime")} />
-          </Field>
-        </div>
-
-        {form.sleepHours != null && (
-          <p
-            style={{
-              fontSize: 12.5,
-              color: COLORS.gold,
-              fontFamily: "IBM Plex Mono",
-              margin: "0 0 12px",
-              fontWeight: 600
-            }}
-          >
-            = {form.sleepHours} h de sommeil
-          </p>
-        )}
-
-        <ScaleField
-          label="Qualité du sommeil"
-          max={5}
-          value={form.sleepQuality}
-          onChange={(v) => formApi.upsert(date, { sleepQuality: v })}
-        />
-
-        <Field label="Pourquoi bien / mal dormi ? (optionnel)">
-          <TextArea
-            rows={2}
-            placeholder="Ex : couché tard, réveils, café tardif, sport le soir..."
-            value={form.sleepNote ?? ""}
-            onChange={(e) => formApi.upsert(date, { sleepNote: e.target.value || null })}
-          />
-        </Field>
-
-        <ScaleField label="Énergie" max={5} value={form.energy} onChange={(v) => formApi.upsert(date, { energy: v })} />
-        <ScaleField label="Stress" max={10} value={form.stress} onChange={(v) => formApi.upsert(date, { stress: v })} />
-
-        <Field label="Raison du stress (optionnel)">
-          <TextArea
-            rows={2}
-            placeholder="Ex : deadline au travail, examen, conflit, fatigue..."
-            value={form.stressNote ?? ""}
-            onChange={(e) => formApi.upsert(date, { stressNote: e.target.value || null })}
-          />
-        </Field>
-      </Card>
+      <TuilesSousPages
+        titre={T.completer}
+        tuiles={[
+          { id: "sommeil", icone: <Moon size={22} />, titre: T.tuiles.sommeil, detail: ligneSommeil(form), contenu: carteSommeil },
+          { id: "corps", icone: <Scale size={22} />, titre: T.tuiles.corps, detail: ligneCorps(corps), contenu: carteCorps },
+          {
+            id: "portions",
+            icone: <Apple size={22} />,
+            titre: T.tuiles.portions,
+            detail: lignePortions(form),
+            contenu: <PortionsDuJour form={form} onChanger={(cle, valeur) => formApi.upsert(date, { [cle]: valeur })} />
+          },
+          {
+            // Mes habitudes et la leçon du jour (24 octobre 2026). La leçon
+            // ne s'affiche que le jour même.
+            id: "habitudes",
+            icone: <ListeCochee />,
+            titre: T.tuiles.habitudes,
+            detail: ligneHabitudes({ habitudes: charger(CLE_HABITUDES, null), lecons: charger(CLE_LECONS, null), date, avecLecon: date === todayISO() }),
+            contenu: (
+              <>
+                <CarteHabitudes key={date} date={date} onChange={rafraichir} />
+                {date === todayISO() && <CarteLecon onChange={rafraichir} />}
+              </>
+            )
+          },
+          {
+            // Defi 30 jours et defis entre amis (24 octobre 2026).
+            id: "defis",
+            icone: <Cible />,
+            titre: T.tuiles.defis,
+            detail: ligneDefi(charger(CLE_DEFIS, null), todayISO()),
+            contenu: date === todayISO() && (
+              <>
+                <CarteDefi journal={formApi.items} repas={logEntriesApi.items} seances={sessionsApi.items} objectifs={targets} onChange={rafraichir} />
+                {!invitation && <CarteDefisAmis journal={formApi.items} seances={sessionsApi.items} />}
+              </>
+            )
+          },
+          {
+            id: "score",
+            icone: <TrendingUp size={22} />,
+            titre: T.tuiles.score,
+            detail: ligneProgression(score, serie),
+            contenu: (score != null || serie || motivation) && (
+              <>
+                <BandeauSerie serie={serie} />
+                {score != null && (
+                  <Card style={{ marginBottom: 16 }}>
+                    <div style={{ display: "flex", gap: 20, alignItems: "center", flexWrap: "wrap" }}>
+                      <ProgressRing value={score} size={96} stroke={9} label={libelleDuScore(score)} />
+                      <div style={{ flex: 1, minWidth: 160 }}>
+                        {composantes.map((p) => (
+                          <MiniBar key={p.key} label={p.label} pct={p.value} valueLabel={`${Math.round(p.value)}%`} />
+                        ))}
+                      </div>
+                    </div>
+                  </Card>
+                )}
+                <MotivationCard text={motivation} icone={Flame} />
+              </>
+            )
+          }
+        ]}
+      />
       <Modal
         open={!!inviteEnregistrement}
         onClose={() => setInviteEnregistrement(null)}
@@ -1091,7 +1032,7 @@ export function Journal({
                   setInviteEnregistrement({ ...inviteEnregistrement, portions: e.target.value })
                 }
               />
-              <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+              <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
                 Laisse 1 si tu as saisi une seule assiette. Mets 8 si tu as saisi toute la pâte à pancakes
                 et qu'elle donne 8 pancakes : l'appli divisera pour toi.
               </p>

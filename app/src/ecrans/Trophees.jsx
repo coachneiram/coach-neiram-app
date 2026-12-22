@@ -183,7 +183,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
 
       {tropheesAffiches(etat.liste).map((famille) => (
         <div key={famille.id} data-famille-trophees={famille.id} style={{ marginTop: 10 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 6 }}>
             {famille.titre}
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
@@ -205,10 +205,10 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                 <div style={{ fontSize: 22, filter: t.obtenu ? "none" : "grayscale(1)" }}>
                   {ICONES_FAMILLE[t.famille] || t.icone}
                 </div>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: t.obtenu ? COLORS.gold : COLORS.textMuted, marginTop: 4 }}>
+                <div style={{ fontSize: 12, fontWeight: 700, color: t.obtenu ? COLORS.gold : COLORS.textMuted, marginTop: 4 }}>
                   {t.titre}
                 </div>
-                <div style={{ fontSize: 10, color: COLORS.textFaint, marginTop: 2 }}>{t.obtenu ? t.detail : t.progression}</div>
+                <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>{t.obtenu ? t.detail : t.progression}</div>
               </div>
             ))}
           </div>
@@ -255,7 +255,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                   />
                   {contrat && (
                     <div style={{ marginTop: 8 }}>
-                      <div style={{ fontSize: 11, color: COLORS.textMuted, marginBottom: 4 }}>Début du contrat en cours</div>
+                      <div style={{ fontSize: 12, color: COLORS.textMuted, marginBottom: 4 }}>Début du contrat en cours</div>
                       <ListesDate
                         valeur={contrat.debut}
                         date={date}
@@ -265,7 +265,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
                       />
                     </div>
                   )}
-                  <p style={{ fontSize: 11, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
+                  <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "6px 0 0", lineHeight: 1.45 }}>
                     En cas de renouvellement, mets la date de début du nouveau contrat.
                   </p>
                 </div>
@@ -305,7 +305,7 @@ export function Trophees({ seances, profile, semainesDifficiles, avecJoker, onDe
         </div>
       )}
 
-      <p style={{ fontSize: 10.5, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.45 }}>
+      <p style={{ fontSize: 12, color: COLORS.textFaint, margin: "10px 0 0", lineHeight: 1.45 }}>
         Une semaine est tenue quand tu atteins ton objectif de séances. Tes séances d'avant l'application et ta
         date de début comptent pour les trophées de séances et d'ancienneté.
         {avecJoker && " Semaine difficile déclarée : une seule séance maintien suffit, ta série est protégée."}

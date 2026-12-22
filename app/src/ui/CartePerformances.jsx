@@ -35,7 +35,7 @@ const champ = {
   boxSizing: "border-box"
 };
 const grille = { display: "grid", gridTemplateColumns: "1fr 110px", alignItems: "center", gap: 10 };
-const styleNiveau = { fontSize: 11.5, fontWeight: 700, color: COLORS.gold, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 };
+const styleNiveau = { fontSize: 12, fontWeight: 700, color: COLORS.gold, textTransform: "uppercase", letterSpacing: 0.5, marginBottom: 4 };
 
 function puce(actif) {
   return {
@@ -67,7 +67,7 @@ function ChampEpreuve({ epreuve, perf, onChange }) {
     <div style={grille}>
       <div>
         <div style={{ fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{epreuve.label}</div>
-        {erreur && <div style={{ fontSize: 10.5, color: COLORS.warn }}>{epreuve.type === "temps" ? T.erreurTemps : T.erreurCharge}</div>}
+        {erreur && <div style={{ fontSize: 12, color: COLORS.warn }}>{epreuve.type === "temps" ? T.erreurTemps : T.erreurCharge}</div>}
       </div>
       <input
         data-perf={epreuve.id}
@@ -124,7 +124,7 @@ export function CartePerformances({ profil = {}, poidsKg, maxisForce, onDefinirM
               <div key={l.id} style={grille}>
                 <div>
                   <div style={{ fontSize: 12.5, fontWeight: 600, color: COLORS.text }}>{l.label}</div>
-                  {maxis.source[l.id] === "estime" && <div style={{ fontSize: 10.5, color: COLORS.textFaint }}>{T.unRmEstime(maxis[l.id])}</div>}
+                  {maxis.source[l.id] === "estime" && <div style={{ fontSize: 12, color: COLORS.textFaint }}>{T.unRmEstime(maxis[l.id])}</div>}
                 </div>
                 <ChampDecimal
                   data-perf={`pl_${l.id}`}

@@ -13,9 +13,10 @@
  */
 
 import { useMemo } from "react";
-import { COLORS } from "../tokens.js";
+import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort } from "../lib/dates.js";
 import { progressionParExercice } from "../lib/records.js";
+import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { Card, SectionTitle } from "../ui/primitives.jsx";
 
 /** Au-dela, la carte ne repond plus a la question qu'elle pose. */
@@ -54,7 +55,7 @@ export function ProgressionCharges({ sessions }) {
         }}
       >
         <SectionTitle tuto="progression-records">Progression des charges</SectionTitle>
-        <span style={{ fontSize: 10.5, color: COLORS.textFaint }}>5 derniers exercices enregistrés</span>
+        <span style={{ fontSize: 12, color: COLORS.textFaint }}>5 derniers exercices enregistrés</span>
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 7, marginTop: 10 }}>
@@ -85,26 +86,26 @@ export function ProgressionCharges({ sessions }) {
               >
                 {item.name}
               </div>
-              <div style={{ fontSize: 10.5, color: COLORS.textFaint, marginTop: 2 }}>
-                {fmtDateShort(item.date)} · volume {item.volume} kg
+              <div style={{ fontSize: 12, color: COLORS.textFaint, marginTop: 2 }}>
+                {fmtDateShort(item.date)} · volume {afficherDecimal(item.volume)} kg
               </div>
             </div>
 
             <div style={{ textAlign: "right", flexShrink: 0 }}>
               <div
                 style={{
-                  fontFamily: "IBM Plex Mono",
+                  fontFamily: POLICES.chiffres,
                   fontWeight: 600,
                   fontSize: 12.5,
                   color: item.isWeightPB ? COLORS.gold : COLORS.text
                 }}
               >
-                {item.weight} kg{item.isWeightPB ? " · record" : ""}
+                {afficherDecimal(item.weight)} kg{item.isWeightPB ? " · record" : ""}
               </div>
               {item.weightDelta != null && (
                 <div
                   style={{
-                    fontSize: 10.5,
+                    fontSize: 12,
                     color:
                       item.weightDelta > 0
                         ? COLORS.good
@@ -115,7 +116,7 @@ export function ProgressionCharges({ sessions }) {
                   }}
                 >
                   {item.weightDelta > 0 ? "+" : ""}
-                  {item.weightDelta} kg vs dernière séance
+                  {afficherDecimal(item.weightDelta)} kg vs dernière séance
                 </div>
               )}
             </div>

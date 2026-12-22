@@ -88,7 +88,8 @@ test("aucune copie locale : rien n'est écrit dans le stockage", async () => {
 test("écran Entraînements : la carte est montée dans les deux modes, et n'affiche rien sans code", () => {
   const ecran = lire("app/src/ecrans/Entrainements.jsx");
   assert.match(ecran, /import \{ CartePasseport \} from "\.\.\/ui\/CartePasseport\.jsx";/);
-  assert.equal((ecran.match(/\{passeport\}/g) || []).length, 2);
+  assert.equal((ecran.match(/lireCodePlateforme\(\) && <CartePasseport \/>/g) || []).length, 1, "une seule liste de tuiles, partagée par les deux modes");
+  assert.equal((ecran.match(/tuiles=\{tuiles\}/g) || []).length, 2);
   const carte = lire("app/src/ui/CartePasseport.jsx");
   assert.match(carte, /if \(!code\) return null;/);
   assert.match(carte, /rel=\{REL_LIEN_EXTERNE\}/);
