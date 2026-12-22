@@ -633,7 +633,7 @@ export function DateNav({ date, onChange, iconePrecedent: Precedent, iconeSuivan
   const cEstAujourdhui = date === todayISO();
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 20, flexWrap: "wrap" }}>
-      <IconBtn onClick={() => onChange(addDays(date, -1))}>
+      <IconBtn libelle="Jour précédent" onClick={() => onChange(addDays(date, -1))}>
         {Precedent ? <Precedent size={18} /> : "‹"}
       </IconBtn>
       <div
@@ -652,7 +652,7 @@ export function DateNav({ date, onChange, iconePrecedent: Precedent, iconeSuivan
       >
         {fmtDateLong(date)}
       </div>
-      <IconBtn onClick={() => onChange(addDays(date, 1))}>{Suivant ? <Suivant size={18} /> : "›"}</IconBtn>
+      <IconBtn libelle="Jour suivant" onClick={() => onChange(addDays(date, 1))}>{Suivant ? <Suivant size={18} /> : "›"}</IconBtn>
       {!cEstAujourdhui && (
         <Btn variant="ghost" onClick={() => onChange(todayISO())} style={{ padding: "8px 12px", fontSize: 13 }}>
           Aujourd'hui

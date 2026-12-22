@@ -74,8 +74,9 @@ function ChampsCoaching({ value, set }) {
   // Le coaching en ligne se suit sur la plateforme, sans l'appli (Marien,
   // 22/12/2026) : le choix n'apparait que pour un client deja en ligne, et
   // reste visible tant que l'ecran est ouvert pour pouvoir y revenir.
-  const [dejaEnLigne] = useState(enLigne);
+  // Des creneaux gardes signalent un ancien client en ligne : il peut y revenir.
   const creneaux = value.slots || [];
+  const [dejaEnLigne] = useState(enLigne || creneaux.length > 0);
 
   const majCreneau = (id, modif) =>
     set({ slots: creneaux.map((s) => (s.id === id ? { ...s, ...modif } : s)) });

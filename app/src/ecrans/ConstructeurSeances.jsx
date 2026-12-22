@@ -182,6 +182,10 @@ export function ConstructeurSeances({
   const [toutesSeances, setToutesSeances] = useState(false);
   const [historiqueOuvert, setHistoriqueOuvert] = useState(false);
   const refSeancesTypes = useRef(null);
+  // Etat a l'ouverture : sert a savoir si le client a saisi quelque chose.
+  // Une seance rouverte apres un rechargement est comptee comme modifiee.
+  const departSeance = useRef(null);
+  const departRoutine = useRef(null);
 
   // Une seance laissee ouverte (application rechargee) se rouvre telle quelle.
   useEffect(() => {
@@ -207,19 +211,27 @@ export function ConstructeurSeances({
 
   /**
    * Fermer sans enregistrer. Un geste a cote de la fenetre la fermait sans
-   * prevenir ; avec des series deja cochees, on demande d'abord.
+   * prevenir. On demande d'abord des que le client a coche une serie ou
+   * note quoi que ce soit : le geste retour ferme aussi cette fenetre.
    */
   const fermerSeance = () => {
     const cochees = (seanceEditee?.exercises || []).some((e) => (e.series || []).some((x) => x.fait));
-    if (cochees && !window.confirm(TEXTES_SERIES.quitter)) return;
+    const modifiee = departSeance.current !== JSON.stringify(seanceEditee);
+    if ((cochees || modifiee) && !window.confirm(cochees ? TEXTES_SERIES.quitter : TEXTES_SERIES.quitterNotes)) return;
     oublierBrouillon();
     setMinuteur(null);
     setModaleSeance(false);
   };
 
-  const nouvelleRoutine = () => {
-    setRoutineEditee({ id: null, name: "", description: "", color: ROUTINE_COLORS[0], exercises: [] });
+  const ouvrirRoutine = (routine) => {
+    departRoutine.current = JSON.stringify(routine);
+    setRoutineEditee(routine);
     setModaleRoutine(true);
+  };
+  const nouvelleRoutine = () => ouvrirRoutine({ id: null, name: "", description: "", color: ROUTINE_COLORS[0], exercises: [] });
+  const fermerRoutine = () => {
+    if (departRoutine.current !== JSON.stringify(routineEditee) && !window.confirm(TEXTES_SERIES.quitterModifs)) return;
+    setModaleRoutine(false);
   };
 
   const enregistrerRoutine = async () => {
@@ -296,6 +308,7 @@ export function ConstructeurSeances({
 
   /** Toute entree dans la fenetre de seance passe par ici. */
   const ouvrirSeance = (seance) => {
+    departSeance.current = JSON.stringify(seance);
     setSeanceEditee(seance);
     setExerciceOuvert(premierAFaire(seance.exercises));
     setModaleSeance(true);
@@ -560,10 +573,7 @@ export function ConstructeurSeances({
                 </button>
                 <IconBtn
                   libelle={TEXTES_SEANCES.modifier(r.name)}
-                  onClick={() => {
-                    setRoutineEditee(r);
-                    setModaleRoutine(true);
-                  }}
+                  onClick={() => ouvrirRoutine(r)}
                 >
                   <Pencil size={16} />
                 </IconBtn>
@@ -614,7 +624,7 @@ export function ConstructeurSeances({
 
       <Modal
         open={modaleRoutine}
-        onClose={() => setModaleRoutine(false)}
+        onClose={fermerRoutine}
         title={routineEditee?.id ? "Modifier" : "Nouvelle séance type"}
       >
         {routineEditee && (

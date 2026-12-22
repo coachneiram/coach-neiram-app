@@ -2,7 +2,7 @@
  * Fumée : corps 3D (app/src/anatomie/Mouvement3D.jsx), monté seul, avec les
  * vrais fichiers de l'app et une vraie carte graphique logicielle.
  *
- *   1. le corps s'affiche et bouge ; pause, ralenti, vues Face / Profil / Dos ;
+ *   1. le corps s'affiche et bouge ; pause, vitesses, quatre angles, muscles qui s'allument à l'effort ;
  *   2. le rouge est à l'écran, la légende dit les mêmes muscles ;
  *   3. glisser tourne le corps, sans bloquer le défilement vertical ;
  *   4. animations réduites : pose fixe, bouton lecture ;
@@ -55,19 +55,23 @@ async function ouvrir(ex, { sexe = "homme", w = 390, h = 844, ctx: o = {}, init,
   return { ctx, page, erreurs };
 }
 const empreinte = (p) => p.evaluate(() => { const g = window.__gl, w = g.drawingBufferWidth, h = g.drawingBufferHeight, x = new Uint8Array(4 * w * h); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, x); let s = 0, rouge = 0; for (let i = 0; i < x.length; i += 4) { s = (s * 31 + x[i] * 3 + x[i + 1] * 5 + x[i + 2]) % 1000000007; if (x[i] > 90 && x[i] > 3 * x[i + 1] && x[i] > 3 * x[i + 2]) rouge++; } return { s, rouge: rouge / (w * h) }; });
+/** Bouge-t-il ? Une pause du geste (jusqu'a 1 s au ralenti) ne compte pas comme un arret. */
+const bougeEncore = async (p) => { for (let i = 0; i < 6; i++) if (await differe(p)) return true; return false; };
 const differe = async (p, ms = 500) => { const a = await empreinte(p); await p.waitForTimeout(ms); return a.s !== (await empreinte(p)).s; };
 
 try {
   {
     const { ctx, page, erreurs } = await ouvrir("Développé couché (barre)");
-    ligne("le mouvement s'anime", await differe(page));
-    const e = await empreinte(page); ligne("le muscle principal est en rouge", e.rouge > 0.004, (100 * e.rouge).toFixed(1) + " % de l'image");
+    ligne("le mouvement s'anime", await bougeEncore(page));
+    // Le rouge suit l'effort : on garde le plus fort sur une repetition.
+    let e = { rouge: 0 }; for (let i = 0; i < 12; i++) { const x = await empreinte(page); if (x.rouge > e.rouge) e = x; await page.waitForTimeout(350); }
+    ligne("le muscle principal est en rouge", e.rouge > 0.006, (100 * e.rouge).toFixed(1) + " % de l'image");
     ligne("légende", await page.getByText("Principal").first().isVisible() && await page.getByText(/Pectoraux/).first().isVisible());
     ligne("libellé de phase", (await page.locator("[data-phase]").innerText()).length > 3, await page.locator("[data-phase]").innerText());
     await photo(page, "390-developpe-couche");
     await page.getByRole("button", { name: "Mettre en pause" }).click(); await page.waitForTimeout(400);
     ligne("pause", !(await differe(page)));
-    for (const v of ["Face", "Profil", "Dos"]) { const a = await empreinte(page); await page.getByRole("button", { name: v }).click(); await page.waitForTimeout(1500); ligne("vue " + v, a.s !== (await empreinte(page)).s && (await page.getByRole("button", { name: v }).getAttribute("aria-pressed")) === "true"); await photo(page, "390-vue-" + v.toLowerCase()); }
+    for (const v of ["Face", "Profil", "3/4", "Dos"]) { const a = await empreinte(page); await page.getByRole("button", { name: v }).click(); await page.waitForTimeout(1500); ligne("vue " + v, a.s !== (await empreinte(page)).s && (await page.getByRole("button", { name: v }).getAttribute("aria-pressed")) === "true"); await photo(page, "390-vue-" + v.toLowerCase().replace("/", "-")); }
     const b = await page.locator("[role=img]").boundingBox(), a = await empreinte(page);
     await page.mouse.move(b.x + 80, b.y + 150); await page.mouse.down(); await page.mouse.move(b.x + 200, b.y + 155, { steps: 5 }); await page.mouse.up(); await page.waitForTimeout(300);
     ligne("glisser tourne le corps", a.s !== (await empreinte(page)).s);
@@ -77,12 +81,19 @@ try {
     const y0 = Math.round(b.y + b.height - 30); await doigt("touchStart", y0); for (let k = 1; k <= 12; k++) { await doigt("touchMove", y0 - 18 * k); await page.waitForTimeout(30); } await doigt("touchEnd"); await page.waitForTimeout(500);
     ligne("un geste vertical sur le corps fait défiler", (await page.evaluate(() => scrollY)) > 100, String(await page.evaluate(() => scrollY)));
     await page.evaluate(() => scrollTo(0, 0));
-    await page.getByRole("button", { name: /Vitesse normale/ }).click(); ligne("ralenti", await page.getByText("0,5×").isVisible());
+    // Vitesses : la jauge d'effort parcourt moins de chemin au ralenti.
     await page.getByRole("button", { name: "Lire le mouvement" }).click();
+    // Une repetition entiere, d'un debut de poussee au suivant : la duree suit la vitesse, meme sur une machine chargee.
+    const cycle = async (nom) => { await page.getByRole("button", { name: nom, exact: true }).click(); return page.evaluate(async () => { const b = document.querySelector("[data-effort]"), l = document.querySelector("[data-phase]"), lire = () => new DOMMatrix(getComputedStyle(b).transform).a; let avant = l.innerText, debut = 0, mn = 1, mx = 0; const limite = performance.now() + 60000; while (performance.now() < limite) { await new Promise((k) => setTimeout(k, 25)); const x = lire(), n = l.innerText; if (n !== avant && n === "Pousse") { if (debut) return { s: (performance.now() - debut) / 1000, mn, mx }; debut = performance.now(); } avant = n; if (debut) { mn = Math.min(mn, x); mx = Math.max(mx, x); } } return { s: 0, mn, mx }; }); };
+    const vite = await cycle("1,5×"), lent = await cycle("0,5×");
+    ligne("la vitesse choisie s'applique", vite.s > 0 && lent.s > 1.7 * vite.s, `${vite.s.toFixed(1)} s à 1,5×, ${lent.s.toFixed(1)} s à 0,5×`);
+    ligne("le muscle s'allume et s'éteint pendant le geste", vite.mx > 0.85 && vite.mn < 0.45, `${vite.mn.toFixed(2)} à ${vite.mx.toFixed(2)}`);
+    ligne("quatre vitesses proposées", (await page.getByRole("group", { name: "Vitesse" }).getByRole("button").count()) === 4 && (await page.getByRole("group", { name: "Angle" }).getByRole("button").allInnerTexts()).join() === "Face,Profil,3/4,Dos");
+    await page.getByRole("button", { name: "1×", exact: true }).click();
     await page.evaluate(() => scrollTo(0, 1200)); await page.waitForTimeout(500); ligne("arrêt hors de l'écran", !(await differe(page)));
-    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); ligne("reprise à l'écran", await differe(page));
+    await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(400); ligne("reprise à l'écran", await bougeEncore(page));
     await page.evaluate(() => window.__gl.getExtension("WEBGL_lose_context").loseContext()); await page.waitForTimeout(3000);
-    ligne("contexte graphique perdu puis refait", await page.evaluate(() => !window.__gl.isContextLost()) && await differe(page));
+    ligne("contexte graphique perdu puis refait", await page.evaluate(() => !window.__gl.isContextLost()) && await bougeEncore(page));
     await page.evaluate(() => { window.__ctx = 0; });
     for (let i = 0; i < 20; i++) { await page.evaluate(() => window.montrer({ la: false })); await page.waitForTimeout(30); await page.evaluate((i) => window.montrer({ la: true, exercice: i % 2 ? "Squat barre" : "Hip thrust barre", sexe: i % 2 ? "femme" : "homme" }), i); await page.waitForTimeout(250); }
     await page.waitForTimeout(2000);

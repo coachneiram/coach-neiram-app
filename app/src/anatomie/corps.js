@@ -135,6 +135,9 @@ export function assembler(maillage, corps) {
 /* Chargement : memoire, puis Cache API (hors ligne), puis reseau. */
 const CACHE = "cn-anatomie-v" + VERSION_CORPS;
 const memoire = new Map();
+const oublier = async (nom, base) => { try { await (await caches.open(CACHE)).delete(new URL(base + nom + ".bin?v=" + VERSION_CORPS, document.baseURI).href); } catch (e) { /* pas de cache : rien a oublier */ } };
+/** Les corps d'une version precedente ne servent plus : place rendue au telephone. */
+const menage = async () => { try { for (const c of await caches.keys()) if (c.startsWith("cn-anatomie-") && c !== CACHE) await caches.delete(c); } catch (e) { /* sans importance */ } };
 async function octets(nom, base) {
   const url = new URL(base + nom + ".bin?v=" + VERSION_CORPS, document.baseURI).href;
   let cache = null;
@@ -150,7 +153,9 @@ async function octets(nom, base) {
 export function chargerCorps(sexe, base = "anatomie/") {
   const nom = sexe === "femme" ? "femme" : "homme";
   if (!memoire.has(nom)) {
-    const lire = (f) => octets(f, base).then(degzip);
+    // Fichier abime dans le cache : on le retire et on le redemande une fois.
+    const lire = (f) => octets(f, base).then((u) => degzip(u).catch(async () => { await oublier(f, base); return degzip(await octets(f, base)); }));
+    if (!memoire.size) menage();
     if (!memoire.has("maillage")) memoire.set("maillage", lire("maillage"));
     const p = Promise.all([memoire.get("maillage"), lire(nom)]).then(([m, c]) => assembler(m, c));
     memoire.set(nom, p);

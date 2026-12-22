@@ -35,6 +35,9 @@ function brancher() {
     // Une autre fenetre reste dessous : le prochain retour doit la viser.
     if (pile.length > 1) poserSentinelle();
     fermerFenetreDuDessus();
+    // Fermeture refusee (« Annuler ») : la fenetre est encore la une fois
+    // l'ecran redessine, le prochain retour doit donc la viser aussi.
+    setTimeout(() => { if (pile.length) poserSentinelle(); }, 80);
   });
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && pile.length) fermerFenetreDuDessus();

@@ -51,6 +51,9 @@ import { dureeSortie } from "../lib/mouvement.js";
 import { inscrireFenetre } from "./pile-fenetres.js";
 import { ChevronLeft, ChevronRight } from "./icones.jsx";
 
+let ouvertes = 0;
+let avantOuverture = "";
+
 export function SousPage({ open, onClose, titre, children }) {
   const fermerRef = useRef(onClose);
   fermerRef.current = onClose;
@@ -73,12 +76,15 @@ export function SousPage({ open, onClose, titre, children }) {
   useEffect(() => {
     if (!open) return undefined;
     // La page d'en dessous ne defile plus pendant que la sous-page est ouverte.
-    const avant = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    // Compteur commun : deux sous-pages fermees d'un coup rendent le defilement.
+    if (ouvertes++ === 0) {
+      avantOuverture = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+    }
     if (zone.current) zone.current.scrollTop = 0;
     const desinscrire = inscrireFenetre(() => fermerRef.current && fermerRef.current());
     return () => {
-      document.body.style.overflow = avant;
+      if (--ouvertes === 0) document.body.style.overflow = avantOuverture;
       desinscrire();
     };
   }, [open]);

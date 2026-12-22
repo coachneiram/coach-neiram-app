@@ -35,9 +35,13 @@ void peau(vec3 p, vec3 n, vec4 os, vec4 w, out vec3 q, out vec3 m){
 }`;
 const VS_CORPS = COMMUN + `
 layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec4 aO; layout(location=3) in vec4 aW; layout(location=4) in vec4 aM; layout(location=5) in float aV;
-uniform mat4 uVP, uLum;
-out vec3 vP, vN; out vec4 vM, vL; out float vV;` + PEAU + `
-void main(){ vec3 p, n; peau(aP, aN, aO, aW, p, n); vP = p; vN = n; vM = aM; vV = aV; vL = uLum * vec4(p + n*0.012, 1.0); gl_Position = uVP * vec4(p, 1.0); }`;
+uniform mat4 uVP, uLum; uniform vec4 uAct;
+out vec3 vP, vN; out vec4 vM, vL; out float vV, vA;` + PEAU + `
+void main(){ vec3 p, n;
+  // Intensite du moment, cote gauche ou droit ; le muscle qui travaille gonfle de quelques millimetres.
+  float g = smoothstep(-0.014, 0.014, aP.x), prin = mix(uAct.y, uAct.x, g), sec = mix(uAct.w, uAct.z, g);
+  vA = aM.y >= aM.z ? prin : sec;
+  peau(aP + aN * 0.0065 * vA * smoothstep(0.5, 1.0, aM.y + 0.6 * aM.z), aN, aO, aW, p, n); vP = p; vN = n; vM = aM; vV = aV; vL = uLum * vec4(p + n*0.012, 1.0); gl_Position = uVP * vec4(p, 1.0); }`;
 const VS_OMBRE_CORPS = COMMUN + `
 layout(location=0) in vec3 aP; layout(location=2) in vec4 aO; layout(location=3) in vec4 aW;
 uniform mat4 uLum;` + PEAU + `
@@ -81,7 +85,7 @@ vec3 eclairer(vec3 n, vec3 v, vec3 alb, float creux, float o, float brillance, f
   return alb*l*creux + force*s*vec3(1.0,0.98,0.95)*creux + vec3(0.80,0.88,1.0)*rim*0.55*creux*lisere;
 }`;
 const FS_CORPS = COMMUN + `
-in vec3 vP, vN; in vec4 vM, vL; in float vV; out vec4 o;` + LUMIERE + `
+in vec3 vP, vN; in vec4 vM, vL; in float vV, vA; out vec4 o;` + LUMIERE + `
 uniform vec3 uRouge, uRose; uniform float uDebug;
 void main(){
   vec3 n = normalize(vN), v = normalize(uOeil - vP);
@@ -97,17 +101,22 @@ void main(){
   float t = vM.y + vM.z, wt = max(fwidth(t), 1e-4), dansZone = smoothstep(0.5-wt*0.7, 0.5+wt*0.7, t);
   float e = vM.y - vM.z, we = max(fwidth(e), 1e-4), prin = smoothstep(-we*0.7, we*0.7, e);
   vec3 cible = mix(uRose, uRouge, prin);
+  // Au repos : rouge eteint, la zone reste reperable. A l'effort : rouge vif, eclaire de l'interieur.
+  float feu = smoothstep(0.1, 1.0, vA);
+  cible = mix(mix(vec3(0.085, 0.040, 0.046), cible, 0.20), cible * 1.22, feu);
+  // Cote qui ne travaille pas : la peau reprend presque sa couleur.
+  dansZone *= mix(0.12, 1.0, smoothstep(0.02, 0.14, vA));
   // Liseré de profondeur : le muscle s'assombrit legerement juste avant son bord.
   float bord = smoothstep(0.5, 0.80, t);
   cible *= mix(0.74, 1.0, bord);
   // Sous un vetement, le muscle teinte le tissu sans l'effacer : rouge sombre et mat, ourlet et bretelles lisibles.
-  vec3 teint = cible * mix(0.27, 0.31, prin) + vec3(0.012); teint = mix(teint, vec3(0.045,0.040,0.046), ourlet * 0.85);
+  vec3 teint = cible * mix(0.30, 0.62, feu) + vec3(0.012); teint = mix(teint, vec3(0.045,0.040,0.046), ourlet * 0.85);
   cible = mix(cible, teint, tissu);
   alb = mix(alb, cible, dansZone); force = mix(force, mix(0.10, 0.028, tissu), dansZone); bril = mix(bril, mix(30.0, 9.0, tissu), dansZone);
   float om = ombreDouce(vL);
   vec3 c = eclairer(n, v, alb, creux, om, bril, force, 1.0);
-  c += dansZone * prin * (1.0 - 0.82*tissu) * uRouge * 0.17 * mix(0.6, 1.0, bord) * creux;
-  if (uDebug > 1.5) { o = dansZone > 0.5 ? (prin > 0.5 ? vec4(1.0,0.0,0.0,1.0) : vec4(0.0,1.0,0.0,1.0)) : vec4(1.0,0.0,1.0,1.0); return; } // mesure de visibilite
+  c += dansZone * mix(0.35, 1.0, prin) * (1.0 - 0.62*tissu) * mix(uRose*0.6, uRouge, prin) * mix(0.02, 0.62, feu*feu) * mix(0.55, 1.0, bord) * creux;
+  if (uDebug > 1.5) { o = dansZone > 0.5 ? (prin > 0.5 && vA > 0.5 ? vec4(1.0,0.0,0.0,1.0) : vec4(0.0,1.0,0.0,1.0)) : vec4(1.0,0.0,1.0,1.0); return; } // mesure de visibilite
   if (uDebug > 0.5) c = mix(vec3(0.5), alb, 1.0) * (0.35 + 0.65*max(dot(n,v),0.0));
   o = vec4(ton(c), 1.0);
 }`;
@@ -219,8 +228,9 @@ export function creerMoteur(canvas, { conserver = false } = {}) {
      * os : Float32Array de quaternions duaux (8 par os).
      * objets : [{ cle, geo: () => {p, n, i}, m, c: [r,v,b,metal] }]
      * camera : { lacet, tangage, distance, cible, decalage }
+     * activite : intensite 0 a 1 [principal G, principal D, secondaire G, secondaire D]
      */
-    dessiner({ os, objets = [], camera, debug = 0 }) {
+    dessiner({ os, objets = [], camera, activite = [1, 1, 1, 1], debug = 0 }) {
       if (detruit || gl.isContextLost() || !corps) return;
       const ly = camera.lacet * D, lt = camera.tangage * D, C = camera.cible;
       const dirC = (y, t) => [Math.sin(y) * Math.cos(t), Math.sin(t), Math.cos(y) * Math.cos(t)];
@@ -253,7 +263,7 @@ export function creerMoteur(canvas, { conserver = false } = {}) {
         gl.uniform3fv(P.u.uOeil, oeil); gl.uniform3fv(P.u.uCle, cle); gl.uniform3fv(P.u.uAppoint, appoint); gl.uniform3fv(P.u.uContre, contre);
         gl.uniform1i(P.u.uOmbre, 0); gl.uniform1f(P.u.uPixel, 1 / TO);
       };
-      commun(PC); gl.uniform4fv(PC.u.uOs, os); gl.uniform3fv(PC.u.uRouge, [0.66, 0.012, 0.014]); gl.uniform3fv(PC.u.uRose, [0.46, 0.150, 0.135]); gl.uniform1f(PC.u.uDebug, debug);
+      commun(PC); gl.uniform4fv(PC.u.uOs, os); gl.uniform3fv(PC.u.uRouge, [0.66, 0.012, 0.014]); gl.uniform3fv(PC.u.uRose, [0.46, 0.150, 0.135]); gl.uniform1f(PC.u.uDebug, debug); gl.uniform4fv(PC.u.uAct, activite);
       gl.enable(gl.CULL_FACE); gl.bindVertexArray(corps.vao); gl.drawElements(gl.TRIANGLES, corps.nb, gl.UNSIGNED_INT, 0); gl.disable(gl.CULL_FACE);
       commun(PO); gl.uniform1f(PO.u.uAlpha, 1);
       for (const o of objets) { if (o.face && (oeil[2] - o.m[14]) * o.face < 0) continue; const g = geos.get(o.cle); gl.bindVertexArray(g.vao); gl.uniformMatrix4fv(PO.u.uM, false, o.m); gl.uniform4fv(PO.u.uCouleur, o.c); gl.drawElements(gl.TRIANGLES, g.nb, gl.UNSIGNED_SHORT, 0); }

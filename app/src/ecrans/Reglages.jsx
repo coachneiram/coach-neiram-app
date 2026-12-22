@@ -53,6 +53,7 @@ import { profilApresActivation } from "../lib/feu-vert.js";
 import { TEXTES_PLATEFORME, enregistrerCodePlateforme, lireCodePlateforme, oublierCodePlateforme } from "../lib/plateforme.js";
 import { LienAide, LienNouveautes, RappelsAppFermee, TestNotifications } from "../ui/Annonces.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
+import { TEXTES_SERIES } from "../lib/series.js";
 import { accordDonne, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
 import { Download, Dumbbell, HelpCircle, Moon, Sparkles, Star, Upload, UtensilsCrossed, X } from "../ui/icones.jsx";
 import { Bell, Key, User } from "../ui/icones-refonte.jsx";
@@ -438,6 +439,12 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
 
   const set = (modif) => setValue((v) => ({ ...v, ...modif }));
 
+  // Retour, croix ou toucher a cote : on previent si rien n'est enregistre.
+  const fermer = () => {
+    if (value && JSON.stringify(value) !== JSON.stringify(profile) && !window.confirm(TEXTES_SERIES.quitterModifs)) return;
+    onClose();
+  };
+
   const exporter = async () => {
     try {
       const resultat = await exporterSauvegarde(construireSauvegarde(), value.name);
@@ -505,7 +512,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="Réglages" iconeFermer={X}>
+    <Modal open={open} onClose={fermer} title="Réglages" iconeFermer={X}>
       {value && (
         <>
           <Groupe titre={TR.profil}>

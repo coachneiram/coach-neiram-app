@@ -10,6 +10,9 @@ import { IDS_MOUVEMENTS, LIBELLES_MUSCLES, listeMuscles, mouvementPour, musclesD
 import { MOUVEMENTS } from "../app/src/anatomie/mouvements.js";
 import { creerSquelette } from "../app/src/anatomie/squelette.js";
 import { etat, objets, phase, preparer } from "../app/src/anatomie/animation.js";
+import { activite, natureDe, preparerActivation } from "../app/src/anatomie/activation.js";
+import { troisQuarts } from "../app/src/anatomie/angles.js";
+import { createHash } from "node:crypto";
 import { VERSION_CORPS, CREDIT_CORPS } from "../app/src/anatomie/corps.js";
 import { BUTEES, controler, corps } from "../scripts-migration/outils/anatomie-audit.mjs";
 
@@ -133,4 +136,39 @@ test("légende : les faisceaux d'un même muscle portent un seul nom", () => {
   assert.equal(listeMuscles(["pectoraux_haut"]), "Haut des pectoraux");
   assert.equal(listeMuscles(["deltoide_avant", "deltoide_moyen"]), "Épaules");
   assert.equal(listeMuscles(["triceps", "deltoide_avant"]), "Triceps, avant de l'épaule");
+});
+
+/* ───────── Activation des muscles ───────── */
+const niveaux = (id, sexe = "homme", n = 60) => { const A = preparer(S[sexe], id), X = preparerActivation(A, (t) => etat(A, t)); return Array.from({ length: n }, (_, i) => { const t = (i / n) * A.duree; return { l: phase(A, t), a: activite(X, etat(A, t), t) }; }); };
+
+test("activation : chaque mouvement s'allume, sans saut ni valeur hors de 0 à 1", () => {
+  for (const id of IDS_MOUVEMENTS) {
+    const A = preparer(S.homme, id), v = niveaux(id, "homme", Math.ceil(A.duree * 60));
+    assert.ok(v.every((x) => x.a.every((k) => k >= 0 && k <= 1)), id);
+    assert.ok(Math.max(...v.map((x) => Math.max(x.a[0], x.a[1]))) >= 0.74, id + " reste éteint");
+    for (let i = 1; i < v.length; i++) for (let k = 0; k < 4; k++) assert.ok(Math.abs(v[i].a[k] - v[i - 1].a[k]) < 0.3, `${id} : saut`);
+  }
+});
+
+test("activation : un aller-retour a toujours un effort et un retour freiné", () => {
+  const sans = /^(planche|gainage|chaise-mur|russian-twist|rotation|grand-etirement|extension-thoracique-mur)/;
+  for (const id of IDS_MOUVEMENTS) {
+    const M = MOUVEMENTS[id]; if (M.dyn || M.cles.length !== 2 || sans.test(id)) continue;
+    assert.deepEqual(M.cles.map((c) => natureDe(c.l)).sort(), ["effort", "frein"], id + " : " + M.cles.map((c) => c.l).join(" | "));
+  }
+});
+
+test("activation : seul le côté qui travaille s'allume", () => {
+  const cote = (id) => { const v = niveaux(id), m = [0, 1].map((k) => Math.max(...v.map((x) => x.a[k]))); return m[0] > 0.8 && m[1] < 0.3 ? "G" : m[1] > 0.8 && m[0] < 0.3 ? "D" : "deux"; };
+  for (const id of ["curl-concentration", "tirage-vertical-unilateral", "leg-extension-unilateral", "kickback-fessier-poulie", "clamshell", "squat-bulgare", "step-up", "rowing-haltere"]) assert.notEqual(cote(id), "deux", id);
+  for (const id of ["squat-barre", "dev-couche", "curl-halteres", "hip-thrust-barre", "tirage-vertical", "fente-alternee", "marche"]) assert.equal(cote(id), "deux", id);
+});
+
+test("bouton « 3/4 » : un angle de trois quarts pour chaque mouvement et chaque corps", () => {
+  for (const id of IDS_MOUVEMENTS) for (const s of ["homme", "femme"]) { const a = troisQuarts(id, s); assert.ok(a && [45, 135].includes(Math.abs(a[0])) && a[1] >= 10 && a[1] <= 45, id + " " + s); }
+});
+
+test("fichiers du corps modifiés : VERSION_CORPS doit changer, sinon les clients gardent les anciens", () => {
+  const h = createHash("sha256"); for (const f of ["maillage", "homme", "femme"]) h.update(readFileSync(new URL("../app/public/anatomie/" + f + ".bin", import.meta.url)));
+  assert.deepEqual({ version: VERSION_CORPS, empreinte: h.digest("hex").slice(0, 16) }, { version: 1, empreinte: "4fa513ccf9163966" });
 });
