@@ -12,6 +12,7 @@ import {
   C, cyl, sph, boite, disque, tube, arc, barre, barreMains, haltere, halteres, haltereVertical, kettlebell, barreEZ, cable, elastique, colonne, poulie, tirantPoulie,
   etrier, corde, barreCable, barreTirage, triangle, dossier, appuiPoitrine, siege, banc, rouleau, caisse, levier, montant, rails, tapisSol
 } from "./materiel.js";
+import { ajouterMarques } from "./mouvements-marques.js";
 
 /** Pan de mur dont la face utile regarde vers `sens` (z) ; invisible vu de l'autre cote. */
 const mur = (z, sens) => ({ ...boite([0, 1.05, z], null, [1.4, 2.1, 0.06], C.mur, 0.01), sansOmbre: true, face: sens });
@@ -818,3 +819,6 @@ hanches-90-90 hanches-90-90-dynamique:150 14
 cercles-bras:35 30
 rotations-epaules:155 10
 respiration:64 34`.split("\n")) { const [ids, v] = l.split(":"); for (const id of ids.split(" ")) M[id].vue = v.split(" ").map(Number); }
+
+/* Machines et barres des clubs : reprennent des poses ci-dessus, donc ajoutees en dernier. */
+ajouterMarques(M, { P, tirer, descendre, tenir, couche, PIEDS, DEB, HAUT });

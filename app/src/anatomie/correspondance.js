@@ -122,6 +122,52 @@ fe mf|:etirement-fessier
 pe|ob tm:ouverture-thoracique
 ad fe|ob is:grand-etirement
 ab|:respiration
+ph pe|da:ecarte-convergent
+ph|pe da:ecarte-convergent-haut
+pe|ph da:ecarte-convergent-bas
+pe|da tr ph:dev-decline-barre
+da dm|tr th qu:viking-press
+gd|tm bi dr:tirage-haut-convergent tirage-bas-convergent
+gd bi|tm dr:tirage-supination-convergent tractions-supination
+gd|bi tm dr:tirage-vertical-large-convergent tractions-neutre
+tm dr|gd bi:seal-row t-bar-appui
+gd tm|bi dr ab:rowing-sangles
+th|tm:shrug-assis
+bi|av:curl-pupitre curl-pupitre-alterne
+tr|av:triceps-nuque-machine
+av|:flexion-poignets
+cu|:cou-flexion
+cu th|:cou-extension
+qu fe|ad lo:v-squat-inverse squat-levier squat-safety
+qu|fe ad:presse-verticale presse-inclinee-unilaterale
+qu fe|is mf:fente-machine
+qu|ab:sissy-squat
+qu fe|mo is:power-runner
+qu|:leg-extension-debout
+is|mo:leg-curl-genoux
+is|fe mo:nordic-curl
+is|fe lo mo:glute-ham-raise
+ab|ob qu:ghd-sit-up
+fe is|lo:reverse-hyper
+ti|:tibial-machine
+mo|:mollets-donkey
+mf|fe:abduction-debout-machine
+ad|:adduction-debout-machine
+qu|ab:flexion-hanche-machine
+fe|is:extension-hanche-machine kickback-genoux-machine
+fe|is qu:hip-thrust-debout
+ob|ab:crunch-oblique-machine
+ab|ob:crunch-total-machine crunch-decline releve-jambes-suspendu releve-genoux-chaise
+ab|ob gd lo:roue-abdominale
+fe qu is|lo th da mo:epaule-debout epaule-squat epaule-suspendu epaule-jete
+fe qu is|lo th dm mo:arrache-debout arrache arrache-suspendu
+fe qu is|lo th mo:tirage-epaule tirage-arrache
+da dm|tr qu fe:developpe-pousse jete-fendu
+qu fe|da dm th ab:squat-bras-tendus
+gd|ab tr is:skierg
+da av|ab gd:corde-ondulatoire
+ab gd|fe da:slam-ball
+qu fe|da tr:wall-ball
 `;
 const TABLE = {};
 for (const l of MUSCLES.trim().split("\n")) {
@@ -377,6 +423,73 @@ rowing-elastique-unilateral: Rowing unilatéral élastique
 triceps-elastique-unilateral: Triceps unilatéral élastique
 marche-fermier: Marche du fermier
 course: De 0 à 5 km | De 5 à 10 km | Course à pied | Footing
+ecarte-convergent: Écarté convergent
+ecarte-convergent-haut: Écarté convergent haut de poitrine
+ecarte-convergent-bas: Écarté convergent bas de poitrine
+dev-decline-barre: Développé décliné barre
+viking-press: Viking press
+tirage-haut-convergent: Tirage haut convergent (high row)
+tirage-bas-convergent: Tirage bas convergent (low row)
+tirage-supination-convergent: Tirage supination convergent
+tirage-vertical-large-convergent: Tirage vertical large convergent
+seal-row: Seal row barre | Seal row
+t-bar-appui: T-bar avec appui poitrine
+rowing-sangles: Rowing aux sangles (TRX) | Rowing aux sangles | Rowing TRX
+tractions-supination: Tractions supination | Chin-up
+tractions-neutre: Tractions prise neutre
+shrug-assis: Shrug assis machine
+curl-pupitre: Curl au pupitre barre EZ | Curl au pupitre
+curl-pupitre-alterne: Curl au pupitre alterné machine
+triceps-nuque-machine: Extension triceps nuque machine
+flexion-poignets: Flexion des poignets barre
+cou-flexion: Flexion du cou machine
+cou-extension: Extension du cou machine
+v-squat-inverse: V Squat inversé
+squat-levier: Squat machine à levier
+squat-safety: Squat safety bar
+presse-verticale: Presse à cuisses verticale
+presse-inclinee-unilaterale: Presse à cuisses une jambe
+fente-machine: Fentes machine
+sissy-squat: Sissy squat
+power-runner: Power runner
+leg-extension-debout: Leg extension debout
+leg-curl-genoux: Leg curl à genoux
+nordic-curl: Nordic curl assisté
+glute-ham-raise: Glute ham raise
+ghd-sit-up: Sit-up au GHD
+reverse-hyper: Reverse hyper
+tibial-machine: Tibia raise machine
+mollets-donkey: Mollets donkey machine
+abduction-debout-machine: Abduction debout machine
+adduction-debout-machine: Adduction debout machine
+flexion-hanche-machine: Flexion de hanche machine
+extension-hanche-machine: Extension de hanche machine
+kickback-genoux-machine: Kickback fessier à genoux machine
+hip-thrust-debout: Hip thrust debout machine
+crunch-oblique-machine: Crunch oblique machine
+crunch-total-machine: Crunch complet machine
+crunch-decline: Crunch banc décliné
+releve-jambes-suspendu: Relevé de jambes suspendu
+releve-genoux-chaise: Relevé de genoux à la chaise romaine
+roue-abdominale: Roue abdominale
+extension-lombaires: Extension lombaires au banc 45°
+dips: Dips barres parallèles
+epaule-debout: Épaulé debout (power clean)
+epaule-squat: Épaulé (squat clean)
+epaule-suspendu: Épaulé suspendu (hang clean)
+epaule-jete: Épaulé-jeté (clean & jerk)
+arrache-debout: Arraché debout (power snatch)
+arrache: Arraché (snatch)
+arrache-suspendu: Arraché suspendu (hang snatch)
+tirage-epaule: Tirage d'épaulé (clean pull)
+tirage-arrache: Tirage d'arraché (snatch pull)
+developpe-pousse: Développé poussé (push press)
+jete-fendu: Jeté fendu (split jerk)
+squat-bras-tendus: Squat bras tendus (overhead squat)
+skierg: SkiErg
+corde-ondulatoire: Battle rope
+slam-ball: Slam ball
+wall-ball: Wall ball
 `;
 const EXACT = new Map();
 for (const l of NOMS.trim().split("\n")) { const i = l.indexOf(": "); for (const n of l.slice(i + 2).split("|")) EXACT.set(nettoyer(n), l.slice(0, i)); }

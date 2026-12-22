@@ -13,28 +13,16 @@
 
 import { EXERCISE_LIBRARY } from "./catalogues.js";
 import { cleExercice, videoExercice } from "./constructeur-seances.js";
+import { exerciceDuModele, machinesDe } from "./machines-marques.js";
 import { mouvementPour } from "../anatomie/correspondance.js";
 
 /** Fiches dont l'exercice n'est pas dans la bibliothèque : un client peut taper ces noms lui-même. */
 export const FICHES_HORS_BIBLIOTHEQUE = [
-  "Arraché (snatch)",
-  "Épaulé-jeté (clean & jerk)",
-  "Arraché debout (power snatch)",
-  "Épaulé debout (power clean)",
-  "Épaulé (squat clean)",
-  "Arraché suspendu (hang snatch)",
-  "Épaulé suspendu (hang clean)",
-  "Jeté fendu (split jerk)",
-  "Développé poussé (push press)",
-  "Tirage d'arraché (snatch pull)",
-  "Tirage d'épaulé (clean pull)",
-  "Squat bras tendus (overhead squat)",
   "Équilibre d'arraché (snatch balance)",
   "Tractions lestées",
   "Dips lestés",
   "Muscle-up lesté",
   "Muscle-up",
-  "Dips",
   "Tractions australiennes (barre basse)",
   "Pompes en équilibre contre le mur",
   "Équilibre sur les mains contre le mur",
@@ -77,7 +65,17 @@ export const AUTRES_NOMS = {
   "Planche": "Gainage planche",
   "Crunch": "Crunchs",
   "Marche inclinée": "Marche inclinée (tapis)",
-  "Fentes arrière (poids du corps)": "Fentes arrière"
+  "Fentes arrière (poids du corps)": "Fentes arrière",
+  "Dips barres parallèles": "Dips",
+  "Chin-up": "Tractions supination",
+  "High row": "Tirage haut convergent (high row)",
+  "Low row": "Tirage bas convergent (low row)",
+  "Rowing TRX": "Rowing aux sangles (TRX)",
+  "Curl au pupitre": "Curl au pupitre barre EZ",
+  "Développé décliné": "Développé décliné barre",
+  "Seal row": "Seal row barre",
+  "Farmer walk": "Marche du fermier",
+  "Safety squat": "Squat safety bar"
 };
 
 /** Gestes du programme Feu Vert : l'exercice de la bibliothèque qui montre le même mouvement. */
@@ -92,7 +90,7 @@ export const EXERCICE_DU_GESTE = {
   presse: "Presse à cuisses"
 };
 
-/** « Complément : pompes inclinées mains sur banc » désigne les pompes inclinées ; la marche du fermier n'a pas de fiche. */
+/** « Complément : pompes inclinées mains sur banc » désigne les pompes inclinées  ; la marche du fermier s'ouvre depuis la bibliothèque, pas depuis ce libellé. */
 export const exerciceDuComplement = (libelle) => (/pompes inclinées/i.test(String(libelle || "")) ? "Pompes inclinées" : null);
 
 const NOMS = new Map(
@@ -100,11 +98,11 @@ const NOMS = new Map(
 );
 const ALIAS = new Map(Object.entries(AUTRES_NOMS).map(([n, cible]) => [cleExercice(n), cible]));
 
-/** Nom de l'exercice dont on a la fiche (accents et casse indifférents), ou null. */
+/** Nom de l'exercice dont on a la fiche (accents et casse indifférents ; un modèle de machine marche aussi), ou null. */
 export function nomDeFiche(nom) {
   const cle = cleExercice(nom);
   if (!cle) return null;
-  return NOMS.get(cle) || ALIAS.get(cle) || null;
+  return NOMS.get(cle) || ALIAS.get(cle) || NOMS.get(exerciceDuModele(cle)) || null;
 }
 
 /** Mouvement en 3D et muscles d'un exercice : sous son nom, sinon sous celui de sa fiche. */
@@ -122,6 +120,9 @@ export const videoDe = (nom) => videoExercice(nom) || (nomDeFiche(nom) ? videoEx
 
 /** Y a-t-il quelque chose à montrer pour cet exercice ? Sinon, pas de bouton « Voir le mouvement ». */
 export const aUneFiche = (nom) => !!(nomDeFiche(nom) || mouvementDe(nom) || videoDe(nom));
+
+/** Modèles de machines où se fait cet exercice : [{ marque, modeles }]. */
+export const modelesDe = (nom) => machinesDe(nomDeFiche(nom) || nom);
 
 /** Textes de la fiche, chargés à la demande. null si l'exercice n'en a pas. */
 export async function chargerFiche(nom) {
@@ -141,6 +142,7 @@ export const TEXTES_FICHE = {
   secondaires: "Aussi sollicités",
   commentFaire: "Comment faire",
   materiel: "Reconnaître le matériel",
+  modeles: "En salle, cherche une de ces machines",
   reglages: "Réglages",
   erreurs: "Erreurs fréquentes",
   combien: (n) => `${n} à éviter`,

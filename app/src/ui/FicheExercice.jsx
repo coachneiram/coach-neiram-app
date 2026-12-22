@@ -14,7 +14,7 @@
 import { Component, lazy, Suspense, useEffect, useState } from "react";
 import { COLORS, POLICES } from "../tokens.js";
 import { LIBELLES_MUSCLES } from "../anatomie/correspondance.js";
-import { aUneFiche, chargerFiche, mouvementDe, nomPourMouvement, TEXTES_FICHE as T, videoDe } from "../lib/fiches-exercices.js";
+import { aUneFiche, chargerFiche, mouvementDe, nomPourMouvement, TEXTES_FICHE as T, videoDe, modelesDe } from "../lib/fiches-exercices.js";
 import { REL_LIEN_EXTERNE } from "../lib/passeport-plateforme.js";
 import { charger } from "../lib/stockage.js";
 import { ChevronRight } from "./icones.jsx";
@@ -118,6 +118,7 @@ function ContenuFiche({ nom }) {
     };
   }, [nom]);
   const video = videoDe(nom);
+  const modeles = modelesDe(nom);
   return (
     <div data-fiche-exercice={nom} className="fiche-contenu">
       <h3 className="fiche-nom">{nom}</h3>
@@ -134,6 +135,11 @@ function ContenuFiche({ nom }) {
             {fiche.machine && (
               <Repli titre={T.materiel} detail={fiche.materiel} attribut="fiche-materiel">
                 <p className="fiche-texte">{fiche.machine}</p>
+              </Repli>
+            )}
+            {modeles.length > 0 && (
+              <Repli titre={T.modeles} detail={modeles.map((m) => m.marque).join(", ")} attribut="fiche-modeles">
+                <Lignes lignes={modeles.map((m) => `${m.marque} : ${m.modeles.join(", ")}`)} />
               </Repli>
             )}
             {(fiche.reglages || []).length > 0 && (

@@ -7,6 +7,7 @@
 import { useMemo, useState } from "react";
 import { CARDIO_FIELD_DEFS } from "../lib/catalogues.js";
 import { cleExercice, filtrerBibliotheque } from "../lib/constructeur-seances.js";
+import { modeleTrouve } from "../lib/machines-marques.js";
 import { famillesPresentes, filtrerGroupes, musclePrincipal, musclesPresents, TEXTES_BIBLIOTHEQUE as T } from "../lib/bibliotheque-exercices.js";
 import { TEXTES_DEBUTANT } from "../lib/seance-du-jour.js";
 import { BoutonMouvement } from "./FicheExercice.jsx";
@@ -99,12 +100,14 @@ function Contenu({ groupes, recherche, onRecherche, onChoisir, onCreer, onOublie
           {groupe.custom && groupe.note && <p className="texte-doux">{groupe.note}</p>}
           {groupe.items.map((item) => {
             const principal = musclePrincipal(item.name);
+            const modele = modeleTrouve(item.name, recherche);
             const detail = [principal, detailDe(item)].filter(Boolean).join(" · ");
             return (
               <div key={item.name} className="biblio-ligne">
                 <button type="button" className="biblio-choix" onClick={() => onChoisir(item)}>
                   <span className="ligne-titre">{item.name}</span>
                   {detail && <span className="ligne-detail">{detail}</span>}
+                  {modele && <span className="ligne-detail" data-modele="">{modele}</span>}
                 </button>
                 <BoutonMouvement nom={item.name} onVoir={onVoir} court />
                 {groupe.custom && (

@@ -12,6 +12,8 @@
 
 import { num, round, todayISO } from "./dates.js";
 import { uid } from "./semaine.js";
+import { cleExercice } from "./cle-exercice.js";
+import { modeleTrouve } from "./machines-marques.js";
 import { fmtRPE, rpeFromRIR } from "./force.js";
 import { aSeriesSaisies, appliquerCharge, avecSeries, resumeSeries, serieRemplie } from "./series.js";
 import {
@@ -347,14 +349,7 @@ export function chargeSuivante(poids, rpe, rir) {
   return { weight: suivante, delta: round(suivante - w, 1), pct: regle.pct, reason: regle.label };
 }
 
-/** Nom d'exercice reduit a sa forme comparable (sans accents ni ponctuation). */
-export const cleExercice = (nom) =>
-  String(nom || "")
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
+export { cleExercice };
 
 /** Cles de tous les exercices de la bibliotheque fournie. */
 export function nomsBibliotheque() {
@@ -438,12 +433,15 @@ export function exerciceTape(nom, perso = []) {
  * exercice » sert aussi de recherche. Chaque mot tape doit apparaitre dans
  * le nom, accents et majuscules ignores (« dev couche » trouve « Développé
  * couché barre »). Les groupes vides disparaissent.
+ *
+ * Un modele de machine marche aussi : « hammer low row » trouve le tirage
+ * bas convergent, « panatta » montre tout ce qui se fait sur ses machines.
  */
 export function filtrerBibliotheque(groupes, recherche) {
   const mots = cleExercice(recherche).split(" ").filter(Boolean);
   if (!mots.length) return groupes;
   return groupes
-    .map((g) => ({ ...g, items: g.items.filter((it) => mots.every((m) => cleExercice(it.name).includes(m))) }))
+    .map((g) => ({ ...g, items: g.items.filter((it) => mots.every((m) => cleExercice(it.name).includes(m)) || modeleTrouve(it.name, recherche)) }))
     .filter((g) => g.items.length);
 }
 

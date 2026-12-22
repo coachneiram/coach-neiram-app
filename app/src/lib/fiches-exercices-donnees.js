@@ -4763,5 +4763,939 @@ export const FICHES_EXERCICES = [
       "Laisser le genou d'appui rentrer vers l'intérieur.",
       "Décoller le talon en bas du mouvement."
     ]
+  },
+  {
+    "nom": "Écarté convergent",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec dossier et deux longs bras séparés qui se referment devant toi, disques sur les côtés.",
+    "reglages": [
+      "Siège : poignées à hauteur du milieu de la poitrine.",
+      "Départ : les bras ouverts sans tirer sur l'avant des épaules."
+    ],
+    "execution": [
+      "Dos collé, omoplates serrées, coudes à peine pliés.",
+      "Rapproche les mains en arc de cercle, comme pour enlacer un arbre.",
+      "Rouvre lentement jusqu'à sentir l'étirement de la poitrine."
+    ],
+    "erreurs": [
+      "Plier les coudes et transformer le geste en développé.",
+      "Laisser les épaules partir vers l'avant."
+    ]
+  },
+  {
+    "nom": "Écarté convergent haut de poitrine",
+    "materiel": "Machine à charge libre",
+    "machine": "Même machine que l'écarté, mais les bras montent en se refermant.",
+    "reglages": [
+      "Siège : poignées sous la hauteur des épaules au départ."
+    ],
+    "execution": [
+      "Dos collé, coudes à peine pliés, mains basses et ouvertes.",
+      "Monte les mains en les rapprochant, jusqu'à hauteur du front.",
+      "Redescends lentement par le même chemin."
+    ],
+    "erreurs": [
+      "Hausser les épaules en montant.",
+      "Cambrer pour finir la série."
+    ]
+  },
+  {
+    "nom": "Écarté convergent bas de poitrine",
+    "materiel": "Machine à charge libre",
+    "machine": "Même machine que l'écarté, mais les bras descendent en se refermant.",
+    "reglages": [
+      "Siège : poignées à hauteur des épaules au départ."
+    ],
+    "execution": [
+      "Dos collé, poitrine haute, coudes à peine pliés.",
+      "Descends les mains en les rapprochant, jusqu'au bas du ventre.",
+      "Rouvre lentement, sans hausser les épaules."
+    ],
+    "erreurs": [
+      "Pencher le buste pour pousser avec le poids du corps.",
+      "Rouvrir trop vite."
+    ]
+  },
+  {
+    "nom": "Viking press",
+    "materiel": "Machine à charge libre",
+    "machine": "Debout, deux poignées fixées à de longs bras articulés devant toi, chargés avec des disques.",
+    "reglages": [
+      "Hauteur : poignées à hauteur des épaules au départ."
+    ],
+    "execution": [
+      "Pieds à largeur de hanches, ventre et fessiers serrés, paumes face à face.",
+      "Pousse les poignées vers le haut et un peu vers l'avant.",
+      "Redescends jusqu'aux épaules en contrôle."
+    ],
+    "erreurs": [
+      "Cambrer le bas du dos pour finir.",
+      "Partir avec les poignées trop basses."
+    ]
+  },
+  {
+    "nom": "Tirage haut convergent (high row)",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec appui poitrine, deux bras au-dessus et devant toi, disques en haut de la machine.",
+    "reglages": [
+      "Siège : bras tendus quand tu attrapes les poignées.",
+      "Appui poitrine : le buste touche sans être écrasé."
+    ],
+    "execution": [
+      "Poitrine contre l'appui, attrape les poignées en hauteur.",
+      "Tire les coudes vers le bas et l'arrière, jusqu'au haut du ventre.",
+      "Laisse remonter lentement, bras presque tendus."
+    ],
+    "erreurs": [
+      "Se pencher en arrière pour tirer.",
+      "Hausser les épaules."
+    ]
+  },
+  {
+    "nom": "Tirage bas convergent (low row)",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec appui poitrine, poignées basses à hauteur du ventre, bras articulés en hauteur.",
+    "reglages": [
+      "Siège : poignées à hauteur du nombril.",
+      "Appui poitrine : bras tendus au départ."
+    ],
+    "execution": [
+      "Poitrine contre l'appui, paumes face à face.",
+      "Tire les coudes vers les hanches, près du corps.",
+      "Serre les omoplates une seconde, puis reviens lentement."
+    ],
+    "erreurs": [
+      "Décoller la poitrine de l'appui.",
+      "Tirer avec les bras avant de bouger les omoplates."
+    ]
+  },
+  {
+    "nom": "Tirage supination convergent",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec appui poitrine et poignées hautes à prendre paumes vers le haut.",
+    "reglages": [
+      "Siège : bras tendus vers le haut et l'avant au départ."
+    ],
+    "execution": [
+      "Attrape les poignées paumes vers toi, poitrine contre l'appui.",
+      "Tire vers le nombril en gardant les coudes près du corps.",
+      "Remonte lentement jusqu'à l'étirement du dos."
+    ],
+    "erreurs": [
+      "Casser les poignets.",
+      "Finir le geste en balançant le buste."
+    ]
+  },
+  {
+    "nom": "Tirage vertical large convergent",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec boudins sur les cuisses et deux poignées très écartées au-dessus de la tête.",
+    "reglages": [
+      "Boudins : cuisses calées, pieds à plat.",
+      "Siège : bras tendus en haut."
+    ],
+    "execution": [
+      "Attrape large, poitrine haute.",
+      "Tire les coudes vers les côtes.",
+      "Remonte lentement, sans décoller les fesses."
+    ],
+    "erreurs": [
+      "Tirer derrière la nuque.",
+      "Partir en arrière à chaque répétition."
+    ]
+  },
+  {
+    "nom": "T-bar avec appui poitrine",
+    "materiel": "Machine à charge libre",
+    "machine": "Plan incliné pour la poitrine, plateforme pour les pieds et barre chargée devant un pivot au sol.",
+    "reglages": [
+      "Plateforme : le haut de l'appui arrive sous les clavicules.",
+      "Prise : large pour le haut du dos, neutre pour l'épaisseur."
+    ],
+    "execution": [
+      "Poitrine posée, bras tendus, dos plat.",
+      "Tire les coudes vers l'arrière, jusqu'à serrer les omoplates.",
+      "Redescends sans relâcher les épaules d'un coup."
+    ],
+    "erreurs": [
+      "Décoller la poitrine pour tricher.",
+      "Relever la tête et casser la nuque."
+    ]
+  },
+  {
+    "nom": "Shrug assis machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec petit dossier et une poignée de chaque côté, au niveau des hanches.",
+    "reglages": [
+      "Siège : bras tendus, poignées au bout des doigts."
+    ],
+    "execution": [
+      "Assis droit, bras tendus le long du corps.",
+      "Hausse les épaules vers les oreilles.",
+      "Tiens une seconde, puis relâche lentement."
+    ],
+    "erreurs": [
+      "Rouler les épaules.",
+      "Plier les coudes."
+    ]
+  },
+  {
+    "nom": "Curl au pupitre alterné machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Pupitre incliné pour les bras et deux poignées indépendantes.",
+    "reglages": [
+      "Siège : aisselles au bord du pupitre.",
+      "Axe : coudes en face du pivot."
+    ],
+    "execution": [
+      "Bras posés à plat sur le pupitre, paumes vers le haut.",
+      "Plie un bras sans décoller le coude, redescends en 2 secondes.",
+      "Change de bras."
+    ],
+    "erreurs": [
+      "Décoller le coude du pupitre.",
+      "Laisser tomber la charge en bas."
+    ]
+  },
+  {
+    "nom": "Extension triceps nuque machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Siège avec appuis pour l'arrière des bras et poignées derrière la tête.",
+    "reglages": [
+      "Siège : coudes en face du pivot, bras vers le haut."
+    ],
+    "execution": [
+      "Dos collé, mains derrière la tête, coudes vers l'avant.",
+      "Tends les bras sans bouger les coudes.",
+      "Reviens lentement jusqu'à l'étirement."
+    ],
+    "erreurs": [
+      "Écarter les coudes.",
+      "Cambrer le bas du dos."
+    ]
+  },
+  {
+    "nom": "V Squat inversé",
+    "materiel": "Machine à charge libre",
+    "machine": "Machine de V squat prise face au dossier : poitrine contre l'appui, épaules sous les boudins.",
+    "reglages": [
+      "Plateforme : pieds au milieu, talons bien posés.",
+      "Sécurité : retire-la une fois debout."
+    ],
+    "execution": [
+      "Poitrine contre l'appui, pieds à largeur d'épaules.",
+      "Recule les fesses et descends jusqu'à cuisses parallèles.",
+      "Pousse la plateforme avec tout le pied."
+    ],
+    "erreurs": [
+      "Arrondir le bas du dos en bas.",
+      "Décoller les talons."
+    ]
+  },
+  {
+    "nom": "Squat machine à levier",
+    "materiel": "Machine à charge libre",
+    "machine": "Debout sous deux boudins d'épaules reliés à de longs bras chargés de disques.",
+    "reglages": [
+      "Hauteur : genoux un peu pliés sous les boudins au départ."
+    ],
+    "execution": [
+      "Épaules sous les boudins, mains sur les poignées, pieds à largeur d'épaules.",
+      "Descends en gardant le dos plat et les talons au sol.",
+      "Pousse le sol pour remonter."
+    ],
+    "erreurs": [
+      "Laisser les genoux rentrer.",
+      "Remonter les fesses avant le buste."
+    ]
+  },
+  {
+    "nom": "Presse à cuisses verticale",
+    "materiel": "Machine à charge libre",
+    "machine": "Allongé sur le dos sous un plateau qui coulisse de haut en bas.",
+    "reglages": [
+      "Sécurités : place les butées avant de charger.",
+      "Pieds : au milieu du plateau, à largeur de hanches."
+    ],
+    "execution": [
+      "Dos et bassin à plat sur le tapis, mains sur les poignées.",
+      "Déverrouille, puis descends jusqu'à ce que les genoux passent 90°.",
+      "Pousse sans verrouiller les genoux."
+    ],
+    "erreurs": [
+      "Décoller le bassin en bas.",
+      "Pousser avec la pointe des pieds."
+    ]
+  },
+  {
+    "nom": "Presse à cuisses une jambe",
+    "materiel": "Machine à charge libre",
+    "machine": "Presse inclinée ordinaire, avec un seul pied sur le plateau.",
+    "reglages": [
+      "Charge : commence à moins de la moitié de ta charge à deux jambes."
+    ],
+    "execution": [
+      "Un pied au milieu du plateau, l'autre posé au sol.",
+      "Descends en gardant le genou dans l'axe du pied.",
+      "Pousse sans verrouiller, puis change de jambe."
+    ],
+    "erreurs": [
+      "Laisser le bassin tourner.",
+      "Le genou qui rentre vers l'intérieur."
+    ]
+  },
+  {
+    "nom": "Fentes machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Boudins d'épaules guidés sur des rails, pour descendre en fente sans perdre l'équilibre.",
+    "reglages": [
+      "Pieds : un grand pas entre l'avant et l'arrière."
+    ],
+    "execution": [
+      "Épaules sous les boudins, un pied devant, l'autre derrière sur la pointe.",
+      "Descends droit, genou arrière vers le sol.",
+      "Pousse dans le talon avant."
+    ],
+    "erreurs": [
+      "Pousser avec la jambe arrière.",
+      "Un pas trop court qui fait décoller le talon avant."
+    ]
+  },
+  {
+    "nom": "Power runner",
+    "materiel": "Machine à charge libre",
+    "machine": "Appui poitrine et boudins d'épaules, deux pédales chargées qui bougent l'une après l'autre.",
+    "reglages": [
+      "Appui : buste penché, dos plat."
+    ],
+    "execution": [
+      "Épaules contre les boudins, un pied sur chaque pédale.",
+      "Pousse une jambe vers l'arrière pendant que l'autre remonte.",
+      "Garde un rythme régulier, sans rebond."
+    ],
+    "erreurs": [
+      "Arrondir le dos.",
+      "Pousser par à-coups."
+    ]
+  },
+  {
+    "nom": "Leg extension debout",
+    "materiel": "Machine à charge libre",
+    "machine": "Debout sur une jambe, cuisse contre un appui et rouleau devant la cheville.",
+    "reglages": [
+      "Pivot : en face du genou.",
+      "Rouleau : juste au-dessus du pied."
+    ],
+    "execution": [
+      "Tiens les poignées, cuisse calée contre l'appui.",
+      "Tends la jambe, tiens une seconde.",
+      "Redescends en 2 secondes, puis change de jambe."
+    ],
+    "erreurs": [
+      "Balancer le buste.",
+      "Lancer la charge."
+    ]
+  },
+  {
+    "nom": "Leg curl à genoux",
+    "materiel": "Machine à charge libre",
+    "machine": "Un genou posé sur un coussin, buste penché sur l'appui, rouleau derrière la cheville qui travaille.",
+    "reglages": [
+      "Pivot : en face du genou.",
+      "Rouleau : au-dessus du talon."
+    ],
+    "execution": [
+      "Buste posé, hanches immobiles.",
+      "Ramène le talon vers la fesse.",
+      "Redescends lentement, puis change de jambe."
+    ],
+    "erreurs": [
+      "Creuser le bas du dos.",
+      "Monter la hanche pour finir."
+    ]
+  },
+  {
+    "nom": "Nordic curl assisté",
+    "materiel": "Machine à charge libre",
+    "machine": "À genoux, chevilles bloquées sous un rouleau ; un bras chargé soutient la poitrine.",
+    "reglages": [
+      "Assistance : plus tu mets de charge, plus la machine t'aide."
+    ],
+    "execution": [
+      "Corps droit des genoux à la tête, fessiers serrés.",
+      "Penche-toi vers l'avant le plus lentement possible.",
+      "Remonte avec l'arrière des cuisses."
+    ],
+    "erreurs": [
+      "Plier les hanches.",
+      "Se laisser tomber à mi-chemin."
+    ]
+  },
+  {
+    "nom": "Glute ham raise",
+    "materiel": "Machine à charge libre",
+    "machine": "Banc avec un gros coussin arrondi devant les cuisses et un blocage pour les chevilles.",
+    "reglages": [
+      "Plateau des pieds : genoux juste derrière le coussin."
+    ],
+    "execution": [
+      "Chevilles calées, corps droit, fessiers serrés.",
+      "Descends jusqu'à l'horizontale, genoux qui se tendent.",
+      "Remonte en tirant avec l'arrière des cuisses."
+    ],
+    "erreurs": [
+      "Creuser le bas du dos.",
+      "Casser les hanches pour remonter."
+    ]
+  },
+  {
+    "nom": "Reverse hyper",
+    "materiel": "Machine à charge libre",
+    "machine": "Buste à plat ventre sur un banc haut, jambes dans le vide accrochées à un bras chargé.",
+    "reglages": [
+      "Position : le bord du banc au pli des hanches."
+    ],
+    "execution": [
+      "Tiens les poignées, ventre serré.",
+      "Monte les jambes à l'horizontale en serrant les fessiers.",
+      "Laisse redescendre sans élan."
+    ],
+    "erreurs": [
+      "Monter trop haut et creuser le dos.",
+      "Balancer la charge."
+    ]
+  },
+  {
+    "nom": "Tibia raise machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Assis, talons sur un support et rouleau posé sur le dessus des pieds.",
+    "reglages": [
+      "Rouleau : sur le dessus du pied, près des orteils."
+    ],
+    "execution": [
+      "Talons fixes, genoux immobiles.",
+      "Remonte la pointe des pieds vers toi.",
+      "Redescends en 2 secondes."
+    ],
+    "erreurs": [
+      "Décoller les talons.",
+      "Aller trop vite."
+    ]
+  },
+  {
+    "nom": "Mollets donkey machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Buste penché sur des appuis, coussin chargé sur le bas du dos et marche sous l'avant du pied.",
+    "reglages": [
+      "Coussin : sur le bassin, jamais sur la colonne."
+    ],
+    "execution": [
+      "Avant du pied sur la marche, jambes presque tendues.",
+      "Descends les talons, puis monte sur la pointe.",
+      "Tiens une seconde en haut."
+    ],
+    "erreurs": [
+      "Plier les genoux pour s'aider.",
+      "Rebondir en bas."
+    ]
+  },
+  {
+    "nom": "Hip thrust debout machine",
+    "materiel": "Machine à charge libre",
+    "machine": "Debout, boudin devant les hanches relié à un bras chargé.",
+    "reglages": [
+      "Boudin : au pli des hanches."
+    ],
+    "execution": [
+      "Pieds à largeur de hanches, dos plat, buste penché.",
+      "Pousse les hanches vers l'avant en serrant les fessiers.",
+      "Reviens lentement, fesses vers l'arrière."
+    ],
+    "erreurs": [
+      "Cambrer en fin de geste.",
+      "Pousser avec les bras."
+    ]
+  },
+  {
+    "nom": "Abduction debout machine",
+    "materiel": "Machine guidée",
+    "machine": "Debout sur une jambe, un boudin contre l'extérieur de l'autre cuisse.",
+    "reglages": [
+      "Pivot : en face de la hanche.",
+      "Boudin : juste au-dessus du genou."
+    ],
+    "execution": [
+      "Tiens les poignées, buste droit.",
+      "Écarte la jambe sur le côté sans pencher le buste.",
+      "Reviens en 2 secondes, puis change de jambe."
+    ],
+    "erreurs": [
+      "Pencher le buste du côté opposé.",
+      "Tourner la pointe du pied vers le plafond."
+    ]
+  },
+  {
+    "nom": "Adduction debout machine",
+    "materiel": "Machine guidée",
+    "machine": "Debout sur une jambe, un boudin contre l'intérieur de l'autre cuisse.",
+    "reglages": [
+      "Pivot : en face de la hanche."
+    ],
+    "execution": [
+      "Jambe ouverte, buste droit, mains sur les poignées.",
+      "Ramène la jambe devant l'autre.",
+      "Laisse rouvrir lentement, puis change de jambe."
+    ],
+    "erreurs": [
+      "Tourner le bassin.",
+      "Laisser la charge ouvrir la jambe d'un coup."
+    ]
+  },
+  {
+    "nom": "Flexion de hanche machine",
+    "materiel": "Machine guidée",
+    "machine": "Debout sur une jambe, un boudin sur le devant de l'autre cuisse.",
+    "reglages": [
+      "Pivot : en face de la hanche.",
+      "Boudin : juste au-dessus du genou."
+    ],
+    "execution": [
+      "Buste droit, ventre serré.",
+      "Monte le genou jusqu'à hauteur de hanche.",
+      "Redescends en 2 secondes, puis change de jambe."
+    ],
+    "erreurs": [
+      "Se pencher en arrière.",
+      "Lancer la jambe."
+    ]
+  },
+  {
+    "nom": "Extension de hanche machine",
+    "materiel": "Machine guidée",
+    "machine": "Debout sur une jambe, un boudin derrière l'autre cuisse.",
+    "reglages": [
+      "Pivot : en face de la hanche."
+    ],
+    "execution": [
+      "Buste à peine penché, ventre serré, mains sur les poignées.",
+      "Pousse la cuisse vers l'arrière en serrant la fesse.",
+      "Reviens lentement, puis change de jambe."
+    ],
+    "erreurs": [
+      "Creuser le bas du dos.",
+      "Pousser avec le mollet."
+    ]
+  },
+  {
+    "nom": "Kickback fessier à genoux machine",
+    "materiel": "Machine guidée",
+    "machine": "Appui sur un genou et les mains, plateforme sous l'autre pied.",
+    "reglages": [
+      "Plateforme : genou plié sous la hanche au départ."
+    ],
+    "execution": [
+      "Dos plat, ventre serré, pied à plat sur la plateforme.",
+      "Pousse vers l'arrière jusqu'à tendre la hanche.",
+      "Reviens lentement, puis change de jambe."
+    ],
+    "erreurs": [
+      "Creuser le bas du dos.",
+      "Ouvrir la hanche sur le côté."
+    ]
+  },
+  {
+    "nom": "Crunch oblique machine",
+    "materiel": "Machine guidée",
+    "machine": "Machine à crunch dont le siège ou le buste peut tourner sur le côté.",
+    "reglages": [
+      "Siège : pivot en face du bas des côtes."
+    ],
+    "execution": [
+      "Épaules contre les appuis, pieds calés.",
+      "Enroule le buste en amenant une épaule vers la hanche opposée.",
+      "Reviens lentement, puis change de côté."
+    ],
+    "erreurs": [
+      "Tirer avec les bras.",
+      "Tourner les hanches en même temps."
+    ]
+  },
+  {
+    "nom": "Crunch complet machine",
+    "materiel": "Machine guidée",
+    "machine": "Siège avec poignées près de la tête et rouleau devant les chevilles : le buste et les genoux se rejoignent.",
+    "reglages": [
+      "Siège : pivot en face du bassin."
+    ],
+    "execution": [
+      "Mains sur les poignées, chevilles sous le rouleau.",
+      "Rapproche les côtes et les genoux en soufflant.",
+      "Rouvre en 2 secondes."
+    ],
+    "erreurs": [
+      "Tirer sur la nuque.",
+      "Lancer les jambes."
+    ]
+  },
+  {
+    "nom": "Flexion du cou machine",
+    "materiel": "Machine guidée",
+    "machine": "Siège avec un petit coussin contre le front.",
+    "reglages": [
+      "Siège : coussin au milieu du front.",
+      "Charge : la plus légère pour commencer."
+    ],
+    "execution": [
+      "Assis droit, mains sur les poignées.",
+      "Baisse le menton vers la poitrine lentement.",
+      "Reviens en 2 secondes, sans dépasser la verticale."
+    ],
+    "erreurs": [
+      "Partir par à-coups.",
+      "Mettre trop lourd."
+    ]
+  },
+  {
+    "nom": "Extension du cou machine",
+    "materiel": "Machine guidée",
+    "machine": "Siège avec un petit coussin contre l'arrière du crâne.",
+    "reglages": [
+      "Siège : coussin au milieu de l'arrière du crâne.",
+      "Charge : la plus légère pour commencer."
+    ],
+    "execution": [
+      "Assis droit, buste calé.",
+      "Pousse la tête vers l'arrière lentement.",
+      "Reviens en 2 secondes."
+    ],
+    "erreurs": [
+      "Partir par à-coups.",
+      "Forcer en bout de geste."
+    ]
+  },
+  {
+    "nom": "Développé décliné barre",
+    "materiel": "Haltères et barres",
+    "machine": "Banc incliné tête en bas, avec des rouleaux pour bloquer les jambes et un support de barre.",
+    "reglages": [
+      "Jambes : bien calées avant de prendre la barre.",
+      "Sécurité : quelqu'un pour t'aider dès que c'est lourd."
+    ],
+    "execution": [
+      "Omoplates serrées, mains un peu plus larges que les épaules.",
+      "Descends la barre vers le bas de la poitrine.",
+      "Pousse droit au-dessus des épaules."
+    ],
+    "erreurs": [
+      "Rebondir sur la poitrine.",
+      "Descendre la barre vers le cou."
+    ]
+  },
+  {
+    "nom": "Seal row barre",
+    "materiel": "Haltères et barres",
+    "machine": "Banc haut et plat : tu es à plat ventre et la barre pend en dessous.",
+    "reglages": [
+      "Hauteur : bras tendus sans que les disques touchent le sol."
+    ],
+    "execution": [
+      "Poitrine et front détendus sur le banc, jambes immobiles.",
+      "Tire la barre sous le banc en serrant les omoplates.",
+      "Redescends en 2 secondes, bras tendus."
+    ],
+    "erreurs": [
+      "Décoller la poitrine.",
+      "Donner un coup de jambes."
+    ]
+  },
+  {
+    "nom": "Curl au pupitre barre EZ",
+    "materiel": "Haltères et barres",
+    "machine": "Pupitre incliné et barre coudée.",
+    "reglages": [
+      "Siège : aisselles au bord du pupitre."
+    ],
+    "execution": [
+      "Arrière des bras à plat, mains sur les parties inclinées de la barre.",
+      "Plie les coudes jusqu'à la verticale des avant-bras.",
+      "Redescends en 2 secondes, presque bras tendus."
+    ],
+    "erreurs": [
+      "Décoller les coudes.",
+      "Tendre brutalement en bas."
+    ]
+  },
+  {
+    "nom": "Flexion des poignets barre",
+    "materiel": "Haltères et barres",
+    "machine": "Assis sur un banc, une barre légère et les avant-bras posés sur les cuisses.",
+    "reglages": [],
+    "execution": [
+      "Paumes vers le haut, poignets au bord des genoux.",
+      "Laisse descendre la barre, puis enroule les poignets.",
+      "Redescends en 2 secondes."
+    ],
+    "erreurs": [
+      "Décoller les avant-bras.",
+      "Prendre trop lourd."
+    ]
+  },
+  {
+    "nom": "Squat safety bar",
+    "materiel": "Haltères et barres",
+    "machine": "Barre avec un coussin pour la nuque et deux poignées vers l'avant.",
+    "reglages": [
+      "Support : barre à mi-poitrine, comme pour un squat."
+    ],
+    "execution": [
+      "Coussin sur le haut du dos, mains sur les poignées, coudes bas.",
+      "Descends en gardant la poitrine haute.",
+      "Pousse dans tout le pied pour remonter."
+    ],
+    "erreurs": [
+      "Laisser la barre te plier vers l'avant.",
+      "Tirer les poignées vers le haut."
+    ]
+  },
+  {
+    "nom": "Tractions supination",
+    "materiel": "Poids du corps",
+    "machine": "Barre de traction fixe.",
+    "reglages": [],
+    "execution": [
+      "Mains à largeur d'épaules, paumes vers toi.",
+      "Tire les coudes vers les côtes jusqu'au menton au-dessus de la barre.",
+      "Redescends en 2 secondes, bras tendus."
+    ],
+    "erreurs": [
+      "Se balancer.",
+      "S'arrêter à mi-descente."
+    ]
+  },
+  {
+    "nom": "Tractions prise neutre",
+    "materiel": "Poids du corps",
+    "machine": "Barre de traction avec deux poignées parallèles.",
+    "reglages": [],
+    "execution": [
+      "Paumes face à face, épaules basses.",
+      "Tire la poitrine vers les poignées.",
+      "Redescends en 2 secondes, bras tendus."
+    ],
+    "erreurs": [
+      "Donner un coup de jambes.",
+      "Hausser les épaules en haut."
+    ]
+  },
+  {
+    "nom": "Rowing aux sangles (TRX)",
+    "materiel": "Équipement de salle",
+    "machine": "Deux sangles avec poignées accrochées en hauteur.",
+    "reglages": [
+      "Difficulté : plus tu avances les pieds, plus c'est dur."
+    ],
+    "execution": [
+      "Talons au sol, corps droit, bras tendus.",
+      "Tire la poitrine vers les poignées, coudes près du corps.",
+      "Redescends en 2 secondes."
+    ],
+    "erreurs": [
+      "Laisser tomber les hanches.",
+      "Hausser les épaules."
+    ]
+  },
+  {
+    "nom": "Sissy squat",
+    "materiel": "Équipement de salle",
+    "machine": "Petit support avec un rouleau derrière les mollets et un autre devant les chevilles.",
+    "reglages": [
+      "Rouleau arrière : en haut du mollet, sous le genou."
+    ],
+    "execution": [
+      "Pieds calés, buste droit, bras devant toi.",
+      "Assieds-toi vers l'arrière, tibias verticaux.",
+      "Remonte en poussant fort dans les cuisses."
+    ],
+    "erreurs": [
+      "Descendre trop bas dès la première séance.",
+      "Pencher le buste."
+    ]
+  },
+  {
+    "nom": "Sit-up au GHD",
+    "materiel": "Équipement de salle",
+    "machine": "Banc à gros coussin arrondi avec blocage des chevilles, pris face au plafond.",
+    "reglages": [
+      "Coussin : sous les fesses, bassin libre."
+    ],
+    "execution": [
+      "Chevilles calées, genoux à peine pliés.",
+      "Descends jusqu'à l'horizontale en contrôlant.",
+      "Remonte en enroulant le ventre."
+    ],
+    "erreurs": [
+      "Descendre trop bas les premières fois.",
+      "Se jeter en arrière."
+    ]
+  },
+  {
+    "nom": "Crunch banc décliné",
+    "materiel": "Équipement de salle",
+    "machine": "Banc incliné tête en bas avec rouleaux pour les jambes.",
+    "reglages": [
+      "Inclinaison : faible pour commencer."
+    ],
+    "execution": [
+      "Jambes calées, mains près des tempes.",
+      "Enroule d'abord le haut du dos, puis remonte.",
+      "Redescends en 2 secondes."
+    ],
+    "erreurs": [
+      "Tirer sur la nuque.",
+      "Remonter avec un dos plat et de l'élan."
+    ]
+  },
+  {
+    "nom": "Relevé de jambes suspendu",
+    "materiel": "Poids du corps",
+    "machine": "Barre de traction fixe.",
+    "reglages": [],
+    "execution": [
+      "Suspendu, bras tendus, épaules actives.",
+      "Monte les jambes en enroulant le bassin.",
+      "Redescends en 2 secondes, sans balancer."
+    ],
+    "erreurs": [
+      "Se balancer.",
+      "Monter seulement les cuisses sans enrouler le bassin."
+    ]
+  },
+  {
+    "nom": "Relevé de genoux à la chaise romaine",
+    "materiel": "Équipement de salle",
+    "machine": "Support avec dossier et deux appuis pour les avant-bras.",
+    "reglages": [],
+    "execution": [
+      "Avant-bras posés, dos contre le dossier.",
+      "Monte les genoux vers la poitrine en enroulant le bassin.",
+      "Redescends en 2 secondes."
+    ],
+    "erreurs": [
+      "Lancer les jambes.",
+      "S'enfoncer dans les épaules."
+    ]
+  },
+  {
+    "nom": "Roue abdominale",
+    "materiel": "Équipement de salle",
+    "machine": "Petite roue avec une poignée de chaque côté, et un tapis sous les genoux.",
+    "reglages": [],
+    "execution": [
+      "À genoux, ventre et fessiers serrés, dos un peu rond.",
+      "Laisse rouler vers l'avant tant que tu tiens le dos.",
+      "Ramène la roue vers les genoux."
+    ],
+    "erreurs": [
+      "Creuser le bas du dos.",
+      "Aller trop loin trop tôt."
+    ]
+  },
+  {
+    "nom": "Extension lombaires au banc 45°",
+    "materiel": "Équipement de salle",
+    "machine": "Banc incliné avec appui pour les cuisses et blocage des talons.",
+    "reglages": [
+      "Appui : juste sous le pli des hanches."
+    ],
+    "execution": [
+      "Talons calés, corps droit, bras croisés.",
+      "Penche-toi depuis les hanches, dos plat.",
+      "Remonte jusqu'à l'alignement, fessiers serrés."
+    ],
+    "erreurs": [
+      "Remonter trop haut en cambrant.",
+      "Arrondir le dos avec une charge."
+    ]
+  },
+  {
+    "nom": "Marche du fermier",
+    "materiel": "Équipement de salle",
+    "machine": "Deux haltères lourds, kettlebells ou poignées dédiées.",
+    "reglages": [],
+    "execution": [
+      "Soulève les charges dos plat, épaules basses.",
+      "Marche à petits pas réguliers, buste droit.",
+      "Repose les charges en pliant les genoux."
+    ],
+    "erreurs": [
+      "Pencher d'un côté.",
+      "Laisser les épaules partir vers l'avant."
+    ]
+  },
+  {
+    "nom": "Battle rope",
+    "materiel": "Équipement de salle",
+    "machine": "Grosse corde fixée au sol, une extrémité dans chaque main.",
+    "reglages": [
+      "Distance : un peu de mou dans la corde."
+    ],
+    "execution": [
+      "Genoux pliés, dos plat, ventre serré.",
+      "Lève et baisse les bras l'un après l'autre.",
+      "Garde des vagues régulières jusqu'au bout."
+    ],
+    "erreurs": [
+      "Se redresser complètement.",
+      "Bloquer sa respiration."
+    ]
+  },
+  {
+    "nom": "Slam ball",
+    "materiel": "Équipement de salle",
+    "machine": "Balle lestée qui ne rebondit presque pas.",
+    "reglages": [],
+    "execution": [
+      "Monte la balle au-dessus de la tête, corps étiré.",
+      "Écrase-la au sol devant tes pieds en pliant les hanches.",
+      "Ramasse-la dos plat et recommence."
+    ],
+    "erreurs": [
+      "Arrondir le dos pour ramasser.",
+      "Utiliser une balle qui rebondit."
+    ]
+  },
+  {
+    "nom": "Wall ball",
+    "materiel": "Équipement de salle",
+    "machine": "Ballon lesté souple et mur avec une cible en hauteur.",
+    "reglages": [
+      "Distance : une longueur de bras du mur."
+    ],
+    "execution": [
+      "Ballon contre la poitrine, descends en squat.",
+      "Remonte et lance vers la cible dans le même élan.",
+      "Rattrape le ballon et redescends avec lui."
+    ],
+    "erreurs": [
+      "Lancer avec les bras seuls.",
+      "Décoller les talons en bas."
+    ]
+  },
+  {
+    "nom": "SkiErg",
+    "materiel": "Cardio",
+    "machine": "Colonne avec un volant en haut et deux poignées reliées à des cordes.",
+    "reglages": [
+      "Résistance : volet entre 3 et 5 pour commencer."
+    ],
+    "execution": [
+      "Bras hauts, corps grand.",
+      "Tire les poignées vers les cuisses en pliant les hanches.",
+      "Remonte les bras en te redressant."
+    ],
+    "erreurs": [
+      "Tirer seulement avec les bras.",
+      "Trop plier les genoux."
+    ]
   }
 ];
