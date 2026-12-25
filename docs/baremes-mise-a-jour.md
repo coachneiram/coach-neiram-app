@@ -1,6 +1,6 @@
 # Barèmes officiels : veille et mise à jour
 
-Dernière mise à jour de ce document : 28 octobre 2026 (contrôle Chrome).
+Dernière mise à jour de ce document : 25 décembre 2026 (relevé Chrome, demande #148).
 
 ## Ce que fait la veille
 
@@ -31,15 +31,15 @@ barème faux peut coûter une qualification manquée.
 
 | Jeu de données | Fédération | Saison actuelle | À revoir |
 |---|---|---|---|
-| Niveaux de force athlétique | FFForce | 2025-2026 (V03-1) | fin 2026 (la page annonce la révision Senior/Open pour 2027) |
+| Niveaux de force athlétique | FFForce | 2026-2027 (V1-0) | février 2027 (N1 du développé couché), puis fin 2027 (Senior/Open) |
 | Catégories IPF, coefficients GL | IPF | 2026 | fin 2026 |
 | Séries d'haltérophilie | FFHM | 2026-2027 | 90 jours avant le 31/08/2027 (parution habituelle : juillet) |
 | Catégories de poids IWF | IWF | cycle 2028 | chaque année |
 | Coefficients Sinclair | IWF | 2025-2028 | fin 2028 |
 | Barème des niveaux (IA à D7) | FFA | 2010 | chaque année |
-| Minima des championnats de France | FFA | 2025-2026 | fin 2026 (livret annuel) |
+| Minima des championnats de France | FFA | 2026-2027 | automne 2027 (livret annuel, sur monclub.athle.fr) |
 | Records du monde sur route | World Athletics | ratifiés | tous les 90 jours |
-| Qualifications France Élite et Challenge | FFN | 2026 | fin 2026 (règlements annuels, parus en septembre) |
+| Qualifications France Élite et Challenge | FFN | 2027 | automne 2027 (règlement annuel) |
 | Temps de base des points | World Aquatics | 2026 | fin 2026 (50 m : 31/12 ; 25 m : 31/08/2027) |
 
 Les dates de fin sont **supposées** quand la fédération n'en donne pas :
@@ -75,8 +75,8 @@ cohérentes entre elles.
 ## Ce que voit le client
 
 Sous « Ton niveau » (Mes performances, Force athlétique), une ligne dit d'où
-viennent les barèmes : « Barèmes relevés le 24/10/2026 : FFForce 2025-2026
-(V03-1) et IPF 2026. » (la date la plus ancienne des sources citées) Quand l'échéance d'une source est passée sans que le
+viennent les barèmes : « Barèmes relevés le 08/12/2026 : FFForce 2026-2027
+(V1-0) et IPF 2026. » (la date la plus ancienne des sources citées) Quand l'échéance d'une source est passée sans que le
 relevé ait été renouvelé, une seconde ligne ajoute : « Une nouvelle édition a
 pu paraître depuis… Avant une compétition, vérifie sur le site de la
 fédération. » L'app n'affirme jamais qu'une édition existe : elle dit que la
@@ -97,6 +97,24 @@ saison est finie.
 - Sur un dépôt public, GitHub désactive les workflows planifiés après 60 jours
   sans aucune activité ; il écrit alors au propriétaire, qui peut les réactiver
   (onglet Actions).
+
+## Relevé du 25 décembre 2026 (demande #148)
+
+Documents officiels lus par programme dans Chrome :
+
+- **FFForce 2026-2027 (V1-0)** : les 28 grilles comparées cellule par cellule.
+  Seuls les totaux Senior/Open changent : R3, R2, R1 et N2 baissent, N1, Europe
+  et Monde restent identiques. La réserve n° 1 ci-dessous est levée.
+- **Livret running FFA 2027** (pages 10, 16, 17, 19 et 23) : tous les minima de
+  5 km, 10 km, semi et marathon sont identiques. La réserve n° 3 est levée
+  (10 km seniors : 34:15 et 43:00).
+- **Règlement FFN 2027** (pages 27 et 58) : France Élite plus rapide sur 50, 100
+  et 400 m nage libre ; Challenge National inchangé. Attention : le temps Élite
+  n'est pas le seul accès (Challenge National, classements).
+- **World Athletics** : semi hommes 56:51 (Kejelcha, 23/08/2026), affiché sans
+  astérisque, donc ratifié ; les autres sont identiques. La réserve n° 4 est levée.
+- **World Aquatics** : les bases 2027 du bassin de 50 m ne sont pas parues. C'est
+  la seule source qui garde la demande ouverte.
 
 ## Réserves au 28 octobre 2026 (contrôle sur les sites par Claude in Chrome)
 

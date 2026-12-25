@@ -19,9 +19,9 @@ test("âges FFForce 2026", () => {
 });
 
 test("grille officielle : valeurs relevées dans le fichier FFForce", () => {
-  // Senior/open homme -83 : N2 720, N1 740 ; femme -63 : N2 400, N1 440.
-  assert.deepEqual(GRILLE_FFFORCE.FA.h.senior["83"].slice(3, 5), [720, 740]);
-  assert.deepEqual(GRILLE_FFFORCE.FA.f.senior["63"].slice(3, 5), [400, 440]);
+  // Senior/open homme -83 : N2 675, N1 740 ; femme -63 : N2 375, N1 440.
+  assert.deepEqual(GRILLE_FFFORCE.FA.h.senior["83"].slice(3, 5), [675, 740]);
+  assert.deepEqual(GRILLE_FFFORCE.FA.f.senior["63"].slice(3, 5), [375, 440]);
   // Master 1 homme -93 : N2 492,5, N1 580 ; junior femme -57 : 302,5 / 365.
   assert.deepEqual(GRILLE_FFFORCE.FA.h.master1["93"].slice(3, 5), [492.5, 580]);
   assert.deepEqual(GRILLE_FFFORCE.FA.f.junior["57"].slice(3, 5), [302.5, 365]);
@@ -32,8 +32,8 @@ test("grille officielle : valeurs relevées dans le fichier FFForce", () => {
 test("niveau : 520 kg à 82 kg, senior homme", () => {
   const n = niveauFFForce({ sexe: "homme", age: 30, poids: 82, valeur: 520 });
   assert.equal(n.categorie, "83");
-  assert.equal(n.atteint, null, "sous R3 (570) : départemental");
-  assert.deepEqual(n.prochain, { id: "R3", libelle: "Régional 3", kg: 570, ecart: 50 });
+  assert.equal(n.atteint, null, "sous R3 (525) : départemental");
+  assert.deepEqual(n.prochain, { id: "R3", libelle: "Régional 3", kg: 525, ecart: 5 });
   assert.equal(rangNiveau(n), 0);
   const n2 = niveauFFForce({ sexe: "homme", age: 30, poids: 82, valeur: 725 });
   assert.equal(n2.atteint.id, "N2");

@@ -35,7 +35,7 @@
 import { SAISON_FFFORCE } from "./grille-ffforce.js";
 
 const PAGE_FFFORCE = "https://www.ffforce.fr/fr/force-athletique-ffforce/national-force-athletique/minimas-force-athletique.html";
-const NIVEAUX_FFFORCE_V03 = "https://www.ffforce.fr/medias/fichiers/Saison%202026/Force%20Athletique/Niveaux/Niveaux%20-%202025-2026%20V03-1.xlsx";
+const NIVEAUX_FFFORCE_2027 = "https://www.ffforce.fr/medias/fichiers/Saison%202027/Force%20athl%C3%A9tique/Niveaux/Niveaux%20-%202026-2027%20V1-0.xlsx";
 const IPF_COEFFICIENTS_GL = "https://www.powerlifting.sport/fileadmin/ipf/data/ipf-formula/IPF_GL_Coefficients-2020.pdf";
 const IPF_ANNONCE_GL = "https://www.powerlifting.sport/fileadmin/ipf/data/ipf-formula/Announcement_IPF_GL_Formula_2020_1_.pdf";
 // Tables de points World Aquatics publiées sur la page « points » (relevé du 28/10/2026).
@@ -47,9 +47,9 @@ const WA_TABLES = [
   "https://resources.fina.org/fina/document/2026/09/05/38f8e66d-8c33-45cc-a39c-150bbe69f43d/World-Aquatics-Points-SCM_2026_Female.pdf",
   "https://resources.fina.org/fina/document/2026/09/05/b7fc9f8b-20a1-4470-bd6f-89318e0297b4/World-Aquatics-Points-SCM_2026_Relay.pdf"
 ];
-const LIVRET_FFA_2026 = "https://www.athle.fr/Reglement/livret_2026_running.pdf";
+const LIVRET_FFA_2027 = "https://monclub.athle.fr/wp-content/uploads/2026/10/livret_2027_running.pdf";
 const REGLEMENT_FFHM_2026 = "https://www.ffhaltero.fr/wp-content/uploads/2026/07/Reglement-sport-halterophilie-2026-2027.pdf";
-const ANNUEL_FFN_2026 = "https://www.ffnatation.fr/sites/default/files/2026-09/26_VPUB_260907_0.pdf";
+const REGLEMENT_FFN_2027 = "https://www.ffnatation.fr/sites/default/files/fiches-pdf/%F0%9F%93%9827_PUBV1_261214%20Z.pdf";
 const BASES_WA_2026 =
   "https://resources.fina.org/fina/document/2026/09/05/9b48fb98-233c-4ce9-b67b-bc6163319bbd/Points-Base-times-SCM-and-LCM-2026_09.2026.pdf";
 
@@ -59,6 +59,9 @@ const RELEVE_CHROME_28_10 = "2026-10-28";
 // Relevé du 08/12/2026 : aucune nouvelle édition publiée pour les 5 sources
 // échéant le 31/12/2026 (voir #116) ; valeurs, saisons et échéances inchangées.
 const RELEVE_08_12 = "2026-12-08";
+// Relevé du 25/12/2026, documents lus par programme dans Chrome (#148) : FFForce 2026-2027,
+// livret running FFA 2027, règlement FFN 2027, records World Athletics, bases World Aquatics.
+const RELEVE_25_12 = "2026-12-25";
 
 /**
  * `verifierTousLesJours` : sans date de fin officielle, le jeu de données
@@ -77,19 +80,21 @@ const RELEVE_08_12 = "2026-12-08";
 export const SOURCES_BAREMES = [
   {
     id: "ffforce-niveaux",
-    court: "FFForce 2025-2026 (V03-1)",
+    court: "FFForce 2026-2027 (V1-0)",
     discipline: "force",
     organisme: "FFForce",
     libelle: "Niveaux de force athlétique (total et développé couché)",
     saison: SAISON_FFFORCE,
-    releveLe: RELEVE_08_12,
-    echeance: "2026-12-31",
+    releveLe: RELEVE_25_12,
+    echeance: "2027-02-01",
     echeanceNote:
-      "Au 28/10/2026 la page FFForce annonce la révision des niveaux Senior/Open de force athlétique fin 2026 pour 2027 ; Subjunior, Junior et Masters restent inchangés en 2026-2027. Les cellules du fichier Excel n'ont pas pu être relues à cette date : seule l'édition (V03-1) est confirmée.",
+      "Date annoncée : la page FFForce prévoit de revoir le N1 de développé couché en février 2027. Seniors/Open de force athlétique : publiés le 23/12/2026, revus fin 2027 pour 2028.",
     pages: [PAGE_FFFORCE],
-    // Le fichier d'où viennent les valeurs ; la page n'en proposait pas d'autre au 28/10/2026.
-    documentsConnus: [NIVEAUX_FFFORCE_V03],
+    // Le fichier d'où viennent les valeurs, relu cellule par cellule le 25/12/2026.
+    documentsConnus: [NIVEAUX_FFFORCE_2027],
     motsCles: ["niveau", "minima", "minimas", "reglement"],
+    // La page est lue chaque semaine : un nouveau fichier est signalé même hors préavis.
+    preavisJours: 14,
     sondes: []
   },
   {
@@ -181,19 +186,21 @@ export const SOURCES_BAREMES = [
   },
   {
     id: "ffa-minima-france",
-    court: "FFA running 2025-2026",
+    court: "FFA running 2026-2027",
     discipline: "course",
     organisme: "FFA",
     libelle: "Minima des championnats de France de running",
-    saison: "2025-2026",
-    releveLe: RELEVE_08_12,
-    echeance: "2026-12-31",
+    saison: "2026-2027",
+    releveLe: RELEVE_25_12,
+    echeance: "2027-09-30",
     echeanceNote:
-      "Supposée : le livret porte le millésime 2026 ; au plus tôt plausible, fin 2026. Le livret suivant se devine (livret_2027_running.pdf).",
+      "Supposée : le livret 2027 a paru vers le 1er octobre 2026, sur monclub.athle.fr (l'ancienne adresse d'athle.fr n'est plus alimentée). Minima identiques à ceux de 2025-2026.",
     pages: [],
-    documentsConnus: [LIVRET_FFA_2026],
+    documentsConnus: [LIVRET_FFA_2027],
     motsCles: ["livret", "running", "minima"],
-    sondes: [{ modele: "https://www.athle.fr/Reglement/livret_{an}_running.pdf", decalage: 1 }]
+    sondes: [
+      { modele: "https://monclub.athle.fr/wp-content/uploads/{an}/{mm}/livret_{an+1}_running.pdf", decalage: 0, mois: ["08", "09", "10", "11", "12"] }
+    ]
   },
   {
     id: "ffa-records",
@@ -202,28 +209,28 @@ export const SOURCES_BAREMES = [
     organisme: "World Athletics",
     libelle: "Records du monde sur route (5 km, 10 km, semi, marathon)",
     saison: "records ratifiés",
-    releveLe: RELEVE_INITIAL,
+    releveLe: RELEVE_25_12,
     verifierTousLesJours: 90,
     echeanceNote: "Un record peut tomber à tout moment : revue tous les trois mois.",
-    pages: ["https://worldathletics.org/records/by-category/world-records"],
+    pages: ["https://www.worldathletics.org/en/stats/records"],
     documentsConnus: [],
     motsCles: [],
     sondes: []
   },
   {
     id: "ffn-qualifications",
-    court: "FFN 2026",
+    court: "FFN 2027",
     discipline: "natation",
     organisme: "FFN",
     libelle: "Temps de qualification France Élite et Challenge National (50 m)",
-    saison: "2026",
-    releveLe: RELEVE_08_12,
-    echeance: "2026-12-31",
+    saison: "2027",
+    releveLe: RELEVE_25_12,
+    echeance: "2027-10-31",
     echeanceNote:
-      "Supposée : « Annuel Règlements 2026 », publié en septembre 2026. Si la FFN le rattache à la saison 2026-2027, l'alerte de janvier est une fausse alerte à lever.",
+      "Supposée : dans le règlement 2027, mis en ligne le 14/12/2026, la grille du Challenge National date du 18 octobre 2026.",
     // Pas de page de liste connue : le document de cette année est suivi, et le calendrier prévient.
     pages: [],
-    documentsConnus: [ANNUEL_FFN_2026],
+    documentsConnus: [REGLEMENT_FFN_2027],
     motsCles: ["reglement", "annuel", "qualification"],
     sondes: []
   },
@@ -234,7 +241,7 @@ export const SOURCES_BAREMES = [
     organisme: "World Aquatics",
     libelle: "Temps de base des points World Aquatics",
     saison: "2026 (50 m) · 09/2026-08/2027 (25 m)",
-    releveLe: RELEVE_08_12,
+    releveLe: RELEVE_25_12,
     echeance: "2026-12-31",
     echeanceNote: "Bassin de 50 m : valable du 01/01 au 31/12/2026 ; bassin de 25 m : du 01/09/2026 au 31/08/2027. Les deux sont revus à la première échéance.",
     pages: ["https://www.worldaquatics.com/swimming/points"],

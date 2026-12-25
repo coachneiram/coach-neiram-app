@@ -273,7 +273,7 @@ export function pointsNatation(id, secondes, sexe) {
 
 export const scoreNatation = pointsNatation;
 
-/** Repères FFN 2026 en bassin de 50 m : Challenge National et France Élite. */
+/** Repères FFN 2027 en bassin de 50 m : Challenge National et France Élite. */
 export function niveauNatation(id, secondes, sexe) {
   const t = num(secondes);
   const k = court(sexe) === "f" ? 1 : 0;
