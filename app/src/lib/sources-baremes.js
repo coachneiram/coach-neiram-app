@@ -330,7 +330,10 @@ export function resumeSourcesDiscipline(discipline, aujourdhui, sources = SOURCE
   const releve = liees.map((s) => s.releveLe).sort()[0];
   const perimees = liees.filter((s) => etatSource(s, aujourdhui).etat === "perimee");
   return {
-    texte: `Barèmes relevés le ${frDate(releve)} : ${liste(liees.map((s) => s.court))}.`,
+    // Dates différentes : chaque source porte la sienne (une édition du 23/12 ne peut pas avoir été relevée le 08/12).
+    texte: liees.every((s) => s.releveLe === releve)
+      ? `Barèmes relevés le ${frDate(releve)} : ${liste(liees.map((s) => s.court))}.`
+      : `Barèmes : ${liste(liees.map((s) => `${s.court} (relevé le ${frDate(s.releveLe)})`))}.`,
     avertissement: perimees.length
       ? `Une nouvelle édition a pu paraître depuis (${liste(perimees.map((s) => s.court))}). Avant une compétition, vérifie sur le site de la fédération.`
       : null

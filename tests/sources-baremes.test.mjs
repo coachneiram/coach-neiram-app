@@ -124,7 +124,7 @@ describe("ce que l'app dit", () => {
   });
   test("relevé trop ancien : avertissement prudent (« a pu paraître »), jamais d'affirmation", () => {
     const r = R.resumeSourcesDiscipline("force", "2027-02-05");
-    assert.equal(r.texte, "Barèmes relevés le 08/12/2026 : FFForce 2026-2027 (V1-0) et IPF 2026.");
+    assert.equal(r.texte, "Barèmes : FFForce 2026-2027 (V1-0) (relevé le 25/12/2026) et IPF 2026 (relevé le 08/12/2026).");
     assert.equal(r.avertissement, "Une nouvelle édition a pu paraître depuis (FFForce 2026-2027 (V1-0)). Avant une compétition, vérifie sur le site de la fédération.");
     assert.equal(R.resumeSourcesDiscipline("force", "2026-10-28").avertissement, null);
   });

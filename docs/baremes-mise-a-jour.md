@@ -75,8 +75,8 @@ cohérentes entre elles.
 ## Ce que voit le client
 
 Sous « Ton niveau » (Mes performances, Force athlétique), une ligne dit d'où
-viennent les barèmes : « Barèmes relevés le 08/12/2026 : FFForce 2026-2027
-(V1-0) et IPF 2026. » (la date la plus ancienne des sources citées) Quand l'échéance d'une source est passée sans que le
+viennent les barèmes : « Barèmes : FFForce 2026-2027 (V1-0) (relevé le
+25/12/2026) et IPF 2026 (relevé le 08/12/2026). » Quand l'échéance d'une source est passée sans que le
 relevé ait été renouvelé, une seconde ligne ajoute : « Une nouvelle édition a
 pu paraître depuis… Avant une compétition, vérifie sur le site de la
 fédération. » L'app n'affirme jamais qu'une édition existe : elle dit que la
@@ -122,7 +122,7 @@ Aucune valeur n'a changé sur les sources lisibles : FFHM, FFN, World Aquatics,
 IPF, IWF et Sinclair ont leur `releveLe` au 28/10/2026. Quatre points restent
 **non vérifiés** et gardent la date du 24/10/2026 :
 
-1. **Cellules Excel FFForce** : seule l'édition (V03-1) est confirmée. La page
+1. (Levée le 25/12/2026) **Cellules Excel FFForce** : seule l'édition (V03-1) est confirmée. La page
    annonce la révision des niveaux Senior/Open de force athlétique fin 2026 pour
    2027 (échéance du registre : 31/12/2026). Les dates de publication de la page
    (13/11/2025, 24/01/2026, 04/04/2025, 16/06/2025) diffèrent de celles du commentaire
@@ -130,9 +130,8 @@ IPF, IWF et Sinclair ont leur `releveLe` au 28/10/2026. Quatre points restent
 2. **Barème FFA (niveaux R1 à D7)** : les pages 125 et 122 archivées ne permettent pas
    de relire D7. Une troisième page citée (`contenu/classement-des-clubs-reglementbaremes/62`)
    reste à lire.
-3. **Minima FFA 10 km seniors** : le livret 2025-2026 lu ne les contient pas (critère
+3. (Levée le 25/12/2026) **Minima FFA 10 km seniors** : le livret 2025-2026 lu ne les contient pas (critère
    « Nationale 3 »). Valeur à confirmer avant de la montrer.
-4. **Records du monde hommes World Athletics** : le site n'a pas pu être lu.
+4. (Levée le 25/12/2026) **Records du monde hommes World Athletics** : le site n'a pas pu être lu.
 
-Pour lever 1 à 3 : joindre le fichier Excel FFForce et le livret PDF FFA, ce qui
-permet de relire les cellules par programme.
+Seule la réserve n° 2 reste ouverte.
