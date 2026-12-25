@@ -68,8 +68,8 @@ export const BAREME_FFA = {
 };
 
 /**
- * Minima des championnats de France de running 2025-2026 (livret FFA :
- * https://www.athle.fr/Reglement/livret_2026_running.pdf), en secondes,
+ * Minima des championnats de France de running 2026-2027 (livret FFA :
+ * https://monclub.athle.fr/wp-content/uploads/2026/10/livret_2027_running.pdf), en secondes,
  * [hommes, femmes], par catégorie d'âge. 5 km : minima A.
  */
 export const MINIMA_FRANCE_COURSE = {
@@ -80,18 +80,18 @@ export const MINIMA_FRANCE_COURSE = {
 };
 
 /**
- * Records du monde sur route ratifiés par World Athletics (au 24/10/2026,
- * https://worldathletics.org/records/by-category/world-records), en
+ * Records du monde sur route ratifiés par World Athletics (au 25/12/2026,
+ * https://www.worldathletics.org/en/stats/records), en
  * secondes : base du « % du record du monde » de l'athlète du mois. Les
  * records en attente de ratification ne sont pas utilisés. Femmes :
  * records en course mixte.
  *  - 5 km : Aregawi 12:49 (2021) ; Chebet 13:54 (2024).
  *  - 10 km : Kejelcha 26:31 (2025) ; Ngetich 28:46 (2024).
- *  - Semi : Kiplimo 57:20 (2026) ; Gidey 1:02:52 (2021).
+ *  - Semi : Kejelcha 56:51 (2026) ; Gidey 1:02:52 (2021).
  *  - Marathon : Sawe 1:59:30 (2026) ; Chepngetich 2:09:56 (2024).
  */
 export const RECORDS_ROUTE = {
-  h: { course_5k: 769, course_10k: 1591, course_semi: 3440, course_marathon: 7170 },
+  h: { course_5k: 769, course_10k: 1591, course_semi: 3411, course_marathon: 7170 },
   f: { course_5k: 834, course_10k: 1726, course_semi: 3772, course_marathon: 7796 }
 };
 
@@ -114,15 +114,16 @@ export const BASES_WORLD_AQUATICS = {
 };
 
 /**
- * FFN 2026 (bassin de 50 m, nage libre) : temps de qualification aux
+ * FFN 2027 (bassin de 50 m, nage libre) : temps de qualification aux
  * championnats de France Élite (catégorie open) et au Challenge National
  * (18 ans et plus pour les femmes, 19 ans et plus pour les hommes), en
- * secondes, [hommes, femmes]. Annuel Règlements 2026 :
- * https://www.ffnatation.fr/sites/default/files/2026-09/26_VPUB_260907_0.pdf
+ * secondes, [hommes, femmes]. Règlement Natation Course
+ * 2027, pages 27 et 58 :
+ * https://www.ffnatation.fr/sites/default/files/fiches-pdf/%F0%9F%93%9827_PUBV1_261214%20Z.pdf
  * En bassin de 25 m, pas de temps de qualification : les points World
  * Aquatics servent de repère.
  */
 export const QUALIF_FFN_50 = {
-  elite: { nat_50nl_50: [23.62, 26.84], nat_100nl_50: [51.45, 58.1], nat_400nl_50: [240.52, 266.55] },
+  elite: { nat_50nl_50: [23.09, 26.45], nat_100nl_50: [50.47, 57.38], nat_400nl_50: [237.91, 263.18] },
   challenge: { nat_50nl_50: [24.44, 27.78], nat_100nl_50: [53.25, 60.14], nat_400nl_50: [248.94, 275.88] }
 };

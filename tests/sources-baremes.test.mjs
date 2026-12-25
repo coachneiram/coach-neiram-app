@@ -43,7 +43,7 @@ describe("registre", () => {
 
   test("les fichiers d'où viennent les données sont déclarés connus (première veille réelle, 28/10/2026)", () => {
     const ffforce = R.sourceParId("ffforce-niveaux");
-    assert.ok(ffforce.documentsConnus.some((u) => /Niveaux%20-%202025-2026%20V03-1\.xlsx$/.test(u)), "FFForce : fichier V03-1");
+    assert.ok(ffforce.documentsConnus.some((u) => /Niveaux%20-%202026-2027%20V1-0\.xlsx$/.test(u)), "FFForce : fichier V1-0");
     assert.ok(R.sourceParId("ipf-categories-gl").documentsConnus.some((u) => /IPF_GL_Coefficients-2020\.pdf$/.test(u)), "IPF : coefficients GL");
     assert.equal(R.sourceParId("world-aquatics-points").documentsConnus.length, 7, "World Aquatics : base 2026 et six tables");
   });
@@ -82,12 +82,15 @@ describe("calendrier", () => {
     assert.equal(R.echeanceDe({ releveLe: "2026-10-24", verifierTousLesJours: 90 }), "2027-01-22");
     assert.equal(R.echeanceDe({ releveLe: "2026-10-24", verifierTousLesJours: 365 }), "2027-10-24");
   });
-  test("aujourd'hui, 28/10/2026 : tout est valable ; le 16/11, quatre sources entrent dans leur préavis ; aucune n'est en retard avant le 31/12", () => {
+  test("relevé du 25/12/2026 : seules les bases World Aquatics (50 m) restent à renouveler ; FFForce revient le 18/01", () => {
     assert.deepEqual(R.sourcesATraiter("2026-10-28"), []);
     assert.deepEqual(R.sourcesATraiter("2026-11-15"), []);
-    assert.deepEqual(R.sourcesATraiter("2026-11-16").map((x) => x.source.id).sort(), ["ffa-minima-france", "ffforce-niveaux", "ffn-qualifications", "world-aquatics-points"]);
+    assert.deepEqual(R.sourcesATraiter("2026-11-16").map((x) => x.source.id).sort(), ["world-aquatics-points"]);
+    assert.deepEqual(R.sourcesATraiter("2026-12-25").map((x) => x.source.id), ["world-aquatics-points"]);
+    assert.equal(R.etatSource(R.sourceParId("ffforce-niveaux"), "2027-01-17").etat, "ok");
+    assert.equal(R.etatSource(R.sourceParId("ffforce-niveaux"), "2027-01-18").etat, "bientot");
     assert.ok(R.sourcesATraiter("2026-11-24").every((x) => x.etat === "bientot"));
-    assert.ok(R.sourcesATraiter("2027-01-05").some((x) => x.source.id === "ffforce-niveaux" && x.etat === "perimee"));
+    assert.ok(R.sourcesATraiter("2027-02-02").some((x) => x.source.id === "ffforce-niveaux" && x.etat === "perimee"));
   });
   test("IPF : la revue annuelle suit la date du relevé", () => {
     const ipf = R.sourceParId("ipf-categories-gl");
@@ -96,14 +99,15 @@ describe("calendrier", () => {
     assert.equal(R.etatSource(ipf, "2027-12-09").etat, "perimee");
   });
   test("à l'approche de 2027, les sources de l'année glissent dans la liste, la plus en retard d'abord", () => {
-    const ids = R.sourcesATraiter("2027-01-05").map((x) => x.source.id);
-    assert.equal(ids[0], "ffforce-niveaux");
-    assert.ok(ids.includes("ffn-qualifications") && ids.includes("world-aquatics-points") && ids.includes("ffa-minima-france") && !ids.includes("ffhm-series"));
+    const ids = R.sourcesATraiter("2027-02-15").map((x) => x.source.id);
+    assert.deepEqual(ids, ["world-aquatics-points", "ffforce-niveaux", "ffa-records"]);
   });
   test("sondes : aucune tant que la source est à jour, puis l'année suivante", () => {
     const ffa = R.sourceParId("ffa-minima-france");
-    assert.deepEqual(R.sondesDuJour(ffa, "2026-10-28"), []);
-    assert.deepEqual(R.sondesDuJour(ffa, "2026-12-01"), ["https://www.athle.fr/Reglement/livret_2027_running.pdf"]);
+    assert.deepEqual(R.sondesDuJour(ffa, "2026-12-25"), []);
+    const aout = R.sondesDuJour(ffa, "2027-08-20");
+    assert.equal(aout.length, 5);
+    assert.ok(aout.includes("https://monclub.athle.fr/wp-content/uploads/2027/10/livret_2028_running.pdf"));
     const ffhm = R.sourceParId("ffhm-series");
     assert.deepEqual(R.sondesDuJour(ffhm, "2027-05-01"), []);
     const juin = R.sondesDuJour(ffhm, "2027-06-10");
@@ -119,17 +123,17 @@ describe("ce que l'app dit", () => {
     assert.equal(r.avertissement, null);
   });
   test("relevé trop ancien : avertissement prudent (« a pu paraître »), jamais d'affirmation", () => {
-    const r = R.resumeSourcesDiscipline("force", "2027-01-05");
-    assert.equal(r.texte, "Barèmes relevés le 08/12/2026 : FFForce 2025-2026 (V03-1) et IPF 2026.");
-    assert.equal(r.avertissement, "Une nouvelle édition a pu paraître depuis (FFForce 2025-2026 (V03-1)). Avant une compétition, vérifie sur le site de la fédération.");
+    const r = R.resumeSourcesDiscipline("force", "2027-02-05");
+    assert.equal(r.texte, "Barèmes : FFForce 2026-2027 (V1-0) (relevé le 25/12/2026) et IPF 2026 (relevé le 08/12/2026).");
+    assert.equal(r.avertissement, "Une nouvelle édition a pu paraître depuis (FFForce 2026-2027 (V1-0)). Avant une compétition, vérifie sur le site de la fédération.");
     assert.equal(R.resumeSourcesDiscipline("force", "2026-10-28").avertissement, null);
   });
   test("discipline sans source : rien", () => {
     assert.equal(R.resumeSourcesDiscipline("yoga", "2026-10-28"), null);
   });
   test("l'avertissement s'étend quand d'autres échéances passent", () => {
-    const r = R.resumeSourcesDiscipline("natation", "2027-01-05");
-    assert.match(r.avertissement, /FFN 2026 et World Aquatics 2026/);
+    const r = R.resumeSourcesDiscipline("natation", "2027-11-05");
+    assert.match(r.avertissement, /FFN 2027 et World Aquatics 2026/);
   });
 });
 
@@ -242,13 +246,13 @@ describe("contrôleur : rapport", () => {
     assert.match(r.markdown, /Rien à faire : tous les barèmes sont à jour/);
     assert.match(r.markdown, /Contrôle hors ligne/);
   });
-  test("le 24/11/2026 avec le vrai registre : quatre échéances proches (FFForce comprise), tableau de toutes les sources", async () => {
+  test("le 24/11/2026 avec le vrai registre : une échéance proche (World Aquatics), tableau de toutes les sources", async () => {
     const rs = await V.verifierSources({ aujourdhui: "2026-11-24", enLigne: false });
     const r = V.construireRapport(rs, "2026-11-24", { enLigne: false });
     assert.equal(r.aAgir, true);
-    assert.match(r.markdown, /\*\*4 jeux de données à vérifier ou à mettre à jour\.\*\*/);
+    assert.match(r.markdown, /\*\*1 jeu de données à vérifier ou à mettre à jour\.\*\*/);
     assert.match(r.markdown, /Échéance le 31\/12\/2026 \(dans 37 jours\) : la nouvelle édition est attendue\./);
-    assert.match(r.markdown, /## FFForce 2025-2026 \(V03-1\)\n\n- \[ \] Échéance le 31\/12\/2026/);
+    assert.match(r.markdown, /## World Aquatics 2026\n\n- \[ \] Échéance le 31\/12\/2026/);
     assert.equal((r.markdown.match(/^\| /gm) || []).length, R.SOURCES_BAREMES.length + 1, "une ligne par source et l'en-tête");
   });
   test("sites inaccessibles sans autre changement : la demande s'ouvre quand même, avec la raison", async () => {
