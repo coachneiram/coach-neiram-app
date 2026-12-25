@@ -75,7 +75,7 @@ try {
   const sourceForce = net(await carte.locator('[data-sources-baremes="force"]').first().innerText().catch(() => ""));
   console.log(
     "1. FORCE ATHLÉTIQUE     :",
-    /Total 520 kg : niveau/.test(t1) && /grille FFForce/.test(t1) && /Points IPF GL : \d/.test(t1) && /^Barèmes relevés le \d{2}\/\d{2}\/\d{4} : FFForce .+ et IPF 2026\./.test(sourceForce)
+    /Total 520 kg : niveau/.test(t1) && /grille FFForce/.test(t1) && /Points IPF GL : \d/.test(t1) && /^Barèmes : FFForce .+ \(relevé le \d{2}\/\d{2}\/\d{4}\) et IPF 2026 \(relevé le \d{2}\/\d{2}\/\d{4}\)\./.test(sourceForce)
       ? `${t1.split(" Catégorie")[0]} · « ${sourceForce.slice(0, 60)}… »`
       : `*** « ${t1.slice(0, 200)} » · source « ${sourceForce} » ***`
   );
@@ -96,7 +96,7 @@ try {
   const sourceCourse = net(await carte.locator('[data-sources-baremes="course"]').first().innerText().catch(() => ""));
   console.log(
     "2. COURSE 10 KM         :",
-    /^Niveau FFA : /.test(t2) && erreur && garde === 2700 && /^Barèmes relevés le \d{2}\/\d{2}\/\d{4} : FFA barème 2010, FFA running .+ et records du monde World Athletics\./.test(sourceCourse)
+    /^Niveau FFA : /.test(t2) && erreur && garde === 2700 && /^Barèmes : FFA barème 2010 \(relevé le \d{2}\/\d{2}\/\d{4}\), FFA running .+ et records du monde World Athletics \(relevé le \d{2}\/\d{2}\/\d{4}\)\./.test(sourceCourse)
       ? `« ${t2} », faute signalée, chrono gardé, source FFA affichée`
       : `*** « ${t2} », erreur ${erreur}, gardé ${garde}, source « ${sourceCourse} » ***`
   );

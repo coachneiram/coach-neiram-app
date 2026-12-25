@@ -119,7 +119,7 @@ Documents officiels lus par programme dans Chrome :
 ## Réserves au 28 octobre 2026 (contrôle sur les sites par Claude in Chrome)
 
 Aucune valeur n'a changé sur les sources lisibles : FFHM, FFN, World Aquatics,
-IPF, IWF et Sinclair ont leur `releveLe` au 28/10/2026. Quatre points restent
+IPF, IWF et Sinclair ont leur `releveLe` au 28/10/2026. Quatre points étaient alors
 **non vérifiés** et gardent la date du 24/10/2026 :
 
 1. (Levée le 25/12/2026) **Cellules Excel FFForce** : seule l'édition (V03-1) est confirmée. La page
