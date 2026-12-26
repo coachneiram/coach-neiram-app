@@ -92,8 +92,9 @@ saison est finie.
 - Aucun parseur de PDF : la veille détecte qu'un document est nouveau ou
   modifié, elle n'en lit pas les valeurs.
 - Les pages suivies sont celles que le code cite déjà. La FFN et la FFHM n'ont
-  pas de page de liste connue : leur détection repose sur le document de
-  l'année, l'adresse devinée et le calendrier.
+  pas de page de liste connue. FFHM : la détection repose sur le document de
+  l'année, l'adresse devinée et le calendrier. FFN : son site refuse les
+  machines de GitHub (403), seul le calendrier prévient.
 - Sur un dépôt public, GitHub désactive les workflows planifiés après 60 jours
   sans aucune activité ; il écrit alors au propriétaire, qui peut les réactiver
   (onglet Actions).
