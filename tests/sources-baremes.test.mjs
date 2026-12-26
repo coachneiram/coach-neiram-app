@@ -51,6 +51,9 @@ describe("registre", () => {
   test("une source que GitHub ne peut pas lire n'est pas interrogée (sinon la demande ne se refermerait jamais)", () => {
     const iwf = R.sourceParId("iwf-categories");
     assert.deepEqual([iwf.pages, iwf.documentsConnus], [[], []]);
+    const ffn = R.sourceParId("ffn-qualifications");
+    assert.deepEqual([ffn.pages, ffn.documentsConnus], [[], []], "FFN : site illisible depuis GitHub, jamais lu par la veille");
+    assert.equal(ffn.references.length, 1, "FFN : règlement cité en référence");
     assert.equal(iwf.references.length, 1);
   });
 

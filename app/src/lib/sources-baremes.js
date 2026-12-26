@@ -227,10 +227,11 @@ export const SOURCES_BAREMES = [
     releveLe: RELEVE_25_12,
     echeance: "2027-10-31",
     echeanceNote:
-      "Supposée : dans le règlement 2027, mis en ligne le 14/12/2026, la grille du Challenge National date du 18 octobre 2026.",
-    // Pas de page de liste connue : le document de cette année est suivi, et le calendrier prévient.
+      "Supposée : dans le règlement 2027, mis en ligne le 14/12/2026, la grille du Challenge National date du 18 octobre 2026. Le site de la FFN répond 403 aux machines de GitHub (25/12/2026) : le règlement est cité en référence, il n'est pas lu par la veille.",
+    // Pas de page de liste connue et document illisible depuis GitHub : seul le calendrier prévient.
     pages: [],
-    documentsConnus: [REGLEMENT_FFN_2027],
+    references: [REGLEMENT_FFN_2027],
+    documentsConnus: [],
     motsCles: ["reglement", "annuel", "qualification"],
     sondes: []
   },
