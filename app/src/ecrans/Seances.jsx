@@ -14,7 +14,7 @@
 import { useState } from "react";
 import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
-import { useDateDuJour } from "../lib/jour-courant.js";
+import { useDateDuJour } from "../lib/use-jour-courant.js";
 import { creneauPourDate, enLigne, getWeekKey, nowHHMM, slotDayLabel } from "../lib/semaine.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
 import { CHAMP_RPE } from "../lib/force.js";

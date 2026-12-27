@@ -47,7 +47,7 @@ import {
 } from "./lib/moteur-rappels.js";
 import { verifierAlerteNutrition, verifierAlertesCoach, verifierAlertesPoids } from "./lib/moteur-alertes.js";
 import { derniereSaisie, envoyerPresence } from "./lib/presence.js";
-import { useJourCourant } from "./lib/jour-courant.js";
+import { useJourCourant } from "./lib/use-jour-courant.js";
 import { ajouterPose, clePhotosSemaine, lotDeLaSemaine } from "./lib/photos-semaine.js";
 import { demanderStockageDurable } from "./lib/stockage-durable.js";
 import { TEXTES_PHOTOS_MOIS, etatPhotosMois, semainesPhotographiees } from "./lib/photos-mensuelles.js";

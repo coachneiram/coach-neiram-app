@@ -23,7 +23,7 @@ import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { COLORS, ESPACE, POLICES } from "../tokens.js";
 import { addDays, fmtDateShort, num, todayISO } from "../lib/dates.js";
-import { useDateDuJour } from "../lib/jour-courant.js";
+import { useDateDuJour } from "../lib/use-jour-courant.js";
 import { getMonday } from "../lib/semaine.js";
 import { SECTIONS_REPAS } from "../lib/onglets.js";
 import { repasDeLHeure } from "../lib/raccourcis.js";
