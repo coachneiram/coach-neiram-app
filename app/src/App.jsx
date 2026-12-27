@@ -47,6 +47,9 @@ import {
 } from "./lib/moteur-rappels.js";
 import { verifierAlerteNutrition, verifierAlertesCoach, verifierAlertesPoids } from "./lib/moteur-alertes.js";
 import { derniereSaisie, envoyerPresence } from "./lib/presence.js";
+import { useJourCourant } from "./lib/use-jour-courant.js";
+import { ajouterPose, clePhotosSemaine, lotDeLaSemaine } from "./lib/photos-semaine.js";
+import { demanderStockageDurable } from "./lib/stockage-durable.js";
 import { TEXTES_PHOTOS_MOIS, etatPhotosMois, semainesPhotographiees } from "./lib/photos-mensuelles.js";
 import { lignesPerformancesBilan } from "./lib/performances-bilan.js";
 import { lireCompetitions } from "./lib/competitions.js";
@@ -227,9 +230,14 @@ export default function App() {
    * c'est ce que fait l'application d'origine, et c'est aussi ce qui
    * permet de les purger semaine par semaine quand le stockage sature.
    */
-  const cleSemaineCourante = getWeekKey(todayISO());
-  const clePhotos = "coach_photos_" + cleSemaineCourante;
-  const [photos, setPhotos] = useState(() => charger(clePhotos, {}) || {});
+  // Relu a chaque retour dans l'application (lib/jour-courant.js) : tout ce
+  // qui depend du jour ou de la semaine se redessine.
+  const jourCourant = useJourCourant();
+  const cleSemaineCourante = getWeekKey(jourCourant);
+  const clePhotos = clePhotosSemaine(cleSemaineCourante);
+  const [lotPhotos, setLotPhotos] = useState(() => lotDeLaSemaine(null, clePhotos));
+  const lotCourant = useRef(lotPhotos);
+  const photos = useMemo(() => lotDeLaSemaine(lotPhotos, clePhotos).photos, [lotPhotos, clePhotos]);
 
   /**
    * Choix d'une photo.
@@ -253,9 +261,12 @@ export default function App() {
     if (!fichier) return;
     redimensionnerPhoto(fichier, 500, 0.72)
       .then((dataUrl) => {
-        const suivant = { ...photos, [pose]: dataUrl };
-        setPhotos(suivant);
-        if (!enregistrer(clePhotos, suivant)) {
+        // Par la reference : deux photos choisies coup sur coup ne
+        // s'effacent pas l'une l'autre pendant le redimensionnement.
+        const suivant = ajouterPose(lotCourant.current, clePhotos, pose, dataUrl);
+        lotCourant.current = suivant;
+        setLotPhotos(suivant);
+        if (!enregistrer(clePhotos, suivant.photos)) {
           afficherToast("Stockage plein : la photo n'a pas pu être enregistrée.");
         }
       })
@@ -347,7 +358,7 @@ export default function App() {
   const [erreurGeneration, setErreurGeneration] = useState(null);
   const [erreurGenerationMensuelle, setErreurGenerationMensuelle] = useState(null);
 
-  const cleMoisCourant = getMonthKey(todayISO());
+  const cleMoisCourant = getMonthKey(jourCourant);
   const bilanCourant = reports.find((r) => r.weekKey === cleSemaineCourante) || null;
   const bilanMensuelCourant = monthlyReports.find((r) => r.monthKey === cleMoisCourant) || null;
 
@@ -751,6 +762,12 @@ export default function App() {
   };
 
 
+  // Le suivi n'existe que sur ce telephone : demander au navigateur de le garder.
+  const aUnProfil = !!profile;
+  useEffect(() => {
+    if (pret && aUnProfil) demanderStockageDurable();
+  }, [pret, aUnProfil]);
+
   /**
    * Carte DÉCLIC : vérification à l'ouverture, au retour au premier plan
    * et toutes les 30 min appli ouverte. Le serveur décide (heure serveur) ;
@@ -833,26 +850,28 @@ export default function App() {
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: null });
   }, [etatDeclic]);
 
+  // jourCourant : sans lui, le bilan demande le lundi matin portait encore
+  // sur la semaine passee, range sous la cle de la nouvelle.
   const weekStats = useMemo(
-    () => (profile && targets ? bilanHebdomadaire(getWeekKey(todayISO()), donneesCompletes, profile, targets) : null),
+    () => (profile && targets ? bilanHebdomadaire(cleSemaineCourante, donneesCompletes, profile, targets) : null),
     // planSemaine, routines et semainesDifficiles entrent dans le bilan
     // (programme, semaine difficile) : sans eux, le resume du programme
     // restait celui d'avant la derniere modification (audit P0-10).
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   // La semaine passee reste envoyable (lib/plateforme.js, semainesDuBilan).
   const semainePrecedente = useMemo(
-    () => (profile && targets ? bilanHebdomadaire(addDays(getWeekKey(todayISO()), -7), donneesCompletes, profile, targets) : null),
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    () => (profile && targets ? bilanHebdomadaire(addDays(cleSemaineCourante, -7), donneesCompletes, profile, targets) : null),
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   const monthStats = useMemo(
-    () => (profile && targets ? bilanMensuel(getMonthKey(todayISO()), donneesCompletes, profile, targets) : null),
+    () => (profile && targets ? bilanMensuel(cleMoisCourant, donneesCompletes, profile, targets) : null),
     // planSemaine, routines et semainesDifficiles entrent dans le bilan
     // (programme, semaine difficile) : sans eux, le resume du programme
     // restait celui d'avant la derniere modification (audit P0-10).
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   const definirRaisonCreneau = (cle, entree) => {

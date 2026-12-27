@@ -286,6 +286,6 @@ describe("les ecrans sont branches", () => {
     const bloc = app.slice(app.indexOf("const weekStats = useMemo"), app.indexOf("const monthStats"));
     assert.match(bloc, /measurements[,\]]/);
     // Le programme et les semaines difficiles aussi (audit P0-10).
-    assert.match(bloc, /planSemaine, routines, semainesDifficiles\]/);
+    assert.match(bloc, /planSemaine, routines, semainesDifficiles, jourCourant\]/);
   });
 });

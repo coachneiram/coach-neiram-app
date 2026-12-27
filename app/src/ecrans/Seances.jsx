@@ -14,6 +14,7 @@
 import { useState } from "react";
 import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
+import { useDateDuJour } from "../lib/use-jour-courant.js";
 import { creneauPourDate, enLigne, getWeekKey, nowHHMM, slotDayLabel } from "../lib/semaine.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
 import { CHAMP_RPE } from "../lib/force.js";
@@ -42,11 +43,15 @@ const DUREE_CONFIRMATION = 2600;
 
 export function Seances({ sessionsApi, profile }) {
   const url = profile?.sheetsUrl || "";
-  const [date, setDate] = useState(todayISO());
   const [duree, setDuree] = useState("");
   const [rpe, setRpe] = useState("");
   const [heureDebut, setHeureDebut] = useState(nowHHMM());
+  const [heureModifiee, setHeureModifiee] = useState(false);
   const [notes, setNotes] = useState("");
+  const [date, setDate] = useDateDuJour({
+    saisieEnCours: !!(heureModifiee || duree || rpe || notes.trim()),
+    surChangement: () => setHeureDebut(nowHHMM())
+  });
   const [confirme, setConfirme] = useState(false);
 
   const objectif = profile?.weeklyWorkoutTarget || 0;
@@ -86,6 +91,7 @@ export function Seances({ sessionsApi, profile }) {
     setDuree("");
     setRpe("");
     setNotes("");
+    setHeureModifiee(false);
     setConfirme(true);
     window.setTimeout(() => setConfirme(false), DUREE_CONFIRMATION);
   };
@@ -167,7 +173,10 @@ export function Seances({ sessionsApi, profile }) {
               type="time"
               style={{ height: HAUTEUR_CHAMP }}
               value={heureDebut}
-              onChange={(e) => setHeureDebut(e.target.value)}
+              onChange={(e) => {
+                setHeureDebut(e.target.value);
+                setHeureModifiee(true);
+              }}
             />
           </Field>
           <Field label="Durée (min)">
@@ -197,6 +206,12 @@ export function Seances({ sessionsApi, profile }) {
             onChange={(e) => setNotes(e.target.value)}
           />
         </Field>
+
+        {date !== todayISO() && (
+          <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 10px" }}>
+            Cette séance sera enregistrée à la date du {fmtDateShort(date)}.
+          </p>
+        )}
 
         {dejaPointeeCeJour && (
           <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 10px" }}>

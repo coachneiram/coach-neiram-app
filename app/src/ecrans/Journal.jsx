@@ -22,7 +22,8 @@ import { charger } from "../lib/stockage.js";
 import { premierJourSuivi } from "../lib/rappel-sauvegarde.js";
 import { useEffect, useMemo, useReducer, useState } from "react";
 import { COLORS, ESPACE, POLICES } from "../tokens.js";
-import { addDays, num, todayISO } from "../lib/dates.js";
+import { addDays, fmtDateShort, num, todayISO } from "../lib/dates.js";
+import { useDateDuJour } from "../lib/use-jour-courant.js";
 import { getMonday } from "../lib/semaine.js";
 import { SECTIONS_REPAS } from "../lib/onglets.js";
 import { repasDeLHeure } from "../lib/raccourcis.js";
@@ -278,8 +279,10 @@ export function Journal({
   onAller = () => {},
   onToast
 }) {
-  const [date, setDate] = useState(todayISO());
   const [ajoutPour, setAjoutPour] = useState(null);
+  const [aCorriger, setACorriger] = useState(null);
+  const [inviteEnregistrement, setInviteEnregistrement] = useState(null);
+  const [date, setDate] = useDateDuJour({ saisieEnCours: !!(ajoutPour || aCorriger || inviteEnregistrement) });
   const [repasOuvert, setRepasOuvert] = useState(null);
   // Habitudes, leçon et défi gardent leur état chez eux : ce compteur
   // redessine les lignes d'état des tuiles quand ils changent.
@@ -312,7 +315,6 @@ export function Journal({
    * en soit affectee. Rien n'est ecrit tant que « Enregistrer » n'est pas
    * touche.
    */
-  const [aCorriger, setACorriger] = useState(null);
   const [saisieCorrection, setSaisieCorrection] = useState(null);
   const [erreurCorrection, setErreurCorrection] = useState(null);
 
@@ -419,7 +421,6 @@ export function Journal({
   // lui-meme et dit combien de portions donne la recette. Sans elle, tous
   // les petits-dejeuners s'appellent « Petit-dejeuner » et deviennent
   // impossibles a distinguer dans la liste.
-  const [inviteEnregistrement, setInviteEnregistrement] = useState(null);
 
   const entreesDuRepas = (mealType) =>
     logEntriesApi.items.filter((e) => e.date === date && e.mealType === mealType);
@@ -1056,7 +1057,7 @@ export function Journal({
       <AjoutAliment
         open={!!ajoutPour}
         onClose={() => setAjoutPour(null)}
-        titreRepas={ajoutPour?.label}
+        titreRepas={ajoutPour && (date === todayISO() ? ajoutPour.label : `${ajoutPour.label}, ${fmtDateShort(date)}`)}
         repasTypes={repasTypes}
         plats={dishesApi?.items || []}
         onAjouterRepasType={ajouterRepasType}

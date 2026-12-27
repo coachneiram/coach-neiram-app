@@ -37,6 +37,7 @@ import { ChampsProfil } from "./ChampsProfil.jsx";
 import { avecAllergiesDeclarees } from "../lib/consigne-coach.js";
 import { Btn, Field, LienTuto, Modal, STYLE_ENTETE_TUTO, SelectInput, TextInput } from "../ui/primitives.jsx";
 import { Repli } from "../ui/SousPage.jsx";
+import { EffacerDonnees } from "../ui/EffacerDonnees.jsx";
 import {
   etatAlimentation,
   etatCodes,
@@ -643,6 +644,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
                 {TEXTE_SANS_PHOTOS}
               </Btn>
             )}
+            <EffacerDonnees />
             </Repli>
 
             <Repli icone={<Bell size={20} />} titre={TR.rappels} detail={etatRappels(value)} attribut="rappels">

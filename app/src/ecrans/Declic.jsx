@@ -38,6 +38,7 @@ import {
 import { Btn, Card, Field, Modal, NumberInput, SectionTitle, TextArea, TextInput } from "../ui/primitives.jsx";
 import { Dumbbell, Loader2, Send, X } from "../ui/icones.jsx";
 import { LienAide, RappelsAppFermee } from "../ui/Annonces.jsx";
+import { EffacerDonnees } from "../ui/EffacerDonnees.jsx";
 import { PortionsDuJour } from "./Journal.jsx";
 import { BoutonMouvement, FicheExercice } from "../ui/FicheExercice.jsx";
 
@@ -429,6 +430,7 @@ export function ReglagesDeclic({ open, onClose, profile, onSave, etat, seances, 
         >
           {T.enregistrer}
         </Btn>
+        <EffacerDonnees />
         <p style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", fontFamily: POLICES.chiffres, margin: "14px 0 0" }}>{VERSION_APP}</p>
       </div>
     </Modal>
