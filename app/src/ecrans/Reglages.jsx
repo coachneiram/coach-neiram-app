@@ -54,7 +54,8 @@ import { TEXTES_PLATEFORME, enregistrerCodePlateforme, lireCodePlateforme, oubli
 import { LienAide, LienNouveautes, RappelsAppFermee, TestNotifications } from "../ui/Annonces.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 import { TEXTES_SERIES } from "../lib/series.js";
-import { accordDonne, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
+import { CasePhotosCorps } from "../ui/EcranConsentementIa.jsx";
+import { accordDonne, definirPhotosCorps, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
 import { Download, Dumbbell, HelpCircle, Moon, Sparkles, Star, Upload, UtensilsCrossed, X } from "../ui/icones.jsx";
 import { Bell, Key, User } from "../ui/icones-refonte.jsx";
 
@@ -382,6 +383,9 @@ function BlocAccordIa() {
         <LienTuto id="donnees-ia" />
       </div>
       <p style={{ ...styleAide, margin: "0 0 8px" }}>{TEXTES_ACCORD.blocTexte(new Date(accord.le).toLocaleDateString("fr-FR"))}</p>
+      <div style={{ margin: "0 0 12px" }}>
+        <CasePhotosCorps coche={accord.photosCorps} onChange={(permises) => setAccord(definirPhotosCorps(permises))} />
+      </div>
       <Btn
         variant="ghost"
         onClick={() => {

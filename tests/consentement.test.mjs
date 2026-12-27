@@ -37,7 +37,7 @@ describe("accord pour l'IA", () => {
   test("aucun accord au depart ; accorde puis retire", () => {
     assert.equal(accordDonne(), null);
     enregistrerAccord(true, localStorage, new Date("2026-10-24T10:00:00Z"));
-    assert.deepEqual(accordDonne(), { le: "2026-10-24T10:00:00.000Z" });
+    assert.deepEqual(accordDonne(), { le: "2026-10-24T10:00:00.000Z", photosCorps: false });
     enregistrerAccord(false);
     assert.equal(accordDonne(), null);
   });
@@ -98,7 +98,7 @@ describe("textes", () => {
     const tout = JSON.stringify(TEXTES_ACCORD);
     for (const motif of [/Google \(Gemini\)/, /résumé chiffré/, /ne garde rien/, /Refuser/, /retirer à tout moment/]) assert.match(tout, motif);
     const ecran = readFileSync(new URL("../app/src/ui/EcranConsentementIa.jsx", import.meta.url), "utf8");
-    assert.match(ecran, /repondreAccord\(accepte\)/);
+    assert.match(ecran, /repondreAccord\(accepte, photosCorps\)/);
   });
 
   test("branche au demarrage et monte dans l'app", () => {

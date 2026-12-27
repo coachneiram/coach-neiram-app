@@ -188,7 +188,7 @@ export const TUTOS_VIE = [
       { titre: "Prends tes photos", texte: "Tendances → « Mes photos » : une photo par pose, chaque semaine." },
       { titre: "Ouvre le comparateur", texte: "Dès que tu as 2 semaines de photos d'une même pose, « Avant / après » apparaît sous tes photos." },
       { titre: "Choisis", texte: "Sélectionne la pose, puis la semaine « Avant » et la semaine « Après »." },
-      { titre: "Glisse", texte: "Fais glisser le curseur sur la photo : tu passes de l'avant à l'après. Les photos ne quittent jamais ton téléphone." }
+      { titre: "Glisse", texte: "Fais glisser le curseur sur la photo : tu passes de l'avant à l'après. Le comparateur n'envoie aucune photo." }
     ],
     libelles: ["Mes photos", "Photos de progression", "Avant / après", "Avant", "Après"]
   },
@@ -289,7 +289,7 @@ export const TUTOS_VIE = [
     resume: "Ce qui reste sur ton téléphone, ce qui part à l'IA, et comment retirer ton accord.",
     etapes: [
       { titre: "Sur ton téléphone", texte: "Ton suivi est gardé sur ton téléphone : la sauvegarde, c'est toi qui la fais. Pense à « Exporter mes données » de temps en temps, et avant de changer de téléphone." },
-      { titre: "L'accord pour l'IA", texte: "Photo de repas, Coach IA, bilans : l'app te demande ton accord avant le premier envoi. Sans accord, rien ne part, et ni ton nom ni ton e-mail ne sont envoyés." },
+      { titre: "L'accord pour l'IA", texte: "Photo de repas, Coach IA, bilans : l'app te demande ton accord avant le premier envoi. Tes photos de progression ont leur propre case, décochée au départ. Sans accord, rien ne part, et ni ton nom ni ton e-mail ne sont envoyés." },
       { titre: "Retire ton accord", texte: "Réglages → « Fonctions IA » → « Retirer mon accord ». Il te sera redemandé à la prochaine utilisation." }
     ],
     libelles: ["Exporter mes données", "Fonctions IA", "Retirer mon accord"]

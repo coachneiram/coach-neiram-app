@@ -20,12 +20,16 @@
  * destinataire, nouvelle donnee) : l'accord sera redemande.
  * Version 2 (29 octobre 2026) : le programme d'entrainement du client, en
  * photo, en PDF ou en texte, part aussi a Google pour etre lu.
+ * Version 3 (27 decembre 2026) : le bilan de la semaine joignait les photos
+ * du corps, et l'ecran ne parlait que d'un « resume chiffre ». Les douleurs,
+ * les notes et les mensurations sont maintenant nommees, et les photos du
+ * corps ont leur propre case, jamais cochee d'avance.
  */
 
 import { definirConsentementIa } from "./ia.js";
 
 export const CLE = "cn_consentement_ia";
-export const VERSION = 2;
+export const VERSION = 3;
 
 function lire(stockage = globalThis.localStorage) {
   try {
@@ -36,19 +40,30 @@ function lire(stockage = globalThis.localStorage) {
   }
 }
 
-/** L'accord en vigueur : { le } ou null. */
+/** L'accord en vigueur : { le, photosCorps } ou null. */
 export function accordDonne(stockage) {
   const v = lire(stockage);
-  return v && v.accepte === true && v.version === VERSION ? { le: v.le } : null;
+  return v && v.accepte === true && v.version === VERSION ? { le: v.le, photosCorps: v.photosCorps === true } : null;
 }
 
-export function enregistrerAccord(accepte, stockage = globalThis.localStorage, maintenant = new Date()) {
+export function enregistrerAccord(accepte, stockage = globalThis.localStorage, maintenant = new Date(), photosCorps = false) {
   try {
-    if (accepte) stockage.setItem(CLE, JSON.stringify({ accepte: true, version: VERSION, le: maintenant.toISOString() }));
+    if (accepte)
+      stockage.setItem(CLE, JSON.stringify({ accepte: true, version: VERSION, le: maintenant.toISOString(), photosCorps: photosCorps === true }));
     else stockage.removeItem(CLE);
   } catch (e) {
     // Sans stockage, l'accord sera simplement redemande.
   }
+}
+
+/** Les photos du corps peuvent-elles partir avec le bilan ? Non par defaut. */
+export const photosCorpsPermises = (stockage) => Boolean(accordDonne(stockage)?.photosCorps);
+
+/** Case des Reglages : change seulement le choix des photos, l'accord reste. Rend l'accord en vigueur. */
+export function definirPhotosCorps(permises, stockage = globalThis.localStorage) {
+  const accord = accordDonne(stockage);
+  if (accord) enregistrerAccord(true, stockage, new Date(accord.le), permises);
+  return accordDonne(stockage);
 }
 
 /* Ouverture de l'ecran : une seule demande a la fois, partagee. */
@@ -62,8 +77,8 @@ export function surDemandeAccord(f) {
 
 /** Appele par l'ecran quand la personne repond. */
 let repondre = null;
-export function repondreAccord(accepte) {
-  enregistrerAccord(accepte);
+export function repondreAccord(accepte, photosCorps = false) {
+  enregistrerAccord(accepte, undefined, undefined, photosCorps);
   if (repondre) repondre(Boolean(accepte));
   repondre = null;
   demandeEnCours = null;
@@ -94,15 +109,17 @@ export const TEXTES_ACCORD = {
   intro: "Pour te répondre, cette fonction envoie au service d'IA de Google (Gemini) :",
   envoye: [
     "la photo, le PDF ou le texte que tu soumets (repas, recette, séance, programme d'entraînement, question) ;",
-    "pour un bilan : le résumé chiffré de ta semaine ou de ton mois (poids, calories, séances, pas, sommeil…) ;",
+    "pour un bilan : le résumé chiffré de ta semaine ou de ton mois (poids, mensurations, calories, séances, pas, sommeil, stress…), tes douleurs signalées et tes notes ;",
     "ton profil utile à la réponse (objectif, régime, allergies)."
   ],
   conditions:
     "L'envoi passe par le serveur de Coach Neiram, sans ton nom ni ton e-mail, et ce serveur ne garde rien après la réponse. Google traite ces informations selon les conditions de son service Gemini. Rien ne part sans cet accord, et tu peux le retirer à tout moment dans les Réglages.",
+  photosCorps: "Joindre aussi mes photos de progression au bilan de la semaine",
+  photosCorpsAide: "Facultatif. Ces photos de ton corps (face, profil, dos) partent alors à Google avec ton bilan. Sans elles, il se fait sur tes chiffres.",
   refuser: "Refuser",
   accepter: "J'accepte",
   blocTitre: "Fonctions IA",
   blocTexte: (date) =>
-    `Accord donné le ${date} pour envoyer tes photos, textes et résumés au service d'IA. Sans cet accord, rien n'est envoyé : l'accord te sera redemandé à la prochaine utilisation.`,
+    `Accord donné le ${date} pour envoyer tes photos de repas, textes et résumés au service d'IA. Sans cet accord, rien n'est envoyé : l'accord te sera redemandé à la prochaine utilisation.`,
   retirer: "Retirer mon accord"
 };

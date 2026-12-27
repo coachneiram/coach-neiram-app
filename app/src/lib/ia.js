@@ -150,11 +150,15 @@ async function appelerModele({ fonction, model, systemPrompt, messages, maxToken
  * Une cle invalide interrompt tout de suite : reessayer sur un autre modele
  * ne ferait que repeter la meme erreur. Un quota atteint laisse une seconde
  * chance apres une courte pause, comme dans la version d'origine.
+ *
+ * `preparer` (facultatif) rend { prompt, images } : il est appele APRES
+ * l'accord, pour un contenu qui depend de ce que la personne vient d'accepter
+ * (photos du corps jointes au bilan, lib/bilan-ia.js).
  */
-export async function genererTexte({ fonction, prompt, images, history, systemPrompt, maxTokens, delaiMs }) {
+export async function genererTexte({ fonction, preparer, prompt, images, history, systemPrompt, maxTokens, delaiMs }) {
   // Rien ne part sans l'accord explicite du client.
   if (!(await verifierConsentement())) throw new Error("consentement");
-  const messages = construireMessages({ prompt, images, history });
+  const messages = construireMessages(preparer ? preparer() : { prompt, images, history });
   let derniereErreur = null;
 
   // Menu sur mesure : un seul modele, sans repli. Chaque essai compte dans

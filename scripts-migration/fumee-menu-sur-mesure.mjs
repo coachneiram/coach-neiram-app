@@ -105,7 +105,7 @@ await page.route("**/presence", (route) => route.fulfill({ status: 200, contentT
 await page.addInitScript(() => {
   if (localStorage.getItem("coach_profile")) return;
   localStorage.setItem("cn_synchro_locale", "1");
-  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 2, le: "2026-11-20" }));
+  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 3, le: "2026-11-20" }));
   localStorage.setItem("acces_neiram", JSON.stringify({ jeton: "jeton-de-test-0123456789abcdef", libelle: "Test", activeLe: "2026-11-20T00:00:00Z" }));
   localStorage.setItem("coach_profile", JSON.stringify({
     name: "Test", sex: "homme", age: 34, heightCm: 178, startWeightKg: 78,

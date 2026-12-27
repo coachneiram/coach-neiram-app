@@ -61,7 +61,7 @@ await page.route("**/coach-sync", (route) => route.fulfill({ status: 200, conten
 await page.addInitScript(() => {
   if (localStorage.getItem("coach_profile")) return;
   localStorage.setItem("cn_synchro_locale", "1");
-  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 2, le: "2026-10-29" }));
+  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 3, le: "2026-10-29" }));
   localStorage.setItem("cn_acces", JSON.stringify({ jeton: "jeton-de-test-0123456789" }));
   localStorage.setItem("coach_profile", JSON.stringify({
     name: "Thomas", sex: "homme", age: 36, heightCm: 180, startWeightKg: 80,

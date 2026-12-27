@@ -670,7 +670,7 @@ const TUTOS_BASE = [
       },
       {
         titre: "Elles restent chez toi",
-        texte: "Tes photos restent sur ton téléphone. Pense à exporter tes données (Réglages) avant de changer de téléphone."
+        texte: "Tes photos restent sur ton téléphone. Deux exceptions, que tu choisis : le fichier du bilan envoyé à ton coach, et le bilan IA si tu as coché la case des photos. Pense à exporter tes données (Réglages) avant de changer de téléphone."
       }
     ],
     libelles: [
