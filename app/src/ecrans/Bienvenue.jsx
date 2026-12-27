@@ -57,6 +57,7 @@
  * valeurs enregistrees, memes trois champs obligatoires (etape 1).
  */
 
+import { profilTailleEnCm } from "../lib/saisie-decimale.js";
 import { useEffect, useRef, useState } from "react";
 import { accesActuel } from "../lib/acces.js";
 import { MSG_ENTREE, accesConnu, ouvrirAcces } from "../lib/entree.js";
@@ -218,7 +219,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
         <div className="accueil-bas">
           {!peutEnregistrer && <p>{T.manque}</p>}
           {derniere ? (
-            <Btn onClick={() => onSave(valeur)} disabled={!peutEnregistrer} style={{ width: "100%" }}>
+            <Btn onClick={() => onSave(profilTailleEnCm(valeur))} disabled={!peutEnregistrer} style={{ width: "100%" }}>
               Commencer le suivi
             </Btn>
           ) : (

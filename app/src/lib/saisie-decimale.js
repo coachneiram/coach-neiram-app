@@ -60,3 +60,6 @@ export function tailleEnCm(valeur) {
   if (valeur === "" || valeur == null || !Number.isFinite(n)) return "";
   return Math.round(n >= 1 && n < 3 ? n * 100 : n);
 }
+
+/** Le meme calcul au moment d'enregistrer, si le champ n'a pas perdu le focus. */
+export const profilTailleEnCm = (profil) => (profil && profil.heightCm ? { ...profil, heightCm: tailleEnCm(profil.heightCm) } : profil);

@@ -16,6 +16,7 @@
  *    phase 1 a servi a eviter. Un test verifie que le champ reste masque.
  */
 
+import { profilTailleEnCm } from "../lib/saisie-decimale.js";
 import { useEffect, useRef, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { PROXY_BASE_URL } from "../lib/config.js";
@@ -731,7 +732,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
           <div className="barre-enregistrer">
           <Btn
             onClick={() => {
-              onSave(avecAllergiesDeclarees(value));
+              onSave(profilTailleEnCm(avecAllergiesDeclarees(value)));
               onClose();
             }}
             style={{ width: "100%" }}

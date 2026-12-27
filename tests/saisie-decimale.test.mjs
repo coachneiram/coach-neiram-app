@@ -176,3 +176,11 @@ test("taille : « 1,78 » en metres donne 178 cm, jamais 18", async () => {
   assert.match(ecran, /heightCm: nombre\(parseFloat\)/);
   assert.match(ecran, /onBlur=\{\(\) => set\(\{ heightCm: tailleEnCm\(value\.heightCm\) \}\)\}/);
 });
+
+test("taille : convertie aussi a l'enregistrement, sans sortie du champ", async () => {
+  const { profilTailleEnCm } = await import("../app/src/lib/saisie-decimale.js");
+  assert.equal(profilTailleEnCm({ heightCm: 1.78, age: 30 }).heightCm, 178);
+  assert.deepEqual(profilTailleEnCm({ age: 30 }), { age: 30 });
+  const ecran = readFileSync(new URL("../app/src/ecrans/Reglages.jsx", import.meta.url), "utf8");
+  assert.match(ecran, /onSave\(profilTailleEnCm\(avecAllergiesDeclarees\(value\)\)\)/);
+});
