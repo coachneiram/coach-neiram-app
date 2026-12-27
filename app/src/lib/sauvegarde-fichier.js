@@ -22,6 +22,8 @@ import { restaurerSauvegarde } from "./stockage.js";
  *   lecture-impossible   le navigateur n'a pas su lire le fichier
  *   fichier-non-reconnu  ce n'est pas une sauvegarde Coach Neiram
  *   sauvegarde-vide      c'est le bon format, mais rien d'exploitable
+ *   restauration-annulee     plus de place : tout a ete remis comme avant
+ *   restauration-incomplete  plus de place, et le retour en arriere a echoue
  */
 export function restaurerDepuisFichier(fichier, LecteurFichier = FileReader) {
   return new Promise((resoudre, rejeter) => {
@@ -61,6 +63,12 @@ export function messageErreurRestauration(code) {
   }
   if (code === "lecture-impossible") {
     return "Le fichier n'a pas pu être lu. Réessaie, ou choisis-le depuis un autre dossier.";
+  }
+  if (code === "restauration-annulee") {
+    return "Rien n'a été restauré : la mémoire de l'application est pleine ou bloquée sur ce téléphone. Ce qui s'y trouvait n'a pas changé. Garde ton fichier. S'il y a des photos de progression ici, exporte tes données puis supprime ces photos dans les Réglages, et recommence. Sinon, préviens ton coach.";
+  }
+  if (code === "restauration-incomplete") {
+    return "La restauration a échoué et une partie des données de ce téléphone n'a pas pu être remise. Garde ton fichier de sauvegarde, n'efface rien et préviens ton coach.";
   }
   return "Fichier de sauvegarde invalide.";
 }

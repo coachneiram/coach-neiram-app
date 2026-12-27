@@ -437,6 +437,8 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   }, [open]);
   const [value, setValue] = useState(profile);
   const [message, setMessage] = useState(null);
+  // Un echec ne s'affiche pas en vert, comme une reussite.
+  const [echec, setEchec] = useState(false);
   const fichierRef = useRef(null);
 
   useEffect(() => setValue(profile), [profile, open]);
@@ -450,6 +452,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   };
 
   const exporter = async () => {
+    setEchec(false);
     try {
       const resultat = await exporterSauvegarde(construireSauvegarde(), value.name);
       // Le rappel de sauvegarde du Journal repart de zero (lib/rappel-sauvegarde.js).
@@ -476,6 +479,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
        * melanger portage et amelioration. La migration est terminee : la
        * raison de le garder a disparu, celle de le corriger reste.
        */
+      setEchec(true);
       /* TEXTE-NOUVEAU
          Ce message n'existe pas dans l'application d'origine, qui restait
          muette quand l'export echouait. Le client pouvait donc croire
@@ -505,12 +509,14 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
       return;
     }
 
+    setEchec(false);
     try {
       const nombre = await restaurerDepuisFichier(fichier);
       await onRestaurer?.(nombre);
       setMessage(`Sauvegarde restaurée (${nombre} éléments). Rechargement...`);
       setTimeout(() => window.location.reload(), 900);
     } catch (e) {
+      setEchec(true);
       setMessage(messageErreurRestauration(e.code));
     }
   };
@@ -617,7 +623,11 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
                 Restaurer
               </Btn>
             </div>
-            {message && <p style={{ fontSize: 12, color: COLORS.good, margin: "8px 0 0" }}>{message}</p>}
+            {message && (
+              <p role={echec ? "alert" : undefined} style={{ fontSize: echec ? 13 : 12, lineHeight: 1.45, color: echec ? COLORS.bad : COLORS.good, margin: "8px 0 0" }}>
+                {message}
+              </p>
+            )}
             </Repli>
 
             <Repli icone={<Bell size={20} />} titre={TR.rappels} detail={etatRappels(value)} attribut="rappels">

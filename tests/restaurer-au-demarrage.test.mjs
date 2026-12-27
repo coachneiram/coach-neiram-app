@@ -102,10 +102,10 @@ describe("lire un fichier de sauvegarde", () => {
   });
 
   test("chaque code a sa propre phrase", () => {
-    const phrases = ["sauvegarde-vide", "lecture-impossible", "fichier-non-reconnu"].map(
+    const phrases = ["sauvegarde-vide", "lecture-impossible", "fichier-non-reconnu", "restauration-annulee", "restauration-incomplete"].map(
       messageErreurRestauration
     );
-    assert.equal(new Set(phrases).size, 3, "trois causes distinctes, trois messages distincts");
+    assert.equal(new Set(phrases).size, 5, "une phrase par cause");
     for (const p of phrases) assert.ok(p.length > 20 && !/undefined/.test(p));
   });
 });

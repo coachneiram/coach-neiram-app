@@ -222,6 +222,12 @@ export function construireSauvegarde() {
  *
  * Rejette ce qui ne ressemble pas a une sauvegarde Coach Neiram plutot que
  * d'ecraser les donnees du client avec n'importe quel fichier.
+ *
+ * Tout ou rien (27 decembre 2026) : si une seule cle ne s'ecrit pas (memoire
+ * pleine, le plus souvent), les valeurs d'avant sont remises et l'erreur
+ * « restauration-annulee » remonte. Avant, les cles manquantes etaient
+ * seulement decomptees : des seances pouvaient manquer sous un message
+ * « Sauvegarde restauree ».
  */
 export function restaurerSauvegarde(sauvegarde) {
   if (!sauvegarde || sauvegarde.app !== "coach-neiram" || typeof sauvegarde.data !== "object" || !sauvegarde.data) {
@@ -248,9 +254,30 @@ export function restaurerSauvegarde(sauvegarde) {
   // restaure » et laisser le client croire que ca a marche.
   if (!entrees.length) throw new Error("sauvegarde-vide");
 
-  let ecrites = 0;
-  for (const [cle, valeur] of entrees) {
-    if (ecrireBrut(cle, valeur)) ecrites++;
+  const avant = entrees.map(([cle]) => [cle, lireBrut(cle)]);
+  try {
+    // Ecriture directe : en cas d'echec tout est remis en place, le bandeau
+    // « Rien ne s'enregistre » de l'application serait faux.
+    for (const [cle, valeur] of entrees) localStorage.setItem(cle, valeur);
+  } catch (e) {
+    throw new Error(remettre(avant) ? "restauration-annulee" : "restauration-incomplete");
   }
-  return ecrites;
+  return entrees.length;
+}
+
+/** Remet les valeurs d'avant (null : cle absente). Rend false si une seule n'a pas pu l'etre. */
+function remettre(avant) {
+  // Tout liberer d'abord : les anciennes valeurs tenaient, elles retiendront.
+  let ok = true;
+  for (const etape of ["liberer", "ecrire"]) {
+    for (const [cle, valeur] of avant) {
+      try {
+        if (etape === "liberer") localStorage.removeItem(cle);
+        else if (valeur != null) localStorage.setItem(cle, valeur);
+      } catch (e) {
+        ok = false;
+      }
+    }
+  }
+  return ok;
 }

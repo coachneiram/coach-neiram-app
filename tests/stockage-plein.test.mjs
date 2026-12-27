@@ -177,3 +177,53 @@ describe("occupation du stockage", () => {
     assert.ok(localStorage.getItem("coach_log_entries"));
   });
 });
+
+/*
+ * Restauration quand la place manque (27 decembre 2026) : les cles qui ne
+ * s'ecrivaient pas etaient seulement decomptees, et le client lisait
+ * « Sauvegarde restaurée » alors que ses seances manquaient.
+ */
+describe("une restauration qui ne tient pas est annulée en entier", () => {
+  const FICHIER = {
+    app: "coach-neiram",
+    data: { coach_profile: '{"name":"Fichier"}', "coach_photos_2026-12-21": "x".repeat(100), coach_sessions: "[1,2,3]" }
+  };
+  const etat = (d) => Object.fromEntries([...d].sort());
+
+  test("les données d'avant sont remises telles quelles, et l'échec remonte", () => {
+    const d = installerStockage({ plafondOctets: 150 });
+    localStorage.setItem("coach_sessions", '["seance d\'avant"]');
+    localStorage.setItem("coach_profile", '{"name":"Avant"}');
+    localStorage.setItem("cn_weekly_plan", '{"mon":"r1"}');
+    const avant = etat(d);
+    const alertes = [];
+    const stop = stockage.surEchecEcriture((i) => alertes.push(i));
+
+    assert.throws(() => stockage.restaurerSauvegarde(FICHIER), { message: "restauration-annulee" });
+    stop();
+    assert.deepEqual(etat(d), avant, "ni mélange, ni perte, ni clé neuve laissée");
+    assert.deepEqual(alertes, [], "tout est revenu : le bandeau « Rien ne s'enregistre » serait faux");
+  });
+
+  test("téléphone vierge trop petit : rien n'est laissé à moitié", () => {
+    const d = installerStockage({ plafondOctets: 100 });
+    assert.throws(() => stockage.restaurerSauvegarde(FICHIER), { message: "restauration-annulee" });
+    assert.equal(d.size, 0);
+  });
+
+  test("si même le retour en arrière échoue, l'erreur est distincte", () => {
+    installerStockage();
+    localStorage.setItem("coach_sessions", "[1]");
+    const refuse = () => {
+      throw new Error("refus");
+    };
+    globalThis.localStorage = { getItem: () => "[1]", setItem: refuse, removeItem: refuse };
+    assert.throws(() => stockage.restaurerSauvegarde(FICHIER), { message: "restauration-incomplete" });
+  });
+
+  test("avec la place, tout est écrit et compté", () => {
+    const d = installerStockage();
+    assert.equal(stockage.restaurerSauvegarde(FICHIER), 3);
+    assert.equal(d.get("coach_sessions"), "[1,2,3]");
+  });
+});
