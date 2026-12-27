@@ -18,7 +18,10 @@
 
 import { test, describe, beforeEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import * as stockage from "../app/src/lib/stockage.js";
+import { messageErreurRestauration, restaurerDepuisFichier, restaurerSansPhotos } from "../app/src/lib/sauvegarde-fichier.js";
+import { CLE, VERSION, accordDonne, enregistrerAccord } from "../app/src/lib/consentement.js";
 
 /** localStorage simule, avec un plafond de taille reglable. */
 function installerStockage({ plafondOctets = Infinity } = {}) {
@@ -225,5 +228,65 @@ describe("une restauration qui ne tient pas est annulée en entier", () => {
     const d = installerStockage();
     assert.equal(stockage.restaurerSauvegarde(FICHIER), 3);
     assert.equal(d.get("coach_sessions"), "[1,2,3]");
+  });
+});
+
+/* Revue QA du 27 decembre 2026. */
+describe("restauration : place réelle, photos et accord IA", () => {
+  test("ce qui rétrécit s'écrit d'abord : un fichier qui tient n'est pas refusé", () => {
+    const d = installerStockage({ plafondOctets: 160 });
+    localStorage.setItem("coach_sessions", "s".repeat(10));
+    localStorage.setItem("coach_log_entries", "r".repeat(90));
+    const data = { coach_sessions: "S".repeat(90), coach_log_entries: "R".repeat(10) };
+    assert.equal(stockage.restaurerSauvegarde({ app: "coach-neiram", data }), 2);
+    assert.deepEqual(Object.fromEntries(d), data);
+  });
+
+  const lecteur = (contenu) =>
+    class {
+      readAsText() {
+        this.result = JSON.stringify(contenu);
+        this.onload();
+      }
+    };
+  const AVEC_PHOTOS = {
+    app: "coach-neiram",
+    data: { "coach_photos_2026-12-14": "x".repeat(80), "coach_photos_2026-12-21": "y".repeat(80), coach_sessions: "[1,2,3]" }
+  };
+
+  test("fichier trop gros à cause des photos : proposé sans elles, en disant ce qui manque", async () => {
+    const d = installerStockage({ plafondOctets: 100 });
+    const erreur = await restaurerDepuisFichier({}, lecteur(AVEC_PHOTOS)).catch((e) => e);
+    assert.equal(erreur.photos, 2);
+    assert.equal(d.size, 0);
+    assert.match(messageErreurRestauration(erreur.code, erreur.photos), /manquera les photos de progression du fichier \(2 semaines\)/);
+    assert.equal(await restaurerSansPhotos({}, lecteur(AVEC_PHOTOS)), 1);
+    assert.deepEqual(Object.fromEntries(d), { coach_sessions: "[1,2,3]" });
+  });
+
+  test("sans photos dans le fichier, ou au second échec, rien n'est proposé pour rien", async () => {
+    installerStockage({ plafondOctets: 5 });
+    const sans = await restaurerDepuisFichier({}, lecteur({ app: "coach-neiram", data: { coach_sessions: "[1,2,3]" } })).catch((e) => e);
+    const second = await restaurerSansPhotos({}, lecteur(AVEC_PHOTOS)).catch((e) => e);
+    assert.deepEqual([sans.code, sans.photos, second.code, second.photos], ["restauration-annulee", 0, "restauration-annulee", 0]);
+  });
+
+  test("l'accord IA n'est jamais restauré : le téléphone garde le sien", () => {
+    const accord = JSON.stringify({ accepte: true, version: VERSION, le: "2026-12-01T00:00:00.000Z", photosCorps: true });
+    const fichier = { app: "coach-neiram", data: { [CLE]: accord, coach_sessions: "[]" } };
+    installerStockage();
+    stockage.restaurerSauvegarde(fichier);
+    assert.equal(accordDonne(), null, "accord retiré, ou d'une autre personne : pas rétabli");
+    enregistrerAccord(true, localStorage, new Date("2026-12-27T10:00:00Z"));
+    stockage.restaurerSauvegarde(fichier);
+    assert.deepEqual(accordDonne(), { le: "2026-12-27T10:00:00.000Z", photosCorps: false });
+  });
+
+  test("les deux écrans proposent le second essai", () => {
+    const accueil = readFileSync(new URL("../app/src/ecrans/Bienvenue.jsx", import.meta.url), "utf8");
+    assert.equal(accueil.split("{boutonSansPhotos}").length - 1, accueil.match(/^ *\{erreur\}$/gm).length, "partout où l'erreur de l'accueil s'affiche");
+    for (const ecran of ["Reglages", "Bienvenue"]) {
+      assert.match(readFileSync(new URL(`../app/src/ecrans/${ecran}.jsx`, import.meta.url), "utf8"), /tropGros && \(\s*<Btn[^>]*onClick=\{\(\) => lancerRestauration\(tropGros, restaurerSansPhotos\)/);
+    }
   });
 });

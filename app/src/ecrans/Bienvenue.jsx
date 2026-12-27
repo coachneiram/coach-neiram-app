@@ -68,7 +68,7 @@ import { ChampsProfil, SECTIONS_PROFIL } from "./ChampsProfil.jsx";
 import { Btn, Field, TextInput } from "../ui/primitives.jsx";
 import { ChevronLeft, Dumbbell, Upload } from "../ui/icones.jsx";
 import { FeuTricolore } from "../ui/icones-feu-vert.jsx";
-import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
+import { TEXTE_SANS_PHOTOS, messageErreurRestauration, restaurerDepuisFichier, restaurerSansPhotos } from "../lib/sauvegarde-fichier.js";
 import { TEXTES_DECLIC as TD, profilConverti, profilDeclic } from "../lib/carte-declic.js";
 import { TEXTES_ACCUEIL as T } from "../lib/textes-ecrans.js";
 import { FormulaireCodeDeclic } from "./Declic.jsx";
@@ -164,6 +164,8 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     onSave(profilFeuVert({ ...PROFIL_PAR_DEFAUT, ...(nom ? { name: nom } : {}) }, r.reglages));
   };
 
+  // Fichier qui ne tient pas a cause de ses photos : second essai propose.
+  const [tropGros, setTropGros] = useState(null);
   const restaurer = async (evenement) => {
     const fichier = evenement.target.files[0];
     // Le champ est vide APRES lecture : sans cela, rechoisir le meme
@@ -171,14 +173,20 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     evenement.target.value = "";
     if (!fichier) return;
     if (!accesConnu()) return demander("sauvegarde");
+    await lancerRestauration(fichier, restaurerDepuisFichier);
+  };
+
+  const lancerRestauration = async (fichier, restaurerFichier) => {
     setErreur(null);
+    setTropGros(null);
     try {
-      await restaurerDepuisFichier(fichier);
+      await restaurerFichier(fichier);
       // Rechargement plutot que remontee d'etat : la restauration a
       // reecrit TOUT le stockage, et l'application doit repartir de la.
       window.location.reload();
     } catch (e) {
-      setErreur(messageErreurRestauration(e.code));
+      setTropGros(e.photos ? fichier : null);
+      setErreur(messageErreurRestauration(e.code, e.photos));
     }
   };
 
@@ -233,6 +241,13 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
     />
   );
 
+  // L'erreur s'affiche a deux endroits (code entre, ou deja connu) : le bouton aussi.
+  const boutonSansPhotos = tropGros && (
+    <Btn variant="ghost" onClick={() => lancerRestauration(tropGros, restaurerSansPhotos)} style={{ width: "100%", marginTop: 10 }}>
+      {TEXTE_SANS_PHOTOS}
+    </Btn>
+  );
+
   if (porte) {
     return (
       <div className="accueil porte" data-etape-accueil="code">
@@ -258,6 +273,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
                 {erreur}
               </p>
             )}
+            {boutonSansPhotos}
           </>
         ) : (
           <form data-porte-code onSubmit={entrer}>
@@ -399,6 +415,7 @@ export function Bienvenue({ onSave, declicEnAttente = false, onEtatDeclic }) {
               {erreur}
             </p>
           ) : null}
+          {boutonSansPhotos}
           {/* FIN-TEXTE-NOUVEAU */}
         </>
       )}

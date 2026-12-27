@@ -68,6 +68,13 @@ export const PREFIXE = "coach_";
  */
 export const PREFIXE_RECENT = "cn_";
 
+/**
+ * Accord IA (lib/consentement.js) : jamais restaure. Une sauvegarde
+ * retablirait un accord retire depuis, ou celui d'une autre personne. Le
+ * telephone garde son etat ; sans accord, la question est posee.
+ */
+export const CLE_ACCORD_IA = "cn_consentement_ia";
+
 /** Une cle appartient-elle aux donnees du client ? */
 export const estCleClient = (cle) =>
   typeof cle === "string" && (cle.startsWith(PREFIXE) || cle.startsWith(PREFIXE_RECENT));
@@ -228,8 +235,11 @@ export function construireSauvegarde() {
  * « restauration-annulee » remonte. Avant, les cles manquantes etaient
  * seulement decomptees : des seances pouvaient manquer sous un message
  * « Sauvegarde restauree ».
+ *
+ * `sansPhotos` : laisse de cote les photos de progression du fichier, quand
+ * elles seules empechent le reste de tenir.
  */
-export function restaurerSauvegarde(sauvegarde) {
+export function restaurerSauvegarde(sauvegarde, { sansPhotos = false } = {}) {
   if (!sauvegarde || sauvegarde.app !== "coach-neiram" || typeof sauvegarde.data !== "object" || !sauvegarde.data) {
     throw new Error("fichier-non-reconnu");
   }
@@ -246,7 +256,8 @@ export function restaurerSauvegarde(sauvegarde) {
    * a « toute cle du fichier » rouvrirait la faille.
    */
   const entrees = Object.entries(sauvegarde.data).filter(
-    ([cle, valeur]) => estCleClient(cle) && typeof valeur === "string"
+    ([cle, valeur]) =>
+      estCleClient(cle) && cle !== CLE_ACCORD_IA && typeof valeur === "string" && !(sansPhotos && estCleDePhoto(cle))
   );
 
   // Un fichier sans aucune donnee reconnue n'est pas une sauvegarde vide :
@@ -255,12 +266,18 @@ export function restaurerSauvegarde(sauvegarde) {
   if (!entrees.length) throw new Error("sauvegarde-vide");
 
   const avant = entrees.map(([cle]) => [cle, lireBrut(cle)]);
+  // Ce qui retrecit d'abord : sinon une cle qui grossit deborde avant qu'une
+  // autre ait libere sa place, et la restauration etait refusee a tort.
+  const ecart = new Map(avant.map(([cle, valeur], i) => [cle, entrees[i][1].length - (valeur || "").length]));
+  entrees.sort((a, b) => ecart.get(a[0]) - ecart.get(b[0]));
   try {
     // Ecriture directe : en cas d'echec tout est remis en place, le bandeau
     // « Rien ne s'enregistre » de l'application serait faux.
     for (const [cle, valeur] of entrees) localStorage.setItem(cle, valeur);
   } catch (e) {
-    throw new Error(remettre(avant) ? "restauration-annulee" : "restauration-incomplete");
+    const erreur = new Error(remettre(avant) ? "restauration-annulee" : "restauration-incomplete");
+    erreur.quota = estQuotaDepasse(e);
+    throw erreur;
   }
   return entrees.length;
 }

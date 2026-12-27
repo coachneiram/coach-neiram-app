@@ -136,7 +136,8 @@ describe("le bouton est branché, pas seulement affiché", () => {
 
   test("il passe par le module partagé, pas par une seconde copie", () => {
     // L'import seul ne prouve rien : c'est l'APPEL qui restaure.
-    assert.match(bienvenueCode, /await restaurerDepuisFichier\(/);
+    assert.match(bienvenueCode, /await lancerRestauration\(fichier, restaurerDepuisFichier\)/);
+    assert.match(bienvenueCode, /await restaurerFichier\(fichier\)/);
     assert.doesNotMatch(bienvenueCode, /new FileReader/, "la lecture du fichier ne doit exister qu'a un endroit");
   });
 

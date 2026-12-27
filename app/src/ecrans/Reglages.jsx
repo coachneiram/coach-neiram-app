@@ -31,7 +31,7 @@ import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { todayISO } from "../lib/dates.js";
 import { CLE_DERNIERE_SAUVEGARDE, exportReussi, marquerSauvegarde } from "../lib/rappel-sauvegarde.js";
 import { enLigne } from "../lib/semaine.js";
-import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
+import { TEXTE_SANS_PHOTOS, messageErreurRestauration, restaurerDepuisFichier, restaurerSansPhotos } from "../lib/sauvegarde-fichier.js";
 import { ChampsProfil } from "./ChampsProfil.jsx";
 import { avecAllergiesDeclarees } from "../lib/consigne-coach.js";
 import { Btn, Field, LienTuto, Modal, STYLE_ENTETE_TUTO, SelectInput, TextInput } from "../ui/primitives.jsx";
@@ -382,7 +382,7 @@ function BlocAccordIa() {
         <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{TEXTES_ACCORD.blocTitre}</div>
         <LienTuto id="donnees-ia" />
       </div>
-      <p style={{ ...styleAide, margin: "0 0 8px" }}>{TEXTES_ACCORD.blocTexte(new Date(accord.le).toLocaleDateString("fr-FR"))}</p>
+      <p style={{ ...styleAide, margin: "0 0 8px" }}>{TEXTES_ACCORD.blocTexte(new Date(accord.le).toLocaleDateString("fr-FR"), accord.photosCorps)}</p>
       <div style={{ margin: "0 0 12px" }}>
         <CasePhotosCorps coche={accord.photosCorps} onChange={(permises) => setAccord(definirPhotosCorps(permises))} />
       </div>
@@ -390,7 +390,7 @@ function BlocAccordIa() {
         variant="ghost"
         onClick={() => {
           enregistrerAccord(false);
-          setAccord(null);
+          setAccord(accordDonne());
         }}
       >
         {TEXTES_ACCORD.retirer}
@@ -439,6 +439,8 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   const [message, setMessage] = useState(null);
   // Un echec ne s'affiche pas en vert, comme une reussite.
   const [echec, setEchec] = useState(false);
+  // Fichier qui ne tient pas a cause de ses photos : second essai propose.
+  const [tropGros, setTropGros] = useState(null);
   const fichierRef = useRef(null);
 
   useEffect(() => setValue(profile), [profile, open]);
@@ -453,6 +455,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
 
   const exporter = async () => {
     setEchec(false);
+    setTropGros(null);
     try {
       const resultat = await exporterSauvegarde(construireSauvegarde(), value.name);
       // Le rappel de sauvegarde du Journal repart de zero (lib/rappel-sauvegarde.js).
@@ -509,15 +512,21 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
       return;
     }
 
+    await lancerRestauration(fichier, restaurerDepuisFichier);
+  };
+
+  const lancerRestauration = async (fichier, restaurerFichier) => {
     setEchec(false);
+    setTropGros(null);
     try {
-      const nombre = await restaurerDepuisFichier(fichier);
+      const nombre = await restaurerFichier(fichier);
       await onRestaurer?.(nombre);
       setMessage(`Sauvegarde restaurée (${nombre} éléments). Rechargement...`);
       setTimeout(() => window.location.reload(), 900);
     } catch (e) {
       setEchec(true);
-      setMessage(messageErreurRestauration(e.code));
+      setTropGros(e.photos ? fichier : null);
+      setMessage(messageErreurRestauration(e.code, e.photos));
     }
   };
 
@@ -627,6 +636,11 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
               <p role={echec ? "alert" : undefined} style={{ fontSize: echec ? 13 : 12, lineHeight: 1.45, color: echec ? COLORS.bad : COLORS.good, margin: "8px 0 0" }}>
                 {message}
               </p>
+            )}
+            {tropGros && (
+              <Btn variant="ghost" icon={Upload} onClick={() => lancerRestauration(tropGros, restaurerSansPhotos)} style={{ width: "100%", marginTop: 8 }}>
+                {TEXTE_SANS_PHOTOS}
+              </Btn>
             )}
             </Repli>
 

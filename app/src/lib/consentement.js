@@ -12,7 +12,8 @@
  *
  * Fonctionnement : au premier appel IA, l'ecran d'accord s'ouvre
  * (EcranConsentementIa). Accepte : l'appel part, et l'accord est garde
- * (cle cn_, donc dans la sauvegarde). Refuse : l'appel n'a pas lieu, et la
+ * sur ce telephone
+ * (une sauvegarde ne le retablit jamais : lib/stockage.js). Refuse : l'appel n'a pas lieu, et la
  * question sera reposee a la prochaine utilisation. L'accord se retire a
  * tout moment dans les Reglages.
  *
@@ -27,8 +28,9 @@
  */
 
 import { definirConsentementIa } from "./ia.js";
+import { CLE_ACCORD_IA } from "./stockage.js";
 
-export const CLE = "cn_consentement_ia";
+export const CLE = CLE_ACCORD_IA;
 export const VERSION = 3;
 
 function lire(stockage = globalThis.localStorage) {
@@ -52,7 +54,13 @@ export function enregistrerAccord(accepte, stockage = globalThis.localStorage, m
       stockage.setItem(CLE, JSON.stringify({ accepte: true, version: VERSION, le: maintenant.toISOString(), photosCorps: photosCorps === true }));
     else stockage.removeItem(CLE);
   } catch (e) {
-    // Sans stockage, l'accord sera simplement redemande.
+    // Memoire pleine : garder l'ancien accord laisserait partir des photos
+    // que la personne vient de refuser. On l'efface, il sera redemande.
+    try {
+      stockage.removeItem(CLE);
+    } catch (e2) {
+      // Stockage refuse : rien n'est lisible non plus, l'accord sera redemande.
+    }
   }
 }
 
@@ -119,7 +127,7 @@ export const TEXTES_ACCORD = {
   refuser: "Refuser",
   accepter: "J'accepte",
   blocTitre: "Fonctions IA",
-  blocTexte: (date) =>
-    `Accord donné le ${date} pour envoyer tes photos de repas, textes et résumés au service d'IA. Sans cet accord, rien n'est envoyé : l'accord te sera redemandé à la prochaine utilisation.`,
+  blocTexte: (date, photosCorps = false) =>
+    `Accord donné le ${date} pour envoyer au service d'IA tes photos de repas, tes programmes d'entraînement, tes textes et tes résumés de bilan${photosCorps ? ", et tes photos de progression avec le bilan de la semaine" : ""}. Sans cet accord, rien n'est envoyé : l'accord te sera redemandé à la prochaine utilisation.`,
   retirer: "Retirer mon accord"
 };
