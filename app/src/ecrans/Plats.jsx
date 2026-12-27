@@ -263,7 +263,7 @@ export function Plats({ api, habitudePesee, profile }) {
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
               <Field label="Kcal">
-                <NumberInput
+                <NumberInput decimal
                   value={edition.calories}
                   onChange={(e) => setEdition({ ...edition, calories: e.target.value })}
                 />

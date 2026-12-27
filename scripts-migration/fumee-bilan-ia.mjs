@@ -57,8 +57,11 @@ ACTIONS:
 
 // Le proxy IA est simule : le prompt reellement envoye est capture.
 let promptRecu = null;
+let imagesRecues = null;
 await page.route("**/ai", async (route) => {
-  promptRecu = JSON.parse(route.request().postData()).messages.at(-1).parts.map((p) => p.text).join("");
+  const parties = JSON.parse(route.request().postData()).messages.at(-1).parts;
+  promptRecu = parties.map((p) => p.text).join("");
+  imagesRecues = parties.filter((p) => p.inlineData).length;
   await route.fulfill({
     status: 200,
     contentType: "application/json",
@@ -87,6 +90,9 @@ await page.addInitScript((auj) => {
   const lundi = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   const pixel = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
   localStorage.setItem("coach_photos_" + lundi, JSON.stringify({ face: pixel, profil: pixel, dos: pixel }));
+  d.setDate(d.getDate() - 7);
+  const lundiAvant = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  localStorage.setItem("coach_photos_" + lundiAvant, JSON.stringify({ face: pixel }));
   // Une douleur declaree : la consigne de securite doit apparaitre dans le prompt.
   localStorage.setItem("coach_sessions", JSON.stringify([
     { id: "s1", date: auj, durationMin: 60, rpe: 8, pains: [{ zone: "Genou droit", level: 3 }], exercises: [] }
@@ -104,6 +110,8 @@ await page.waitForTimeout(900);
 const corps = await page.locator("body").innerText();
 console.log("PROMPT ENVOYE", promptRecu ? promptRecu.length + " caracteres" : "AUCUN APPEL");
 console.log("  consigne douleurs :", /Ne pose aucun diagnostic/.test(promptRecu || "") ? "presente" : "ABSENTE");
+// Accord sans la case des photos du corps (appareil.mjs) : aucune ne part.
+console.log("  photos du corps   :", imagesRecues === 0 ? "aucune envoyée (case non cochée)" : `*** ${imagesRecues} ENVOYÉE(S) SANS ACCORD ***`);
 console.log("BILAN AFFICHE", /Semaine solide malgré un déficit/.test(corps) ? "oui" : "NON");
 console.log("  sections    :", ["Évolution", "Points forts", "Vigilance", "À corriger", "Actions pour la semaine prochaine"].filter((t) => new RegExp(t, "i").test(corps)).join(" · "));
 console.log("  action 1    :", corps.match(/1\.\s*(Ajouter[^\n]*)/)?.[1]);

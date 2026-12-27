@@ -219,7 +219,7 @@ export function Recettes({ habitudePesee, nouvelle, onChange }) {
               />
             </Field>
             <Field label="Nombre de parts">
-              <NumberInput
+              <NumberInput decimal
                 min="1"
                 step="1"
                 placeholder="Ex : 6"

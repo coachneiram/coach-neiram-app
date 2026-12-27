@@ -496,8 +496,7 @@ export function ExerciceEnCours({
                     onChange={(e) => modifier({ degressivePaliers: e.target.value })}
                     style={{ ...champCompact, width: 62, flexShrink: 0, textAlign: "center" }}
                   />
-                  <input
-                    type="number"
+                  <ChampDecimal
                     min="5"
                     max="90"
                     step="5"

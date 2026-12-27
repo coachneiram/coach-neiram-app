@@ -97,6 +97,9 @@ try {
 
   await page.locator("[data-exercice='0'] [data-voir-mouvement]").click();
   const n = await etapes(page);
+  // Un message passager (le rappel de bilan, le dimanche) s'affiche par-dessus
+  // tout l'ecran : attendre qu'il parte avant de mesurer ce qui est devant.
+  await page.locator(".toast").waitFor({ state: "hidden", timeout: 15000 }).catch(() => {});
   const devant = await fiche(page).evaluate((e) => {
     const r = e.getBoundingClientRect();
     return e.contains(document.elementFromPoint(r.left + r.width / 2, Math.max(r.top, 80) + 20));

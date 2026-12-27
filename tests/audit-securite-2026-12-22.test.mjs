@@ -10,7 +10,7 @@ import { fauxD1 } from "./faux-d1.mjs";
 
 globalThis.__COACH_TEST__ = globalThis.__COACH_TEST__ || {};
 const { default: worker, plateformeAcces } = await import("../worker/coach-neiram-proxy.js");
-const { finaliserSeries, reprendreDerniereFois } = await import("../app/src/lib/series.js");
+const { avecSeries, finaliserSeries, reprendreDerniereFois, retirerReprise } = await import("../app/src/lib/series.js");
 const { ligneBilan, semaineNotee } = await import("../app/src/lib/aujourdhui.js");
 
 const ADMIN = "admin-secret-de-test-0123456789-abcdef";
@@ -53,6 +53,19 @@ test("serie validee sans retaper : les valeurs de la derniere fois sont enregist
   assert.equal(reprendreDerniereFois({ ...vide, weight: "70" }, { weight: "60", reps: "8" }).weight, "70");
   assert.equal(reprendreDerniereFois(vide, { weight: "60", reps: "8" }, false).weight, "", "sans charge au poids du corps");
   assert.deepEqual(reprendreDerniereFois(vide, null), vide);
+});
+
+// Revue QA du 27/12/2026 : cochee puis decochee, une serie jamais faite s'enregistrait.
+test("serie decochee : les valeurs reprises repartent, sauf celles changees depuis", () => {
+  const vide = { weight: "", reps: "", rpe: "", fait: true };
+  const passer = (s) => avecSeries([s]).series[0]; // comme a chaque saisie de l'ecran
+  const cochee = passer(reprendreDerniereFois(vide, { weight: 60, reps: "8" }));
+  const decochee = passer({ ...retirerReprise(cochee), fait: false });
+  assert.deepEqual(decochee, { ...vide, fait: false });
+  assert.equal("series" in finaliserSeries({ name: "Squat", mode: "muscu", series: [decochee] }), false);
+  assert.deepEqual(retirerReprise({ ...cochee, weight: "62.5" }), { ...vide, weight: "62.5" });
+  assert.equal(retirerReprise(reprendreDerniereFois({ ...vide, weight: "70" }, { weight: "60", reps: "8" })).weight, "70", "la saisie du client ne bouge pas");
+  assert.match(readFileSync(new URL("../app/src/ecrans/ConstructeurSeances.jsx", import.meta.url), "utf8"), /\(fait \? series\[k\] : retirerReprise\(series\[k\]\)\)/);
 });
 
 test("lundi et mardi : le bilan de la semaine passee est propose s'il n'est pas parti et qu'elle a ete notee", () => {

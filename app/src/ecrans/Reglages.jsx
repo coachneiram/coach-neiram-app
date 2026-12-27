@@ -16,6 +16,7 @@
  *    phase 1 a servi a eviter. Un test verifie que le champ reste masque.
  */
 
+import { profilTailleEnCm } from "../lib/saisie-decimale.js";
 import { useEffect, useRef, useState } from "react";
 import { COLORS } from "../tokens.js";
 import { PROXY_BASE_URL } from "../lib/config.js";
@@ -31,7 +32,7 @@ import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { todayISO } from "../lib/dates.js";
 import { CLE_DERNIERE_SAUVEGARDE, exportReussi, marquerSauvegarde } from "../lib/rappel-sauvegarde.js";
 import { enLigne } from "../lib/semaine.js";
-import { messageErreurRestauration, restaurerDepuisFichier } from "../lib/sauvegarde-fichier.js";
+import { TEXTE_SANS_PHOTOS, messageErreurRestauration, restaurerDepuisFichier, restaurerSansPhotos } from "../lib/sauvegarde-fichier.js";
 import { ChampsProfil } from "./ChampsProfil.jsx";
 import { avecAllergiesDeclarees } from "../lib/consigne-coach.js";
 import { Btn, Field, LienTuto, Modal, STYLE_ENTETE_TUTO, SelectInput, TextInput } from "../ui/primitives.jsx";
@@ -54,7 +55,8 @@ import { TEXTES_PLATEFORME, enregistrerCodePlateforme, lireCodePlateforme, oubli
 import { LienAide, LienNouveautes, RappelsAppFermee, TestNotifications } from "../ui/Annonces.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 import { TEXTES_SERIES } from "../lib/series.js";
-import { accordDonne, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
+import { CasePhotosCorps } from "../ui/EcranConsentementIa.jsx";
+import { accordDonne, definirPhotosCorps, enregistrerAccord, TEXTES_ACCORD } from "../lib/consentement.js";
 import { Download, Dumbbell, HelpCircle, Moon, Sparkles, Star, Upload, UtensilsCrossed, X } from "../ui/icones.jsx";
 import { Bell, Key, User } from "../ui/icones-refonte.jsx";
 
@@ -381,12 +383,15 @@ function BlocAccordIa() {
         <div style={{ fontSize: 13.5, fontWeight: 600, color: COLORS.text }}>{TEXTES_ACCORD.blocTitre}</div>
         <LienTuto id="donnees-ia" />
       </div>
-      <p style={{ ...styleAide, margin: "0 0 8px" }}>{TEXTES_ACCORD.blocTexte(new Date(accord.le).toLocaleDateString("fr-FR"))}</p>
+      <p style={{ ...styleAide, margin: "0 0 8px" }}>{TEXTES_ACCORD.blocTexte(new Date(accord.le).toLocaleDateString("fr-FR"), accord.photosCorps)}</p>
+      <div style={{ margin: "0 0 12px" }}>
+        <CasePhotosCorps coche={accord.photosCorps} onChange={(permises) => setAccord(definirPhotosCorps(permises))} />
+      </div>
       <Btn
         variant="ghost"
         onClick={() => {
           enregistrerAccord(false);
-          setAccord(null);
+          setAccord(accordDonne());
         }}
       >
         {TEXTES_ACCORD.retirer}
@@ -433,6 +438,10 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   }, [open]);
   const [value, setValue] = useState(profile);
   const [message, setMessage] = useState(null);
+  // Un echec ne s'affiche pas en vert, comme une reussite.
+  const [echec, setEchec] = useState(false);
+  // Fichier qui ne tient pas a cause de ses photos : second essai propose.
+  const [tropGros, setTropGros] = useState(null);
   const fichierRef = useRef(null);
 
   useEffect(() => setValue(profile), [profile, open]);
@@ -446,6 +455,8 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   };
 
   const exporter = async () => {
+    setEchec(false);
+    setTropGros(null);
     try {
       const resultat = await exporterSauvegarde(construireSauvegarde(), value.name);
       // Le rappel de sauvegarde du Journal repart de zero (lib/rappel-sauvegarde.js).
@@ -472,6 +483,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
        * melanger portage et amelioration. La migration est terminee : la
        * raison de le garder a disparu, celle de le corriger reste.
        */
+      setEchec(true);
       /* TEXTE-NOUVEAU
          Ce message n'existe pas dans l'application d'origine, qui restait
          muette quand l'export echouait. Le client pouvait donc croire
@@ -501,13 +513,21 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
       return;
     }
 
+    await lancerRestauration(fichier, restaurerDepuisFichier);
+  };
+
+  const lancerRestauration = async (fichier, restaurerFichier) => {
+    setEchec(false);
+    setTropGros(null);
     try {
-      const nombre = await restaurerDepuisFichier(fichier);
+      const nombre = await restaurerFichier(fichier);
       await onRestaurer?.(nombre);
       setMessage(`Sauvegarde restaurée (${nombre} éléments). Rechargement...`);
       setTimeout(() => window.location.reload(), 900);
     } catch (e) {
-      setMessage(messageErreurRestauration(e.code));
+      setEchec(true);
+      setTropGros(e.photos ? fichier : null);
+      setMessage(messageErreurRestauration(e.code, e.photos));
     }
   };
 
@@ -613,7 +633,16 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
                 Restaurer
               </Btn>
             </div>
-            {message && <p style={{ fontSize: 12, color: COLORS.good, margin: "8px 0 0" }}>{message}</p>}
+            {message && (
+              <p role={echec ? "alert" : undefined} style={{ fontSize: echec ? 13 : 12, lineHeight: 1.45, color: echec ? COLORS.bad : COLORS.good, margin: "8px 0 0" }}>
+                {message}
+              </p>
+            )}
+            {tropGros && (
+              <Btn variant="ghost" icon={Upload} onClick={() => lancerRestauration(tropGros, restaurerSansPhotos)} style={{ width: "100%", marginTop: 8 }}>
+                {TEXTE_SANS_PHOTOS}
+              </Btn>
+            )}
             </Repli>
 
             <Repli icone={<Bell size={20} />} titre={TR.rappels} detail={etatRappels(value)} attribut="rappels">
@@ -703,7 +732,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
           <div className="barre-enregistrer">
           <Btn
             onClick={() => {
-              onSave(avecAllergiesDeclarees(value));
+              onSave(profilTailleEnCm(avecAllergiesDeclarees(value)));
               onClose();
             }}
             style={{ width: "100%" }}

@@ -134,5 +134,5 @@ export function remplirDemo(jour) {
   set("coach_sessions", seances);
 
   // Accord IA deja donne : pas d'ecran d'accord au milieu d'une capture.
-  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 2, le: d(-40) + "T09:00:00.000Z" }));
+  localStorage.setItem("cn_consentement_ia", JSON.stringify({ accepte: true, version: 3, le: d(-40) + "T09:00:00.000Z" }));
 }

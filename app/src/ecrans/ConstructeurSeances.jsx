@@ -36,7 +36,7 @@ import {
 import { charger, enregistrer } from "../lib/stockage.js";
 import { envoyerEvenement, pointageDepuisSeance } from "../lib/synchro-coach.js";
 import { CHAMP_RPE } from "../lib/force.js";
-import { aDesSeries, avecSeries, estChrono, finaliserSeries, MAX_SERIES, reposDe, reprendreDerniereFois, seriesDe, serieSuivante, TEXTES_SERIES } from "../lib/series.js";
+import { aDesSeries, avecSeries, estChrono, finaliserSeries, MAX_SERIES, reposDe, reprendreDerniereFois, retirerReprise, seriesDe, serieSuivante, TEXTES_SERIES } from "../lib/series.js";
 import { afficherGuide, dureeAuto, progressionSeance, TEXTES_GUIDE } from "../lib/guide-seance.js";
 import { enchaineSansRepos, exerciceSuivant, premierAFaire, serieAValider, TEXTES_SEANCE } from "../lib/seance-en-cours.js";
 import { seanceDuJour, seancesProgrammeDebutant, TEXTES_DEBUTANT, TEXTES_PROGRAMME } from "../lib/seance-du-jour.js";
@@ -429,7 +429,7 @@ export function ConstructeurSeances({
     const ex = seanceEditee.exercises[i];
     const series = seriesDe(ex);
     const fait = !series[k].fait;
-    series[k] = { ...series[k], fait };
+    series[k] = { ...(fait ? series[k] : retirerReprise(series[k])), fait };
     if (fait && !seanceEditee.id) {
       const precedent = derniereFois(sessionsApi.items, ex.name, seanceEditee);
       const avant = precedent ? seriesDe(precedent.exercice)[k] : null;

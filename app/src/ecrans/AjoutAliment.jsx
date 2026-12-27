@@ -227,8 +227,7 @@ function EditeurQuantitesRepas({ titre, items, portions, onAjouter, onAnnuler, o
               {enConversion[i] ? (
                 <>
                   {etiquette("Poids d'1 portion")}
-                  <input
-                    type="number"
+                  <ChampDecimal
                     step="10"
                     min="0"
                     placeholder="g"
@@ -678,7 +677,7 @@ export function AjoutAliment({
               <TextInput value={saisie.name} onChange={(e) => setSaisie({ ...saisie, name: e.target.value })} />
             </Field>
             <Field label="Quantité en grammes (optionnel)">
-              <NumberInput
+              <NumberInput decimal
                 step="10"
                 min="0"
                 placeholder="Permet d'ajuster la quantité plus tard"
@@ -688,7 +687,7 @@ export function AjoutAliment({
             </Field>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
               <Field label="Kcal">
-                <NumberInput
+                <NumberInput decimal
                   value={saisie.calories}
                   onChange={(e) => setSaisie({ ...saisie, calories: e.target.value })}
                 />

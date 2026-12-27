@@ -30,6 +30,7 @@ import { REGLE_PREUVES } from "./preuves.js";
 import { resumeRegime } from "./regimes.js";
 import { GOALS } from "./nutrition.js";
 import { genererTexte } from "./ia.js";
+import { photosCorpsPermises } from "./consentement.js";
 import { conseilsAlimentairesSurs, lireContraintes } from "./consigne-coach.js";
 import { creneauxManques, texteCreneaux, texteProgramme } from "./resumes-bilan.js";
 
@@ -234,10 +235,25 @@ export function imagesDuBilan(thisPhotos, lastPhotos) {
   return images;
 }
 
+/**
+ * Bilan de la semaine.
+ *
+ * Les photos du corps ne partent que si le client a coche leur case
+ * (lib/consentement.js), et seulement quand il y en a pour les DEUX
+ * semaines : sans comparaison possible, le modele n'en fait rien et elles
+ * quitteraient le telephone pour rien. Le choix est lu apres la reponse a
+ * l'ecran d'accord, qui peut s'ouvrir a cet instant.
+ */
 export function genererBilanHebdo(args) {
   return genererTexte({
-    prompt: promptBilanHebdo(args),
-    images: imagesDuBilan(args.thisPhotos, args.lastPhotos),
+    preparer: () => {
+      const jointes = photosCorpsPermises() && auMoinsUnePhoto(args.thisPhotos) && auMoinsUnePhoto(args.lastPhotos);
+      const { thisPhotos, lastPhotos } = jointes ? args : {};
+      return {
+        prompt: promptBilanHebdo({ ...args, thisPhotos, lastPhotos }),
+        images: imagesDuBilan(thisPhotos, lastPhotos)
+      };
+    },
     maxTokens: 1800
   });
 }

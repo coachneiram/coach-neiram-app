@@ -10,6 +10,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   accordDonne,
+  definirPhotosCorps,
   enregistrerAccord,
   verifierAccord,
   repondreAccord,
@@ -37,7 +38,7 @@ describe("accord pour l'IA", () => {
   test("aucun accord au depart ; accorde puis retire", () => {
     assert.equal(accordDonne(), null);
     enregistrerAccord(true, localStorage, new Date("2026-10-24T10:00:00Z"));
-    assert.deepEqual(accordDonne(), { le: "2026-10-24T10:00:00.000Z" });
+    assert.deepEqual(accordDonne(), { le: "2026-10-24T10:00:00.000Z", photosCorps: false });
     enregistrerAccord(false);
     assert.equal(accordDonne(), null);
   });
@@ -47,8 +48,13 @@ describe("accord pour l'IA", () => {
     assert.equal(accordDonne(), null);
   });
 
-  test("garde dans la sauvegarde (cle cn_)", () => {
-    assert.ok(CLE.startsWith("cn_"));
+  test("retrait ou decochage impossible a ecrire (memoire pleine) : l'accord est efface, jamais garde", () => {
+    enregistrerAccord(true, localStorage, new Date("2026-12-27T10:00:00Z"), true);
+    localStorage.setItem = () => {
+      throw new Error("quota");
+    };
+    assert.equal(definirPhotosCorps(false), null);
+    assert.equal(accordDonne(), null);
   });
 
   test("sans ecran pour demander : refus, jamais d'envoi silencieux", async () => {
@@ -98,7 +104,14 @@ describe("textes", () => {
     const tout = JSON.stringify(TEXTES_ACCORD);
     for (const motif of [/Google \(Gemini\)/, /résumé chiffré/, /ne garde rien/, /Refuser/, /retirer à tout moment/]) assert.match(tout, motif);
     const ecran = readFileSync(new URL("../app/src/ui/EcranConsentementIa.jsx", import.meta.url), "utf8");
-    assert.match(ecran, /repondreAccord\(accepte\)/);
+    assert.match(ecran, /repondreAccord\(accepte, photosCorps\)/);
+  });
+
+  test("les Réglages disent tout ce que couvre l'accord, photos du corps si la case est cochée", () => {
+    assert.match(TEXTES_ACCORD.blocTexte("27/12/2026"), /photos de repas.*programmes.*textes.*bilan/);
+    assert.doesNotMatch(TEXTES_ACCORD.blocTexte("27/12/2026"), /photos de progression/);
+    assert.match(TEXTES_ACCORD.blocTexte("27/12/2026", true), /photos de progression/);
+    assert.match(readFileSync(new URL("../app/src/ecrans/Reglages.jsx", import.meta.url), "utf8"), /blocTexte\([^\n]*, accord\.photosCorps\)/);
   });
 
   test("branche au demarrage et monte dans l'app", () => {

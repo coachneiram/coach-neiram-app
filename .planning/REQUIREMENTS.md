@@ -48,16 +48,16 @@ Source et justification : `docs/audit-produit.md` (§3 risques, §7 feuille de r
 
 ### Fiabilité (REL) — P0
 
-- [ ] **REL-01**: Le Coach IA reçoit une consigne système (régime, allergies, garde-fou médical) ; test que `Repas` la transmet (P0-1)
-- [ ] **REL-02**: Le bilan hebdomadaire lit les bons champs de `bilanPlanSemaine` et `resumeCreneaux`, testés avec de vrais objets (P0-2)
-- [ ] **REL-03**: Une erreur de rendu affiche un écran de secours avec export des données
-- [ ] **REL-04**: `navigator.storage.persist()` demandé ; photos du bilan HTML échappées ; dépendances de `weekStats` complètes
+- [x] **REL-01**: Le Coach IA reçoit une consigne système (régime, allergies, garde-fou médical) ; test que `Repas` la transmet (P0-1)
+- [x] **REL-02**: Le bilan hebdomadaire lit les bons champs de `bilanPlanSemaine` et `resumeCreneaux`, testés avec de vrais objets (P0-2)
+- [x] **REL-03**: Une erreur de rendu affiche un écran de secours avec export des données
+- [ ] **REL-04**: `navigator.storage.persist()` demandé ; photos du bilan HTML échappées ; dépendances de `weekStats` complètes (vérifié le 27/12/2026 : dépendances faites ; `persist()` et échappement des photos restent à faire)
 - [ ] **REL-05**: Le proxy `/ai` a un plafond quotidien, une validation des prompts et un freinage de débit (P0-3, à recoller par Marien)
 - [ ] **REL-06**: `/coach-sync` n'accepte plus d'événement usurpé : nouveau déploiement Apps Script et `EXIGER_SECRET` (P0-4, action Marien)
 
 ### Données personnelles (RGPD) — P0
 
-- [ ] **RGPD-01**: Aucune photo ni donnée de santé n'est envoyée à l'IA sans consentement explicite et révocable
+- [x] **RGPD-01**: Aucune photo ni donnée de santé n'est envoyée à l'IA sans consentement explicite et révocable (photos du corps : case à part, décochée au départ, 27/12/2026)
 - [ ] **RGPD-02**: Le client peut supprimer toutes ses données (`coach_*`, `cn_*`) et se désabonner du push depuis l'application
 
 ### Centralisation (CENT) — P1, après décision D2
@@ -109,7 +109,8 @@ Which phases cover which requirements. Mis à jour lors de la création de la ro
 | MIG-07 | Phase 7 | Pending |
 | MIG-08 | Phase 8 | Pending |
 | CLEAN-01, CLEAN-02 | Phase 9 | Pending |
-| REL-01 à REL-04, RGPD-01, RGPD-02 | Phase 10 | À faire |
+| REL-01 à REL-03, RGPD-01 | Phase 10 | Fait |
+| REL-04, RGPD-02 | Phase 10 | À faire |
 | REL-05, REL-06 | Phase 10 (Worker et Apps Script, gestes de Marien) | À faire |
 | CENT-01 à CENT-05 | Phase 11 | Attend D2 |
 | PERSO-01 à PERSO-04 | Phase 12 | À faire |

@@ -1028,7 +1028,7 @@ export function Journal({
             </Field>
 
             <Field label="Cette recette fait combien de portions ?">
-              <NumberInput
+              <NumberInput decimal
                 min="1"
                 step="1"
                 value={inviteEnregistrement.portions}
@@ -1091,13 +1091,13 @@ export function Journal({
 
             {porteUneQuantite(aCorriger) && (
               <Field label="Quantité en grammes">
-                <NumberInput value={saisieCorrection.grams} onChange={(e) => changerQuantite(e.target.value)} />
+                <NumberInput decimal value={saisieCorrection.grams} onChange={(e) => changerQuantite(e.target.value)} />
               </Field>
             )}
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
               <Field label="kcal">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.calories}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, calories: e.target.value })}
                 />

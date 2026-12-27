@@ -102,10 +102,10 @@ describe("lire un fichier de sauvegarde", () => {
   });
 
   test("chaque code a sa propre phrase", () => {
-    const phrases = ["sauvegarde-vide", "lecture-impossible", "fichier-non-reconnu"].map(
+    const phrases = ["sauvegarde-vide", "lecture-impossible", "fichier-non-reconnu", "restauration-annulee", "restauration-incomplete"].map(
       messageErreurRestauration
     );
-    assert.equal(new Set(phrases).size, 3, "trois causes distinctes, trois messages distincts");
+    assert.equal(new Set(phrases).size, 5, "une phrase par cause");
     for (const p of phrases) assert.ok(p.length > 20 && !/undefined/.test(p));
   });
 });
@@ -136,7 +136,8 @@ describe("le bouton est branché, pas seulement affiché", () => {
 
   test("il passe par le module partagé, pas par une seconde copie", () => {
     // L'import seul ne prouve rien : c'est l'APPEL qui restaure.
-    assert.match(bienvenueCode, /await restaurerDepuisFichier\(/);
+    assert.match(bienvenueCode, /await lancerRestauration\(fichier, restaurerDepuisFichier\)/);
+    assert.match(bienvenueCode, /await restaurerFichier\(fichier\)/);
     assert.doesNotMatch(bienvenueCode, /new FileReader/, "la lecture du fichier ne doit exister qu'a un endroit");
   });
 
