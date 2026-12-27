@@ -10,13 +10,14 @@
  * (parseFloat, Number, num) continue de lire un point.
  *
  * Seuls les chiffres et un séparateur passent (pas de signe : aucun champ
- * décimal de l'application n'accepte de valeur négative).
+ * décimal de l'application n'accepte de valeur négative). Un séparateur seul
+ * ne vaut rien : « , » enregistrait 0 kg au Journal (27 décembre 2026).
  */
 export function saisieDecimale(brut) {
   let s = String(brut ?? "").replace(/,/g, ".").replace(/[^0-9.]/g, "");
   const i = s.indexOf(".");
   if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, "");
-  return s;
+  return s === "." ? "" : s;
 }
 
 /** Un pas non entier (« 0.1 », « 0.5 », « 0.25 ») désigne un champ décimal. */
@@ -37,8 +38,8 @@ export function brouillonDecimal(brut) {
 export function memeValeur(brouillon, valeur) {
   const vide = valeur == null || valeur === "";
   if (brouillon === "") return vide;
-  // Séparateur seul (« , » tapé en premier) : on le laisse affiché.
-  if (/^[.,]$/.test(brouillon)) return true;
+  // Séparateur seul (« , » tapé en premier) : vaut un champ vide, on le laisse affiché.
+  if (/^[.,]$/.test(brouillon)) return vide;
   if (vide) return false;
   const b = Number(saisieDecimale(brouillon));
   const v = Number(String(valeur).replace(",", "."));

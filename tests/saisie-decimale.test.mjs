@@ -33,6 +33,8 @@ describe("lecture : la virgule et le point valent pareil", () => {
     assert.equal(saisieDecimale(""), "");
     assert.equal(saisieDecimale(null), "");
     assert.equal(saisieDecimale(80), "80");
+    for (const seul of [",", "."]) assert.equal(saisieDecimale(seul), "", "un séparateur seul n'est pas 0 kg");
+    assert.equal(saisieDecimale(",5"), ".5");
   });
   test("pas décimal : 0.1, 0.25, 0.5 oui ; 1, 10, 500 non", () => {
     for (const p of ["0.1", "0.25", "0.5", 0.5]) assert.equal(pasDecimal(p), true, String(p));
@@ -121,7 +123,9 @@ describe("aucun champ décimal en type=number", () => {
     const champ = p.slice(p.indexOf("export function ChampDecimal"), p.indexOf("export function NumberInput"));
     assert.match(champ, /type="text"/);
     assert.match(champ, /inputMode="decimal"/);
-    assert.match(champ, /e\.target\.value = saisieDecimale\(tape\)/);
+    assert.match(champ, /onChange\(\{ target: \{ value: saisieDecimale\(tape\) \} \}\)/);
+    assert.doesNotMatch(champ, /e\.target\.value = /, "réécrire le champ pendant la frappe envoie le curseur à la fin");
+    assert.match(champ, /afficherDecimal\(libre \? defaultValue : value\)/, "defaultValue est affiché (repos, « Autre durée »)");
     assert.match(champ, /memeValeur\(brouillon, value\)/);
     assert.match(p, /if \(decimal \|\| pasDecimal\(props\.step\)\) return <ChampDecimal/);
   });

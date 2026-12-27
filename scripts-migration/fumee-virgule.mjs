@@ -86,7 +86,20 @@ try {
   const affMg = await mg.inputValue();
   const corps = (await lire("coach_body_logs")) || [];
   const jour = corps[corps.length - 1] || {};
+  // Correction au milieu du nombre (27 décembre 2026) : le curseur reste où il est.
+  await poids.click();
+  await poids.evaluate((el) => el.setSelectionRange(1, 1));
+  await poids.pressSequentially("12", { delay: 40 });
+  const affMilieu = await poids.inputValue();
+  // Virgule seule : aucun poids, et surtout pas 0 kg.
+  await poids.fill("");
+  await poids.pressSequentially(",", { delay: 40 });
+  const virguleSeule = ((await lire("coach_body_logs")) || []).at(-1)?.weightKg;
+  await poids.pressSequentially("5", { delay: 40 });
+  const affVirgule = await poids.inputValue();
   await fermerTuiles(page);
+  ligne("1a. CURSEUR", affMilieu === "7120,4", `« 12 » inséré dans « 70,4 » après le 7 : « ${affMilieu} »`);
+  ligne("1b. VIRGULE SEULE", virguleSeule == null && affVirgule === ",5", `enregistré ${virguleSeule}, puis « ${affVirgule} »`);
   ligne("1. JOURNAL", affPoids === "70,4" && affMg === "18,5" && jour.weightKg === 70.4 && jour.bodyFatPct === 18.5, `affiché « ${affPoids} » / « ${affMg} », enregistré ${jour.weightKg} kg / ${jour.bodyFatPct} %`);
 
   // 2. Séances : RPE au demi-point.

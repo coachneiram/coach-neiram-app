@@ -271,10 +271,18 @@ export function TextInput(props) {
  * valeur enregistrée : beaucoup d'écrans ne gardent que le NOMBRE lu
  * (70 pour « 70, ») et, sans ce brouillon, le séparateur disparaîtrait à
  * chaque frappe — impossible de taper 70,4.
+ *
+ * Le champ lui-même n'est jamais réécrit pendant la frappe (27 décembre
+ * 2026) : y remettre un point envoyait le curseur à la fin, et « 12 » tapé
+ * au milieu de « 70,4 » finissait en « 710,42 ».
+ *
+ * Avec `defaultValue` au lieu de `value`, tout ce qui est tapé reste affiché
+ * jusqu'à la sortie du champ, puis la valeur gardée par l'écran revient.
  */
-export function ChampDecimal({ onChange, type, value, ...props }) {
+export function ChampDecimal({ onChange, type, value, defaultValue, ...props }) {
   const [brouillon, setBrouillon] = useState(null);
-  const affiche = brouillon != null && memeValeur(brouillon, value) ? brouillon : afficherDecimal(value);
+  const libre = defaultValue !== undefined;
+  const affiche = brouillon != null && (libre || memeValeur(brouillon, value)) ? brouillon : afficherDecimal(libre ? defaultValue : value);
   return (
     <input
       {...props}
@@ -286,8 +294,7 @@ export function ChampDecimal({ onChange, type, value, ...props }) {
       onChange={(e) => {
         const tape = brouillonDecimal(e.target.value);
         setBrouillon(tape);
-        e.target.value = saisieDecimale(tape);
-        if (onChange) onChange(e);
+        if (onChange) onChange({ target: { value: saisieDecimale(tape) } });
       }}
       onBlur={(e) => {
         setBrouillon(null);

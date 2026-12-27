@@ -159,8 +159,24 @@ try {
   await gainage.getByRole("button", { name: "Options", exact: true }).click();
   await gainage.getByLabel("Temps de repos entre les séries").selectOption("autre");
   await page.waitForTimeout(200);
-  await gainage.getByLabel("Durée du repos en minutes").fill("7");
+  // Le champ montre la durée en cours, puis ce qu'on tape (27 décembre 2026 : il restait vide).
+  const minutes = gainage.getByLabel("Durée du repos en minutes");
+  const vus = [await minutes.inputValue()];
+  await minutes.fill("");
+  vus.push(await minutes.inputValue());
+  await minutes.pressSequentially("2,5", { delay: 40 });
+  vus.push(await minutes.inputValue());
+  await minutes.fill("");
+  await minutes.blur();
+  vus.push(await minutes.inputValue());
+  await minutes.fill("7");
   await page.waitForTimeout(200);
+  vus.push(await minutes.inputValue());
+  // Vidé puis quitté : la durée gardée revient (2,5).
+  console.log(
+    "3c. CHAMP DU REPOS      :",
+    /^\d/.test(vus[0]) && vus.slice(1).join(" ") === " 2,5 2,5 7" ? `affiche ${vus[0]} min, puis chaque frappe` : `*** ${JSON.stringify(vus)} ***`
+  );
   await gainage.locator('[aria-label="Série faite"]').first().click();
   await page.waitForTimeout(300);
   const c5 = net(await minuteur.innerText().catch(() => ""));
