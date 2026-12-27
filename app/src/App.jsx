@@ -232,8 +232,8 @@ export default function App() {
    */
   // Relu a chaque retour dans l'application (lib/jour-courant.js) : tout ce
   // qui depend du jour ou de la semaine se redessine.
-  useJourCourant();
-  const cleSemaineCourante = getWeekKey(todayISO());
+  const jourCourant = useJourCourant();
+  const cleSemaineCourante = getWeekKey(jourCourant);
   const clePhotos = clePhotosSemaine(cleSemaineCourante);
   const [lotPhotos, setLotPhotos] = useState(() => lotDeLaSemaine(null, clePhotos));
   const lotCourant = useRef(lotPhotos);
@@ -358,7 +358,7 @@ export default function App() {
   const [erreurGeneration, setErreurGeneration] = useState(null);
   const [erreurGenerationMensuelle, setErreurGenerationMensuelle] = useState(null);
 
-  const cleMoisCourant = getMonthKey(todayISO());
+  const cleMoisCourant = getMonthKey(jourCourant);
   const bilanCourant = reports.find((r) => r.weekKey === cleSemaineCourante) || null;
   const bilanMensuelCourant = monthlyReports.find((r) => r.monthKey === cleMoisCourant) || null;
 
@@ -850,26 +850,28 @@ export default function App() {
     synchroniserPush({ profil: profile, seances: sessions, bilanEnvoye: null });
   }, [etatDeclic]);
 
+  // jourCourant : sans lui, le bilan demande le lundi matin portait encore
+  // sur la semaine passee, range sous la cle de la nouvelle.
   const weekStats = useMemo(
-    () => (profile && targets ? bilanHebdomadaire(getWeekKey(todayISO()), donneesCompletes, profile, targets) : null),
+    () => (profile && targets ? bilanHebdomadaire(cleSemaineCourante, donneesCompletes, profile, targets) : null),
     // planSemaine, routines et semainesDifficiles entrent dans le bilan
     // (programme, semaine difficile) : sans eux, le resume du programme
     // restait celui d'avant la derniere modification (audit P0-10).
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   // La semaine passee reste envoyable (lib/plateforme.js, semainesDuBilan).
   const semainePrecedente = useMemo(
-    () => (profile && targets ? bilanHebdomadaire(addDays(getWeekKey(todayISO()), -7), donneesCompletes, profile, targets) : null),
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    () => (profile && targets ? bilanHebdomadaire(addDays(cleSemaineCourante, -7), donneesCompletes, profile, targets) : null),
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   const monthStats = useMemo(
-    () => (profile && targets ? bilanMensuel(getMonthKey(todayISO()), donneesCompletes, profile, targets) : null),
+    () => (profile && targets ? bilanMensuel(cleMoisCourant, donneesCompletes, profile, targets) : null),
     // planSemaine, routines et semainesDifficiles entrent dans le bilan
     // (programme, semaine difficile) : sans eux, le resume du programme
     // restait celui d'avant la derniere modification (audit P0-10).
-    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles]
+    [profile, targets, sessions, dailyForm, bodyLogs, logEntries, measurements, planSemaine, routines, semainesDifficiles, jourCourant]
   );
 
   const definirRaisonCreneau = (cle, entree) => {

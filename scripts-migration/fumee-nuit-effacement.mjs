@@ -3,6 +3,8 @@
  *
  *   1. RÉVEIL : le Journal resté sur aujourd'hui passe au nouveau jour ;
  *   2. ANCIENNE DATE : un jour consulté exprès reste affiché ;
+ *   2b. SÉANCE DU SOIR : remplie le soir, validée le matin, elle garde sa
+ *      date et l'heure tapée, puis l'écran passe au nouveau jour ;
  *   3. PHOTOS : le lundi, celles de la semaine passée ne s'affichent plus ;
  *   4. REFUS : dire non à la confirmation n'efface rien ;
  *   5. EFFACEMENT : le suivi disparaît, le code d'accès reste, l'app
@@ -87,6 +89,22 @@ try {
   const gardee = await dateAffichee();
   verifier("2. ANCIENNE DATE", gardee === "12 décembre 2026", gardee);
 
+  // Suivi par Google Sheets : l'ecran Seances sert a pointer (Seances.jsx).
+  await page.evaluate(() => {
+    const p = JSON.parse(localStorage.getItem("coach_profile"));
+    localStorage.setItem("coach_profile", JSON.stringify({ ...p, trainingMode: "sheets" }));
+  });
+  await ouvrir();
+  await ouvrirEcran(page, "Séances");
+  await page.waitForTimeout(500);
+  await page.locator("input[type=time]").fill("19:05");
+  await dormir();
+  await page.getByRole("button", { name: "Séance faite" }).click();
+  await page.waitForTimeout(500);
+  const [seance] = await page.evaluate(() => JSON.parse(localStorage.getItem("coach_sessions") || "[]"));
+  const ensuite = await page.locator("input[type=date]").first().inputValue();
+  verifier("2b. SÉANCE DU SOIR", seance?.date === "2026-12-13" && seance?.startTime === "19:05" && ensuite === "2026-12-14", `${seance?.date} ${seance?.startTime}, puis ${ensuite}`);
+
   await ouvrir();
   await ouvrirEcran(page, "Tendances", "photos");
   await page.waitForTimeout(600);
@@ -113,7 +131,8 @@ try {
   await bouton.click();
   await page.waitForTimeout(1800);
   const restes = await cles();
-  const suivi = restes.filter((c) => /^coach_(profile|photos)/.test(c));
+  // « cn_consentement_ia » est repose par sansAides a chaque chargement.
+  const suivi = restes.filter((c) => /^(coach|cn)_/.test(c) && c !== "cn_consentement_ia");
   const accueil = !(await page.getByRole("button", { name: "Jour précédent" }).count());
   verifier("5. EFFACEMENT", !suivi.length && restes.includes("acces_plateforme") && restes.includes("autre_site") && accueil, restes.join(", "));
 } catch (e) {

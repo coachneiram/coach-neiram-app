@@ -12,18 +12,41 @@
 import { useEffect, useRef, useState } from "react";
 import { todayISO } from "./dates.js";
 
-/** Au-dela, une saisie laissee ouverte n'est plus « en cours ». */
+/** Au-dela, la saisie gardee est celle d'hier : le jour suit des qu'elle est finie. */
 export const ABSENCE_LONGUE_MS = 3 * 3600 * 1000;
 
 /**
- * Le jour a montrer au retour. On ne bouge que si l'ecran etait sur le jour
- * d'alors : quelqu'un qui consulte une ancienne date y reste. Une absence
- * courte ne deplace pas non plus une saisie en cours.
+ * Le jour affiche, et ce qu'il devient au retour.
+ *
+ *  - on ne bouge que si l'ecran etait sur le jour d'alors : quelqu'un qui
+ *    consulte une ancienne date y reste ;
+ *  - une saisie en cours garde TOUJOURS son jour : une seance remplie le soir
+ *    et validee le lendemain matin reste la seance du soir ;
+ *  - apres une longue absence, le jour suit des que cette saisie est finie,
+ *    sinon le petit-dejeuner partirait encore sur la veille.
  */
-export function jourAuRetour({ affiche, jourAvant, jourMaintenant, saisieEnCours = false, absenceMs = 0 }) {
-  if (jourMaintenant === jourAvant || affiche !== jourAvant) return affiche;
-  if (saisieEnCours && absenceMs < ABSENCE_LONGUE_MS) return affiche;
-  return jourMaintenant;
+export function suiviDuJour(jourInitial) {
+  // Le dernier jour ou la date a ete choisie : « affiche » vaut aujourd'hui si egal.
+  let jourVu = jourInitial;
+  let enAttente = false;
+  const passerA = (jour) => {
+    jourVu = jour;
+    enAttente = false;
+    return jour;
+  };
+  return {
+    auRetour({ affiche, aujourdhui, saisieEnCours = false, absenceMs = 0 }) {
+      if (affiche === aujourdhui) return passerA(aujourdhui);
+      if (affiche !== jourVu) return affiche;
+      if (!saisieEnCours) return passerA(aujourdhui);
+      if (absenceMs >= ABSENCE_LONGUE_MS) enAttente = true;
+      return affiche;
+    },
+    finDeSaisie: ({ affiche, aujourdhui }) => (enAttente ? passerA(aujourdhui) : affiche),
+    // Un choix fait apres minuit compte pour le nouveau jour : revenir
+    // volontairement a la veille ne doit pas etre annule au retour suivant.
+    choisi: (aujourdhui) => void passerA(aujourdhui)
+  };
 }
 
 /** Appelle `retour({ absenceMs })` chaque fois que l'application revient a l'ecran. */
@@ -40,17 +63,21 @@ export function surveillerRetour(retour, { doc = document, fenetre = window, mai
   };
   doc.addEventListener("visibilitychange", surVisibilite);
   fenetre.addEventListener("pageshow", surVisibilite);
+  // Ordinateur : une fenetre recouverte toute la nuit n'est jamais « hidden ».
+  fenetre.addEventListener("focus", surVisibilite);
   return () => {
     doc.removeEventListener("visibilitychange", surVisibilite);
     fenetre.removeEventListener("pageshow", surVisibilite);
+    fenetre.removeEventListener("focus", surVisibilite);
   };
 }
 
-/** Le jour reel, relu a chaque retour : redessine l'ecran quand il a change. */
+/** Redessine l'ecran quand le jour a change pendant l'absence. */
 export function useJourCourant() {
-  const [jour, setJour] = useState(todayISO);
+  const [, setJour] = useState(todayISO);
   useEffect(() => surveillerRetour(() => setJour(todayISO())), []);
-  return jour;
+  // Lu a chaque dessin : meme valeur que les todayISO() de l'ecran.
+  return todayISO();
 }
 
 /**
@@ -59,32 +86,27 @@ export function useJourCourant() {
  */
 export function useDateDuJour({ saisieEnCours = false, surChangement } = {}) {
   const [date, setDate] = useState(todayISO);
-  // Le dernier jour ou la date a ete choisie : « affiche » vaut aujourd'hui si egal.
-  const jourVu = useRef(date);
+  const [suivi] = useState(() => suiviDuJour(date));
   const etat = useRef();
   etat.current = { date, saisieEnCours, surChangement };
+  const appliquer = (suivant) => {
+    if (suivant === etat.current.date) return;
+    setDate(suivant);
+    etat.current.surChangement?.(suivant);
+  };
   useEffect(
     () =>
       surveillerRetour(({ absenceMs }) => {
-        const { date: affiche, saisieEnCours: enCours, surChangement: prevenir } = etat.current;
-        const suivant = jourAuRetour({
-          affiche,
-          jourAvant: jourVu.current,
-          jourMaintenant: todayISO(),
-          saisieEnCours: enCours,
-          absenceMs
-        });
-        if (suivant === affiche) return;
-        jourVu.current = suivant;
-        setDate(suivant);
-        prevenir?.(suivant);
+        const { date: affiche, saisieEnCours: enCours } = etat.current;
+        appliquer(suivi.auRetour({ affiche, aujourdhui: todayISO(), saisieEnCours: enCours, absenceMs }));
       }),
     []
   );
+  useEffect(() => {
+    if (!saisieEnCours) appliquer(suivi.finDeSaisie({ affiche: etat.current.date, aujourdhui: todayISO() }));
+  }, [saisieEnCours]);
   const choisir = (d) => {
-    // Un choix fait apres minuit compte pour le nouveau jour : revenir
-    // volontairement a la veille ne doit pas etre annule au retour suivant.
-    jourVu.current = todayISO();
+    suivi.choisi(todayISO());
     setDate(d);
   };
   return [date, choisir];

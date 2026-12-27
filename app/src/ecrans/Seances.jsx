@@ -46,9 +46,10 @@ export function Seances({ sessionsApi, profile }) {
   const [duree, setDuree] = useState("");
   const [rpe, setRpe] = useState("");
   const [heureDebut, setHeureDebut] = useState(nowHHMM());
+  const [heureModifiee, setHeureModifiee] = useState(false);
   const [notes, setNotes] = useState("");
   const [date, setDate] = useDateDuJour({
-    saisieEnCours: !!(duree || rpe || notes.trim()),
+    saisieEnCours: !!(heureModifiee || duree || rpe || notes.trim()),
     surChangement: () => setHeureDebut(nowHHMM())
   });
   const [confirme, setConfirme] = useState(false);
@@ -90,6 +91,7 @@ export function Seances({ sessionsApi, profile }) {
     setDuree("");
     setRpe("");
     setNotes("");
+    setHeureModifiee(false);
     setConfirme(true);
     window.setTimeout(() => setConfirme(false), DUREE_CONFIRMATION);
   };
@@ -171,7 +173,10 @@ export function Seances({ sessionsApi, profile }) {
               type="time"
               style={{ height: HAUTEUR_CHAMP }}
               value={heureDebut}
-              onChange={(e) => setHeureDebut(e.target.value)}
+              onChange={(e) => {
+                setHeureDebut(e.target.value);
+                setHeureModifiee(true);
+              }}
             />
           </Field>
           <Field label="Durée (min)">

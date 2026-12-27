@@ -203,7 +203,7 @@ export async function activerPush({ profil, seances, bilanEnvoye, env = globalTh
 }
 
 /** Coupe les rappels app fermee et oublie le telephone cote serveur. */
-export async function desactiverPush(env = globalThis) {
+export async function desactiverPush(env = globalThis, { exigerServeur = false } = {}) {
   try {
     env.localStorage.removeItem(CLE_PUSH_ACTIF);
     env.localStorage.removeItem(CLE_PUSH_PLANNING);
@@ -214,7 +214,9 @@ export async function desactiverPush(env = globalThis) {
     const reg = env.navigator.serviceWorker && (await env.navigator.serviceWorker.getRegistration());
     const abonnement = reg && (await reg.pushManager.getSubscription());
     if (!abonnement) return true;
-    await appel("/push/desabonner", { endpoint: abonnement.endpoint }, env);
+    const { statut } = await appel("/push/desabonner", { endpoint: abonnement.endpoint }, env);
+    // Effacement des donnees : garder l'abonnement, seul moyen de redemander.
+    if (exigerServeur && statut !== 200) return false;
     await abonnement.unsubscribe();
     return true;
   } catch (e) {

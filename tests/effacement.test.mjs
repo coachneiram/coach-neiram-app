@@ -1,7 +1,8 @@
 /** « Effacer toutes mes données » et stockage durable. */
 import { beforeEach, describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { effacerServeur, effacerToutesDonnees } from "../app/src/lib/effacement.js";
+import { readFileSync } from "node:fs";
+import { TEXTES_EFFACEMENT, effacerServeur, effacerToutesDonnees } from "../app/src/lib/effacement.js";
 import { demanderStockageDurable } from "../app/src/lib/stockage-durable.js";
 
 function stockage(entrees) {
@@ -37,45 +38,91 @@ test("efface le suivi, garde les accès et les clés des autres sites de la mêm
 });
 
 describe("ce que le serveur garde", () => {
+  const RAPPELS = "tes rappels";
+  const PROFIL = "ton profil de la communauté";
+  const DEFIS = "tes défis entre amis";
   let appels;
-  const env = ({ panne = false } = {}) => ({
+  let resilies;
+  /** `reponse(route)` : { status, error } d'un refus, "panne", "muet", ou rien si tout va bien. */
+  const env = (reponse = () => null) => ({
     localStorage: globalThis.localStorage,
     navigator: {
       serviceWorker: {
-        getRegistration: async () => ({ pushManager: { getSubscription: async () => ({ endpoint: "e", unsubscribe: async () => true }) } })
+        getRegistration: async () => ({
+          pushManager: { getSubscription: async () => ({ endpoint: "e", unsubscribe: async () => (resilies++, true) }) }
+        })
       }
     },
     fetch: async (url) => {
-      if (panne) throw new Error("hors ligne");
-      appels.push(new URL(url, "https://x").pathname.replace(/^.*?(\/(push|communaute|defis)\/)/, "$1"));
-      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+      const route = new URL(url, "https://x").pathname.replace(/^.*?(\/(push|communaute|defis)\/)/, "$1");
+      const r = reponse(route);
+      if (r === "panne") throw new Error("hors ligne");
+      if (r === "muet") return new Promise(() => {});
+      appels.push(route);
+      return { ok: !r, status: r ? r.status : 200, json: async () => (r ? { ok: false, error: r.error } : { ok: true }) };
     }
   });
+  const ACCES = JSON.stringify({ jeton: "jeton-de-plus-de-vingt-caracteres" });
   beforeEach(() => {
     appels = [];
+    resilies = 0;
     globalThis.localStorage = stockage({
       cn_push_actif: "1",
       cn_communaute: JSON.stringify({ pseudo: "Test" }),
       cn_defis_amis: JSON.stringify([{ code: "ABC", pseudo: "Test" }]),
-      acces_neiram: JSON.stringify({ jeton: "j" })
+      acces_neiram: ACCES
     });
   });
+  const rien = { aReessayer: [], parLeCoach: [] };
 
   test("rappels, communauté et défis sont supprimés", async () => {
-    assert.deepEqual(await effacerServeur(env()), []);
+    assert.deepEqual(await effacerServeur(env()), rien);
     assert.deepEqual(appels.sort(), ["/communaute/supprimer", "/defis/quitter", "/push/desabonner"]);
+    assert.equal(resilies, 1);
   });
   test("hors ligne : chaque échec est nommé, et un nouvel essai recommence tout", async () => {
-    const tous = ["tes rappels", "ton profil de la communauté", "tes défis entre amis"];
-    assert.deepEqual(await effacerServeur(env({ panne: true })), tous);
-    assert.deepEqual(await effacerServeur(env({ panne: true })), tous);
-    assert.deepEqual(await effacerServeur(env()), []);
+    const tous = { aReessayer: [RAPPELS, PROFIL, DEFIS], parLeCoach: [] };
+    assert.deepEqual(await effacerServeur(env(() => "panne")), tous);
+    assert.deepEqual(await effacerServeur(env(() => "panne")), tous);
+    assert.deepEqual(await effacerServeur(env()), rien);
+  });
+  test("rappels refusés par le serveur : nommés, et l'abonnement reste pour réessayer", async () => {
+    const refus = env((r) => (r === "/push/desabonner" ? { status: 500 } : null));
+    assert.deepEqual((await effacerServeur(refus)).aReessayer, [RAPPELS]);
+    assert.equal(resilies, 0);
+    assert.equal(globalThis.localStorage.getItem("cn_push_actif"), "1");
+  });
+  test("serveur muet : l'effacement n'attend pas sans fin", async () => {
+    assert.deepEqual((await effacerServeur(env(() => "muet"), { delaiMs: 20 })).aReessayer, [RAPPELS, PROFIL, DEFIS]);
+    assert.equal(globalThis.localStorage.getItem("cn_push_actif"), "1");
+  });
+  test("nouveau téléphone : le profil de la communauté est supprimé sans trace locale", async () => {
+    globalThis.localStorage = stockage({ acces_neiram: ACCES });
+    assert.deepEqual(await effacerServeur(env()), rien);
+    assert.deepEqual(appels, ["/communaute/supprimer"]);
+  });
+  test("Feu Vert et DÉCLIC : le refus de la communauté n'est pas un échec", async () => {
+    globalThis.localStorage = stockage({ acces_neiram: ACCES });
+    assert.deepEqual(await effacerServeur(env(() => ({ status: 403, error: "reserve-coaching-individuel" }))), rien);
+  });
+  test("accès retiré : le coach est nommé, jamais « réessaie »", async () => {
+    const refus = (r) => (r === "/push/desabonner" ? null : { status: 401, error: "jeton-invalide" });
+    const r = await effacerServeur(env(refus));
+    assert.deepEqual(r, { aReessayer: [], parLeCoach: [PROFIL, DEFIS] });
+    assert.doesNotMatch(TEXTES_EFFACEMENT.serveurEnEchec(r.aReessayer, r.parLeCoach), /réessaie/);
   });
   test("rien sur le serveur : aucun appel", async () => {
     globalThis.localStorage = stockage({ coach_profile: "{}" });
-    assert.deepEqual(await effacerServeur(env()), []);
+    assert.deepEqual(await effacerServeur(env()), rien);
     assert.deepEqual(appels, []);
   });
+});
+
+test("le bouton est dans les trois réglages, et le serveur passe avant le téléphone", () => {
+  const lire = (f) => readFileSync(new URL("../app/src/" + f, import.meta.url), "utf8");
+  for (const f of ["ecrans/Reglages.jsx", "ecrans/ReglagesFeuVert.jsx", "ecrans/Declic.jsx"]) assert.match(lire(f), /<EffacerDonnees \/>/);
+  const bouton = lire("ui/EffacerDonnees.jsx");
+  assert.ok(bouton.indexOf("await effacerServeur()") > 0 && bouton.indexOf("await effacerServeur()") < bouton.indexOf("effacerToutesDonnees();"));
 });
 
 test("stockage durable : demandé une fois, jamais d'erreur s'il est absent ou refusé", async () => {

@@ -26,6 +26,7 @@ import { PROXY_BASE_URL } from "../lib/config.js";
 import { CarteAcces } from "./Reglages.jsx";
 import { Btn, Field, Modal, SelectInput, TextInput } from "../ui/primitives.jsx";
 import { LienAide } from "../ui/Annonces.jsx";
+import { EffacerDonnees } from "../ui/EffacerDonnees.jsx";
 import { X } from "../ui/icones.jsx";
 import { TEXTES_TUTOS } from "../lib/tutos.js";
 import { PARCOURS_FEU_VERT, choisirParcours, feuVertAJour, libelleParcours, peutChoisirParcours, reglagesDuServeur, reglagesFeuVert, statutInscription } from "../lib/feu-vert.js";
@@ -157,6 +158,7 @@ export function ReglagesFeuVert({ open, onClose, profile, onSave, onOuvrirAide, 
         >
           {T.enregistrer}
         </Btn>
+        <EffacerDonnees />
 
         <p style={{ fontSize: 12, color: COLORS.textFaint, textAlign: "center", fontVariantNumeric: "tabular-nums", margin: "14px 0 0" }}>
           {T.version(VERSION_APP)}

@@ -27,7 +27,6 @@ import {
 
   supprimerPhotos
 } from "../lib/stockage.js";
-import { TEXTES_EFFACEMENT, effacerServeur, effacerToutesDonnees } from "../lib/effacement.js";
 import { exporterSauvegarde } from "../lib/sauvegarde.js";
 import { afficherDecimal } from "../lib/saisie-decimale.js";
 import { todayISO } from "../lib/dates.js";
@@ -38,6 +37,7 @@ import { ChampsProfil } from "./ChampsProfil.jsx";
 import { avecAllergiesDeclarees } from "../lib/consigne-coach.js";
 import { Btn, Field, LienTuto, Modal, STYLE_ENTETE_TUTO, SelectInput, TextInput } from "../ui/primitives.jsx";
 import { Repli } from "../ui/SousPage.jsx";
+import { EffacerDonnees } from "../ui/EffacerDonnees.jsx";
 import {
   etatAlimentation,
   etatCodes,
@@ -441,7 +441,6 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
   const [message, setMessage] = useState(null);
   // Un echec ne s'affiche pas en vert, comme une reussite.
   const [echec, setEchec] = useState(false);
-  const [effacement, setEffacement] = useState(false);
   // Fichier qui ne tient pas a cause de ses photos : second essai propose.
   const [tropGros, setTropGros] = useState(null);
   const fichierRef = useRef(null);
@@ -499,28 +498,6 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
           "et si ça recommence, libère de la place puis reprends."
       );
       /* FIN-TEXTE-NOUVEAU */
-    }
-  };
-
-  const toutEffacer = async () => {
-    if (!window.confirm(TEXTES_EFFACEMENT.confirmation) || !window.confirm(TEXTES_EFFACEMENT.derniere)) return;
-    setEffacement(true);
-    setEchec(false);
-    setMessage(null);
-    try {
-      const restes = await effacerServeur();
-      if (restes.length && !window.confirm(TEXTES_EFFACEMENT.serveurEnEchec(restes))) {
-        setEffacement(false);
-        setMessage(TEXTES_EFFACEMENT.annule);
-        return;
-      }
-      effacerToutesDonnees();
-      // Tout de suite : l'ecran encore ouvert ne doit rien reecrire.
-      window.location.reload();
-    } catch (e) {
-      setEffacement(false);
-      setEchec(true);
-      setMessage(TEXTES_EFFACEMENT.echec);
     }
   };
 
@@ -667,18 +644,7 @@ export function Reglages({ open, section = null, onClose, profile, onSave, onRes
                 {TEXTE_SANS_PHOTOS}
               </Btn>
             )}
-              <div style={{ marginTop: 20 }} data-effacer-tout>
-                <div style={styleTitreBloc}>{TEXTES_EFFACEMENT.titre}</div>
-                <p style={{ ...styleAide, margin: "0 0 10px" }}>{TEXTES_EFFACEMENT.aide}</p>
-                <Btn
-                  variant="ghost"
-                  disabled={effacement}
-                  onClick={toutEffacer}
-                  style={{ width: "100%", color: COLORS.bad, borderColor: `${COLORS.bad}66` }}
-                >
-                  {effacement ? TEXTES_EFFACEMENT.enCours : TEXTES_EFFACEMENT.titre}
-                </Btn>
-              </div>
+            <EffacerDonnees />
             </Repli>
 
             <Repli icone={<Bell size={20} />} titre={TR.rappels} detail={etatRappels(value)} attribut="rappels">
