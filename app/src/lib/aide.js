@@ -282,9 +282,10 @@ export const AIDE = [
           "Ton suivi est enregistré sur ton téléphone, nulle part ailleurs. Ton coach reçoit ce que tu lui envoies : ton bilan, et en coaching en ligne tes séances pointées, ton résumé de la semaine et les alertes de séances manquées.",
           "Les fonctions IA (photo de repas, description, bilan IA, menu sur mesure) reçoivent ce que tu leur donnes, le temps de l'analyse, après ton accord. Tes photos de progression ne partent avec le bilan IA que si tu coches leur case : tu peux changer d'avis dans les Réglages, « Fonctions IA ».",
           "Les photos des plats du Menu de la semaine viennent de la banque d'images Pexels : le serveur de ton coach envoie seulement quelques mots décrivant le plat (par exemple « chicken curry rice »), jamais ton nom ni tes données, et garde la photo en cache 30 jours.",
-          "Si tu actives les rappels même appli fermée, le serveur de ton coach garde seulement l'heure et le texte de tes rappels des 7 prochains jours, sans ton nom. Décocher l'option les efface."
+          "Si tu actives les rappels même appli fermée, le serveur de ton coach garde seulement l'heure et le texte de tes rappels des 7 prochains jours, sans ton nom. Décocher l'option les efface.",
+          "Pour tout supprimer : Réglages → « Sauvegarde et données » → « Effacer toutes mes données ». Ton code d'accès reste sur le téléphone. Ce que tu as déjà envoyé à ton coach se supprime en le lui demandant."
         ],
-        libelles: []
+        libelles: ["Sauvegarde et données", "Effacer toutes mes données"]
       },
       {
         id: "souci",

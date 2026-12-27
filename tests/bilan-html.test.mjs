@@ -15,6 +15,7 @@
  * c'est un document que le coach archive et relit des mois plus tard.
  */
 
+import { clePhotosSemaine } from "../app/src/lib/photos-semaine.js";
 import { test, describe, before } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -161,10 +162,11 @@ describe("branchement de l'envoi", () => {
   });
 
   test("les photos sont rangees par semaine, comme dans l'application actuelle", () => {
-    assert.match(app, /"coach_photos_" \+ cleSemaineCourante/);
+    assert.match(app, /clePhotos = clePhotosSemaine\(cleSemaineCourante\)/);
+    assert.equal(clePhotosSemaine("2026-12-21"), "coach_photos_2026-12-21");
   });
 
   test("un stockage plein ne perd pas la photo en silence", () => {
-    assert.match(app, /if \(!enregistrer\(clePhotos, suivant\)\)/);
+    assert.match(app, /if \(!enregistrer\(clePhotos, suivant\.photos\)\)/);
   });
 });

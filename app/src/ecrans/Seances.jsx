@@ -14,6 +14,7 @@
 import { useState } from "react";
 import { COLORS, POLICES } from "../tokens.js";
 import { fmtDateShort, todayISO } from "../lib/dates.js";
+import { useDateDuJour } from "../lib/jour-courant.js";
 import { creneauPourDate, enLigne, getWeekKey, nowHHMM, slotDayLabel } from "../lib/semaine.js";
 import { envoyerEvenement } from "../lib/synchro-coach.js";
 import { CHAMP_RPE } from "../lib/force.js";
@@ -42,11 +43,14 @@ const DUREE_CONFIRMATION = 2600;
 
 export function Seances({ sessionsApi, profile }) {
   const url = profile?.sheetsUrl || "";
-  const [date, setDate] = useState(todayISO());
   const [duree, setDuree] = useState("");
   const [rpe, setRpe] = useState("");
   const [heureDebut, setHeureDebut] = useState(nowHHMM());
   const [notes, setNotes] = useState("");
+  const [date, setDate] = useDateDuJour({
+    saisieEnCours: !!(duree || rpe || notes.trim()),
+    surChangement: () => setHeureDebut(nowHHMM())
+  });
   const [confirme, setConfirme] = useState(false);
 
   const objectif = profile?.weeklyWorkoutTarget || 0;
