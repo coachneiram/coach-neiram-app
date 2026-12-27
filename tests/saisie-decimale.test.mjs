@@ -164,3 +164,15 @@ describe("aucun champ décimal en type=number", () => {
     assert.match(p, /if \(decimal \|\| pasDecimal\(props\.step\)\) return <ChampDecimal/);
   });
 });
+
+test("taille : « 1,78 » en metres donne 178 cm, jamais 18", async () => {
+  const { tailleEnCm, saisieDecimale } = await import("../app/src/lib/saisie-decimale.js");
+  assert.equal(tailleEnCm(parseFloat(saisieDecimale("1,78"))), 178);
+  assert.equal(tailleEnCm(parseFloat(saisieDecimale("1,7"))), 170);
+  assert.equal(tailleEnCm(178), 178);
+  assert.equal(tailleEnCm(178.4), 178);
+  assert.equal(tailleEnCm(""), "");
+  const ecran = readFileSync(new URL("../app/src/ecrans/ChampsProfil.jsx", import.meta.url), "utf8");
+  assert.match(ecran, /heightCm: nombre\(parseFloat\)/);
+  assert.match(ecran, /onBlur=\{\(\) => set\(\{ heightCm: tailleEnCm\(value\.heightCm\) \}\)\}/);
+});

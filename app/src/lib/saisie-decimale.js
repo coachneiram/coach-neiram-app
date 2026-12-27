@@ -50,3 +50,13 @@ export function memeValeur(brouillon, valeur) {
 
 /** Valeur enregistrée affichée à la française : 70.4 → « 70,4 ». */
 export const afficherDecimal = (valeur) => (valeur == null ? "" : String(valeur).replace(".", ","));
+
+/**
+ * Taille lue a la sortie du champ, en centimetres : « 1,78 » (metres) donne
+ * 178 et non 18. Pendant la frappe, le nombre tape reste tel quel.
+ */
+export function tailleEnCm(valeur) {
+  const n = Number(valeur);
+  if (valeur === "" || valeur == null || !Number.isFinite(n)) return "";
+  return Math.round(n >= 1 && n < 3 ? n * 100 : n);
+}
