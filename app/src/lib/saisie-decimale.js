@@ -10,14 +10,16 @@
  * (parseFloat, Number, num) continue de lire un point.
  *
  * Seuls les chiffres et un séparateur passent (pas de signe : aucun champ
- * décimal de l'application n'accepte de valeur négative). Un séparateur seul
- * ne vaut rien : « , » enregistrait 0 kg au Journal (27 décembre 2026).
+ * décimal de l'application n'accepte de valeur négative). La
+ * valeur gardée est toujours un nombre bien écrit (27 décembre 2026) :
+ * « 70, » donne 70, « ,5 » donne 0.5, et un séparateur seul ne vaut rien.
  */
 export function saisieDecimale(brut) {
   let s = String(brut ?? "").replace(/,/g, ".").replace(/[^0-9.]/g, "");
   const i = s.indexOf(".");
   if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/\./g, "");
-  return s === "." ? "" : s;
+  s = s.replace(/\.$/, "");
+  return s.startsWith(".") ? `0${s}` : s;
 }
 
 /** Un pas non entier (« 0.1 », « 0.5 », « 0.25 ») désigne un champ décimal. */

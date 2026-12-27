@@ -237,7 +237,7 @@ export function ChampsProfil({ value, onChange, sections = SECTIONS_PROFIL }) {
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Field label="Taille (cm)">
-              <NumberInput value={value.heightCm || ""} onChange={(e) => set({ heightCm: nombre(parseInt)(e) })} />
+              <NumberInput decimal value={value.heightCm || ""} onChange={(e) => set({ heightCm: nombre(parseInt)(e) })} />
             </Field>
             {value.formule !== FORMULE_FEU_VERT && (
               <Field label="Poids de départ (kg)">

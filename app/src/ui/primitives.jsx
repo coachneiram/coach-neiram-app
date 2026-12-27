@@ -307,7 +307,7 @@ export function ChampDecimal({ onChange, type, value, defaultValue, ...props }) 
 /**
  * Champ numérique. Avec un pas décimal (ou `decimal`), c'est un
  * ChampDecimal ; sinon un `type="number"` classique (entiers : âge, pas,
- * minutes, grammes…), qui garde ses flèches et son clavier.
+ * minutes…), qui garde ses flèches et son clavier.
  */
 export function NumberInput({ decimal, ...props }) {
   if (decimal || pasDecimal(props.step)) return <ChampDecimal {...props} style={{ ...styleChamp, ...(props.style || {}) }} />;

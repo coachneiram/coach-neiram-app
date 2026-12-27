@@ -223,7 +223,7 @@ function BlocMacros({ reglages, maj }) {
             ["l", T.lipidesG]
           ].map(([k, l]) => (
             <Field key={k} label={l}>
-              <NumberInput min="0" max="1000" value={perso[k] ?? ""} onChange={(e) => majPerso({ [k]: e.target.value })} />
+              <NumberInput decimal min="0" max="1000" value={perso[k] ?? ""} onChange={(e) => majPerso({ [k]: e.target.value })} />
             </Field>
           ))}
         </div>
@@ -241,7 +241,7 @@ function BlocMacros({ reglages, maj }) {
             />
           </Field>
           <Field label={T.lipidesPct}>
-            <NumberInput
+            <NumberInput decimal
               min="20"
               max="45"
               step="1"

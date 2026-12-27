@@ -24,8 +24,8 @@ describe("lecture : la virgule et le point valent pareil", () => {
     assert.equal(Number(saisieDecimale("6,5")), 6.5);
     assert.equal(parseFloat(saisieDecimale("0,25")), 0.25);
   });
-  test("saisie en cours : séparateur final gardé, un seul séparateur, rien d'autre", () => {
-    assert.equal(saisieDecimale("62,"), "62.");
+  test("saisie en cours : séparateur final ignoré, un seul séparateur, rien d'autre", () => {
+    assert.equal(saisieDecimale("62,"), "62");
     assert.equal(saisieDecimale("6,5,5"), "6.55");
     assert.equal(saisieDecimale("1.2.3"), "1.23");
     assert.equal(saisieDecimale(" 7 kg"), "7");
@@ -34,7 +34,7 @@ describe("lecture : la virgule et le point valent pareil", () => {
     assert.equal(saisieDecimale(null), "");
     assert.equal(saisieDecimale(80), "80");
     for (const seul of [",", "."]) assert.equal(saisieDecimale(seul), "", "un séparateur seul n'est pas 0 kg");
-    assert.equal(saisieDecimale(",5"), ".5");
+    assert.equal(saisieDecimale(",5"), "0.5");
   });
   test("pas décimal : 0.1, 0.25, 0.5 oui ; 1, 10, 500 non", () => {
     for (const p of ["0.1", "0.25", "0.5", 0.5]) assert.equal(pasDecimal(p), true, String(p));
@@ -109,6 +109,40 @@ describe("aucun champ décimal en type=number", () => {
       const f = FICHIERS.find((x) => x.nom === fichier);
       assert.ok((f.source.match(/<Field label="[PGL] \(g\)[^"]*">\s*<NumberInput decimal\b/g) || []).length >= 3, fichier + " : P, G, L décimaux");
     }
+  });
+
+  // Seuls champs NumberInput entiers. Tout nouveau champ doit accepter la
+  // virgule (`decimal` ou un pas décimal), ou être ajouté ici exprès.
+  const ENTIERS =
+    /^(duree$|form\.steps|value\.(age|weeklyWorkoutTarget|targetSteps)|saisie\.(duree|denivele|fcMoy|details)|seanceEditee\.durationMin)\b/;
+
+  test("tout NumberInput accepte la virgule, sauf les entiers listés (« 12,5 » g donnait 125)", () => {
+    let decimaux = 0;
+    for (const { nom, source } of FICHIERS) {
+      for (const b of balises(source).filter((x) => x.tag === "NumberInput")) {
+        const pas = (b.attrs.match(/step="([^"]+)"/) || [])[1];
+        if (/\sdecimal\b/.test(b.attrs) || pasDecimal(pas) || /CHAMP_RPE/.test(b.attrs)) {
+          decimaux++;
+          continue;
+        }
+        assert.match((b.attrs.match(/value=\{([^}]*)\}/) || [])[1] || "", ENTIERS, `${nom} : ${b.attrs.slice(0, 160)}`);
+      }
+    }
+    assert.ok(decimaux > 25, "le balayage ne trouve plus rien");
+  });
+
+  // Meme chose pour les <input type="number"> poses sans NumberInput.
+  test("un <input type=\"number\"> est réservé aux nombres entiers connus", () => {
+    const entiers = /^(ex\.(sets|reps|degressivePaliers)|serie\.reps|pn\.level)\b/;
+    let vus = 0;
+    for (const { nom, source } of FICHIERS) {
+      if (nom === "ui/primitives.jsx") continue; // NumberInput lui-meme
+      for (const b of balises(source).filter((x) => x.tag === "input" && /type="number"/.test(x.attrs))) {
+        vus++;
+        assert.match((b.attrs.match(/value=\{([^}]*)\}/) || [])[1] || "", entiers, `${nom} : ${b.attrs.slice(0, 160)}`);
+      }
+    }
+    assert.ok(vus > 0, "le balayage ne trouve plus rien");
   });
 
   test("tout écran qui utilise ChampDecimal l'importe (sinon l'écran plante à l'ouverture)", () => {

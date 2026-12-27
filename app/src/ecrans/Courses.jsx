@@ -565,7 +565,7 @@ export function Courses({ profile }) {
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(2,1fr)", gap: 10 }}>
               <Field label="kcal /100 g">
-                <NumberInput
+                <NumberInput decimal
                   value={saisieCorrection.calories}
                   onChange={(e) => setSaisieCorrection({ ...saisieCorrection, calories: e.target.value })}
                 />

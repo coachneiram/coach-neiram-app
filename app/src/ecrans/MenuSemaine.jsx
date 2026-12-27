@@ -56,7 +56,7 @@ import {
 import { adresseImage, chercherPhoto, photoConnue } from "../lib/photos-recettes.js";
 import { JOURS_COURTS, TEXTES_MENU as T, fmtEuros } from "../lib/textes-menu.js";
 import { charger, enregistrer } from "../lib/stockage.js";
-import { Btn, Card, Modal, SectionTitle } from "../ui/primitives.jsx";
+import { Btn, Card, ChampDecimal, Modal, SectionTitle } from "../ui/primitives.jsx";
 import { Settings, X } from "../ui/icones.jsx";
 import { TuilesSousPages } from "../ui/SousPage.jsx";
 import { TEXTES_REPAS } from "../lib/textes-ecrans.js";
@@ -389,9 +389,7 @@ function FormulaireSurMesure({ initial, enCours, erreur, onValider }) {
       <div style={aideChamp}>{T.nombreRepas(nombreRepas(p))}</div>
       <div style={titreChamp}>{T.budgetSemaine}</div>
       <label style={ligneBudget}>
-        <input
-          type="number"
-          inputMode="numeric"
+        <ChampDecimal
           data-sm-budget
           min={BUDGET_MIN}
           max={BUDGET_MAX}

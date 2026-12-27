@@ -358,7 +358,7 @@ function QuantiteProduit({ produit, onChoisir, estFavori, onBasculerFavori }) {
       <AlerteAllergenes produit={produit} />
       <div style={{ marginTop: 16 }}>
         <Field label="Quantité (g)">
-          <NumberInput value={grammes} onChange={(e) => setGrammes(e.target.value)} />
+          <NumberInput decimal value={grammes} onChange={(e) => setGrammes(e.target.value)} />
         </Field>
       </div>
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
@@ -533,7 +533,7 @@ export function RechercheAliment({ onChoisir, habitudePesee }) {
       </Field>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "0 12px" }}>
         <Field label="Kcal">
-          <NumberInput
+          <NumberInput decimal
             value={resultatPhoto.calories}
             onChange={(e) => setResultatPhoto({ ...resultatPhoto, calories: e.target.value })}
           />
