@@ -1,6 +1,10 @@
 /**
  * Bouton « Effacer toutes mes données » (RGPD, article 17), le même dans les
- * trois écrans de réglages : complet, Feu Vert et DÉCLIC.
+ * réglages complets et ceux de DÉCLIC.
+ *
+ * Pas en Feu Vert pour l'instant : l'accueil ne sait pas rouvrir Feu Vert
+ * sans nouveau code, et la ligne du tableau de régularité resterait visible
+ * de la cohorte. L'aide renvoie au coach.
  */
 
 import { useState } from "react";

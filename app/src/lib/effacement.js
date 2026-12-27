@@ -41,8 +41,8 @@ const avecDelai = (promesse, ms) => {
 
 /** Feu Vert et DÉCLIC n'ont ni communaute ni defis : rien a y supprimer. */
 const SANS_OBJET = "reserve-coaching-individuel";
-/** Acces remplace ou retire : reessayer n'y changera rien, le coach peut le faire. */
-const SANS_ACCES = ["jeton-invalide", "acces-requis"];
+/** Acces remplace, retire ou suivi termine : reessayer n'y changera rien, le coach peut le faire. */
+const SANS_ACCES = ["jeton-invalide", "acces-requis", "suivi-termine", "formule-plateforme"];
 
 /**
  * Ce que le serveur garde et que l'application sait supprimer : rappels
@@ -63,8 +63,7 @@ export async function effacerServeur(env = globalThis, { delaiMs = DELAI_SERVEUR
   }
   // Des qu'un acces existe : apres un changement de telephone, le profil est
   // sur le serveur sans trace ici. Supprimer un profil absent ne fait rien.
-  const pseudoConnu = Boolean(lireCommunaute().pseudo);
-  if (pseudoConnu || accesActuel(env)) taches.push({ nom: "ton profil de la communauté", trace: pseudoConnu, faire: () => supprimerProfil(env) });
+  if (lireCommunaute().pseudo || accesActuel(env)) taches.push({ nom: "ton profil de la communauté", faire: () => supprimerProfil(env) });
   const defis = lireDefisAmis();
   if (defis.length) taches.push({ nom: "tes défis entre amis", faire: () => Promise.all(defis.map((d) => quitterDefi(d.code, env))) });
 
@@ -73,9 +72,7 @@ export async function effacerServeur(env = globalThis, { delaiMs = DELAI_SERVEUR
   const parLeCoach = [];
   resultats.forEach((r, i) => {
     if (r.status === "fulfilled" || r.reason.message === SANS_OBJET) return;
-    const { nom, trace } = taches[i];
-    if (!SANS_ACCES.includes(r.reason.message)) aReessayer.push(nom);
-    else if (trace !== false) parLeCoach.push(nom);
+    (SANS_ACCES.includes(r.reason.message) ? parLeCoach : aReessayer).push(taches[i].nom);
   });
   // Un delai depasse sur les rappels laisse le telephone les croire coupes.
   if (aReessayer.includes("tes rappels")) env.localStorage.setItem(CLE_PUSH_ACTIF, "1");
@@ -85,14 +82,14 @@ export async function effacerServeur(env = globalThis, { delaiMs = DELAI_SERVEUR
 export const TEXTES_EFFACEMENT = {
   titre: "Effacer toutes mes données",
   aide:
-    "Supprime de ce téléphone tout ton suivi : profil, repas, séances, mesures, photos et bilans, ainsi que tes rappels, ton profil de la communauté et les défis suivis sur ce téléphone. Ton code d'accès reste. Le serveur de ton coach garde la date de ta dernière visite et de ta dernière saisie : demande-lui de les supprimer, comme ce que tu lui as déjà envoyé.",
+    "Supprime de ce téléphone tout ton suivi : profil, repas, séances, mesures, photos et bilans, ainsi que tes rappels, ton profil de la communauté et les défis suivis sur ce téléphone. Ton code d'accès reste. Demande à ton coach de supprimer ce que son serveur garde : ce que tu lui as envoyé, ta carte DÉCLIC et ses séances pointées si tu en as une, et en coaching en ligne la date de ta dernière visite et de ta dernière saisie.",
   confirmation: "Effacer tout ton suivi de ce téléphone ? Exporte d'abord tes données si tu veux les garder.",
   derniere: "Dernière confirmation : l'effacement est définitif.",
   enCours: "Effacement...",
   serveurEnEchec: (aReessayer, parLeCoach = []) =>
     [
       aReessayer.length && `Pas supprimé du serveur : ${aReessayer.join(", ")}. Vérifie ta connexion et réessaie.`,
-      parLeCoach.length && `Ton accès n'est plus actif : demande à ton coach de supprimer ${parLeCoach.join(" et ")}.`,
+      parLeCoach.length && `Ton accès ne permet plus de le faire d'ici : demande à ton coach de vérifier et de supprimer ${parLeCoach.join(" et ")}.`,
       "Effacer quand même ce téléphone maintenant ?"
     ]
       .filter(Boolean)

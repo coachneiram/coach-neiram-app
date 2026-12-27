@@ -105,12 +105,14 @@ describe("ce que le serveur garde", () => {
     globalThis.localStorage = stockage({ acces_neiram: ACCES });
     assert.deepEqual(await effacerServeur(env(() => ({ status: 403, error: "reserve-coaching-individuel" }))), rien);
   });
-  test("accès retiré : le coach est nommé, jamais « réessaie »", async () => {
-    const refus = (r) => (r === "/push/desabonner" ? null : { status: 401, error: "jeton-invalide" });
-    const r = await effacerServeur(env(refus));
-    assert.deepEqual(r, { aReessayer: [], parLeCoach: [PROFIL, DEFIS] });
-    assert.doesNotMatch(TEXTES_EFFACEMENT.serveurEnEchec(r.aReessayer, r.parLeCoach), /réessaie/);
-  });
+  for (const error of ["jeton-invalide", "suivi-termine", "formule-plateforme"]) {
+    test(`${error} : le coach est nommé, jamais « réessaie »`, async () => {
+      const refus = (r) => (r === "/push/desabonner" ? null : { status: 403, error });
+      const r = await effacerServeur(env(refus));
+      assert.deepEqual(r, { aReessayer: [], parLeCoach: [PROFIL, DEFIS] });
+      assert.doesNotMatch(TEXTES_EFFACEMENT.serveurEnEchec(r.aReessayer, r.parLeCoach), /réessaie/);
+    });
+  }
   test("rien sur le serveur : aucun appel", async () => {
     globalThis.localStorage = stockage({ coach_profile: "{}" });
     assert.deepEqual(await effacerServeur(env()), rien);
@@ -118,9 +120,10 @@ describe("ce que le serveur garde", () => {
   });
 });
 
-test("le bouton est dans les trois réglages, et le serveur passe avant le téléphone", () => {
+test("le bouton est dans les réglages complets et DÉCLIC, pas en Feu Vert, et le serveur passe avant le téléphone", () => {
   const lire = (f) => readFileSync(new URL("../app/src/" + f, import.meta.url), "utf8");
-  for (const f of ["ecrans/Reglages.jsx", "ecrans/ReglagesFeuVert.jsx", "ecrans/Declic.jsx"]) assert.match(lire(f), /<EffacerDonnees \/>/);
+  for (const f of ["ecrans/Reglages.jsx", "ecrans/Declic.jsx"]) assert.match(lire(f), /<EffacerDonnees \/>/);
+  assert.doesNotMatch(lire("ecrans/ReglagesFeuVert.jsx"), /EffacerDonnees/);
   const bouton = lire("ui/EffacerDonnees.jsx");
   assert.ok(bouton.indexOf("await effacerServeur()") > 0 && bouton.indexOf("await effacerServeur()") < bouton.indexOf("effacerToutesDonnees();"));
 });

@@ -207,6 +207,12 @@ export function Seances({ sessionsApi, profile }) {
           />
         </Field>
 
+        {date !== todayISO() && (
+          <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 10px" }}>
+            Cette séance sera enregistrée à la date du {fmtDateShort(date)}.
+          </p>
+        )}
+
         {dejaPointeeCeJour && (
           <p style={{ fontSize: 12, color: COLORS.warn, margin: "0 0 10px" }}>
             Une séance est déjà pointée à cette date.

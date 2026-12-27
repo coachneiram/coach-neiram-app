@@ -283,7 +283,7 @@ export const AIDE = [
           "Les fonctions IA (photo de repas, description, bilan IA, menu sur mesure) reçoivent ce que tu leur donnes, le temps de l'analyse, après ton accord. Tes photos de progression ne partent avec le bilan IA que si tu coches leur case : tu peux changer d'avis dans les Réglages, « Fonctions IA ».",
           "Les photos des plats du Menu de la semaine viennent de la banque d'images Pexels : le serveur de ton coach envoie seulement quelques mots décrivant le plat (par exemple « chicken curry rice »), jamais ton nom ni tes données, et garde la photo en cache 30 jours.",
           "Si tu actives les rappels même appli fermée, le serveur de ton coach garde seulement l'heure et le texte de tes rappels des 7 prochains jours, sans ton nom. Décocher l'option les efface.",
-          "Pour tout supprimer : Réglages → « Sauvegarde et données » → « Effacer toutes mes données » (en Feu Vert et DÉCLIC, le bouton est en bas des Réglages). Ton code d'accès reste sur le téléphone. Ce que tu as déjà envoyé à ton coach, et la date de ta dernière visite, se suppriment en le lui demandant."
+          "Pour tout supprimer : Réglages → « Sauvegarde et données » → « Effacer toutes mes données » (avec une carte DÉCLIC, le bouton est en bas des Réglages ; en Feu Vert, ou si tu ne vois pas le bouton, demande-le à ton coach). Ton code d'accès reste sur le téléphone. Ce que tu as déjà envoyé à ton coach, et en coaching en ligne la date de ta dernière visite, se suppriment en le lui demandant."
         ],
         libelles: ["Sauvegarde et données", "Effacer toutes mes données"]
       },

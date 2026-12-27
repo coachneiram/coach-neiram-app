@@ -63,11 +63,19 @@ test("le retour est signalé avec la durée d'absence, et plus rien après l'arr
   heure += 5000;
   passer("visible");
   fenetre.dispatchEvent(new Event("pageshow"));
-  fenetre.dispatchEvent(new Event("focus"));
-  assert.deepEqual(retours, [5000, 0, 0]);
+  const focus = (absence) => {
+    fenetre.dispatchEvent(new Event("blur"));
+    heure += absence;
+    fenetre.dispatchEvent(new Event("focus"));
+  };
+  // Une boite de dialogue fermee n'est pas un retour ; une nuit, si.
+  focus(60000);
+  assert.deepEqual(retours, [5000, 0]);
+  focus(ABSENCE_LONGUE_MS);
+  assert.deepEqual(retours, [5000, 0, ABSENCE_LONGUE_MS]);
   arreter();
   passer("visible");
-  fenetre.dispatchEvent(new Event("focus"));
+  focus(ABSENCE_LONGUE_MS);
   assert.equal(retours.length, 3);
 });
 

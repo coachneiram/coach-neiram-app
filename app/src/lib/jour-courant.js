@@ -52,6 +52,7 @@ export function suiviDuJour(jourInitial) {
 /** Appelle `retour({ absenceMs })` chaque fois que l'application revient a l'ecran. */
 export function surveillerRetour(retour, { doc = document, fenetre = window, maintenant = Date.now } = {}) {
   let parti = null;
+  let sansFocus = null;
   const surVisibilite = () => {
     if (doc.visibilityState === "hidden") {
       if (parti === null) parti = maintenant();
@@ -61,14 +62,26 @@ export function surveillerRetour(retour, { doc = document, fenetre = window, mai
     parti = null;
     retour({ absenceMs });
   };
+  const surPerteFocus = () => {
+    sansFocus = maintenant();
+  };
+  const surFocus = () => {
+    const absenceMs = sansFocus === null ? 0 : maintenant() - sansFocus;
+    sansFocus = null;
+    if (absenceMs >= ABSENCE_LONGUE_MS) retour({ absenceMs });
+  };
   doc.addEventListener("visibilitychange", surVisibilite);
   fenetre.addEventListener("pageshow", surVisibilite);
   // Ordinateur : une fenetre recouverte toute la nuit n'est jamais « hidden ».
-  fenetre.addEventListener("focus", surVisibilite);
+  // Une longue perte de focus seulement : fermer une boite de dialogue rend
+  // aussi le focus, et ne doit pas changer le jour sous les doigts.
+  fenetre.addEventListener("blur", surPerteFocus);
+  fenetre.addEventListener("focus", surFocus);
   return () => {
     doc.removeEventListener("visibilitychange", surVisibilite);
     fenetre.removeEventListener("pageshow", surVisibilite);
-    fenetre.removeEventListener("focus", surVisibilite);
+    fenetre.removeEventListener("blur", surPerteFocus);
+    fenetre.removeEventListener("focus", surFocus);
   };
 }
 
