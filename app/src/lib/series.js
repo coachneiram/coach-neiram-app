@@ -209,7 +209,8 @@ export function avecSeries(series) {
     weight: vide(s.weight) ? "" : String(s.weight),
     reps: vide(s.reps) ? "" : String(s.reps),
     rpe: vide(s.rpe) ? "" : String(s.rpe),
-    fait: !!s.fait
+    fait: !!s.fait,
+    ...(s.repris ? { repris: s.repris } : {})
   }));
   const remplies = lignes.filter(serieRemplie);
   const ref = serieDeReference(lignes);
@@ -233,12 +234,24 @@ export function serieSuivante(series) {
  * la derniere fois) deviennent celles du jour. Sans cela, la serie restait
  * vide et disparaissait a l'enregistrement (22 decembre 2026). Un champ deja
  * rempli n'est jamais change ; la charge ne concerne que les modes qui en ont.
+ *
+ * `repris` retient ces valeurs le temps de la seance, pour les retirer si la
+ * serie est decochee.
  */
 export function reprendreDerniereFois(serie, avant, avecCharge = true) {
-  const reprise = { ...serie };
-  if (avecCharge && vide(serie.weight) && !vide(avant?.weight)) reprise.weight = avant.weight;
-  if (vide(serie.reps) && !vide(avant?.reps)) reprise.reps = avant.reps;
-  return reprise;
+  const repris = {};
+  if (avecCharge && vide(serie.weight) && !vide(avant?.weight)) repris.weight = String(avant.weight);
+  if (vide(serie.reps) && !vide(avant?.reps)) repris.reps = String(avant.reps);
+  return Object.keys(repris).length ? { ...serie, ...repris, repris } : { ...serie };
+}
+
+/**
+ * Serie decochee : les valeurs reprises repartent, sauf celles changees depuis.
+ * Sans cela, une serie cochee par erreur s'enregistrait comme faite.
+ */
+export function retirerReprise({ repris, ...serie }) {
+  for (const champ of Object.keys(repris || {})) if (String(serie[champ]) === repris[champ]) serie[champ] = "";
+  return serie;
 }
 
 /**
@@ -256,7 +269,7 @@ export function finaliserSeries(ex) {
     return { ...reste, ...agregatsVides() };
   }
   const agregats = avecSeries(remplies);
-  return { ...ex, ...agregats, series: agregats.series.map(({ fait, ...s }) => s) };
+  return { ...ex, ...agregats, series: agregats.series.map(({ fait, repris, ...s }) => s) };
 }
 
 const agregatsVides = () => ({ sets: "", reps: "", weight: "", rpe: "" });
