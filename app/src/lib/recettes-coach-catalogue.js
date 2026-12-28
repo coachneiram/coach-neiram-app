@@ -686,7 +686,7 @@ export const RECETTES_COACH = [
     "id": "2026-12-28-pates-citron-parmesan-courgettes-veille-course",
     "semaine": "2026-12-28",
     "nom": "Pâtes au citron, fromage râpé et courgettes, veille de course",
-    "description": "Des pâtes blanches à l'huile d'olive, au zeste de citron, au fromage râpé et à la courgette tendre. Digestes, riches en glucides, parfaites la veille d'une course.",
+    "description": "Des pâtes à l'huile d'olive, au zeste de citron, au fromage râpé et à la courgette tendre. Digestes, riches en glucides, parfaites la veille d'une course.",
     "categorie": "diner",
     "profils": [
       "marathon",
