@@ -685,8 +685,8 @@ export const RECETTES_COACH = [
   {
     "id": "2026-12-28-pates-citron-parmesan-courgettes-veille-course",
     "semaine": "2026-12-28",
-    "nom": "Pâtes au citron, parmesan et courgettes, veille de course",
-    "description": "Des pâtes blanches à l'huile d'olive, au zeste de citron, au parmesan et à la courgette tendre. Digestes, riches en glucides, parfaites la veille d'une course.",
+    "nom": "Pâtes au citron, fromage râpé et courgettes, veille de course",
+    "description": "Des pâtes blanches à l'huile d'olive, au zeste de citron, au fromage râpé et à la courgette tendre. Digestes, riches en glucides, parfaites la veille d'une course.",
     "categorie": "diner",
     "profils": [
       "marathon",
@@ -707,7 +707,7 @@ export const RECETTES_COACH = [
     "difficulte": "facile",
     "ingredients": [
       {
-        "nom": "Pâtes blanches",
+        "nom": "Pâtes sèches de blé",
         "quantite": "200 g"
       },
       {
@@ -715,7 +715,7 @@ export const RECETTES_COACH = [
         "quantite": "200 g"
       },
       {
-        "nom": "Parmesan râpé",
+        "nom": "Fromage à pâte dure râpé, à présure microbienne",
         "quantite": "30 g"
       },
       {
@@ -732,9 +732,9 @@ export const RECETTES_COACH = [
       }
     ],
     "etapes": [
-      "Fais cuire les pâtes dans une grande casserole d'eau bouillante salée, selon le temps indiqué.",
+      "Vérifie sur l’étiquette que les pâtes sont sans œufs. Fais-les cuire dans une grande casserole d'eau bouillante salée, selon le temps indiqué.",
       "Pendant ce temps, râpe la courgette en gros copeaux et fais-la revenir 3 minutes dans l'huile d'olive.",
-      "Égoutte les pâtes en gardant un verre d'eau de cuisson. Mélange-les avec la courgette, le zeste et le jus de citron, un peu d'eau de cuisson et le parmesan.",
+      "Égoutte les pâtes en gardant un verre d'eau de cuisson. Mélange-les avec la courgette, le zeste et le jus de citron, un peu d'eau de cuisson et le fromage râpé.",
       "Sers aussitôt, avec du poivre."
     ],
     "parPortion": {
