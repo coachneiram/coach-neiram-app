@@ -15,6 +15,900 @@
 
 export const RECETTES_COACH = [
   {
+    "id": "2026-12-28-quinoa-lait-soja-poire-cannelle",
+    "semaine": "2026-12-28",
+    "nom": "Quinoa tiède au lait de soja, poire et cannelle",
+    "description": "Un petit-déjeuner chaud et vegan : quinoa mijoté dans le lait de soja, poire fondante, cannelle et graines de courge croquantes.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "perte",
+      "remise-en-forme",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "soja"
+    ],
+    "portions": 2,
+    "preparationMin": 5,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Quinoa cru",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Lait de soja nature non sucré",
+        "quantite": "400 ml"
+      },
+      {
+        "nom": "Poires mûres",
+        "quantite": "250 g (2 poires)"
+      },
+      {
+        "nom": "Graines de courge",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Cannelle moulue",
+        "quantite": "1 cuillère à café"
+      },
+      {
+        "nom": "Extrait de vanille",
+        "quantite": "quelques gouttes"
+      }
+    ],
+    "etapes": [
+      "Rince le quinoa à l'eau froide, puis fais-le cuire 15 minutes à feu doux dans le lait de soja avec la cannelle et la vanille, en remuant de temps en temps.",
+      "Coupe les poires en dés et ajoute-les pour les 5 dernières minutes de cuisson, jusqu'à ce que le quinoa ait absorbé presque tout le lait.",
+      "Répartis dans deux bols et parsème de graines de courge. Se mange tiède ou froid."
+    ],
+    "parPortion": {
+      "kcal": 376,
+      "p": 17,
+      "c": 50,
+      "f": 12,
+      "fibres": 9
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 70 g de quinoa pour deux. Maintien : portion telle quelle. Plus d'énergie : ajoute une banane écrasée et 10 g de graines de courge par bol.",
+    "tags": [
+      "rapide",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-28-chou-fleur-pois-chiches-semoule-tahini",
+    "semaine": "2026-12-28",
+    "nom": "Chou-fleur et pois chiches rôtis, semoule et sauce tahini-citron",
+    "description": "Chou-fleur et pois chiches rôtis au cumin, servis sur de la semoule avec une sauce tahini au citron. Un plat vegan complet et rassasiant.",
+    "categorie": "diner",
+    "profils": [
+      "force",
+      "hyrox",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "sesame"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 30,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Chou-fleur",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Pois chiches cuits égouttés",
+        "quantite": "480 g (2 boîtes)"
+      },
+      {
+        "nom": "Semoule de blé",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Tahini (purée de sésame)",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "1 citron"
+      },
+      {
+        "nom": "Cumin moulu et paprika",
+        "quantite": "2 cuillères à café"
+      },
+      {
+        "nom": "Ail",
+        "quantite": "1 gousse"
+      },
+      {
+        "nom": "Persil, sel, poivre",
+        "quantite": "quelques brins"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 210 °C. Découpe le chou-fleur en petits bouquets et mélange-les avec les pois chiches égouttés, l'huile d'olive, le cumin et le paprika.",
+      "Enfourne 25 à 30 minutes sur une plaque, en remuant à mi-cuisson, jusqu'à ce que les bords soient dorés.",
+      "Verse la semoule dans un saladier, couvre-la d'eau bouillante salée à hauteur, laisse gonfler 5 minutes puis égrène à la fourchette.",
+      "Mélange le tahini, le jus de citron, l'ail écrasé et 3 cuillères à soupe d'eau jusqu'à obtenir une sauce lisse. Sers la semoule garnie des légumes rôtis, nappe de sauce et ajoute du persil."
+    ],
+    "parPortion": {
+      "kcal": 485,
+      "p": 22,
+      "c": 61,
+      "f": 17,
+      "fibres": 15
+    },
+    "moment": "quotidien",
+    "adaptations": "Force et hyrox : ajoute 100 g de tofu fumé par personne pour monter les protéines. Maintien : portion telle quelle. Perte : réduis la semoule à 80 g pour trois.",
+    "tags": [
+      "meal-prep",
+      "economique",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-28-polenta-cremeuse-champignons-haricots-blancs",
+    "semaine": "2026-12-28",
+    "nom": "Polenta crémeuse aux champignons et haricots blancs",
+    "description": "Une polenta onctueuse sans lait, garnie de champignons poêlés à l'ail et de haricots blancs. Glucides faciles à digérer pour les jours d'entraînement.",
+    "categorie": "diner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "maintien"
+    ],
+    "regimes": [
+      "vegan",
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Polenta de maïs",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Bouillon de légumes",
+        "quantite": "700 ml"
+      },
+      {
+        "nom": "Champignons de Paris",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Haricots blancs cuits égouttés",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Concentré de tomate",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Ail",
+        "quantite": "2 gousses"
+      },
+      {
+        "nom": "Persil, sel, poivre",
+        "quantite": "quelques brins"
+      }
+    ],
+    "etapes": [
+      "Porte le bouillon à ébullition, verse la polenta en pluie en fouettant, puis laisse cuire à feu doux en remuant selon le temps indiqué sur le paquet, jusqu'à une texture crémeuse.",
+      "Pendant ce temps, fais revenir les champignons émincés dans l'huile d'olive 6 à 8 minutes avec l'ail, jusqu'à ce que l'eau soit évaporée.",
+      "Ajoute le concentré de tomate et les haricots blancs, réchauffe 3 minutes en écrasant quelques haricots pour lier.",
+      "Sers la polenta dans des assiettes creuses, garnie de la poêlée et de persil."
+    ],
+    "parPortion": {
+      "kcal": 517,
+      "p": 20,
+      "c": 80,
+      "f": 13,
+      "fibres": 13
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de sortie longue : mange-la à midi ou le soir, sans modifier la recette. Maintien : remplace 50 g de polenta par des légumes verts.",
+    "tags": [
+      "economique",
+      "repas-d-effort"
+    ]
+  },
+  {
+    "id": "2026-12-28-blanquette-dinde-legere-carottes-riz",
+    "semaine": "2026-12-28",
+    "nom": "Blanquette de dinde légère, carottes et riz",
+    "description": "Dés d'escalope de dinde mijotés avec carottes et champignons dans une sauce blanche allégée à la crème légère. Réconfortant, pas gras.",
+    "categorie": "diner",
+    "profils": [
+      "maintien",
+      "force",
+      "prise"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "volaille"
+    ],
+    "portions": 3,
+    "preparationMin": 15,
+    "cuissonMin": 30,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Escalopes de dinde",
+        "quantite": "450 g"
+      },
+      {
+        "nom": "Carottes",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Champignons de Paris",
+        "quantite": "250 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Crème fraîche légère",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Farine de blé",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Bouillon de volaille",
+        "quantite": "300 ml"
+      },
+      {
+        "nom": "Riz basmati cru",
+        "quantite": "180 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Jus de citron, persil, sel, poivre",
+        "quantite": "1 filet"
+      }
+    ],
+    "etapes": [
+      "Coupe la dinde en gros dés. Fais-la dorer 3 minutes dans l'huile d'olive avec l'oignon émincé, puis saupoudre de farine et mélange 1 minute.",
+      "Verse le bouillon chaud, ajoute les carottes en rondelles et les champignons en quartiers. Laisse mijoter 25 minutes à feu doux.",
+      "Fais cuire le riz selon le temps du paquet pendant ce temps.",
+      "Hors du feu, incorpore la crème légère et un filet de citron. Sers sur le riz avec du persil."
+    ],
+    "parPortion": {
+      "kcal": 544,
+      "p": 44,
+      "c": 65,
+      "f": 12,
+      "fibres": 7
+    },
+    "moment": "quotidien",
+    "adaptations": "Prise : ajoute 60 g de riz cru pour trois. Force : 100 g de dinde en plus par personne. Maintien : portion telle quelle.",
+    "tags": [
+      "meal-prep",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-28-maquereau-moutarde-patate-douce-epinards",
+    "semaine": "2026-12-28",
+    "nom": "Maquereau rôti à la moutarde, patate douce et épinards",
+    "description": "Filets de maquereau badigeonnés de moutarde et rôtis au four sur des dés de patate douce, avec des épinards. Riche en oméga-3.",
+    "categorie": "diner",
+    "profils": [
+      "hyrox",
+      "maintien",
+      "remise-en-forme"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "poisson",
+      "moutarde"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 25,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Filets de maquereau",
+        "quantite": "280 g"
+      },
+      {
+        "nom": "Patate douce",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Épinards frais",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Moutarde",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Jus de citron",
+        "quantite": "1/2 citron"
+      },
+      {
+        "nom": "Thym, sel, poivre",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Coupe la patate douce en dés, mélange-les avec l'huile, le thym, du sel et du poivre, et enfourne 10 minutes.",
+      "Badigeonne la peau des filets de maquereau de moutarde. Pose-les sur la plaque sur les patates douces et poursuis 12 à 15 minutes.",
+      "Fais tomber les épinards 2 minutes à la poêle sans matière grasse, avec une pincée de sel.",
+      "Sers le poisson sur les épinards et les patates douces, avec un filet de citron."
+    ],
+    "parPortion": {
+      "kcal": 531,
+      "p": 32,
+      "c": 40,
+      "f": 27,
+      "fibres": 9
+    },
+    "moment": "recuperation",
+    "adaptations": "Hyrox : après une séance longue, ajoute 50 g de riz cuit par personne. Maintien : portion telle quelle.",
+    "tags": [
+      "rapide",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-28-butternut-farci-boeuf-riz-emmental",
+    "semaine": "2026-12-28",
+    "nom": "Butternut farci au bœuf, riz et emmental",
+    "description": "Un butternut rôti en deux, garni d'une farce de bœuf haché, de riz et de tomate, gratiné à l'emmental. Un plat d'hiver très complet.",
+    "categorie": "diner",
+    "profils": [
+      "prise",
+      "bodybuilding",
+      "force"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "viande",
+      "lactose"
+    ],
+    "portions": 2,
+    "preparationMin": 20,
+    "cuissonMin": 45,
+    "difficulte": "moyenne",
+    "ingredients": [
+      {
+        "nom": "Butternut",
+        "quantite": "900 g (1 gros)"
+      },
+      {
+        "nom": "Bœuf haché 5 % de matières grasses",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Riz cru",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Emmental râpé",
+        "quantite": "40 g"
+      },
+      {
+        "nom": "Concentré de tomate",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Paprika, thym, sel, poivre",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 200 °C. Coupe le butternut en deux dans la longueur, retire les graines, huile légèrement et enfourne face coupée vers le bas 30 minutes.",
+      "Cuis le riz à l'eau salée. Fais revenir l'oignon émincé dans l'huile d'olive, ajoute le bœuf haché et fais-le dorer 5 minutes avec le paprika et le thym.",
+      "Mélange la viande avec le riz et le concentré de tomate. Creuse un peu la chair des deux moitiés de butternut, garnis de farce et parsème d'emmental.",
+      "Remets au four 10 à 15 minutes pour gratiner. Sers une moitié par personne."
+    ],
+    "parPortion": {
+      "kcal": 671,
+      "p": 46,
+      "c": 79,
+      "f": 19,
+      "fibres": 13
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Prise : ajoute 60 g de riz cru pour deux. Bodybuilding sèche : réduis le riz à 60 g. Force : 100 g de bœuf en plus par personne.",
+    "tags": [
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-28-tartines-ricotta-kiwi-miel",
+    "semaine": "2026-12-28",
+    "nom": "Tartines de ricotta, kiwi et miel",
+    "description": "Trois tranches de pain complet tartinées de ricotta, garnies de kiwi et d'un filet de miel. Léger, sucré et facile à digérer avant d'aller courir.",
+    "categorie": "collation",
+    "profils": [
+      "marathon",
+      "remise-en-forme",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose",
+      "miel"
+    ],
+    "portions": 2,
+    "preparationMin": 5,
+    "cuissonMin": 0,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pain complet en tranches",
+        "quantite": "150 g (6 tranches)"
+      },
+      {
+        "nom": "Ricotta",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Kiwis",
+        "quantite": "200 g (2 kiwis)"
+      },
+      {
+        "nom": "Miel",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Cannelle",
+        "quantite": "1 pincée"
+      }
+    ],
+    "etapes": [
+      "Fais griller légèrement les tranches de pain complet.",
+      "Tartine-les généreusement de ricotta, puis dispose dessus le kiwi épluché et coupé en rondelles.",
+      "Verse un filet de miel et ajoute une pincée de cannelle. Mange tout de suite, pour que le pain reste croustillant."
+    ],
+    "parPortion": {
+      "kcal": 431,
+      "p": 18,
+      "c": 56,
+      "f": 15,
+      "fibres": 7
+    },
+    "moment": "avant-entrainement",
+    "adaptations": "Avant une sortie : mange-les 1 h 30 à 2 h avant. Perte : 2 tranches par personne au lieu de 3.",
+    "tags": [
+      "rapide",
+      "sans-cuisson"
+    ]
+  },
+  {
+    "id": "2026-12-28-pommes-roties-skyr-amandes",
+    "semaine": "2026-12-28",
+    "nom": "Pommes rôties à la cannelle, skyr et amandes",
+    "description": "Des pommes rôties au four, parfumées à la cannelle, servies tièdes avec du skyr vanillé et des amandes effilées. Un dessert protéiné.",
+    "categorie": "dessert",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "lactose",
+      "fruits-a-coque"
+    ],
+    "portions": 2,
+    "preparationMin": 5,
+    "cuissonMin": 20,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pommes",
+        "quantite": "300 g (2 pommes)"
+      },
+      {
+        "nom": "Skyr nature",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Amandes effilées",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Cannelle moulue",
+        "quantite": "1 cuillère à café"
+      },
+      {
+        "nom": "Extrait de vanille",
+        "quantite": "quelques gouttes"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 180 °C. Coupe les pommes en quartiers, mélange-les avec la cannelle et enfourne 20 minutes jusqu'à ce qu'elles soient fondantes.",
+      "Pendant ce temps, fais griller les amandes effilées 2 minutes à sec dans une poêle.",
+      "Mélange le skyr avec la vanille. Répartis les pommes tièdes dans deux coupes, ajoute le skyr et parsème d'amandes."
+    ],
+    "parPortion": {
+      "kcal": 230,
+      "p": 19,
+      "c": 25,
+      "f": 6,
+      "fibres": 4
+    },
+    "moment": "quotidien",
+    "adaptations": "Prise de masse : ajoute 20 g de flocons d'avoine grillés par coupe. Perte : portion telle quelle.",
+    "tags": [
+      "rapide",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-28-chili-blanc-dinde-haricots-blancs-riz",
+    "semaine": "2026-12-28",
+    "nom": "Chili blanc de dinde, haricots blancs et riz",
+    "description": "Un chili sans viande rouge : dinde hachée, haricots blancs, maïs et poivron mijotés avec cumin et paprika. Se prépare pour quatre jours.",
+    "categorie": "dejeuner",
+    "profils": [
+      "perte",
+      "force",
+      "hyrox",
+      "bodybuilding"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "volaille"
+    ],
+    "portions": 4,
+    "preparationMin": 15,
+    "cuissonMin": 35,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Dinde hachée",
+        "quantite": "500 g"
+      },
+      {
+        "nom": "Haricots blancs cuits égouttés",
+        "quantite": "480 g"
+      },
+      {
+        "nom": "Maïs en boîte égoutté",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Poivrons",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Oignons",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Tomates concassées",
+        "quantite": "400 g"
+      },
+      {
+        "nom": "Riz cru",
+        "quantite": "160 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "20 g"
+      },
+      {
+        "nom": "Cumin, paprika fumé, ail, sel",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Fais revenir les oignons émincés et les poivrons en dés dans l'huile d'olive 5 minutes. Ajoute la dinde hachée et fais-la dorer en l'émiettant.",
+      "Ajoute l'ail, le cumin et le paprika, puis les tomates concassées et 100 ml d'eau. Laisse mijoter 20 minutes à feu doux.",
+      "Incorpore les haricots blancs et le maïs, poursuis 10 minutes et rectifie l'assaisonnement.",
+      "Cuis le riz à part. Répartis en quatre boîtes de conservation : ça se garde 4 jours au réfrigérateur."
+    ],
+    "parPortion": {
+      "kcal": 525,
+      "p": 40,
+      "c": 62,
+      "f": 13,
+      "fibres": 10
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : réduis le riz à 100 g pour quatre. Force et bodybuilding : ajoute 100 g de dinde hachée. Hyrox : mange-le en repas d'avant-séance.",
+    "tags": [
+      "meal-prep",
+      "economique",
+      "familial"
+    ]
+  },
+  {
+    "id": "2026-12-28-pates-citron-parmesan-courgettes-veille-course",
+    "semaine": "2026-12-28",
+    "nom": "Pâtes au citron, parmesan et courgettes, veille de course",
+    "description": "Des pâtes blanches à l'huile d'olive, au zeste de citron, au parmesan et à la courgette tendre. Digestes, riches en glucides, parfaites la veille d'une course.",
+    "categorie": "diner",
+    "profils": [
+      "marathon",
+      "ironman",
+      "hyrox"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "lactose"
+    ],
+    "portions": 2,
+    "preparationMin": 5,
+    "cuissonMin": 15,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Pâtes blanches",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Courgettes",
+        "quantite": "200 g"
+      },
+      {
+        "nom": "Parmesan râpé",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "10 g"
+      },
+      {
+        "nom": "Citron (zeste et jus)",
+        "quantite": "1 citron"
+      },
+      {
+        "nom": "Sel, poivre",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Fais cuire les pâtes dans une grande casserole d'eau bouillante salée, selon le temps indiqué.",
+      "Pendant ce temps, râpe la courgette en gros copeaux et fais-la revenir 3 minutes dans l'huile d'olive.",
+      "Égoutte les pâtes en gardant un verre d'eau de cuisson. Mélange-les avec la courgette, le zeste et le jus de citron, un peu d'eau de cuisson et le parmesan.",
+      "Sers aussitôt, avec du poivre."
+    ],
+    "parPortion": {
+      "kcal": 471,
+      "p": 19,
+      "c": 74,
+      "f": 11,
+      "fibres": 4
+    },
+    "moment": "veille-de-course",
+    "adaptations": "Veille de course : mange à ton heure habituelle, sans ajouter de légumes crus ni de fibres. Sortie longue : ajoute 50 g de pâtes crues par personne.",
+    "tags": [
+      "rapide",
+      "economique",
+      "repas-d-effort"
+    ]
+  },
+  {
+    "id": "2026-12-28-cocotte-oeufs-epinards-fromage-blanc",
+    "semaine": "2026-12-28",
+    "nom": "Cocotte d'œufs aux épinards et au fromage blanc",
+    "description": "Des œufs cuits au four sur un lit d'épinards et de tomates cerises, avec une cuillère de fromage blanc. Une assiette salée qui cale pour la matinée.",
+    "categorie": "petit-dejeuner",
+    "profils": [
+      "perte",
+      "bodybuilding",
+      "maintien"
+    ],
+    "regimes": [
+      "vegetarien",
+      "sans-porc"
+    ],
+    "contient": [
+      "oeufs",
+      "lactose",
+      "gluten"
+    ],
+    "portions": 2,
+    "preparationMin": 10,
+    "cuissonMin": 15,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Œufs",
+        "quantite": "4"
+      },
+      {
+        "nom": "Épinards frais",
+        "quantite": "300 g"
+      },
+      {
+        "nom": "Fromage blanc 0 %",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Tomates cerises",
+        "quantite": "150 g"
+      },
+      {
+        "nom": "Pain complet",
+        "quantite": "100 g (4 tranches)"
+      },
+      {
+        "nom": "Huile d'olive",
+        "quantite": "5 g"
+      },
+      {
+        "nom": "Ail, ciboulette, sel, poivre",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Préchauffe le four à 190 °C. Fais tomber les épinards 2 minutes dans une poêle avec l'huile d'olive et l'ail, puis égoutte-les.",
+      "Répartis les épinards et les tomates cerises coupées en deux dans deux plats individuels. Casse deux œufs dans chaque plat et sale légèrement.",
+      "Enfourne 10 à 12 minutes, jusqu'à ce que le blanc soit pris et le jaune encore coulant.",
+      "Ajoute le fromage blanc et la ciboulette, et sers avec le pain complet grillé."
+    ],
+    "parPortion": {
+      "kcal": 359,
+      "p": 27,
+      "c": 29,
+      "f": 15,
+      "fibres": 7
+    },
+    "moment": "quotidien",
+    "adaptations": "Perte : 1 tranche de pain par personne au lieu de 2. Bodybuilding : ajoute un œuf par personne.",
+    "tags": [
+      "rapide",
+      "economique"
+    ]
+  },
+  {
+    "id": "2026-12-28-riz-cantonais-poulet-oeuf-petits-pois",
+    "semaine": "2026-12-28",
+    "nom": "Riz cantonais au poulet, œuf et petits pois",
+    "description": "Un riz sauté au wok avec du blanc de poulet, de l'œuf, des petits pois et des carottes, relevé à la sauce soja. Rapide et très protéiné.",
+    "categorie": "dejeuner",
+    "profils": [
+      "prise",
+      "ironman",
+      "hyrox"
+    ],
+    "regimes": [
+      "sans-porc"
+    ],
+    "contient": [
+      "gluten",
+      "soja",
+      "oeufs",
+      "volaille"
+    ],
+    "portions": 2,
+    "preparationMin": 15,
+    "cuissonMin": 15,
+    "difficulte": "facile",
+    "ingredients": [
+      {
+        "nom": "Riz cru",
+        "quantite": "160 g"
+      },
+      {
+        "nom": "Blancs de poulet",
+        "quantite": "250 g"
+      },
+      {
+        "nom": "Œufs",
+        "quantite": "2"
+      },
+      {
+        "nom": "Petits pois surgelés",
+        "quantite": "120 g"
+      },
+      {
+        "nom": "Carottes",
+        "quantite": "100 g"
+      },
+      {
+        "nom": "Oignon",
+        "quantite": "60 g"
+      },
+      {
+        "nom": "Sauce soja",
+        "quantite": "30 g"
+      },
+      {
+        "nom": "Huile",
+        "quantite": "15 g"
+      },
+      {
+        "nom": "Ail et gingembre",
+        "quantite": "au goût"
+      }
+    ],
+    "etapes": [
+      "Fais cuire le riz, rince-le à l'eau froide, égoutte-le bien et laisse-le refroidir : il sera plus facile à sauter.",
+      "Coupe le poulet en petits dés. Fais-le sauter 5 minutes à feu vif dans la moitié de l'huile avec l'ail et le gingembre, puis réserve.",
+      "Fais revenir l'oignon, les carottes en petits dés et les petits pois 4 minutes dans le reste d'huile. Pousse sur le côté, casse les œufs dans le wok et brouille-les.",
+      "Ajoute le riz et le poulet, verse la sauce soja et mélange 3 minutes à feu vif."
+    ],
+    "parPortion": {
+      "kcal": 624,
+      "p": 46,
+      "c": 74,
+      "f": 16,
+      "fibres": 6
+    },
+    "moment": "apres-entrainement",
+    "adaptations": "Prise : ajoute 50 g de riz cru pour deux. Ironman : mange-le en repas de récupération. Perte : 120 g de riz pour deux.",
+    "tags": [
+      "rapide",
+      "repas-d-effort"
+    ]
+  },
+  {
     "id": "2026-12-21-escalopes-dinde-citron-capres-pommes-de-terre",
     "semaine": "2026-12-21",
     "nom": "Escalopes de dinde citron-câpres, pommes de terre et haricots verts",
